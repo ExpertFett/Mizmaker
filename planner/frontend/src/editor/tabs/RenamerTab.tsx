@@ -467,7 +467,7 @@ function GroupCard({
           onClick={(e) => e.stopPropagation()}
           style={{
             ...groupInputStyle,
-            ...(groupChanged ? { borderLeft: '3px solid #3fb950' } : {}),
+            borderLeft: groupChanged ? '3px solid #3fb950' : '1px solid #3a3a3a',
           }}
         />
         <span style={{ color: '#aaaaaa', fontSize: 13 }}>
@@ -507,7 +507,7 @@ function GroupCard({
                   onChange={(e) => onUnitRename(unit.unitId, e.target.value)}
                   style={{
                     ...unitInputStyle,
-                    ...(changed ? { borderLeft: '3px solid #3fb950' } : {}),
+                    borderLeft: changed ? '3px solid #3fb950' : '1px solid #3a3a3a',
                   }}
                 />
                 <span style={{ color: '#aaaaaa', fontSize: 12 }}>{unit.type}</span>

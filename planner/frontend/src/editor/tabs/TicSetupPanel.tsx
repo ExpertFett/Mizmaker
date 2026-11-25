@@ -874,18 +874,18 @@ export function TicSetupPanel() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr><td style={helpTdMonoStyle}>t+N</td>           <td style={helpTdStyle}>Wait N minutes after previous WP before moving</td>                                         <td style={helpTdStyle}>5</td></tr>
-                  <tr><td style={helpTdMonoStyle}>speed=N</td>       <td style={helpTdStyle}>Unit speed in <strong>km/h</strong> (not mph). Tank patrol: 40-60; flank: 60+</td>          <td style={helpTdStyle}>40</td></tr>
-                  <tr><td style={helpTdMonoStyle}>roe=X</td>         <td style={helpTdStyle}>Rules of engagement: simulate (show effects, don&apos;t actually kill), kill (live fire), hold (don&apos;t shoot)</td> <td style={helpTdStyle}>simulate</td></tr>
-                  <tr><td style={helpTdMonoStyle}>hdg=N</td>         <td style={helpTdStyle}>Heading degrees (0-359) the unit faces at this WP</td>                                      <td style={helpTdStyle}>270</td></tr>
-                  <tr><td style={helpTdMonoStyle}>flag=X</td>        <td style={helpTdStyle}>WAIT for DCS flag X to be true before proceeding (gate)</td>                                  <td style={helpTdStyle}>42</td></tr>
-                  <tr><td style={helpTdMonoStyle}>flag+X</td>        <td style={helpTdStyle}>SET DCS flag X to true on arrival at this WP (trigger)</td>                                  <td style={helpTdStyle}>42</td></tr>
-                  <tr><td style={helpTdMonoStyle}>scale=N.M</td>     <td style={helpTdStyle}>Formation scale factor (0.5 = tight, 1.0 = default, 2.0 = spread out)</td>                  <td style={helpTdStyle}>1.0</td></tr>
-                  <tr><td style={helpTdMonoStyle}>direct=y</td>      <td style={helpTdStyle}>Skip past all earlier WPs straight to this one. Pair with strength= for retreat logic.</td> <td style={helpTdStyle}>y</td></tr>
-                  <tr><td style={helpTdMonoStyle}>strength=N.M</td>  <td style={helpTdStyle}>Combat-effectiveness threshold (0.0-1.0). When formation drops below, moves to this WP.</td> <td style={helpTdStyle}>0.3</td></tr>
-                  <tr><td style={helpTdMonoStyle}>&quot;phase&quot;</td><td style={helpTdStyle}>Quoted phase name. TIC groups all WPs with the same phase together for triggering.</td>  <td style={helpTdStyle}>&quot;alpha&quot;</td></tr>
-                  <tr><td style={helpTdMonoStyle}>mount</td>         <td style={helpTdStyle}>Infantry mounts onto its IFV carrier at this WP</td>                                          <td style={helpTdStyle}>(bare word)</td></tr>
-                  <tr><td style={helpTdMonoStyle}>dismount</td>      <td style={helpTdStyle}>Infantry dismounts from its IFV carrier at this WP</td>                                       <td style={helpTdStyle}>(bare word)</td></tr>
+                  <tr><td style={helpTdMonoStyle}>t+N</td><td style={helpTdStyle}>Wait N minutes after previous WP before moving</td><td style={helpTdStyle}>5</td></tr>
+                  <tr><td style={helpTdMonoStyle}>speed=N</td><td style={helpTdStyle}>Unit speed in <strong>km/h</strong> (not mph). Tank patrol: 40-60; flank: 60+</td><td style={helpTdStyle}>40</td></tr>
+                  <tr><td style={helpTdMonoStyle}>roe=X</td><td style={helpTdStyle}>Rules of engagement: simulate (show effects, don&apos;t actually kill), kill (live fire), hold (don&apos;t shoot)</td><td style={helpTdStyle}>simulate</td></tr>
+                  <tr><td style={helpTdMonoStyle}>hdg=N</td><td style={helpTdStyle}>Heading degrees (0-359) the unit faces at this WP</td><td style={helpTdStyle}>270</td></tr>
+                  <tr><td style={helpTdMonoStyle}>flag=X</td><td style={helpTdStyle}>WAIT for DCS flag X to be true before proceeding (gate)</td><td style={helpTdStyle}>42</td></tr>
+                  <tr><td style={helpTdMonoStyle}>flag+X</td><td style={helpTdStyle}>SET DCS flag X to true on arrival at this WP (trigger)</td><td style={helpTdStyle}>42</td></tr>
+                  <tr><td style={helpTdMonoStyle}>scale=N.M</td><td style={helpTdStyle}>Formation scale factor (0.5 = tight, 1.0 = default, 2.0 = spread out)</td><td style={helpTdStyle}>1.0</td></tr>
+                  <tr><td style={helpTdMonoStyle}>direct=y</td><td style={helpTdStyle}>Skip past all earlier WPs straight to this one. Pair with strength= for retreat logic.</td><td style={helpTdStyle}>y</td></tr>
+                  <tr><td style={helpTdMonoStyle}>strength=N.M</td><td style={helpTdStyle}>Combat-effectiveness threshold (0.0-1.0). When formation drops below, moves to this WP.</td><td style={helpTdStyle}>0.3</td></tr>
+                  <tr><td style={helpTdMonoStyle}>&quot;phase&quot;</td><td style={helpTdStyle}>Quoted phase name. TIC groups all WPs with the same phase together for triggering.</td><td style={helpTdStyle}>&quot;alpha&quot;</td></tr>
+                  <tr><td style={helpTdMonoStyle}>mount</td><td style={helpTdStyle}>Infantry mounts onto its IFV carrier at this WP</td><td style={helpTdStyle}>(bare word)</td></tr>
+                  <tr><td style={helpTdMonoStyle}>dismount</td><td style={helpTdStyle}>Infantry dismounts from its IFV carrier at this WP</td><td style={helpTdStyle}>(bare word)</td></tr>
                 </tbody>
               </table>
               <div style={{ marginTop: 10, fontSize: 11, color: '#888' }}>

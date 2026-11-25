@@ -35,9 +35,18 @@ export interface GroupSummary {
   role: LiveRole | string;
 }
 
+/** Relay backend for a server profile: DCS Olympus (:4512/:3000, binary feed)
+ *  or OlympusLite (single-file JSON hook, :4513). The backend translates the
+ *  Olympus command vocabulary for OlympusLite, so callers don't branch. */
+export type ServerKind = 'olympus' | 'olympuslite';
+export const KIND_LABEL: Record<ServerKind, string> = { olympus: 'Olympus', olympuslite: 'OlympusLite' };
+export const DEFAULT_PORT: Record<ServerKind, number> = { olympus: 3000, olympuslite: 4513 };
+
 export interface ServerProfile {
   id: string;
   name: string;
+  /** Absent from backends older than the kind column → treat as 'olympus'. */
+  kind?: ServerKind;
   olympusHost: string | null;
   olympusPort: number | null;
   lotatcUrl: string | null;
@@ -136,6 +145,7 @@ export function listProfiles(gid: string) {
 
 export interface ProfileInput {
   name: string;
+  kind?: ServerKind;
   olympusHost?: string;
   olympusPort?: number;
   olympusPassword?: string;
@@ -312,9 +322,16 @@ export function getSrsStatus(gid: string) {
 export interface FireTriggerResp {
   ok: boolean;
   flagIndex: number;
-  encodedLat: number;
-  encodedLng: number;
-  raw: unknown;
+  /** 'flag' = set directly by the OlympusLite 0.2.0+ hook (no signal unit, no
+   *  bridge script); otherwise how the flag rides the signal unit: group name
+   *  (older OlympusLite) or offset pair (Olympus). */
+  channel?: 'flag' | 'name' | 'pair';
+  /** Airbase the signal spawned at (encodedLat/encodedLng mirror it). */
+  anchor?: { lat: number; lng: number; name: string };
+  encodedLat?: number;
+  encodedLng?: number;
+  error?: string;
+  raw?: unknown;
 }
 export function fireTrigger(gid: string, pid: string, flagIndex: number) {
   return req<FireTriggerResp>(`/api/groups/${gid}/profiles/${pid}/fire_trigger`, {

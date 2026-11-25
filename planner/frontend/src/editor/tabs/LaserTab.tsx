@@ -291,7 +291,7 @@ export function LaserTab() {
                           style={{
                             ...monoInputStyle,
                             width: 70,
-                            ...(changed ? { borderLeft: '3px solid #3fb950' } : {}),
+                            borderLeft: changed ? '3px solid #3fb950' : '1px solid #3a3a3a',
                           }}
                         />
                       </td>
