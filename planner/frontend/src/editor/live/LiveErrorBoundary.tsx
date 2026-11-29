@@ -27,7 +27,7 @@ export class LiveErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(err: Error, info: ErrorInfo) {
-    // eslint-disable-next-line no-console
+     
     console.error('Live terminal crash:', err, info);
     this.setState({ info });
   }

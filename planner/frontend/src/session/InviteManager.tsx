@@ -25,7 +25,6 @@ export function InviteManager() {
 
     const isCoEditor = selectedGroup === CO_EDITOR_OPTION;
     try {
-      console.log('Creating invite:', { sessionId, hostToken: hostToken?.slice(0, 8), selectedGroup, isCoEditor });
       const res = await fetch(`/api/sessions/${sessionId}/invite`, {
         method: 'POST',
         headers: {
@@ -42,7 +41,6 @@ export function InviteManager() {
         }),
       });
       const data = await res.json();
-      console.log('Invite response:', res.status, data);
       if (data.joinUrl) {
         const fullUrl = `${window.location.origin}${data.joinUrl}`;
         setInvites((prev) => [...prev, {

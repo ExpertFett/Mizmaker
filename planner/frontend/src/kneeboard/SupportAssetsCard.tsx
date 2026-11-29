@@ -39,7 +39,7 @@ interface SupportAssetsCardProps {
  * target, a recon bird, a CSAR asset. Another package flying its own CAP on
  * its own frequency is not support, and neither is airline traffic.
  */
-const COORDINATED_TASKS = /afac|forward air controller|fac|reconnaissance|csar|search.*rescue/i;
+const COORDINATED_TASKS = /afac|forward air controller|\bfac\b|reconnaissance|csar|search.*rescue/i;
 
 function isCoordinatedAsset(g: MissionGroup): boolean {
   return COORDINATED_TASKS.test(g.task || '');

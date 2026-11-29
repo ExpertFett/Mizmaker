@@ -5,6 +5,7 @@ import type {
   CountryInfo,
 } from '../types/mission';
 import { saveResumePoint, clearResumePoint } from '../session/resume';
+import { useVisibilityStore } from './visibilityStore';
 
 interface MissionState {
   sessionId: string | null;
@@ -152,6 +153,11 @@ export const useMissionStore = create<MissionState>((set, get) => ({
       taskLists: data.taskLists || { air: [], ground: [], ship: [] },
       selectedGroupId: autoSelectId,
     });
+    // Seed the flight-lead intel filter from the server (upload parses
+    // ["plannerHiddenGroups"]; join hands managers the live list). Flight
+    // leads never get the list: the server already removed those groups.
+    const hidden = (data as any).plannerHiddenGroups;
+    if (Array.isArray(hidden)) useVisibilityStore.getState().setAll(hidden);
   },
 
   selectGroup: (groupId) => set({ selectedGroupId: groupId }),

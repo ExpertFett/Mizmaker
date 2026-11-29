@@ -6,6 +6,7 @@ import { getTriggers, saveTriggers } from '../../api/client';
 import { useTriggerStore } from '../../store/triggerStore';
 import { useActiveSop } from '../../sop/sopStore';
 import type { MissionGroup } from '../../types/mission';
+import { notifyError } from '../../store/notifyStore';
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -901,7 +902,7 @@ export function CarrierSetupPanel() {
 
       // v1.19.64 diagnostic — visible in DevTools so we can prove the
       // rules were dispatched if a tester reports "the flags aren't in".
-      // eslint-disable-next-line no-console
+       
       console.log(
         `[CarrierSetupPanel] Saving ${filtered.length} rule(s): ` +
         `1 carrier-control + ${flagRules.length} flag-watcher rule(s) ` +
@@ -924,7 +925,7 @@ export function CarrierSetupPanel() {
       setTimeout(() => setAddedToTriggers(false), 8000);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      alert(`Failed to add carrier trigger: ${msg}`);
+      notifyError(`Failed to add carrier trigger: ${msg}`);
     } finally {
       setAddingToTriggers(false);
     }

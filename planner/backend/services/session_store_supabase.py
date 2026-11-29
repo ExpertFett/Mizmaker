@@ -47,6 +47,9 @@ _STATE_FIELDS = (
     "orig_inline_format",
     "planner_drawings",
     "participants",
+    "events",
+    "live_started_at",
+    "hidden_groups",
 )
 
 
@@ -69,6 +72,9 @@ class SupabaseSessionStore(InMemorySessionStore):
         self._state_hash: dict[str, str] = {}
         # sids whose immutable blobs + row are confirmed in Supabase
         self._persisted: set[str] = set()
+        # sid -> signature of the last-uploaded miz_bytes / mission_text
+        # (both are replaced wholesale on change, so id+len is enough)
+        self._blob_sig: dict[str, tuple] = {}
 
         if client is not None:
             self._client = client
@@ -94,6 +100,29 @@ class SupabaseSessionStore(InMemorySessionStore):
 
     def _lua_key(self, sid: str) -> str:
         return f"{sid}/mission.lua"
+
+    def _edited_lua_key(self, sid: str) -> str:
+        """Trigger edits rewrite the mission Lua into session["mission_text"];
+        the original stays at _lua_key for the diff/restore paths."""
+        return f"{sid}/mission_edited.lua"
+
+    @staticmethod
+    def _sig(miz, mission_text) -> tuple:
+        return (id(miz), len(miz or b""),
+                id(mission_text), -1 if mission_text is None else len(mission_text))
+
+    def _upload_changed_blobs(self, sid: str, miz, mission_text, prev) -> None:
+        """Re-upload the .miz (audio add/remove) and edited mission Lua
+        (trigger saves) when they changed since the last upload."""
+        sig = self._sig(miz, mission_text)
+        bucket = self._client.storage.from_(self._bucket)
+        if miz is not None and (prev is None or prev[:2] != sig[:2]):
+            bucket.upload(self._miz_key(sid), bytes(miz),
+                          {"content-type": "application/octet-stream", "upsert": "true"})
+        if mission_text is not None and (prev is None or prev[2:] != sig[2:]):
+            bucket.upload(self._edited_lua_key(sid), mission_text.encode("utf-8"),
+                          {"content-type": "text/plain; charset=utf-8", "upsert": "true"})
+        self._blob_sig[sid] = sig
 
     # ------------------------------------------------------------------
     # Overrides — lifecycle with persistence
@@ -123,6 +152,7 @@ class SupabaseSessionStore(InMemorySessionStore):
     def delete(self, sid: str) -> bool:
         existed = super().delete(sid)
         self._state_hash.pop(sid, None)
+        self._blob_sig.pop(sid, None)
         self._persisted.discard(sid)
         try:
             self._delete_remote(sid)
@@ -143,6 +173,7 @@ class SupabaseSessionStore(InMemorySessionStore):
     # ------------------------------------------------------------------
     def _serialize_state(self, session: dict) -> dict:
         state = {k: session.get(k) for k in _STATE_FIELDS}
+        state["has_mission_text"] = session.get("mission_text") is not None
         # set -> sorted list for JSON
         state["dirty_groups"] = sorted(session.get("dirty_groups", set()))
         return state
@@ -170,6 +201,7 @@ class SupabaseSessionStore(InMemorySessionStore):
                 return
             miz = session["miz_bytes"]
             lua = session["original_mission_text"]
+            edited = session.get("mission_text")
             row = self._row_for(sid, session)
 
         bucket = self._client.storage.from_(self._bucket)
@@ -183,6 +215,10 @@ class SupabaseSessionStore(InMemorySessionStore):
             lua.encode("utf-8") if isinstance(lua, str) else lua,
             {"content-type": "text/plain; charset=utf-8", "upsert": "true"},
         )
+        if edited is not None:
+            bucket.upload(self._edited_lua_key(sid), edited.encode("utf-8"),
+                          {"content-type": "text/plain; charset=utf-8", "upsert": "true"})
+        self._blob_sig[sid] = self._sig(miz, edited)
         self._client.table("sessions").upsert(row).execute()
         self._persisted.add(sid)
         self._state_hash[sid] = self._hash(row["state"], row["last_activity"], row["status"])
@@ -196,6 +232,12 @@ class SupabaseSessionStore(InMemorySessionStore):
             state = self._serialize_state(session)
             last_activity = session.get("last_activity", session["created_at"])
             status = session.get("status", "planning")
+            miz = session.get("miz_bytes")
+            edited = session.get("mission_text")
+        # Blobs first, so has_mission_text never points at a missing object.
+        prev = self._blob_sig.get(sid)
+        if prev != self._sig(miz, edited):
+            self._upload_changed_blobs(sid, miz, edited, prev)
         h = self._hash(state, last_activity, status)
         if self._state_hash.get(sid) == h:
             return  # nothing changed — skip the write
@@ -217,6 +259,10 @@ class SupabaseSessionStore(InMemorySessionStore):
         lua_raw = bucket.download(r.get("mission_text_storage_key") or self._lua_key(sid))
         lua = lua_raw.decode("utf-8") if isinstance(lua_raw, (bytes, bytearray)) else lua_raw
         state = r.get("state") or {}
+        edited = None
+        if state.get("has_mission_text"):
+            raw = bucket.download(self._edited_lua_key(sid))
+            edited = raw.decode("utf-8") if isinstance(raw, (bytes, bytearray)) else raw
 
         session = {
             "miz_bytes": miz,
@@ -235,7 +281,12 @@ class SupabaseSessionStore(InMemorySessionStore):
             "status": r.get("status") or state.get("status") or "planning",
             "sse_clients": [],  # ephemeral — rebuilt when a client reconnects
             "planner_drawings": state.get("planner_drawings") or [],
+            "events": state.get("events") or [],
+            "live_started_at": state.get("live_started_at"),
+            "hidden_groups": state.get("hidden_groups") or [],
         }
+        if edited is not None:
+            session["mission_text"] = edited
         with self._lock:
             # Another thread may have hydrated/created concurrently — keep theirs.
             existing = self._sessions.get(sid)
@@ -243,6 +294,7 @@ class SupabaseSessionStore(InMemorySessionStore):
                 return existing
             self._sessions[sid] = session
         self._persisted.add(sid)
+        self._blob_sig[sid] = self._sig(session["miz_bytes"], session.get("mission_text"))
         self._state_hash[sid] = self._hash(
             self._serialize_state(session), session["last_activity"], session["status"]
         )
@@ -250,7 +302,8 @@ class SupabaseSessionStore(InMemorySessionStore):
 
     def _delete_remote(self, sid: str) -> None:
         try:
-            self._client.storage.from_(self._bucket).remove([self._miz_key(sid), self._lua_key(sid)])
+            self._client.storage.from_(self._bucket).remove(
+                [self._miz_key(sid), self._lua_key(sid), self._edited_lua_key(sid)])
         except Exception as e:
             self._log(f"storage remove failed for {sid}: {e}")
         self._client.table("sessions").delete().eq("sid", sid).execute()

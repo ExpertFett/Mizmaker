@@ -40,11 +40,25 @@ DISCORD_USER = "https://discord.com/api/users/@me"
 _USER_AGENT = "DCS-OPT/1.0 (+https://dcsopt.up.railway.app)"
 
 
+_EPHEMERAL_SECRET = None
+
+
 def _secret() -> str:
-    # A stable per-deploy secret. The dev fallback is intentionally obvious so
-    # a missing APP_SECRET_KEY in production is easy to spot (cookies signed
-    # with it won't validate across a real key rotation).
-    return os.environ.get("APP_SECRET_KEY") or "dev-insecure-secret-change-me"
+    """Cookie-signing secret. Never fall back to a public string when
+    deployed — that would let anyone forge a login cookie. Without
+    APP_SECRET_KEY on Railway, use a random per-process key (logins just
+    don't survive a restart) and say so loudly."""
+    global _EPHEMERAL_SECRET
+    key = os.environ.get("APP_SECRET_KEY")
+    if key:
+        return key
+    if not any(os.environ.get(k) for k in ("RAILWAY_ENVIRONMENT", "RAILWAY_ENVIRONMENT_NAME", "RAILWAY_PROJECT_ID")):
+        return "dev-insecure-secret-change-me"
+    if _EPHEMERAL_SECRET is None:
+        import secrets
+        _EPHEMERAL_SECRET = secrets.token_hex(32)
+        print("WARNING: APP_SECRET_KEY is not set; using a random per-process key", flush=True)
+    return _EPHEMERAL_SECRET
 
 
 def _serializer() -> URLSafeTimedSerializer:

@@ -23,6 +23,7 @@ from typing import Any, Callable, Dict, List, Optional
 import gevent
 
 from . import protocol as P
+from services.net_guard import check_public_host
 
 FREQ_MATCH_HZ = 100.0   # treat freqs within 100 Hz as "the same channel"
 
@@ -70,8 +71,9 @@ def run_bridge(
     try:
         # 1) TCP control + EAM handshake ---------------------------------------
         try:
+            check_public_host(host)
             tcp = socket.create_connection((host, port), timeout=8.0)
-        except OSError as e:
+        except (OSError, ValueError) as e:
             _status(state="error", error=f"Can't reach the SRS server at {host}:{port} ({e}).")
             return
         tcp.sendall(P.sync_message(client))

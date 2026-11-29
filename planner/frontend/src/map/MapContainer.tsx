@@ -336,7 +336,7 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       }
     }
     let initialCenter: [number, number] = [44, 41];
-    let initialZoom = 7;
+    const initialZoom = 7;
     if (initCoords.length > 0) {
       const lons = initCoords.map((c) => c[0]);
       const lats = initCoords.map((c) => c[1]);
@@ -666,7 +666,7 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
     // server/SSE echo that lands ~3s after a drag), tearing down and
     // recreating the pointer listeners mid-drag — which reset the internal
     // `dragging` ref to null and left the waypoint stuck under the cursor.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, [handleDragEnd, handleDragStart, addWaypointMode, measureMode]);
 
   // Add waypoint mode toggle

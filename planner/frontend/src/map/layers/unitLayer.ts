@@ -21,6 +21,10 @@ export function createUnitLayer(): VectorLayer {
     source: new VectorSource(),
     properties: { name: 'units' },
     zIndex: 30,
+    // Labels on the route / unit / airbase / drawing layers share one
+    // declutter group, so overlapping text is dropped instead of
+    // overprinted. Icons are marked 'obstacle' so they always draw.
+    declutter: 'labels',
   });
 }
 
@@ -132,6 +136,10 @@ export function populateUnitLayer(
           // Co-located groups stack upward one line per slot instead of
           // overprinting.
           offsetY: -18 - (labelSlot.get(group.groupId) ?? 0) * 14,
+          // Only player + carrier groups get labels and co-located ones are
+          // already stacked above, so always draw them and make other
+          // labels give way.
+          declutterMode: 'obstacle',
           font: `${player ? 'bold 13px' : '12px'} sans-serif`,
           fill: new Fill({
             color: isHiddenFromFLs
@@ -149,6 +157,7 @@ export function populateUnitLayer(
           points: 3,
           radius: player ? 10 : 8,
           angle: 0, // points up
+          declutterMode: 'obstacle',
           fill: new Fill({ color }),
           stroke: new Stroke({
             color: strokeColor,
@@ -166,6 +175,7 @@ export function populateUnitLayer(
           radius: 10,
           radius2: 7,
           angle: 0,
+          declutterMode: 'obstacle',
           fill: new Fill({ color }),
           stroke: new Stroke({
             color: strokeColor,

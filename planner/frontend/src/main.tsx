@@ -1,6 +1,11 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { installAuthFetch } from './api/authFetch';
+import { installVisibilitySync } from './session/visibilitySync';
+
+installAuthFetch();
+installVisibilitySync();
 
 // Reset default styles
 const style = document.createElement('style');

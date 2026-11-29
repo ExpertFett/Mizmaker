@@ -35,18 +35,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import type { MissionGroup, ClientUnit } from '../../types/mission';
 import { getSrsStatus, type SrsStatus } from '../../api/groups';
+import { LIVE } from '../../theme/colors';
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)',
-  border: '#243349',
-  borderHi: '#3a6ea5',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  green: '#3fb950',
-  amber: '#ffd24a',
-};
+const C = LIVE;
 
 type Row = {
   callsign: string;     // e.g. "Uzi 1-1" — the row's primary label

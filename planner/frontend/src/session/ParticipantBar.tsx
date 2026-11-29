@@ -52,7 +52,7 @@ export function ParticipantBar() {
       const data = await res.json();
       setParticipants(data.participants || {});
       setSessionStatus(data.status || 'planning');
-    } catch {}
+    } catch { /* best-effort refresh */ }
   }, [sessionId]);
 
   const handleReadyCheck = async () => {

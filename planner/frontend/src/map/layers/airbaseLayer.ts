@@ -15,6 +15,7 @@ function airbaseStyleFn(feature: FeatureLike): Style {
   return new Style({
     image: new CircleStyle({
       radius: 6,
+      declutterMode: 'obstacle',
       fill: new Fill({ color: 'rgba(255, 235, 59, 0.95)' }),
       stroke: new Stroke({ color: '#000', width: 1.5 }),
     }),
@@ -34,6 +35,10 @@ export function createAirbaseLayer(): VectorLayer {
     style: airbaseStyleFn,
     properties: { name: 'airbases' },
     zIndex: 15,
+    // Labels on the route / unit / airbase / drawing layers share one
+    // declutter group, so overlapping text is dropped instead of
+    // overprinted. Icons are marked 'obstacle' so they always draw.
+    declutter: 'labels',
   });
 }
 

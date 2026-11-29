@@ -17,6 +17,10 @@ export function createRouteLayer(): VectorLayer {
     source: new VectorSource(),
     properties: { name: 'routes' },
     zIndex: 20,
+    // Labels on the route / unit / airbase / drawing layers share one
+    // declutter group, so overlapping text is dropped instead of
+    // overprinted. Icons are marked 'obstacle' so they always draw.
+    declutter: 'labels',
   });
 }
 
@@ -122,6 +126,7 @@ export function populateRouteLayer(
                 points: 3,
                 radius: isSelected ? 9 : player ? 7 : 5,
                 rotation: -rotation + Math.PI / 2,
+                declutterMode: 'none',
                 fill: new Fill({ color: flightColor }),
                 stroke: new Stroke({ color: isSelected ? '#fff' : '#000', width: isSelected ? 1.5 : 0.5 }),
               }),
@@ -150,6 +155,7 @@ export function populateRouteLayer(
                     fill: new Fill({ color: hexToRgba(flightColor, 0.9) }),
                     stroke: new Stroke({ color: '#000', width: 2.5 }),
                     offsetY: 14,
+                    declutterMode: isSelected ? 'none' : 'declutter',
                   }),
                 }),
               );
@@ -190,6 +196,7 @@ export function populateRouteLayer(
           offsetX: 10,
           textAlign: 'left',
           font: `${isSelected ? 'bold ' : ''}13px sans-serif`,
+          declutterMode: isSelected ? 'none' : 'declutter',
           fill: new Fill({ color: isSelected ? '#fff' : 'rgba(255,255,255,0.75)' }),
           stroke: new Stroke({ color: '#000', width: 2.5 }),
         });
@@ -211,6 +218,7 @@ export function populateRouteLayer(
             points: 4,
             radius: isSelected ? 10 : 9,
             angle: Math.PI / 4,
+            declutterMode: 'obstacle',
             fill: new Fill({ color: flightColor }),
             stroke: new Stroke({ color: isSelected ? '#fff' : 'rgba(255,255,255,0.6)', width: isSelected ? 2.5 : 1.5 }),
           }),
@@ -220,6 +228,7 @@ export function populateRouteLayer(
         dot.setStyle(new Style({
           image: new CircleStyle({
             radius: 5,
+            declutterMode: 'obstacle',
             fill: new Fill({ color: flightColor }),
             stroke: new Stroke({ color: 'rgba(255,255,255,0.5)', width: 1 }),
           }),
@@ -229,6 +238,7 @@ export function populateRouteLayer(
         dot.setStyle(new Style({
           image: new CircleStyle({
             radius: 3,
+            declutterMode: 'obstacle',
             fill: new Fill({ color: flightColor }),
           }),
         }));

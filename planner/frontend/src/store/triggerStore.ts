@@ -26,6 +26,9 @@ interface TriggerState {
    *  clean. Doesn't touch flags or audioFiles (callers assume those
    *  are unaffected by the kind of edits these tabs make). */
   replaceRulesAfterSave: (rules: TriggerRule[], selectedRuleId: number | null) => void;
+  /** Mission Library restore — rules from a saved snapshot, kept dirty
+   *  so they get written on the next save/download. */
+  restoreRules: (rules: TriggerRule[]) => void;
   clear: () => void;
 }
 
@@ -113,6 +116,9 @@ export const useTriggerStore = create<TriggerState>((set, get) => ({
 
   replaceRulesAfterSave: (rules, selectedRuleId) =>
     set({ rules, selectedRuleId, isDirty: false, loaded: true }),
+
+  restoreRules: (rules) =>
+    set({ rules, loaded: true, isDirty: rules.length > 0 }),
 
   clear: () =>
     set({

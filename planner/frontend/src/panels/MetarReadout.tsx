@@ -8,7 +8,7 @@
  *
  * Layout:
  *   - METAR + flight category (unchanged from the v0.4 version).
- *   - Winds at altitude (ground / 2,000 / 8,000 ft DCS layers).
+ *   - Winds at altitude (ground / 2,000 m / 8,000 m DCS layers).
  *   - Atmosphere (temp, ISA deviation, QNH, SL density alt).
  *   - Tactical signature (contrail floor — the v1.19.47 contrailAltitudeFt
  *     math). This is the headline ask Fett's tester had.
@@ -191,8 +191,8 @@ function Readout({ metar, wx, date, startSec }: {
       {/* WINDS */}
       <SectionHead>Winds</SectionHead>
       <Row label="Surface" value={windStr} />
-      <Row label="2,000 ft" value={w2kStr} />
-      <Row label="8,000 ft" value={w8kStr} />
+      <Row label="2,000 m · FL066" value={w2kStr} />
+      <Row label="8,000 m · FL263" value={w8kStr} />
 
       {/* ATMOSPHERE */}
       <SectionHead>Atmosphere</SectionHead>

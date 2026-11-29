@@ -32,6 +32,8 @@ import threading
 import time
 import urllib.error
 import urllib.request
+
+from services.net_guard import check_public_host
 from typing import Any, Optional, Tuple
 
 DEFAULT_PORT = 4513
@@ -60,6 +62,7 @@ def olite_request(host: str, port: int, password: str, method: str, path: str,
     than raised. Other HTTP errors / transport failures raise urllib.error.*."""
     if not _valid_host(host):
         raise ValueError("bad host")
+    check_public_host(host)
     if path not in ("health", "units", "airbases", "command"):
         raise ValueError("bad path")
     url = f"http://{host}:{int(port or DEFAULT_PORT)}/{path}"

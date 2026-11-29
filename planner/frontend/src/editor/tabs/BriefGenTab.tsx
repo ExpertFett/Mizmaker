@@ -505,7 +505,7 @@ export function BriefGenTab() {
     } finally {
       if (reqId === previewReq.current) setPreviewLoading(false);
     }
-  }, [brief, theme, templateB64, templateTopMargin, sectionsPayload]);
+  }, [brief, theme, tmplBody, bgImageBody, topMarginBody, sectionsPayload]);
 
   const handlePreview = () => runPreview(false);
 

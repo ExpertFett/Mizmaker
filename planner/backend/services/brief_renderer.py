@@ -520,8 +520,8 @@ def generate_default_template() -> bytes:
         ("QNH (hPa)",      "{{weather.qnh_hpa}}"),
         ("Temperature",    "{{weather.temp_c}} °C"),
         ("Wind — surface", "{{weather.wind_surface}}"),
-        ("Wind — 2000 ft", "{{weather.wind_2000}}"),
-        ("Wind — 8000 ft", "{{weather.wind_8000}}"),
+        ("Wind — 2000 m / FL066", "{{weather.wind_2000}}"),
+        ("Wind — 8000 m / FL263", "{{weather.wind_8000}}"),
     ]
     for i, (label, value) in enumerate(wx_lines):
         y = Inches(1.4 + i * 0.55)

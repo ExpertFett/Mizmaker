@@ -42,6 +42,7 @@ import { useVisibilityStore } from '../store/visibilityStore';
 import type { Weather } from '../utils/atmosphere';
 import type { AppMode } from '../plannerMode';
 import { resolveOptions, NOTES_FRACTION } from '../kneeboard/options';
+import { notifyError } from '../store/notifyStore';
 
 /** Mirrors the backend's EditResult shape returned in the X-Edit-Results header. */
 interface EditResult {
@@ -86,7 +87,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
   const hiddenForParticipants = useVisibilityStore((s) => s.hiddenForParticipants);
 
   const handleDownload = async () => {
-    if (!sessionId) { alert('No session'); return; }
+    if (!sessionId) { notifyError('No session'); return; }
 
     const isWaypointEdit = (e: any): e is WaypointEdit =>
       'type' in e && typeof e.type === 'string' && e.type.startsWith('waypoint');
@@ -137,7 +138,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
     }
 
     // Render kneeboard PNGs if inject is enabled
-    let kneeboards: { aircraft_type: string; filename: string; data: string }[] = [];
+    const kneeboards: { aircraft_type: string; filename: string; data: string }[] = [];
     if (injectKneeboards) {
       const playerGroups = groups.filter(isPlayerGroup);
       const wx = overview?.weather as Weather | undefined;
@@ -356,7 +357,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
 
       if (!res.ok) {
         const err = await res.text();
-        alert(`Download failed: ${res.status} ${err}`);
+        notifyError(`Download failed: ${res.status} ${err}`);
         return;
       }
 
@@ -376,7 +377,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
       const blob = await res.blob();
       console.log('Blob:', blob.size, 'bytes', blob.type);
 
-      if (blob.size === 0) { alert('Empty file returned'); return; }
+      if (blob.size === 0) { notifyError('Empty file returned'); return; }
 
       // v1.19.73 — auto-save to the mission library. Persists the
       // ORIGINAL .miz blob + a snapshot of every relevant store so
@@ -428,11 +429,11 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
           lines.push(`  • ${r.field} ${tag} — ${r.reason || r.status}`);
         }
         if (dropped.length > 8) lines.push(`  …and ${dropped.length - 8} more`);
-        alert(lines.join('\n'));
+        notifyError(lines.join('\n'));
       }
     } catch (e: any) {
       console.error('Download error:', e);
-      alert(`Download error: ${e.message}`);
+      notifyError(`Download error: ${e.message}`);
     }
   };
 

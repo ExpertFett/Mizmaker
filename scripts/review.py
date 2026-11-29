@@ -108,8 +108,10 @@ PATTERNS: list[Pattern] = [
         severity="P0",
         extensions=(".py",),
         regex=re.compile(
-            # open( … without encoding= and without 'rb'/'wb'
-            r"\bopen\(\s*[^)]*\)"
+            # Builtin open( … without encoding= and without 'rb'/'wb'.
+            # Not preceded by "." so Image.open / urllib opener.open /
+            # ZipFile.open (binary, no encoding= arg) don't trip it.
+            r"(?<![.\w])open\(\s*[^)]*\)"
         ),
         # Suppress when encoding= is in the call OR mode is binary.
         exempt=re.compile(r"encoding\s*=|['\"][rwab+]+b[rwab+]*['\"]"),

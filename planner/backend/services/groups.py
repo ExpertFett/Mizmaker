@@ -681,8 +681,12 @@ def register_group_routes(app) -> None:
         result = _bridge(p).fetch_unit_image(host, port, pw or "", filename)
         if not result.get("ok"):
             return jsonify(result), 502
+        # Bytes come from a user-configured server. The CSP sandbox keeps an
+        # SVG with <script> inert even if it's opened directly as a page.
         return Response(result["raw"], mimetype=result["content_type"],
-                        headers={"Cache-Control": "public, max-age=86400"})
+                        headers={"Cache-Control": "public, max-age=86400",
+                                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+                                 "X-Content-Type-Options": "nosniff"})
 
     @app.route("/api/groups/<gid>/profiles/<pid>/command", methods=["POST"])
     def profile_command(gid, pid):

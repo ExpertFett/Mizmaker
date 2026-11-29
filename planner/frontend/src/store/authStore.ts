@@ -21,20 +21,33 @@ interface AuthState {
   user: DiscordUser | null;
   /** True once /api/auth/me has resolved — gates the landing-page decision. */
   checked: boolean;
-  /** True if the user clicked "Continue as guest" THIS session. Intentionally
-   *  NOT persisted — the landing page is the front door and should reappear on
-   *  a fresh load for anyone who isn't logged in. Logged-in users skip it via
-   *  the auth cookie. */
+  /** True if the user clicked "Continue as guest" in this browser tab. Kept in
+   *  sessionStorage so a reload doesn't bounce them back to the landing page,
+   *  but a new tab / fresh visit still shows it (the landing page is the front
+   *  door). Logged-in users skip it via the auth cookie. */
   enteredAsGuest: boolean;
   checkMe: () => Promise<void>;
   enterGuest: () => void;
   logout: () => Promise<void>;
 }
 
+const GUEST_KEY = 'dcsopt.enteredAsGuest';
+
+function loadGuest(): boolean {
+  try { return sessionStorage.getItem(GUEST_KEY) === '1'; } catch { return false; }
+}
+
+function saveGuest(v: boolean): void {
+  try {
+    if (v) sessionStorage.setItem(GUEST_KEY, '1');
+    else sessionStorage.removeItem(GUEST_KEY);
+  } catch { /* storage blocked — falls back to per-load behaviour */ }
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   checked: false,
-  enteredAsGuest: false,
+  enteredAsGuest: loadGuest(),
 
   checkMe: async () => {
     try {
@@ -46,10 +59,11 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
-  enterGuest: () => set({ enteredAsGuest: true }),
+  enterGuest: () => { saveGuest(true); set({ enteredAsGuest: true }); },
 
   logout: async () => {
     try { await fetch('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
+    saveGuest(false);
     set({ user: null, enteredAsGuest: false });
   },
 }));

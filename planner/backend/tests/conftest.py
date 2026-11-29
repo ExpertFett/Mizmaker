@@ -23,11 +23,33 @@ sys.path.insert(0, str(BACKEND_DIR))
 FIXTURE_DIR = Path(__file__).parent / "fixtures"
 
 
+def _auth_client_class():
+    """Test client that remembers the host token from its last /api/upload,
+    so session routes (which require a bearer token) work in tests that
+    upload and then call them. Tests that check auth use a fresh client."""
+    from flask.testing import FlaskClient
+
+    class AuthClient(FlaskClient):
+        def open(self, *args, **kwargs):
+            resp = super().open(*args, **kwargs)
+            try:
+                if resp.request.path == "/api/upload" and resp.status_code == 200:
+                    tok = (resp.get_json(silent=True) or {}).get("hostToken")
+                    if tok:
+                        self.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {tok}"
+            except Exception:
+                pass
+            return resp
+
+    return AuthClient
+
+
 @pytest.fixture(scope="session")
 def flask_app():
     """Import the Flask app once per test session."""
     from app import app as _app  # noqa: E402
     _app.config["TESTING"] = True
+    _app.test_client_class = _auth_client_class()
     return _app
 
 

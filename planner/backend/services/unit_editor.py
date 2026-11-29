@@ -602,7 +602,7 @@ def _replace_pylon_clsid(text: str, unit_id: int, pylon_num: int, new_clsid: str
             settings_lines = []
             for k, v in settings.items():
                 if isinstance(v, str):
-                    settings_lines.append(f'{indent}\t\t["{k}"] = "{v}",')
+                    settings_lines.append(f'{indent}\t\t["{_lua_str_escape(str(k))}"] = "{_lua_str_escape(str(v))}",')
                 elif isinstance(v, bool):
                     settings_lines.append(f'{indent}\t\t["{k}"] = {str(v).lower()},')
                 elif isinstance(v, (int, float)):
@@ -611,7 +611,7 @@ def _replace_pylon_clsid(text: str, unit_id: int, pylon_num: int, new_clsid: str
             new_pylon = (
                 f'{indent}[{pylon_num}] =\n'
                 f'{indent}{{\n'
-                f'{indent}\t["CLSID"] = "{new_clsid}",\n'
+                f'{indent}\t["CLSID"] = "{_lua_str_escape(str(new_clsid))}",\n'
                 f'{indent}\t["settings"] =\n'
                 f'{indent}\t{{\n'
                 f'{settings_block}\n'
@@ -622,7 +622,7 @@ def _replace_pylon_clsid(text: str, unit_id: int, pylon_num: int, new_clsid: str
             new_pylon = (
                 f'{indent}[{pylon_num}] =\n'
                 f'{indent}{{\n'
-                f'{indent}\t["CLSID"] = "{new_clsid}",\n'
+                f'{indent}\t["CLSID"] = "{_lua_str_escape(str(new_clsid))}",\n'
                 f'{indent}}}, -- end of [{pylon_num}]\n'
             )
 
@@ -674,7 +674,7 @@ def _replace_pylon_clsid(text: str, unit_id: int, pylon_num: int, new_clsid: str
         settings_lines = []
         for k, v in settings.items():
             if isinstance(v, str):
-                settings_lines.append(f'{indent}\t\t["{k}"] = "{v}",')
+                settings_lines.append(f'{indent}\t\t["{_lua_str_escape(str(k))}"] = "{_lua_str_escape(str(v))}",')
             elif isinstance(v, bool):
                 settings_lines.append(f'{indent}\t\t["{k}"] = {str(v).lower()},')
             elif isinstance(v, (int, float)):
@@ -683,7 +683,7 @@ def _replace_pylon_clsid(text: str, unit_id: int, pylon_num: int, new_clsid: str
         new_pylon = (
             f'[{pylon_num}] =\n'
             f'{indent}{{\n'
-            f'{indent}\t["CLSID"] = "{new_clsid}",\n'
+            f'{indent}\t["CLSID"] = "{_lua_str_escape(str(new_clsid))}",\n'
             f'{indent}\t["settings"] =\n'
             f'{indent}\t{{\n'
             f'{settings_block}\n'
@@ -694,7 +694,7 @@ def _replace_pylon_clsid(text: str, unit_id: int, pylon_num: int, new_clsid: str
         new_pylon = (
             f'[{pylon_num}] =\n'
             f'{indent}{{\n'
-            f'{indent}\t["CLSID"] = "{new_clsid}",\n'
+            f'{indent}\t["CLSID"] = "{_lua_str_escape(str(new_clsid))}",\n'
             f'{indent}}}, -- end of [{pylon_num}]'
         )
 
@@ -1034,7 +1034,7 @@ def _replace_livery(text: str, unit_id: int, new_livery: str) -> str:
             insert_pos = block_start + tm.end()
             indent = "\n                "
             logging.warning(f"[livery] Inserting livery_id for unit {unit_id}: '{new_livery}'")
-            text = text[:insert_pos] + f'{indent}["livery_id"] = "{new_livery}",' + text[insert_pos:]
+            text = text[:insert_pos] + f'{indent}["livery_id"] = "{_lua_str_escape(str(new_livery))}",' + text[insert_pos:]
         else:
             logging.warning(f"[livery] Cannot insert livery_id for unit {unit_id} — no anchor found")
 
@@ -1299,7 +1299,7 @@ def _insert_group_wrapped_actions(text: str, group_id: int, actions: list[dict])
             f'{inner}{{\n'
             f'{inner}    ["action"] =\n'
             f'{inner}    {{\n'
-            f'{inner}        ["id"] = "{action_id}",\n'
+            f'{inner}        ["id"] = "{_lua_str_escape(str(action_id))}",\n'
             f'{inner}        ["params"] =\n'
             f'{inner}        {{\n'
             f'{inner}            ["value"] = {lua_val},\n'
@@ -2253,13 +2253,13 @@ def _replace_group_field(text: str, group_id: int, field: str, new_value) -> str
     region = text[search_start:search_end]
 
     if isinstance(new_value, str):
-        lua_val = f'"{new_value}"'
+        lua_val = f'"{_lua_str_escape(new_value)}"'
     elif isinstance(new_value, bool):
         lua_val = "true" if new_value else "false"
     else:
         lua_val = str(new_value)
 
-    pattern = rf'(\["{field}"\]\s*=\s*)([^,\n]+)'
+    pattern = rf'(\["{re.escape(str(field))}"\]\s*=\s*)([^,\n]+)'
     m = re.search(pattern, region)
     if m:
         abs_start = search_start + m.start(2)
@@ -2815,11 +2815,11 @@ def _replace_forced_options(text: str, options: dict) -> str:
         elif isinstance(v, (int, float)):
             lua_val = str(int(v)) if isinstance(v, float) and v == int(v) else str(v)
         elif isinstance(v, str):
-            lua_val = f'"{v}"'
+            lua_val = f'"{_lua_str_escape(v)}"'
         else:
             # Nested structures (lists, dicts) — serialize as Lua tables
             lua_val = _serialize_lua_value(v, "        ")
-        lines.append(f'        ["{k}"] = {lua_val},')
+        lines.append(f'        ["{_lua_str_escape(str(k))}"] = {lua_val},')
     inner = "\n".join(lines)
     new_block = f'["forcedOptions"] =\n    {{\n{inner}\n    }}'
 
@@ -3255,7 +3255,7 @@ def _replace_weather_block(text: str, weather_data: dict) -> str:
                 if preset_val:
                     old_line = text[abs_start:abs_end]
                     indent = re.match(r'([ \t]*)', old_line).group(1)
-                    new_line = f'{indent}["preset"] = "{preset_val}",\n'
+                    new_line = f'{indent}["preset"] = "{_lua_str_escape(str(preset_val))}",\n'
                     _log(f"CLOUDS preset: '{m_line.group().strip()}' -> preset='{preset_val}'")
                     text = text[:abs_start] + new_line + text[abs_end:]
                 else:
@@ -3270,7 +3270,7 @@ def _replace_weather_block(text: str, weather_data: dict) -> str:
                     if field_match:
                         indent = field_match.group(1)
                         insert_pos = brace_pos + field_match.start()
-                        text = text[:insert_pos] + f'\n{indent}["preset"] = "{preset_val}",' + text[insert_pos:]
+                        text = text[:insert_pos] + f'\n{indent}["preset"] = "{_lua_str_escape(str(preset_val))}",' + text[insert_pos:]
                 else:
                     _log(f"CLOUDS preset: no existing line and density=0, skip")
         else:
@@ -3292,7 +3292,7 @@ def _replace_weather_block(text: str, weather_data: dict) -> str:
             lua_val = "true" if value else "false"
         else:
             lua_val = str(value)
-        pattern = rf'(\["{field}"\]\s*=\s*)([^,\n]+)'
+        pattern = rf'(\["{re.escape(str(field))}"\]\s*=\s*)([^,\n]+)'
         m = re.search(pattern, text)
         if m:
             _log(f"SIMPLE {field}: '{m.group(2)}' -> '{lua_val}'")
@@ -3437,14 +3437,14 @@ def _replace_weather_block(text: str, weather_data: dict) -> str:
                 pos = halo_block.start() + m.start(2)
                 end = halo_block.start() + m.end(2)
                 _log(f"HALO preset: '{m.group(2)}' -> '\"{halo_preset}\"'")
-                text = text[:pos] + f'"{halo_preset}"' + text[end:]
+                text = text[:pos] + f'"{_lua_str_escape(str(halo_preset))}"' + text[end:]
             else:
                 # No existing preset — insert one
                 field_match = re.search(r'\n([ \t]+)', halo_text)
                 if field_match:
                     indent = field_match.group(1)
                     insert_pos = brace_start + 1
-                    text = text[:insert_pos] + f'\n{indent}["preset"] = "{halo_preset}",' + text[insert_pos:]
+                    text = text[:insert_pos] + f'\n{indent}["preset"] = "{_lua_str_escape(str(halo_preset))}",' + text[insert_pos:]
                     _log(f"HALO preset: inserted '{halo_preset}'")
         else:
             _log("HALO: no halo block found")
@@ -3503,14 +3503,22 @@ def _find_replace_names(text: str, find: str, replace: str, use_regex: bool,
     """Find and replace in unit/group names.  Returns (new_text, count)."""
     count = 0
     if use_regex:
-        rx = re.compile(find)
+        # User-supplied pattern: use the `regex` engine for its timeout so a
+        # catastrophic-backtracking pattern can't hang the worker.
+        import regex as _regex
+        if len(find) > 500:
+            raise ValueError("Find pattern is too long")
+        rx = _regex.compile(find)
     else:
         rx = None
 
     def do_replace(s):
         nonlocal count
         if rx:
-            new_s, n = rx.subn(replace, s)
+            try:
+                new_s, n = rx.subn(replace, s, timeout=0.5)
+            except TimeoutError:
+                raise ValueError("Find pattern is too slow; simplify it")
         else:
             n = s.count(find)
             new_s = s.replace(find, replace)

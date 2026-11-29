@@ -14,12 +14,9 @@ import {
   getUnitDatabase, sendCommand, unitImageUrl,
   type GroupSummary, type ServerProfile, type UnitCategory, type UnitDbEntry,
 } from '../../api/groups';
+import { LIVE } from '../../theme/colors';
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)', border: '#243349', borderHi: '#3a6ea5', accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)', text: '#dce6f2', dim: '#8aa0ba', red: '#e0554f',
-  blue: '#5a9fd4', green: '#3fb950',
-};
+const C = LIVE;
 
 type Cat = 'aircraft' | 'helicopter' | 'sam' | 'aaa' | 'groundunit' | 'navyunit' | 'effects' | 'starred';
 const SAM_TYPES = new Set(['SAM Site', 'SAM Site Parts', 'Radar (EWR)', 'AirDefence']);

@@ -23,6 +23,9 @@ import zlib
 from dataclasses import dataclass
 from typing import Iterator
 
+# Zip-bomb guard: total declared uncompressed size across all entries.
+MAX_UNZIPPED_TOTAL = 1024 * 1024 * 1024  # 1 GB
+
 # -- End-of-central-directory record signature & size
 _EOCD_SIG = b"PK\x05\x06"
 _EOCD_MIN_SIZE = 22
@@ -145,11 +148,18 @@ def _iter_central_directory(data: bytes) -> Iterator[ArchiveEntry]:
 def _decompress(data: bytes, method: int, expected_size: int) -> bytes:
     if method == 0:  # stored
         return data
+    # Bounded output: never inflate past the declared size (zip-bomb guard).
     if method == 8:  # deflate
-        return zlib.decompress(data, -zlib.MAX_WBITS)
+        out = zlib.decompressobj(-zlib.MAX_WBITS).decompress(data, expected_size + 1)
+        if len(out) > expected_size:
+            raise ValueError("entry inflates past its declared size")
+        return out
     if method == 14:  # LZMA
         import lzma
-        return lzma.decompress(data)
+        out = lzma.LZMADecompressor().decompress(data, max_length=expected_size + 1)
+        if len(out) > expected_size:
+            raise ValueError("entry inflates past its declared size")
+        return out
     if method == 93:  # Zstandard
         import zstandard
         dctx = zstandard.ZstdDecompressor()
@@ -181,6 +191,8 @@ def read_archive(data: bytes) -> list[tuple[str, bytes]]:
     """
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            if sum(i.file_size for i in zf.infolist()) > MAX_UNZIPPED_TOTAL:
+                raise ValueError("Archive unzips past the size limit")
             out: list[tuple[str, bytes]] = []
             for info in zf.infolist():
                 if info.is_dir():
@@ -191,8 +203,11 @@ def read_archive(data: bytes) -> list[tuple[str, bytes]]:
         pass  # Fall through to manual parse
 
     # Manual central-directory walk
+    entries = list(_iter_central_directory(data))
+    if sum(e.uncompressed_size for e in entries) > MAX_UNZIPPED_TOTAL:
+        raise ValueError("Archive unzips past the size limit")
     out = []
-    for entry in _iter_central_directory(data):
+    for entry in entries:
         if entry.is_dir:
             continue
         try:

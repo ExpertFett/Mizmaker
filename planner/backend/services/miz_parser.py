@@ -181,9 +181,31 @@ CATEGORIES = ["plane", "helicopter", "vehicle", "ship", "static"]
 COALITIONS = ["blue", "red", "neutrals"]
 
 
+# Zip-bomb guards. zipfile never returns more than an entry's declared
+# file_size, so checking declared sizes up front is a real cap.
+MAX_UNZIPPED_TOTAL = 1024 * 1024 * 1024   # 1 GB across the whole archive
+MAX_MISSION_ENTRY = 256 * 1024 * 1024     # the mission Lua itself
+MAX_ARCHIVE_ENTRIES = 20000
+
+
+def check_zip_limits(data: bytes, max_total: int = MAX_UNZIPPED_TOTAL) -> None:
+    """Raise ValueError if the archive would unzip to something unreasonable."""
+    with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+        infos = zf.infolist()
+    if len(infos) > MAX_ARCHIVE_ENTRIES:
+        raise ValueError(f"Archive has too many entries ({len(infos)})")
+    total = sum(i.file_size for i in infos)
+    if total > max_total:
+        raise ValueError(
+            f"Archive unzips to {total // (1024 * 1024)} MB, over the "
+            f"{max_total // (1024 * 1024)} MB limit")
+
+
 def extract_mission_from_miz(miz_bytes: bytes) -> str:
     """Extract the 'mission' Lua text from a .miz ZIP archive."""
     with zipfile.ZipFile(io.BytesIO(miz_bytes), "r") as zf:
+        if zf.getinfo("mission").file_size > MAX_MISSION_ENTRY:
+            raise ValueError("mission file is too large")
         return zf.read("mission").decode("utf-8")
 
 

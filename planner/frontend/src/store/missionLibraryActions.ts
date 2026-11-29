@@ -139,38 +139,32 @@ export async function loadLibraryEntry(id: string): Promise<boolean> {
   const snap = entry.snapshot;
   try {
     if (Array.isArray(snap.edits)) {
-      useEditStore.setState({ edits: snap.edits as never });
+      useEditStore.getState().replaceEdits(snap.edits as never);
     }
   } catch (e) { console.warn('hydrate edits failed', e); }
   try {
     if (Array.isArray(snap.triggerRules)) {
-      useTriggerStore.setState({
-        rules: snap.triggerRules as never,
-        loaded: true,
-        isDirty: snap.triggerRules.length > 0,
-      });
+      useTriggerStore.getState().restoreRules(snap.triggerRules as never);
     }
   } catch (e) { console.warn('hydrate triggers failed', e); }
   try {
     if (snap.sopActiveId !== undefined) {
-      useSopStore.setState({ activeId: snap.sopActiveId });
+      useSopStore.getState().setActive(snap.sopActiveId);
     }
   } catch (e) { console.warn('hydrate sop failed', e); }
   try {
     if (Array.isArray(snap.visibilityHidden)) {
-      useVisibilityStore.setState({
-        hiddenForParticipants: new Set(snap.visibilityHidden),
-      });
+      useVisibilityStore.getState().setAll(snap.visibilityHidden);
     }
   } catch (e) { console.warn('hydrate visibility failed', e); }
   try {
     if (Array.isArray(snap.goals)) {
-      useGoalsStore.setState({ goals: snap.goals as never });
+      useGoalsStore.getState().setAll(snap.goals as never);
     }
   } catch (e) { console.warn('hydrate goals failed', e); }
   try {
     if (Array.isArray(snap.dmpis)) {
-      useDmpiStore.setState({ dmpis: snap.dmpis as never });
+      useDmpiStore.getState().setAll(snap.dmpis as never);
     }
   } catch (e) { console.warn('hydrate dmpis failed', e); }
   try {

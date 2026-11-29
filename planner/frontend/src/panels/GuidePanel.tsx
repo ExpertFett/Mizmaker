@@ -18,20 +18,13 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { VERSION } from '../version';
+import { LIVE } from '../theme/colors';
 
 const C = {
+  ...LIVE,
   bg: '#0d131d',
   bgPanel: '#141b27',
   bgHover: 'rgba(74,158,255,0.08)',
-  border: '#243349',
-  borderHi: '#3a6ea5',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  amber: '#ffd24a',
-  green: '#3fb950',
-  red: '#e0554f',
 };
 
 // ---------------------------------------------------------------------------
@@ -129,7 +122,7 @@ const SECTIONS: Section[] = [
       <p>Squadron-style objective list with point values. Used by the brief tokens (<Mono>{'{{goals.red}}'}</Mono>, <Mono>{'{{goals.blue}}'}</Mono>, <Mono>{'{{goals.list}}'}</Mono>) and surfaced on the kneeboard Goals card.</p>
 
       <SubHead>🌤 Weather</SubHead>
-      <p>QNH (inHg + hPa), surface temp, wind layers at surface / 2000 / 8000 ft, cloud preset, visibility. Edits flow to the brief Weather slide and the kneeboard Weather card.</p>
+      <p>QNH (inHg + hPa), surface temp, wind layers at surface / 2,000 m (FL066) / 8,000 m (FL263), cloud preset, visibility. Edits flow to the brief Weather slide and the kneeboard Weather card.</p>
     </>
   ) },
   { id: 'editor-entities', title: 'ENTITIES Tabs', group: 'EDITOR', body: () => (

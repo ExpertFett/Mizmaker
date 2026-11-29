@@ -31,11 +31,12 @@ import json
 import os
 import time
 import uuid
-from flask import Flask, request, jsonify, send_file, send_from_directory, Response
+from flask import Flask, request, jsonify, send_file, send_from_directory, Response, abort, make_response
 from flask_sock import Sock
 from flask_cors import CORS
 import io
 import hmac
+import secrets
 import hashlib
 from gevent.queue import Queue
 from gevent import sleep as gsleep
@@ -51,6 +52,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 logging.getLogger("werkzeug").propagate = False
 
 from services.miz_parser import (
+    check_zip_limits,
     extract_mission_from_miz,
     parse_mission_text,
     extract_full_mission_data,
@@ -135,7 +137,20 @@ MAX_ELEVATION_POINTS = 2000
 
 app = Flask(__name__, static_folder=None)
 
-CORS(app)
+# The SPA is served from this same origin (and proxied by Vite in dev), so
+# browsers never need CORS. Only allow listed origins; CORS_ORIGINS
+# (comma-separated) overrides for any external tool that needs it.
+_cors_origins = [o.strip() for o in os.environ.get(
+    "CORS_ORIGINS",
+    "https://dcsopt.up.railway.app,http://localhost:5173,http://127.0.0.1:5173",
+).split(",") if o.strip()]
+CORS(app, origins=_cors_origins)
+
+
+@app.errorhandler(500)
+def _internal_error(_e):
+    """Unhandled exceptions: log the traceback server-side, never send it."""
+    return jsonify({"error": "Internal server error"}), 500
 
 # WebSocket support (v1.19.112) — flask-sock rides the SAME gunicorn gevent
 # worker that already serves our SSE streams (session_stream / comms_stream),
@@ -231,7 +246,8 @@ def _srs_voice_ws(ws, gid):
     )
 
 app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024  # 200 MB — kneeboard mod packs can be 50-100+ MB
-app.secret_key = os.environ.get("APP_SECRET_KEY", "dev-insecure-secret-change-me")
+from services.auth import _secret as _app_secret
+app.secret_key = _app_secret()
 
 # Discord OAuth (identify-only) identity gate. Registered before the SPA
 # catch-all so /api/auth/* are matched as specific routes. Degrades to guest-
@@ -255,6 +271,65 @@ SESSION_TTL = _store.ttl_seconds      # imported elsewhere?  preserve as a publi
 MAX_SESSIONS = _store.max_sessions
 _create_session = _store.create
 _get_session = _store.get
+
+
+# --------------------------------------------------------------------------
+# Session auth. Every session-scoped route resolves the caller's role from
+# the bearer token (header, or ?token= for EventSource / <audio> URLs):
+#   mission_maker — the uploader (host_token)
+#   co_editor     — invited peer, can edit everything
+#   flight_lead   — invited, may only edit their assigned group
+# --------------------------------------------------------------------------
+
+HOST_ROLES = ("mission_maker",)
+MANAGER_ROLES = ("mission_maker", "co_editor")
+
+
+def _request_token() -> str:
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        return auth[7:].strip()
+    return (request.args.get("token") or "").strip()
+
+
+def _session_role(session, token):
+    """Role for this token in this session, or None."""
+    if not session or not token:
+        return None
+    host = session.get("host_token") or ""
+    if host and hmac.compare_digest(token, host):
+        return "mission_maker"
+    p = (session.get("participants") or {}).get(token)
+    if p:
+        return p.get("role") or "flight_lead"
+    return None
+
+
+def _session_auth(sid, roles=None, not_found="Session not found"):
+    """(session, token, role) for the caller, or abort with 404/403."""
+    session = _get_session(sid) if sid else None
+    if not session:
+        abort(make_response(jsonify({"error": not_found}), 404))
+    token = _request_token()
+    role = _session_role(session, token)
+    if role is None:
+        abort(make_response(jsonify({"error": "Missing or invalid session token"}), 403))
+    if roles is not None and role not in roles:
+        abort(make_response(jsonify({"error": "Not authorized for this action"}), 403))
+    return session, token, role
+
+
+def _participant_id(token: str) -> str:
+    """Opaque, stable id for a participant — never expose the token itself."""
+    return hashlib.sha256(token.encode()).hexdigest()[:12]
+
+
+def _public_participants(session):
+    return {
+        _participant_id(t): {"name": p["name"], "group": p["group"],
+                             "connected": p["connected"], "ready": p.get("ready", False)}
+        for t, p in session["participants"].items()
+    }
 
 
 def _warehouses_for(session) -> str | None:
@@ -411,10 +486,7 @@ def session_signup_sheet(sid):
     round-trips: post to Discord → pilots fill names → upload back via Roster
     tab → callsigns + slot names land on the .miz.
     """
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
     fmt = (request.args.get("format") or "xlsx").lower()
     if fmt not in ("xlsx", "csv", "md"):
@@ -498,10 +570,7 @@ def session_events(sid):
 
     GET returns: {events: [...], live_started_at: <epoch|null>}
     """
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
     session.setdefault("events", [])
     if request.method == "GET":
         return jsonify({
@@ -533,10 +602,7 @@ def session_events(sid):
 def session_events_clear(sid):
     """Clear the live event log for this session — used after a mission
     scrub or before starting a new run on the same .miz."""
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid, roles=MANAGER_ROLES)
     with _lock:
         session["events"] = []
         session["live_started_at"] = None
@@ -559,10 +625,7 @@ def session_aar(sid):
     long missions, and we want the signups dict to be free-form rather
     than crammed into a GET querystring.
     """
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
     body = request.get_json(silent=True) or {}
     fmt = (body.get("format") or "md").lower()
@@ -709,6 +772,7 @@ def upload():
     miz_bytes = f.read()
 
     try:
+        check_zip_limits(miz_bytes)
         mission_text = extract_mission_from_miz(miz_bytes)
         mission_dict = parse_mission_text(mission_text)
     except Exception as e:
@@ -806,7 +870,7 @@ def upload():
     except Exception as e:
         import traceback
         traceback.print_exc()
-        return jsonify({"error": f"Failed to extract mission data: {str(e)}", "trace": traceback.format_exc()}), 400
+        return jsonify({"error": f"Failed to extract mission data: {str(e)}"}), 400
 
     # Build server-authoritative waypoint state from parsed groups
     group_waypoints = {}
@@ -815,6 +879,9 @@ def upload():
 
     try:
         sid, host_token = _create_session(miz_bytes, mission_text, theater, f.filename, group_waypoints)
+        _new_session = _get_session(sid)   # takes the store lock itself
+        with _lock:
+            _new_session["hidden_groups"] = [int(g) for g in parsed_hidden_groups]
     except Exception as e:
         import traceback
         traceback.print_exc()
@@ -872,9 +939,7 @@ def upload():
 
 @app.route("/api/sessions/<sid>/edit", methods=["POST"])
 def session_edit(sid):
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, token, role = _session_auth(sid)
 
     body = request.get_json()
     if not body:
@@ -892,12 +957,9 @@ def session_edit(sid):
     if session.get("status") == "frozen":
         return jsonify({"error": "Session is frozen — editing disabled"}), 423
 
-    # Validate token owns this group (or is the host)
-    token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    if token and token != session.get("host_token"):
-        participant = session["participants"].get(token)
-        if not participant or participant["group"] != group_name:
-            return jsonify({"error": "Not authorized to edit this group"}), 403
+    # Flight leads may only edit their own group; host + co-editors edit all.
+    if role not in MANAGER_ROLES and session["participants"][token]["group"] != group_name:
+        return jsonify({"error": "Not authorized to edit this group"}), 403
 
     wps = session["group_waypoints"][group_name]
 
@@ -975,9 +1037,7 @@ def session_edit(sid):
 @app.route("/api/sessions/<sid>/unit-edit", methods=["POST"])
 def session_unit_edit(sid):
     """Store a unit edit on the server. Applied at download time."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, token, role = _session_auth(sid)
 
     body = request.get_json()
     if not body:
@@ -987,16 +1047,10 @@ def session_unit_edit(sid):
     if not edit:
         return jsonify({"error": "No edit data"}), 400
 
-    # Validate token owns this unit's group (or is the host)
-    token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    if token and token != session.get("host_token"):
-        participant = session["participants"].get(token)
-        if participant:
-            # Check if the edit targets a unit in their assigned group
-            unit_id = edit.get("unitId")
-            group_name = edit.get("groupName")
-            if group_name and participant["group"] != group_name:
-                return jsonify({"error": "Not authorized to edit this group"}), 403
+    # Flight leads may only edit units in their own group.
+    if role not in MANAGER_ROLES:
+        if edit.get("groupName") != session["participants"][token]["group"]:
+            return jsonify({"error": "Not authorized to edit this group"}), 403
 
     with _lock:
         session["unit_edits"].append(edit)
@@ -1034,27 +1088,13 @@ def _broadcast(session, event_type, data, exclude_token=None):
 # Collaborative session management
 # --------------------------------------------------------------------------
 
-def _make_invite_token(session_id, group_name):
-    """Generate an HMAC token for a session+group invite."""
-    secret = session_id  # session ID is the secret — not guessable, not persistent
-    msg = f"{session_id}:{group_name}".encode()
-    return hmac.new(secret.encode(), msg, hashlib.sha256).hexdigest()[:16]
-
-
 @app.route("/api/sessions/<sid>/invite", methods=["POST"])
 def session_invite(sid):
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid, roles=HOST_ROLES)
 
     body = request.get_json()
     if not body:
         return jsonify({"error": "No JSON body"}), 400
-
-    # Verify host token
-    host_token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    if host_token != session.get("host_token"):
-        return jsonify({"error": "Not authorized — host only"}), 403
 
     group_name = body.get("groupName")
     role_hint = body.get("role")  # v1.19.63 — optional explicit role
@@ -1070,19 +1110,29 @@ def session_invite(sid):
         if not group_name or group_name not in session["group_waypoints"]:
             return jsonify({"error": f"Group '{group_name}' not found"}), 404
 
-    invite_token = _make_invite_token(sid, group_name or "_co_editor")
+    role = "co_editor" if is_co_editor else "flight_lead"
+    group = None if is_co_editor else group_name
 
-    # Register participant. Co-editors carry group=None so the
-    # role-resolution at join time picks "co_editor" instead of
-    # "flight_lead".
+    # Random, unguessable token. Re-inviting the same group/role hands back
+    # the existing link so links already sent keep working. Co-editors carry
+    # group=None so join-time role resolution picks "co_editor".
     with _lock:
-        session["participants"][invite_token] = {
-            "name": participant_name,
-            "group": None if is_co_editor else group_name,
-            "role": "co_editor" if is_co_editor else "flight_lead",
-            "connected": False,
-            "ready": False,
-        }
+        invite_token = next(
+            (t for t, p in session["participants"].items()
+             if p.get("group") == group and p.get("role") == role),
+            None,
+        )
+        if invite_token:
+            session["participants"][invite_token]["name"] = participant_name
+        else:
+            invite_token = secrets.token_urlsafe(18)
+            session["participants"][invite_token] = {
+                "name": participant_name,
+                "group": group,
+                "role": role,
+                "connected": False,
+                "ready": False,
+            }
 
     return jsonify({
         "inviteToken": invite_token,
@@ -1090,6 +1140,80 @@ def session_invite(sid):
         "groupName": group_name,
         "role": "co_editor" if is_co_editor else "flight_lead",
     })
+
+
+# --------------------------------------------------------------------------
+# Intel filtering. Flight leads only receive their own coalition's groups,
+# minus the ones the mission maker hid in the Visibility tab — enforced here,
+# not just in the map render, so nothing hidden reaches their browser.
+# --------------------------------------------------------------------------
+
+_GROUP_LISTS = ("groups", "units", "threats", "ewRadars", "laserCapableUnits",
+                "clientUnits", "allUnitsDonor", "allGroupsRenamer")
+
+
+def _filter_for_flight_lead(session, payload, assigned_group):
+    hidden = {int(g) for g in session.get("hidden_groups") or []}
+    groups = payload.get("groups") or []
+    side = next((g.get("coalition") for g in groups
+                 if g.get("groupName") == assigned_group), None) or "blue"
+    allowed_ids = {g["groupId"] for g in groups
+                   if g.get("coalition") == side and g.get("groupId") not in hidden}
+    allowed_names = {g["groupName"] for g in groups if g.get("groupId") in allowed_ids}
+
+    def keep(item):
+        if not isinstance(item, dict):
+            return True
+        if "groupId" in item:
+            return item["groupId"] in allowed_ids
+        if "groupName" in item:
+            return item["groupName"] in allowed_names
+        return item.get("coalition") in (None, side)
+
+    out = dict(payload)
+    for key in _GROUP_LISTS:
+        if isinstance(out.get(key), list):
+            out[key] = [i for i in out[key] if keep(i)]
+    for key in ("liveryData", "countries"):
+        if isinstance(out.get(key), list):
+            out[key] = [i for i in out[key] if i.get("coalition") == side]
+    allowed_units = {u.get("unitId") for u in out.get("units") or []}
+    out["suggestions"] = [s for s in out.get("suggestions") or [] if s.get("unitId") in allowed_units]
+    out["dtcFlights"] = [n for n in out.get("dtcFlights") or [] if n in allowed_names]
+    # In-game F10 shows a side its own layer + Common; Author is maker-private.
+    shown_layers = {side.lower(), "common"}
+    out["drawings"] = [d for d in out.get("drawings") or []
+                       if str(d.get("layer") or "").lower() in shown_layers]
+    out["triggerZones"] = []
+    out["statistics"] = {}
+    if isinstance(out.get("overview"), dict):
+        ov = dict(out["overview"])
+        for k in ("descriptionRedTask", "descriptionBlueTask", "descriptionNeutralsTask"):
+            if k != f"description{side.capitalize()}Task":
+                ov.pop(k, None)
+        out["overview"] = ov
+    return out
+
+
+@app.route("/api/sessions/<sid>/visibility", methods=["POST"])
+def session_visibility(sid):
+    """Mission maker / co-editor sets which groups flight leads can't see."""
+    session, token, _role = _session_auth(sid, roles=MANAGER_ROLES)
+    body = request.get_json(silent=True) or {}
+    ids = body.get("hiddenGroupIds")
+    if not isinstance(ids, list):
+        return jsonify({"error": "hiddenGroupIds must be a list"}), 400
+    try:
+        hidden = sorted({int(g) for g in ids})
+    except (TypeError, ValueError):
+        return jsonify({"error": "hiddenGroupIds must be integers"}), 400
+    with _lock:
+        changed = hidden != sorted(session.get("hidden_groups") or [])
+        session["hidden_groups"] = hidden
+        session["last_activity"] = time.time()
+    if changed:
+        _broadcast(session, "visibility_update", {}, exclude_token=token)
+    return jsonify({"ok": True, "hiddenGroupIds": hidden})
 
 
 @app.route("/api/sessions/<sid>/join", methods=["GET"])
@@ -1103,7 +1227,7 @@ def session_join(sid):
         return jsonify({"error": "No token provided"}), 400
 
     # Check if it's the host
-    is_host = token == session.get("host_token")
+    is_host = _session_role(session, token) == "mission_maker"
 
     # Check if it's an invited participant
     participant = session["participants"].get(token)
@@ -1157,17 +1281,14 @@ def session_join(sid):
 
         dtc_flights = list(set(u["groupName"] for u in client_units))
 
-        return jsonify({
+        payload = {
             "sessionId": sid,
             "token": token,
             "role": role,
             "assignedGroup": assigned_group,
             "filename": session["filename"],
             "theater": theater,
-            "participants": {
-                t: {"name": p["name"], "group": p["group"], "connected": p["connected"]}
-                for t, p in session["participants"].items()
-            },
+            "participants": _public_participants(session),
             **data,
             "clientUnits": client_units,
             "allUnitsDonor": all_units_donor,
@@ -1184,9 +1305,15 @@ def session_join(sid):
                 "ground": GROUND_TASKS,
                 "ship": SHIP_TASKS,
             },
-        })
+        }
+        if role in MANAGER_ROLES:
+            payload["plannerHiddenGroups"] = list(session.get("hidden_groups") or [])
+        else:
+            payload = _filter_for_flight_lead(session, payload, assigned_group)
+        return jsonify(payload)
     except Exception as e:
-        return jsonify({"error": f"Failed to load session: {str(e)}"}), 500
+        app.logger.exception("join failed for %s", sid)
+        return jsonify({"error": "Failed to load session"}), 500
 
 
 @app.route("/api/sessions/<sid>/original", methods=["GET"])
@@ -1217,17 +1344,12 @@ def session_original(sid):
 @app.route("/api/sessions/<sid>/state", methods=["GET"])
 def session_state(sid):
     """Get current session state — for reconnection."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
     # Return just the current waypoint state for all groups
     return jsonify({
         "group_waypoints": session["group_waypoints"],
-        "participants": {
-            t: {"name": p["name"], "group": p["group"], "connected": p["connected"]}
-            for t, p in session["participants"].items()
-        },
+        "participants": _public_participants(session),
         "status": session["status"],
     })
 
@@ -1238,18 +1360,10 @@ HEARTBEAT_INTERVAL = 30  # seconds — Cloudflare kills idle connections at 100s
 @app.route("/api/sessions/<sid>/stream")
 def session_stream(sid):
     """SSE event stream with heartbeat keepalives for Cloudflare compatibility."""
-    import sys
-    print(f"SSE connect: sid={sid}, sessions={list(sessions.keys())}", flush=True)
-    session = _get_session(sid)
-    if not session:
-        print(f"SSE 404: session {sid} not found", flush=True)
-        return jsonify({"error": "Session not found"}), 404
-
-    token = request.args.get("token", "")
+    session, token, _role = _session_auth(sid)
     q = Queue()
     client = {"queue": q, "token": token}
     session["sse_clients"].append(client)
-    print(f"SSE connected: token={token[:8]}..., clients={len(session['sse_clients'])}", flush=True)
 
     def generate():
         # Send immediately so Cloudflare/Traefik see a response right away
@@ -1288,13 +1402,7 @@ def session_stream(sid):
 @app.route("/api/sessions/<sid>/ready-check", methods=["POST"])
 def session_ready_check(sid):
     """Mission maker requests all flight leads to confirm their routes are final."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
-
-    host_token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    if host_token != session.get("host_token"):
-        return jsonify({"error": "Host only"}), 403
+    session, _token, _role = _session_auth(sid, roles=HOST_ROLES)
 
     with _lock:
         session["status"] = "ready_check"
@@ -1308,11 +1416,7 @@ def session_ready_check(sid):
 @app.route("/api/sessions/<sid>/ready", methods=["POST"])
 def session_ready(sid):
     """Flight lead confirms their route is final."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
-
-    token = request.headers.get("Authorization", "").replace("Bearer ", "")
+    session, token, _role = _session_auth(sid)
     participant = session["participants"].get(token)
     if not participant:
         return jsonify({"error": "Not a participant"}), 403
@@ -1337,13 +1441,7 @@ def session_ready(sid):
 @app.route("/api/sessions/<sid>/freeze", methods=["POST"])
 def session_freeze(sid):
     """Mission maker freezes the session — no more edits allowed."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
-
-    host_token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    if host_token != session.get("host_token"):
-        return jsonify({"error": "Host only"}), 403
+    session, _token, _role = _session_auth(sid, roles=HOST_ROLES)
 
     with _lock:
         session["status"] = "frozen"
@@ -1355,13 +1453,7 @@ def session_freeze(sid):
 @app.route("/api/sessions/<sid>/unfreeze", methods=["POST"])
 def session_unfreeze(sid):
     """Mission maker unfreezes the session."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
-
-    host_token = request.headers.get("Authorization", "").replace("Bearer ", "")
-    if host_token != session.get("host_token"):
-        return jsonify({"error": "Host only"}), 403
+    session, _token, _role = _session_auth(sid, roles=HOST_ROLES)
 
     with _lock:
         session["status"] = "planning"
@@ -1384,9 +1476,7 @@ def download():
     unit_edits = body.get("unitEdits", [])
     kneeboard_data = body.get("kneeboards", [])
 
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     try:
         # Start with trigger-updated text if available, otherwise original
@@ -1530,10 +1620,7 @@ def export_json():
         return jsonify({"error": "No JSON body"}), 400
 
     sid = body.get("sessionId")
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     try:
         mission_dict = parse_mission_text(session["original_mission_text"])
@@ -1605,10 +1692,7 @@ def export_community():
     """
     body = request.get_json() or {}
     sid = body.get("sessionId")
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     want_side = str(body.get("coalition") or "all").lower()
     fmt = str(body.get("format") or "op-task-air").lower()
@@ -1782,10 +1866,7 @@ def dtc_generate():
     dtc_name = body.get("dtcName", group_name)
     edits = body.get("edits")
 
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     try:
         mission_dict = parse_mission_text(session["original_mission_text"])
@@ -1835,10 +1916,7 @@ def dtc_batch():
     """
     body = request.get_json(silent=True) or {}
     sid = body.get("sessionId")
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     auto_tacan = body.get("autoTacan", True)
     try:
@@ -1916,10 +1994,7 @@ def dtc_preview():
     sid = body.get("sessionId")
     group_name = body.get("groupName")
 
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     try:
         mission_dict = parse_mission_text(session["original_mission_text"])
@@ -2036,9 +2111,7 @@ def elevation_batch():
 @app.route("/api/sessions/<sid>/debug", methods=["GET"])
 def debug_mission(sid):
     """Run debug analysis on the loaded mission."""
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
     try:
         from services.mission_debugger import run_debug_analysis
@@ -2058,16 +2131,20 @@ def debug_mission(sid):
         import traceback
         tb = traceback.format_exc()
         print(f"DEBUG ANALYSIS ERROR:\n{tb}")
-        return jsonify({"error": f"Debug analysis failed: {str(e)}", "trace": tb}), 500
+        return jsonify({"error": f"Debug analysis failed: {str(e)}"}), 500
 
 
 @app.route("/api/close", methods=["POST"])
 def close_session():
     body = request.get_json()
     sid = body.get("sessionId") if body else None
-    if sid:
-        with _lock:
-            sessions.pop(sid, None)
+    session, _token, _role = _session_auth(sid, roles=HOST_ROLES)
+    for c in list(session.get("sse_clients", [])):
+        try:
+            c["queue"].put_nowait({"type": "session_ended", "data": {}})
+        except Exception:
+            pass
+    _store.delete(sid)
     return jsonify({"ok": True})
 
 
@@ -2077,17 +2154,13 @@ def close_session():
 
 @app.route("/api/sessions/<sid>/drawings", methods=["GET"])
 def get_planner_drawings(sid):
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
     return jsonify({"drawings": session.get("planner_drawings", [])})
 
 
 @app.route("/api/sessions/<sid>/drawings", methods=["POST"])
 def save_planner_drawings(sid):
-    session = _get_session(sid)
-    if not session:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid, roles=MANAGER_ROLES)
     body = request.get_json()
     if not body:
         return jsonify({"error": "No JSON body"}), 400
@@ -2105,10 +2178,8 @@ def save_planner_drawings(sid):
 def get_triggers():
     """Get parsed triggers from the loaded mission."""
     sid = request.args.get("sessionId")
-    if not sid or sid not in sessions:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
-    session = sessions[sid]
     try:
         mission_dict = parse_mission_text(session.get("mission_text", session["original_mission_text"]))
         trigger_data = extract_triggers(mission_dict)
@@ -2131,8 +2202,8 @@ def get_triggers():
             pass
         return jsonify({**trigger_data, "audioFiles": audio_files, "loadedScripts": loaded_scripts})
     except Exception as e:
-        import traceback
-        return jsonify({"error": str(e), "trace": traceback.format_exc()}), 500
+        app.logger.exception("trigger route failed")
+        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/api/triggers", methods=["POST"])
@@ -2143,14 +2214,12 @@ def save_triggers():
         return jsonify({"error": "No JSON body"}), 400
 
     sid = body.get("sessionId")
-    if not sid or sid not in sessions:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid, roles=MANAGER_ROLES)
 
     trigger_data = body.get("triggers")
     if not trigger_data:
         return jsonify({"error": "No trigger data"}), 400
 
-    session = sessions[sid]
     try:
         # Inline-format missions use a different on-disk shape than the
         # indexed format our full serializer emits. Rewriting an inline
@@ -2215,18 +2284,17 @@ def save_triggers():
             session["mission_text"] = new_text
         return jsonify({"ok": True, "inlineFormat": is_inline})
     except Exception as e:
-        import traceback
-        return jsonify({"error": str(e), "trace": traceback.format_exc()}), 500
+        app.logger.exception("trigger route failed")
+        return jsonify({"error": str(e)}), 500
 
 
 @app.route("/api/audio/list", methods=["GET"])
 def audio_list():
     """List audio files in the .miz archive."""
     sid = request.args.get("sessionId")
-    if not sid or sid not in sessions:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
-    audio_files = list_audio_files(sessions[sid]["miz_bytes"])
+    audio_files = list_audio_files(session["miz_bytes"])
     return jsonify({"audioFiles": audio_files})
 
 
@@ -2234,8 +2302,7 @@ def audio_list():
 def audio_upload():
     """Upload an audio file and embed it in the .miz archive."""
     sid = request.form.get("sessionId")
-    if not sid or sid not in sessions:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid, roles=MANAGER_ROLES)
 
     if "file" not in request.files:
         return jsonify({"error": "No file provided"}), 400
@@ -2249,7 +2316,6 @@ def audio_upload():
         return jsonify({"error": "File must be .wav, .ogg, or .mp3"}), 400
 
     audio_data = f.read()
-    session = sessions[sid]
 
     if session["miz_bytes"] is None:
         return jsonify({"error": "Cannot add audio to a raw mission file — must be a .miz archive"}), 400
@@ -2272,10 +2338,7 @@ def audio_upload():
 def audio_delete(filepath):
     """Remove an audio file from the .miz archive."""
     sid = request.args.get("sessionId")
-    if not sid or sid not in sessions:
-        return jsonify({"error": "Session not found"}), 404
-
-    session = sessions[sid]
+    session, _token, _role = _session_auth(sid, roles=MANAGER_ROLES)
     try:
         new_miz = remove_audio_from_miz(session["miz_bytes"], filepath)
         with _lock:
@@ -2289,10 +2352,9 @@ def audio_delete(filepath):
 def audio_stream(filepath):
     """Stream an audio file from the .miz for preview playback."""
     sid = request.args.get("sessionId")
-    if not sid or sid not in sessions:
-        return jsonify({"error": "Session not found"}), 404
+    session, _token, _role = _session_auth(sid)
 
-    audio_bytes = get_audio_bytes(sessions[sid]["miz_bytes"], filepath)
+    audio_bytes = get_audio_bytes(session["miz_bytes"], filepath)
     if audio_bytes is None:
         return jsonify({"error": "Audio file not found"}), 404
 
@@ -2420,10 +2482,7 @@ def brief_build_wing():
     """
     body = request.get_json(silent=True) or {}
     sid = body.get("sessionId")
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     # Re-parse the mission to get a fresh structured view. The brief is
     # built from the original (non-edited) mission text — edits the user
@@ -2486,8 +2545,9 @@ def brief_dtc_steerpoints():
     dtc = body.get("dtc")
     if not isinstance(dtc, dict):
         return jsonify({"error": "dtc object required"}), 400
-    with _lock:
-        session = sessions.get(body.get("sessionId"))
+    session = _get_session(body.get("sessionId")) if body.get("sessionId") else None
+    if session and _session_role(session, _request_token()) is None:
+        session = None
     theater = (session or {}).get("theater", "") or ""
 
     def _elev_m(lat, lon):
@@ -2515,10 +2575,7 @@ def brief_pkt():
     """
     body = request.get_json(silent=True) or {}
     sid = body.get("sessionId")
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
     try:
         from services.miz_parser import parse_mission_text, extract_full_mission_data
         from services.pkt_builder import build_pkt
@@ -2663,10 +2720,7 @@ def brief_build_package():
     """
     body = request.get_json(silent=True) or {}
     sid = body.get("sessionId")
-    with _lock:
-        session = sessions.get(sid)
-    if not session:
-        return jsonify({"error": "Session not found or expired"}), 404
+    session, _token, _role = _session_auth(sid, not_found="Session not found or expired")
 
     try:
         from services.miz_parser import parse_mission_text, extract_full_mission_data

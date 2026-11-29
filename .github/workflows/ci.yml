@@ -1,4 +1,4 @@
-# CI — runs on every push to main and on pull requests.
+# CI — runs on every push to main or dev and on pull requests.
 #
 # Two parallel jobs:
 #   backend  — pytest against the Flask API (33 round-trip + brief renderer tests)
@@ -11,9 +11,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 # Cancel in-flight runs of the same ref so a quick second push doesn't
 # burn CI minutes on a soon-to-be-stale commit.
@@ -52,7 +52,7 @@ jobs:
         run: pytest -ra --tb=short
 
   frontend:
-    name: Frontend (tsc + eslint)
+    name: Frontend (tsc + build + vitest + eslint)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
@@ -81,6 +81,11 @@ jobs:
         # compilerOptions like Railway does. noEmit is already true in
         # tsconfig.app.json so this stays type-check-only.
         run: npx tsc -b
+
+      - name: Vite build
+        # Same bundler step Railway runs after tsc -b — catches import /
+        # asset errors that a type-check alone misses.
+        run: npx vite build
 
       - name: Vitest
         # Frontend unit tests (currently editStore actions only — see

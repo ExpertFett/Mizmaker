@@ -11,6 +11,7 @@ import { useMissionStore } from '../../store/missionStore';
 import { useTriggerStore } from '../../store/triggerStore';
 import { getTriggers, saveTriggers } from '../../api/client';
 import { getAirbaseComms, atisForAirbase } from '../../data/airbaseComms';
+import { notifyError } from '../../store/notifyStore';
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -427,7 +428,7 @@ export function AtisConfigTab() {
       setAdded(true);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : String(e);
-      alert(`Failed to add ATIS trigger: ${msg}`);
+      notifyError(`Failed to add ATIS trigger: ${msg}`);
     }
   }, [sessionId, script, activeCount]);
 

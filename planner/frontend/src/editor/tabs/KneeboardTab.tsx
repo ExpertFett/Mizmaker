@@ -53,6 +53,7 @@ import { useDmpiStore } from '../../store/dmpiStore';
 import type { Weather } from '../../utils/atmosphere';
 import { isPlayerGroup } from '../../utils/groups';
 import { resolveOptions, NOTES_FRACTION, type KneeboardOptions } from '../../kneeboard/options';
+import { notifyError, notifyInfo } from '../../store/notifyStore';
 
 const PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: string }[] = [
   // v1.19.136 — Lineup/Route Card merged INTO the Flight Card (route table +
@@ -478,7 +479,7 @@ export function KneeboardTab() {
 
   const handleDownloadOne = async () => {
     if (!selectedGroup) return;
-    if (noCardsSelected) { alert('No card types selected'); return; }
+    if (noCardsSelected) { notifyInfo('No card types selected'); return; }
     setRendering(true);
     try {
       const zip = new JSZip();
@@ -499,13 +500,13 @@ export function KneeboardTab() {
       downloadBlob(zipBlob, `${safeName}_Kneeboards.zip`);
     } catch (e) {
       console.error('Download failed:', e);
-      alert('PNG export failed — check browser console for details.');
+      notifyError('PNG export failed — check browser console for details.');
     }
     setRendering(false);
   };
 
   const handleDownloadAll = async () => {
-    if (noCardsSelected) { alert('No card types selected'); return; }
+    if (noCardsSelected) { notifyInfo('No card types selected'); return; }
     setRendering(true);
     try {
       const zip = new JSZip();
@@ -1515,7 +1516,7 @@ function CardCarousel({
   // previous flight's numbers onto the new one.
   const diagramFields = useMemo(
     () => (cards.airfieldDiagram ? airfieldsForFlight(selectedGroup, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields) : []),
-    [cards.airfieldDiagram, selectedGroup, airbases, coalition]);
+    [cards.airfieldDiagram, selectedGroup, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields]);
   const [fieldElevations, setFieldElevations] = useState<(number | null)[]>([]);
   useEffect(() => {
     if (diagramFields.length === 0) { setFieldElevations([]); return; }

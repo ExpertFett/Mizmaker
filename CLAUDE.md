@@ -165,11 +165,10 @@ commits.
 - `planner/backend/tests/fixtures/simple.miz` (30KB, Case III Joe, 25
   clients, has weather + groups but no laser-capable units — laser tests
   skip)
-- User has larger missions available:
-  - `C:/Users/garre/Downloads/Mission 5.2_edited_edited.miz` — Kola,
-    F-18 + F-16 + Apaches, full SOP-driven workflow
-  - `D:/MASTER DCS SORT THE FUCK OUT OF ME DADDY/Missions/` — ~29 .miz
-    files of various complexity
+- Larger real missions live on Fett's machines (e.g. the Kola "Mission
+  5.2" F-18/F-16/Apache SOP mission, and a folder of ~29 .miz files).
+  Paths differ per PC (the dev box moved to a new PC in 2026-11) — ask
+  Fett for one rather than assuming a path.
 
 ## Dev servers
 
@@ -215,18 +214,15 @@ cd planner/backend && python -m pytest tests/ -v
 # Install dev deps
 pip install -r requirements-dev.txt
 
-# Quick smoke test against live backend
-python /c/Users/garre/AppData/Local/Temp/test_*.py
-
-# Check HMR logs
-tail -20 "C:/Users/garre/AppData/Local/Temp/claude/D--/.../tasks/b*.output"
+# Repo-wide known-bug linter (same as the CI `review` job)
+python scripts/review.py --all
 ```
 
 ## In-flight plan
 
-Ongoing architecture-stabilization work. See
-`C:/Users/garre/.claude/plans/synthetic-napping-pinwheel.md` for the
-master plan. Current phase:
+Ongoing architecture-stabilization work. The master plan file
+(`synthetic-napping-pinwheel.md`) lived on the old PC and wasn't carried
+over; the checklist below is the surviving copy. Current phase:
 
 - [x] 1.1 pytest foundation
 - [x] 1.2 silent-failure surfacing (EditResults → X-Edit-Results header → toast)

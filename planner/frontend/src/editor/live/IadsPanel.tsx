@@ -19,11 +19,11 @@ import {
   IADS_TIERS, applyTier, areaEffectiveRadiusNm,
   distributeInArea, offsetLatLng, type IadsArea,
 } from './iadsRecipes';
+import { LIVE } from '../../theme/colors';
 
 const C = {
-  bg: 'rgba(13,19,29,0.96)', border: '#243349', accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)', text: '#dce6f2', dim: '#8aa0ba',
-  red: '#e0554f', blue: '#5a9fd4', green: '#3fb950', amber: '#d8a657',
+  ...LIVE,
+  amber: '#d8a657',
 };
 
 const KIND_LABEL: Record<IadsKind, string> = { ewr: 'Early Warning', area: 'Area SAM', shorad: 'SHORAD / AAA' };
@@ -105,7 +105,7 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
       setStatus(`Spawning ${i + 1}/${queue.length}: ${recipe.label}…`);
       try {
         const r = await sendCommand(group.id, profile.id, 'spawnGroundUnits', params);
-        r.ok ? ok++ : fail++;
+        if (r.ok) ok++; else fail++;
       } catch { fail++; }
       await new Promise((res) => setTimeout(res, 160)); // be gentle on Olympus
     }

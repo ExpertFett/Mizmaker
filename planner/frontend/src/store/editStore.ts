@@ -193,6 +193,8 @@ interface EditState {
    *  need to know about indices. */
   removeEditAt: (index: number) => void;
   clearEdits: () => void;
+  /** Replace the whole queue — Mission Library restore. */
+  replaceEdits: (edits: (WaypointEdit | UnitEdit)[]) => void;
   /** Adopt a new session. Loads any persisted edits for that session
    *  from localStorage (so a browser refresh / accidental F5 doesn't
    *  wipe pending work) and prunes stale entries for missions the
@@ -353,6 +355,8 @@ export const useEditStore = create<EditState>((set) => ({
     }),
 
   clearEdits: () => set({ edits: [], isDirty: false }),
+
+  replaceEdits: (edits) => set({ edits, isDirty: edits.length > 0 }),
 
   setSessionForEdits: (sid) =>
     set((s) => {

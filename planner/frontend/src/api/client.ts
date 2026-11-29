@@ -1,4 +1,5 @@
 /** API client for Flask backend */
+import { withSessionToken } from './authFetch';
 
 const BASE = '';
 
@@ -192,7 +193,7 @@ export async function deleteAudio(sessionId: string, path: string): Promise<void
 }
 
 export function audioStreamUrl(sessionId: string, path: string): string {
-  return `${BASE}/api/audio/stream/${path}?sessionId=${sessionId}`;
+  return withSessionToken(`${BASE}/api/audio/stream/${path}?sessionId=${sessionId}`);
 }
 
 // ── Planner Drawings ─────────────────────────────────────────────────────

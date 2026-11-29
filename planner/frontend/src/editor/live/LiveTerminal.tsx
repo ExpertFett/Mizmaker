@@ -19,6 +19,7 @@ import {
   sendCommand, ApiError, ROLE_LABEL, can, KIND_LABEL, DEFAULT_PORT,
   type ServerKind, type GroupSummary, type ServerProfile, type GroupMember, type MeInfo, type ProfileInput, type LiveRole,
 } from '../../api/groups';
+import { notifyError } from '../../store/notifyStore';
 
 const ROLE_OPTS: LiveRole[] = ['admin', 'commander', 'jtac', 'atc', 'operator'];
 
@@ -247,7 +248,7 @@ function GroupDashboard({ group, me, onChanged }: { group: GroupSummary; me: MeI
               <span style={{ flex: 1 }}>{m.username || m.userId.slice(0, 8)}{m.userId === me.id ? ' (you)' : ''}</span>
               <select value={ROLE_OPTS.includes(m.role as LiveRole) ? m.role : 'operator'}
                       title="Mission role"
-                      onChange={async (e) => { try { await setMemberRole(group.id, m.userId, e.target.value as LiveRole); } catch (err) { alert(err instanceof Error ? err.message : 'failed'); } reload(); }}
+                      onChange={async (e) => { try { await setMemberRole(group.id, m.userId, e.target.value as LiveRole); } catch (err) { notifyError(err instanceof Error ? err.message : 'failed'); } reload(); }}
                       style={{ background: '#1a1a1a', border: '1px solid #4a4a4a', color: '#e0e0e0', borderRadius: 4, padding: '3px 6px', fontSize: 12, fontFamily: 'inherit' }}>
                 {ROLE_OPTS.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
               </select>

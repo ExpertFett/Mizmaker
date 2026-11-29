@@ -251,11 +251,13 @@ export function MissionEditor() {
   // their tabs), and count tabs per section — used to fold/unfold sections
   // and to show a "(N)" badge on a folded header. (v1.19.110)
   const taggedSidebar = useMemo(() => {
+    const out: { item: SidebarItem; section: string }[] = [];
     let cur = '';
-    return visibleSidebar.map((item) => {
+    for (const item of visibleSidebar) {
       if (item.kind === 'section') cur = item.label;
-      return { item, section: cur };
-    });
+      out.push({ item, section: cur });
+    }
+    return out;
   }, [visibleSidebar]);
   const sectionTabCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -284,7 +286,12 @@ export function MissionEditor() {
   const isMap = activeTab === 'map' && mode !== 'live' && mode !== 'aar';
   // Only allow collapse on map page
   const isCollapsed = isMap && sidebarCollapsed;
-  const sidebarWidth = isCollapsed ? 44 : isMap ? 280 : 140;
+  // One width for every tab (was 280 on Map / 140 elsewhere, so the whole
+  // layout jumped on every tab switch and the footer buttons were clipped
+  // on the narrow version). Live + AAR are self-contained views with no
+  // editor tabs, so they get no sidebar at all.
+  const showSidebar = mode !== 'live' && mode !== 'aar';
+  const sidebarWidth = isCollapsed ? 44 : 240;
 
   return (
     <div style={{
@@ -311,6 +318,7 @@ export function MissionEditor() {
       <SessionToasts />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
       {/* Left sidebar */}
+      {showSidebar && (
       <div style={{
         width: sidebarWidth,
         minWidth: sidebarWidth,
@@ -605,6 +613,7 @@ export function MissionEditor() {
           </div>
         )}
       </div>
+      )}
 
       {/* Main content */}
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>

@@ -30,20 +30,11 @@ import {
 import type {
   CmdrAirbase, CmdrDbCategory, CmdrLatLng, CmdrUnit, CommanderEnv,
 } from './commanderTypes';
+import { LIVE } from '../../../theme/colors';
 
 export const COMMANDER_LABEL = 'AI COMMANDER';
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)',
-  border: '#243349',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  red: '#e0554f',
-  green: '#3fb950',
-  amber: '#ffd24a',
-};
+const C = LIVE;
 
 const LS_AUTO = 'dcsopt.live.commander.autoExec';
 const LS_SPEAK = 'dcsopt.live.commander.speak';

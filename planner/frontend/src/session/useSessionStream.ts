@@ -74,7 +74,7 @@ export function useSessionStream(sessionId: string | null, enabled: boolean = tr
         const what = FIELD_LABELS[edit.field] || edit.field || 'unit';
         const who = edit.groupName ? `${edit.groupName}` : 'A flight';
         useNotifyStore.getState().push(`${who} changed ${what}`);
-      } catch {}
+      } catch { /* malformed event payload — ignore */ }
     });
 
     es.addEventListener('drawings_update', (e) => {
@@ -101,18 +101,29 @@ export function useSessionStream(sessionId: string | null, enabled: boolean = tr
       }
     });
 
+    // Mission maker changed what flight leads may see. Managers already have
+    // the full picture; a flight lead re-joins so the server re-filters.
+    es.addEventListener('visibility_update', async () => {
+      const { role, sessionToken, loadMission } = useMissionStore.getState();
+      if (role !== 'flight_lead' || !sessionToken) return;
+      try {
+        const res = await fetch(`/api/sessions/${sessionId}/join?token=${encodeURIComponent(sessionToken)}`);
+        if (res.ok) loadMission(await res.json());
+      } catch { /* malformed event payload — ignore */ }
+    });
+
     es.addEventListener('participant_joined', (e) => {
       try {
         const data = JSON.parse(e.data);
         useNotifyStore.getState().push(`${data.name} joined (${data.group || 'no flight'})`);
-      } catch {}
+      } catch { /* malformed event payload — ignore */ }
     });
 
     es.addEventListener('participant_left', (e) => {
       try {
         const data = JSON.parse(e.data);
         useNotifyStore.getState().push(`${data.name} left`);
-      } catch {}
+      } catch { /* malformed event payload — ignore */ }
     });
 
     es.addEventListener('ready_check', () => {
@@ -124,7 +135,7 @@ export function useSessionStream(sessionId: string | null, enabled: boolean = tr
       try {
         const data = JSON.parse(e.data);
         window.dispatchEvent(new CustomEvent('session:ready_response', { detail: data }));
-      } catch {}
+      } catch { /* malformed event payload — ignore */ }
     });
 
     es.addEventListener('all_ready', () => {

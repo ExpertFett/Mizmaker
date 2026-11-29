@@ -37,6 +37,8 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+
+from services.net_guard import check_public_host
 from typing import Any, Optional, Tuple
 
 DEFAULT_PORT = 4512
@@ -110,6 +112,7 @@ def olympus_request(
 ) -> Tuple[int, Any]:
     """One request to the Olympus backend. Returns (status, parsed_json_or_text).
     Raises urllib.error.* on transport/HTTP failures (caller maps to a response)."""
+    check_public_host(host)
     base = f"http://{host}:{int(port)}/"
     url = urllib.parse.urljoin(base, path or "")
     headers = {"Authorization": _basic_auth(password)}
@@ -291,6 +294,7 @@ def _raw_get(host: str, port: int, password: str, path: str) -> dict:
     url = urllib.parse.urljoin(base, path)
     req = urllib.request.Request(url, headers={"Authorization": _basic_auth(password)}, method="GET")
     try:
+        check_public_host(host)
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as r:
             return {"ok": True, "raw": r.read()}
     except urllib.error.HTTPError as e:
@@ -375,6 +379,7 @@ def send_command(host: str, port: int, password: str, command: str, params: dict
     }
     req = urllib.request.Request(url, data=body, headers=headers, method="PUT")
     try:
+        check_public_host(host)
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as r:
             text = r.read().decode("utf-8", errors="replace")
             try:

@@ -291,7 +291,7 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
   const toggleSystem = useCallback((key: string) => {
     setExpandedSystems((prev) => {
       const next = new Set(prev);
-      next.has(key) ? next.delete(key) : next.add(key);
+      if (next.has(key)) next.delete(key); else next.add(key);
       return next;
     });
   }, []);
@@ -299,7 +299,7 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
   const toggleFlight = useCallback((groupId: number) => {
     setExpandedFlights((prev) => {
       const next = new Set(prev);
-      next.has(groupId) ? next.delete(groupId) : next.add(groupId);
+      if (next.has(groupId)) next.delete(groupId); else next.add(groupId);
       return next;
     });
   }, []);

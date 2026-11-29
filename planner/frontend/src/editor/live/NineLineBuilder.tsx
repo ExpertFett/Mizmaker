@@ -22,17 +22,9 @@
  */
 
 import { useState } from 'react';
+import { LIVE } from '../../theme/colors';
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)',
-  border: '#243349',
-  borderHi: '#3a6ea5',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  amber: '#ffd24a',
-};
+const C = LIVE;
 
 interface NineLine {
   ip: string;

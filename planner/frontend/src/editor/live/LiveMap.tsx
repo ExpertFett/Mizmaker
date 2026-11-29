@@ -56,21 +56,13 @@ import { postComms, postToDiscord } from '../../api/groups';
 import { useMissionStore } from '../../store/missionStore';
 import { useAiStore } from '../../ai/aiStore';
 import { identifyAirfieldFromImage } from './chartAiIdentify';
+import { notifyError } from '../../store/notifyStore';
+import { LIVE } from '../../theme/colors';
 
 // ── Olympus-style palette ──────────────────────────────────────────────────
 const C = {
+  ...LIVE,
   bg: 'rgba(13,19,29,0.92)',
-  bgSolid: '#0d131d',
-  border: '#243349',
-  borderHi: '#3a6ea5',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  red: '#e0554f',
-  blue: '#5a9fd4',
-  neutral: '#bbbbbb',
-  green: '#3fb950',
 };
 const SIDE_COLOR: Record<number, string> = { 0: C.neutral, 1: C.red, 2: C.blue };
 
@@ -1408,7 +1400,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       setSelectedIds((prev) => {
         if (id == null) return shift ? prev : new Set<number>();
         const next = new Set(prev);
-        if (shift) { next.has(id) ? next.delete(id) : next.add(id); } else { next.clear(); next.add(id); }
+        if (shift) { if (next.has(id)) next.delete(id); else next.add(id); } else { next.clear(); next.add(id); }
         return next;
       });
     },
@@ -1676,7 +1668,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
           let debugClicks = false;
           try { debugClicks = localStorage.getItem('dcsopt.debug.liveClicks') === '1'; } catch { /* swallow */ }
           if (debugClicks) {
-            // eslint-disable-next-line no-console
+             
             console.debug('[LiveMap click]', {
               tool: c.tool, mode: c.mode, armed: c.armed,
               targetID: target?.olympusID, targetName: target?.unitName || target?.name,
@@ -1757,7 +1749,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         c.onClickSelect(target, !!(e.originalEvent as MouseEvent)?.shiftKey);
       } catch (err) {
         // Surface unexpected click handler errors instead of silently dropping.
-        // eslint-disable-next-line no-console
+         
         console.error('[LiveMap click handler] threw', err);
       }
     });
@@ -3199,7 +3191,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
   const onUpload = (file: File) => {
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
-      alert('Image larger than 5 MB — localStorage will reject it. Compress first.');
+      notifyError('Image larger than 5 MB — localStorage will reject it. Compress first.');
       return;
     }
     const r = new FileReader();
@@ -3448,12 +3440,12 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                       const r = await fetch(`/api/charts/fetch_faa/${icao}`);
                       if (!r.ok) {
                         const err = await r.json().catch(() => ({ error: 'fetch failed' }));
-                        alert(`FAA chart for ${icao}: ${err.error || `HTTP ${r.status}`}`);
+                        notifyError(`FAA chart for ${icao}: ${err.error || `HTTP ${r.status}`}`);
                         return;
                       }
                       const fmt = r.headers.get('X-Chart-Format') || 'png';
                       if (fmt !== 'png') {
-                        alert(`Server returned ${fmt.toUpperCase()} (Poppler not installed). ` +
+                        notifyError(`Server returned ${fmt.toUpperCase()} (Poppler not installed). ` +
                               `${r.headers.get('X-Chart-Note') || ''}`);
                         return;
                       }
@@ -3462,7 +3454,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                       onUpload(file);
                       if (inp) inp.value = '';
                     } catch (e) {
-                      alert(`FAA chart fetch error: ${e instanceof Error ? e.message : 'failed'}`);
+                      notifyError(`FAA chart fetch error: ${e instanceof Error ? e.message : 'failed'}`);
                     }
                   }}
                   style={{ padding: '4px 10px', fontSize: 11, fontWeight: 700, color: '#cfe6ff',

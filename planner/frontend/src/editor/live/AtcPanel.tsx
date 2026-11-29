@@ -36,19 +36,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import type { Airbase } from '../../types/mission';
+import { LIVE } from '../../theme/colors';
 
 // Olympus-style palette — kept local to the panel so it doesn't need
 // to import the LiveMap color block.
 const C = {
+  ...LIVE,
   bg: 'rgba(9,13,20,0.96)',
-  border: '#243349',
   borderHi: '#4a8fd4',
   text: '#e0e0e0',
   textDim: '#7d8a9a',
   accent: '#4a8fd4',
   accentDim: 'rgba(74,143,212,0.12)',
-  red: '#e0554f',
-  green: '#3fb950',
   amber: '#ffb24a',
 };
 
@@ -80,7 +79,7 @@ function bearingDeg(lat1: number, lon1: number, lat2: number, lon2: number): num
   const dl = ((lon2 - lon1) * Math.PI) / 180;
   const y = Math.sin(dl) * Math.cos(la2);
   const x = Math.cos(la1) * Math.sin(la2) - Math.sin(la1) * Math.cos(la2) * Math.cos(dl);
-  let b = (Math.atan2(y, x) * 180) / Math.PI;
+  const b = (Math.atan2(y, x) * 180) / Math.PI;
   return (b + 360) % 360;
 }
 function normaliseDeg(d: number): number {

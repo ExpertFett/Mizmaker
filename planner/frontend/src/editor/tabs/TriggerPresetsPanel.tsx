@@ -67,11 +67,8 @@ function loadPresets(): TriggerPreset[] {
 }
 
 function savePresets(p: TriggerPreset[]): void {
-  try { localStorage.setItem(PRESETS_LS_KEY, JSON.stringify(p.slice(0, MAX_PRESETS))); }
-  catch (e) {
-    // QuotaExceeded — caller surfaces a message in the UI.
-    throw e;
-  }
+  // May throw QuotaExceeded — caller surfaces a message in the UI.
+  localStorage.setItem(PRESETS_LS_KEY, JSON.stringify(p.slice(0, MAX_PRESETS)));
 }
 
 function newId(): string {

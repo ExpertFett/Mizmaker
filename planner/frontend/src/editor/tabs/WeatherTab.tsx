@@ -465,6 +465,27 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
 /* State                                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The .miz stores wind `dir` as degrees the wind blows TO. Pilots read and
+ * type the direction it comes FROM, so everything this tab shows or accepts
+ * goes through this flip (it is its own inverse). The preset tables above
+ * are written in FROM terms and are converted when applied.
+ */
+const flipDir = (d: number): number => (((d + 180) % 360) + 360) % 360;
+
+function presetToStored(values: Partial<WeatherState>): Partial<WeatherState> {
+  if (!values.wind) return values;
+  const w = values.wind;
+  return {
+    ...values,
+    wind: {
+      atGround: { ...w.atGround, dir: flipDir(w.atGround.dir) },
+      at2000: { ...w.at2000, dir: flipDir(w.at2000.dir) },
+      at8000: { ...w.at8000, dir: flipDir(w.at8000.dir) },
+    },
+  };
+}
+
 interface WeatherState {
   wind: {
     atGround: { speed: number; dir: number };
@@ -724,7 +745,7 @@ function AdvancedMode({
       <Section title="Quick Presets" changed={hasChanges}>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {QUICK_PRESETS.map((preset) => (
-            <button key={preset.label} onClick={() => update(preset.values)} style={presetBtnStyle}>
+            <button key={preset.label} onClick={() => update(presetToStored(preset.values))} style={presetBtnStyle}>
               {preset.icon} {preset.label}
             </button>
           ))}
@@ -748,7 +769,7 @@ function AdvancedMode({
                 {presets.map((preset) => (
                   <button
                     key={preset.label}
-                    onClick={() => update(preset.values)}
+                    onClick={() => update(presetToStored(preset.values))}
                     title={preset.description}
                     style={{
                       background: '#0a1218',
@@ -776,7 +797,7 @@ function AdvancedMode({
       {/* Wind section with wind rose */}
       <Section title="Wind" changed={hasChanges}>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-          <WindRose speed={weather.wind.atGround.speed} dir={weather.wind.atGround.dir} />
+          <WindRose speed={weather.wind.atGround.speed} dir={flipDir(weather.wind.atGround.dir)} />
           {([
             ['atGround', 'Ground'],
             ['at2000', '2,000m / 6,600 ft'],
@@ -793,9 +814,9 @@ function AdvancedMode({
                     style={{ ...numInputStyle, ...(hasChanges ? changedBorder : {}) }} min={0} max={97} />
                 </label>
                 <label style={fieldLabelStyle}>
-                  Direction (deg)
-                  <input type="number" value={weather.wind[layer].dir}
-                    onChange={(e) => updateWind(layer, 'dir', Number(e.target.value))}
+                  Direction FROM (deg)
+                  <input type="number" value={Math.round(flipDir(weather.wind[layer].dir))}
+                    onChange={(e) => { const v = e.target.value === '' ? NaN : Number(e.target.value); updateWind(layer, 'dir', flipDir(v)); }}
                     style={{ ...numInputStyle, ...(hasChanges ? changedBorder : {}) }} min={0} max={359} />
                 </label>
               </div>
@@ -1026,7 +1047,7 @@ function weatherSummaryText(w: WeatherState): string {
   // Wind
   const gnd = w.wind.atGround;
   if (gnd.speed > 0) {
-    parts.push(`Wind ${String(Math.round(gnd.dir)).padStart(3, '0')}/${Math.round(gnd.speed * 1.944)}kts`);
+    parts.push(`Wind ${String(Math.round(flipDir(gnd.dir))).padStart(3, '0')}/${Math.round(gnd.speed * 1.944)}kts`);
   } else {
     parts.push('Wind calm');
   }
@@ -1105,7 +1126,7 @@ function WeatherSummary({ weather }: { weather: WeatherState }) {
 
       {/* Key stats */}
       <div style={{ display: 'flex', gap: 20, flex: 1, flexWrap: 'wrap' }}>
-        <StatChip label="Wind" value={windKts > 0 ? `${String(Math.round(weather.wind.atGround.dir)).padStart(3, '0')}/${windKts}kt` : 'Calm'} />
+        <StatChip label="Wind" value={windKts > 0 ? `${String(Math.round(flipDir(weather.wind.atGround.dir))).padStart(3, '0')}/${windKts}kt` : 'Calm'} />
         <StatChip label="Vis" value={`${visSM} SM`} />
         {ceilFt !== null && <StatChip label="Ceiling" value={`${ceilFt} ft`} />}
         <StatChip label="Temp" value={`${Math.round(weather.temperature_c)}C`} />
@@ -1251,7 +1272,7 @@ function WindRose({ speed, dir }: { speed: number; dir: number }) {
 function CrosswindCalculator({ weather }: { weather: WeatherState }) {
   const [runwayHdg, setRunwayHdg] = useState(0);
 
-  const windDir = weather.wind.atGround.dir;
+  const windDir = flipDir(weather.wind.atGround.dir); // FROM, for headwind math
   const windSpd = weather.wind.atGround.speed * 1.944; // kts
   const diff = ((windDir - runwayHdg + 540) % 360) - 180;
   const diffRad = (diff * Math.PI) / 180;

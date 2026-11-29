@@ -12,16 +12,9 @@
  */
 
 import { useMemo, useState } from 'react';
+import { LIVE } from '../../theme/colors';
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)',
-  border: '#243349',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  amber: '#ffd24a',
-};
+const C = LIVE;
 
 interface Entry { word: string; def: string }
 interface Section { title: string; entries: Entry[] }
@@ -121,7 +114,7 @@ export function BrevityCard({ onClose }: { onClose?: () => void }) {
           const isCollapsed = collapsed.has(s.title);
           return (
             <div key={s.title} style={{ borderBottom: `1px solid ${C.border}` }}>
-              <div onClick={() => setCollapsed((p) => { const n = new Set(p); n.has(s.title) ? n.delete(s.title) : n.add(s.title); return n; })}
+              <div onClick={() => setCollapsed((p) => { const n = new Set(p); if (n.has(s.title)) n.delete(s.title); else n.add(s.title); return n; })}
                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 10px', cursor: 'pointer', background: 'rgba(255,255,255,0.02)', fontSize: 10, fontWeight: 700, letterSpacing: 1, color: C.amber }}>
                 <span>{s.title}</span>
                 <span style={{ color: C.textDim }}>{isCollapsed ? '▸' : '▾'}</span>

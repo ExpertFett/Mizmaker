@@ -19,18 +19,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { listComms, postComms, commsStreamUrl, can, type CommsMessage, type GroupSummary } from '../../api/groups';
+import { LIVE } from '../../theme/colors';
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)',
-  border: '#243349',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  red: '#e0554f',
-  green: '#3fb950',
-  amber: '#ffd24a',
-};
+const C = LIVE;
 
 function fmtTime(iso: string): string {
   try {

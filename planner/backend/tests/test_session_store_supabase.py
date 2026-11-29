@@ -193,6 +193,34 @@ class TestGetAndHydrate:
         assert rehydrated["miz_bytes"] == b"FAKEMIZBYTES"
         assert rehydrated["original_mission_text"] == "mission = {}"
 
+    def test_trigger_audio_and_events_survive_restart(self, store, fake):
+        sid, _ = _create(store)
+        sess = store.get(sid)
+        sess["mission_text"] = "mission = { triggers = 1 }"   # trigger save
+        sess["miz_bytes"] = b"MIZ-WITH-AUDIO"                  # audio upload
+        sess["events"] = [{"type": "kill", "time_min": 3}]
+        sess["live_started_at"] = 1234.5
+        store.flush_all()
+        store._sessions.clear()
+        store._persisted.clear()
+        store._state_hash.clear()
+        store._blob_sig.clear()
+
+        back = store.get(sid)
+        assert back["mission_text"] == "mission = { triggers = 1 }"
+        assert back["original_mission_text"] == "mission = {}"
+        assert back["miz_bytes"] == b"MIZ-WITH-AUDIO"
+        assert back["events"] == [{"type": "kill", "time_min": 3}]
+        assert back["live_started_at"] == 1234.5
+
+    def test_no_edited_text_means_none_after_restart(self, store, fake):
+        sid, _ = _create(store)
+        store.flush_all()
+        store._sessions.clear()
+        store._persisted.clear()
+        assert "mission_text" not in store.get(sid)
+        assert f"{sid}/mission_edited.lua" not in fake.files
+
     def test_get_unknown_returns_none(self, store):
         assert store.get("00000000-0000-0000-0000-000000000000") is None
 

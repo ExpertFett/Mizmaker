@@ -46,6 +46,10 @@ export function createDrawingLayer(): VectorLayer {
     source: new VectorSource(),
     properties: { name: 'drawings' },
     zIndex: 5,
+    // Labels on the route / unit / airbase / drawing layers share one
+    // declutter group, so overlapping text is dropped instead of
+    // overprinted. Icons are marked 'obstacle' so they always draw.
+    declutter: 'labels',
   });
 }
 

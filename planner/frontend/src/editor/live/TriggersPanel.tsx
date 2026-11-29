@@ -34,6 +34,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fireTrigger, type GroupSummary, type ServerProfile, can } from '../../api/groups';
 import { useMissionStore } from '../../store/missionStore';
+import { notifyError } from '../../store/notifyStore';
+import { LIVE } from '../../theme/colors';
 
 interface Trigger {
   id: number | string;
@@ -46,18 +48,7 @@ interface Trigger {
   dmFlag?: number;
 }
 
-const C = {
-  bg: 'rgba(13,19,29,0.96)',
-  border: '#243349',
-  borderHi: '#3a6ea5',
-  accent: '#4a9eff',
-  accentDim: 'rgba(74,158,255,0.18)',
-  text: '#dce6f2',
-  textDim: '#8aa0ba',
-  amber: '#ffd24a',
-  green: '#3fb950',
-  red: '#e0554f',
-};
+const C = LIVE;
 
 export function TriggersPanel({ group, profile, onClose }: {
   group: GroupSummary; profile: ServerProfile; onClose: () => void;
@@ -135,7 +126,7 @@ export function TriggersPanel({ group, profile, onClose }: {
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert(`Bridge script download failed: ${e instanceof Error ? e.message : 'unknown'}`);
+      notifyError(`Bridge script download failed: ${e instanceof Error ? e.message : 'unknown'}`);
     }
   };
 

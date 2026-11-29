@@ -24,7 +24,8 @@ import { GuidePanel } from './GuidePanel';
 
 const BG = '#0a1218';
 const BORDER = '#1f2c3d';
-const LABEL = '#5a6f88';
+// Was #5a6f88 at 9px — too dim to read on the dark strip.
+const LABEL = '#8a9bb0';
 const VALUE = '#cfd7e3';
 const ACCENT = '#4a8fd4';
 const MONO = "'B612 Mono', 'Consolas', monospace";
@@ -58,11 +59,11 @@ function fmtDate(iso: string): string {
   return `${m[3]} ${mo} ${m[1]}`;
 }
 
-function fmtWind(dirRad: number, speedMs: number): string {
-  // Direction in the .miz is the radians the wind is BLOWING TO. Pilots
+function fmtWind(dirDeg: number, speedMs: number): string {
+  // Direction in the .miz is the DEGREES the wind is BLOWING TO. Pilots
   // expect direction the wind is COMING FROM (meteorological convention)
-  // so we add 180°. Same flip RouteCard / WeatherPanel already do.
-  const meteoDeg = ((((dirRad * 180) / Math.PI) + 180) % 360 + 360) % 360;
+  // so we add 180°. Same flip RouteCard / MetarReadout / metar.ts do.
+  const meteoDeg = ((dirDeg + 180) % 360 + 360) % 360;
   const kts = Math.round(msToKnots(speedMs));
   return `${String(Math.round(meteoDeg)).padStart(3, '0')}°/${String(kts).padStart(2, '0')}kt`;
 }
@@ -76,7 +77,17 @@ interface CellProps {
   label: string;
   value: string;
   sub?: string;
+  /** CSS class used by the responsive rules below to drop low-priority
+   *  cells on narrow windows instead of clipping them mid-value. */
+  className?: string;
 }
+
+// Narrow windows: drop the local-time suffix first, then QNH + Temp, so
+// the cells that remain are never cut off mid-value.
+const RESPONSIVE_CSS = `
+@media (max-width: 1320px) { .mds-sub { display: none; } }
+@media (max-width: 1180px) { .mds-low { display: none !important; } }
+`;
 
 type StripMode = 'editing' | 'planning' | 'live' | 'aar';
 
@@ -99,6 +110,7 @@ function ModeSegmented({ mode, onChange }: ModeSegmentedProps) {
       borderRight: `1px solid ${BORDER}`,
       height: 30,
       paddingLeft: 6,
+      flexShrink: 0,
     }}>
       {modes.map((m) => {
         const active = mode === m.id;
@@ -112,7 +124,7 @@ function ModeSegmented({ mode, onChange }: ModeSegmentedProps) {
               border: 'none',
               borderBottom: active ? '2px solid #4a8fd4' : '2px solid transparent',
               color: active ? '#cfd7e3' : LABEL,
-              padding: '0 18px',
+              padding: '0 12px',
               fontSize: 11,
               fontFamily: MONO,
               fontWeight: 700,
@@ -120,7 +132,7 @@ function ModeSegmented({ mode, onChange }: ModeSegmentedProps) {
               textTransform: 'uppercase',
               cursor: 'pointer',
               height: 30,
-              minWidth: 64,
+              minWidth: 56,
             }}
           >
             {m.label}
@@ -131,16 +143,16 @@ function ModeSegmented({ mode, onChange }: ModeSegmentedProps) {
   );
 }
 
-function Cell({ label, value, sub }: CellProps) {
+function Cell({ label, value, sub, className }: CellProps) {
   if (!value) return null;
   return (
-    <div style={{
-      display: 'flex', alignItems: 'baseline', gap: 8,
-      paddingRight: 22, borderRight: `1px solid ${BORDER}`,
-      paddingLeft: 22,
+    <div className={className} style={{
+      display: 'flex', alignItems: 'baseline', gap: 7,
+      paddingRight: 16, borderRight: `1px solid ${BORDER}`,
+      paddingLeft: 16, whiteSpace: 'nowrap', flexShrink: 0,
     }}>
       <span style={{
-        fontSize: 9, color: LABEL, fontWeight: 600,
+        fontSize: 10, color: LABEL, fontWeight: 600,
         letterSpacing: 1, textTransform: 'uppercase',
       }}>{label}</span>
       <span style={{
@@ -148,7 +160,7 @@ function Cell({ label, value, sub }: CellProps) {
         letterSpacing: 0.3,
       }}>{value}</span>
       {sub && (
-        <span style={{
+        <span className="mds-sub" style={{
           fontFamily: MONO, fontSize: 11, color: LABEL,
         }}>{sub}</span>
       )}
@@ -177,6 +189,7 @@ export function MissionDataStrip({ mode, onModeChange }: MissionDataStripProps =
     alignItems: 'center', textDecoration: 'none',
     borderLeft: `1px solid ${BORDER}`,
     letterSpacing: 0.5, textTransform: 'uppercase',
+    whiteSpace: 'nowrap', flexShrink: 0,
   };
   return (
     <div style={{
@@ -189,6 +202,7 @@ export function MissionDataStrip({ mode, onModeChange }: MissionDataStripProps =
       flexShrink: 0,
       fontFamily: "'Arial', sans-serif",
     }}>
+      <style>{RESPONSIVE_CSS}</style>
       <div style={{
         fontFamily: MONO,
         fontSize: 10,
@@ -198,23 +212,25 @@ export function MissionDataStrip({ mode, onModeChange }: MissionDataStripProps =
         paddingRight: 14,
         borderRight: `1px solid ${BORDER}`,
         paddingLeft: 6,
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
       }}>
         DCS:OPT
       </div>
       {overview && (
-        <>
+        <div style={{ display: 'flex', alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
           <Cell label="Theater" value={fmtTheater(overview.theater)} />
           <Cell label="Date"    value={fmtDate(overview.date)} />
           <Cell label="Time"    value={fmtZulu(overview.start_time)}
                                 sub={`(${fmtLocal(overview.start_time)})`} />
           {overview.weather && (
             <>
-              <Cell label="QNH"  value={`${overview.weather.qnh_inhg?.toFixed(2)}"`} />
+              <Cell label="QNH" className="mds-low" value={`${overview.weather.qnh_inhg?.toFixed(2)}"`} />
               {w && <Cell label="Wind" value={fmtWind(w.dir, w.speed)} />}
-              <Cell label="Temp" value={`${Math.round(overview.weather.temperature_c)}°C`} />
+              <Cell label="Temp" className="mds-low" value={`${Math.round(overview.weather.temperature_c)}°C`} />
             </>
           )}
-        </>
+        </div>
       )}
       <div style={{ flex: 1 }} />
       {mode && onModeChange && <ModeSegmented mode={mode} onChange={onModeChange} />}

@@ -35,6 +35,7 @@ def client():
     )
     with app.test_client() as c:
         c.sid = sid  # stash for the tests
+        c.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {host}"
         yield c
     # cleanup
     _store.delete(sid)
