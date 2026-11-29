@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import {
   MapIcon, SopIcon, MissionIcon, WeatherIcon,
   ScriptsIcon, TriggersIcon,
-  ThreatsIcon, DmpiIcon,
+  ThreatsIcon, DmpiIcon, PackageCheckIcon,
   RosterIcon, LoadoutIcon, RadioIcon, DtcIcon,
   KneeboardIcon, BriefIcon,
   VisibilityIcon,
@@ -40,6 +40,7 @@ import { SopTabContainer } from './tabs/SopTabContainer';
 // the new TargetsTab container.
 import { AutoSetupButton } from './AutoSetupButton';
 import { VisibilityTab } from './tabs/VisibilityTab';
+import { PackageCheckTab } from './tabs/PackageCheckTab';
 import { BriefGenTab } from './tabs/BriefGenTab';
 import { ScriptsTab } from './tabs/ScriptsTab';
 import { RosterTab } from './tabs/RosterTab';
@@ -113,6 +114,8 @@ const SIDEBAR: SidebarItem[] = [
   // v1.19.134 — label back to "DMPI" (what the squadron calls it); JTAC
   // stays as the second sub-tab inside.
   { kind: 'tab', id: 'dmpi',        label: 'DMPI',        icon: <DmpiIcon /> },
+  // Package-wide clash check (radio / TACAN / laser / tanker / mid-air).
+  { kind: 'tab', id: 'deconflict',  label: 'Package Check', icon: <PackageCheckIcon /> },
 
   { kind: 'section', label: 'FLIGHTS' },
   { kind: 'tab', id: 'roster',      label: 'Roster',      icon: <RosterIcon /> },
@@ -697,6 +700,11 @@ export function MissionEditor() {
             {visitedTabs.has('dmpi') && (
               <div style={{ display: activeTab === 'dmpi' ? 'block' : 'none' }}>
                 <TargetsTab />
+              </div>
+            )}
+            {visitedTabs.has('deconflict') && (
+              <div style={{ display: activeTab === 'deconflict' ? 'block' : 'none' }}>
+                <PackageCheckTab onNavigate={(id) => selectTab(id as TabId)} />
               </div>
             )}
             {visitedTabs.has('visibility') && (

@@ -147,6 +147,9 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<Map | null>(null);
   const getMap = useCallback(() => mapInstance.current, []);
+  // Children run their effects before this component's init effect, so a
+  // child that needs the OL map (RoutePlayback) renders only once it exists.
+  const [mapReady, setMapReady] = useState(false);
   const baseLayers = useRef<{ dark: LayerGroup; osm: TileLayer; satellite: TileLayer; topo: TileLayer } | null>(null);
   const layerRefs = useRef<{
     unit: ReturnType<typeof createUnitLayer> | null;
@@ -619,6 +622,7 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
     document.addEventListener('keydown', onKeyDown);
 
     mapInstance.current = map;
+    setMapReady(true);
 
     return () => {
       map.setTarget(undefined);
@@ -952,12 +956,14 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       <div ref={mapRef} style={{ width: '100%', height: '100%', position: 'relative', zIndex: 0 }} />
       <WeatherPanel coordRef={coordRef} />
       <LayerSwitcher />
-      <RoutePlayback
-        getMap={getMap}
-        groups={visibleGroups}
-        threats={visibleThreats}
-        missionStart={overview?.start_time ?? 0}
-      />
+      {mapReady && (
+        <RoutePlayback
+          getMap={getMap}
+          groups={visibleGroups}
+          threats={visibleThreats}
+          missionStart={overview?.start_time ?? 0}
+        />
+      )}
 
       {/* Visibility context menu — opens when the mission maker
           right-clicks a unit marker. v0.9.28. */}

@@ -15,10 +15,10 @@ Fett picked all four from the step-4 brainstorm.
   Possible next: tanker-join / TOT markers on the timeline.
 - **Plan vs actual AAR.** In AAR, overlay each flight's real track (Live
   / Olympus feed) on its planned route, with per-waypoint timing deltas.
-- **Package conflict check.** One button that scans the whole package for
-  clashes: shared laser codes, tanker overbooking, same-altitude routes
-  crossing at the same time, frequency collisions. Builds on the existing
-  auto-TACAN deconfliction.
+- ~~**Package conflict check.**~~ Shipped v1.19.165 — "Package Check" tab
+  (Planning section, both modes): radio nets, TACAN/ICLS, laser codes,
+  tanker coverage/overbooking, mid-air (2 nm / 1,000 ft). Timed items open
+  route rehearsal at that moment. Logic in `utils/packageCheck.ts`.
 - **Phone kneeboard via QR.** Per-flight QR code that opens that flight's
   kneeboard cards + comms on a phone/tablet, read-only and live-updating
   (flight-lead token scope).

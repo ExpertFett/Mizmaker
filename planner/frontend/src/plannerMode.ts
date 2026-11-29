@@ -54,7 +54,7 @@ export const PLANNER_TAB_IDS: ReadonlySet<string> = new Set([
   // PLANNING — threats + target points. (v1.19.54 — rangePlan and
   // airfields removed app-wide; rangePlan was unused, airfields was
   // editor-only and Fett pulled it.)
-  'threats', 'dmpi',
+  'threats', 'dmpi', 'deconflict',
   // FLIGHTS — loadout + DTC
   'weapons', 'dtc',
   // OUTPUT — kneeboard preview/export (added 2026-05-27 per Fett: planners need

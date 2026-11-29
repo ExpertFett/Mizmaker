@@ -124,6 +124,15 @@ export const ThreatsIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const PackageCheckIcon = (p: IconProps) => (
+  <Svg {...p}>
+    {/* Two crossing tracks with a check — package deconfliction */}
+    <path d="M2 13 L9 3" />
+    <path d="M2 4 L6.5 9.5" />
+    <path d="M9 11.5 L11 13.5 L14.5 8.5" />
+  </Svg>
+);
+
 export const DmpiIcon = (p: IconProps) => (
   <Svg {...p}>
     {/* Reticle / crosshair */}
