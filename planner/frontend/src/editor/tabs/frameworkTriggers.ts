@@ -18,7 +18,8 @@
  */
 
 import { useTriggerStore } from '../../store/triggerStore';
-import { getTriggers, saveTriggers } from '../../api/client';
+import { getTriggers } from '../../api/client';
+import { persistTriggers } from '../../store/persistTriggers';
 import type { TriggerRule } from '../../types/mission';
 
 export interface FrameworkScript {
@@ -213,10 +214,10 @@ export async function applyFrameworkTriggers(
   }
 
   if (added.length > 0) {
-    await saveTriggers(sessionId, { rules: merged });
+    const res = await persistTriggers(sessionId, merged);
     // Sync the shared store so the Triggers tab reflects the change and the
     // later export flush is a clean no-op (loaded + not dirty).
-    useTriggerStore.getState().loadTriggers(merged, data.flags || [], data.audioFiles || []);
+    useTriggerStore.getState().loadTriggers(res.rules, res.flags, data.audioFiles || []);
   }
   return added;
 }
@@ -280,7 +281,7 @@ export async function applyAegisSetupTriggers(
     });
     written.push(name);
   }
-  await saveTriggers(sessionId, { rules: merged });
-  useTriggerStore.getState().loadTriggers(merged, data.flags || [], data.audioFiles || []);
+  const res = await persistTriggers(sessionId, merged);
+  useTriggerStore.getState().loadTriggers(res.rules, res.flags, data.audioFiles || []);
   return { written, blockedBy: null };
 }

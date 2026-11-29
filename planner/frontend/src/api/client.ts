@@ -152,7 +152,7 @@ export async function dtcBatch(sessionId: string, flights: string[], autoTacan =
 
 // ── Triggers & Audio ──────────────────────────────────────────────────────
 
-import type { TriggerData, AudioFile, TriggerRule, PlannerDrawing } from '../types/mission';
+import type { TriggerData, AudioFile, TriggerRule, PlannerDrawing, SaveTriggersResult } from '../types/mission';
 
 export async function getTriggers(sessionId: string): Promise<TriggerData> {
   const res = await fetch(`${BASE}/api/triggers?sessionId=${sessionId}`);
@@ -160,13 +160,23 @@ export async function getTriggers(sessionId: string): Promise<TriggerData> {
   return res.json();
 }
 
-export async function saveTriggers(sessionId: string, triggers: { rules: TriggerRule[] }): Promise<void> {
+/** Save the FULL trigger list (order = trigger order; a rule missing from
+ *  the list is deleted). Prefer `persistTriggers` (store/persistTriggers),
+ *  which also syncs the trigger store with the renumbered result.
+ *  `allowMassDelete` lifts the server's guard against a save that would
+ *  delete most rules — only for user-driven saves of a loaded list. */
+export async function saveTriggers(
+  sessionId: string,
+  triggers: { rules: TriggerRule[] },
+  opts: { allowMassDelete?: boolean } = {},
+): Promise<SaveTriggersResult> {
   const res = await fetch(`${BASE}/api/triggers`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sessionId, triggers }),
+    body: JSON.stringify({ sessionId, triggers, allowMassDelete: !!opts.allowMassDelete }),
   });
   if (!res.ok) throw new Error(await errorMessage(res, 'Failed to save triggers'));
+  return res.json();
 }
 
 export async function listAudio(sessionId: string): Promise<AudioFile[]> {

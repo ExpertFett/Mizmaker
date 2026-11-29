@@ -3,8 +3,9 @@ import { useMissionStore } from '../../store/missionStore';
 import { useTriggerStore } from '../../store/triggerStore';
 import { TriggerPresetsPanel } from './TriggerPresetsPanel';
 import {
-  getTriggers, saveTriggers, uploadAudio, deleteAudio, audioStreamUrl,
+  getTriggers, uploadAudio, deleteAudio, audioStreamUrl,
 } from '../../api/client';
+import { persistTriggers } from '../../store/persistTriggers';
 import type { TriggerRule, TriggerCondition, TriggerAction, AudioFile } from '../../types/mission';
 import { F10MenuBuilder } from './triggers/F10MenuBuilder';
 import { SCRIPT_LIBRARY, CATEGORY_META } from './triggers/scriptLibrary';
@@ -85,7 +86,7 @@ export function TriggerTab() {
   const {
     rules, flags, audioFiles, loaded, isDirty, selectedRuleId,
     loadTriggers, addRule, updateRule, deleteRule, duplicateRule, moveRule,
-    selectRule, addAudioFile, removeAudioFile, markClean,
+    selectRule, addAudioFile, removeAudioFile,
   } = useTriggerStore();
 
   const [loading, setLoading] = useState(false);
@@ -141,16 +142,26 @@ export function TriggerTab() {
     setSaving(true);
     setError(null);
     try {
-      await saveTriggers(sessionId, { rules });
-      markClean();
+      // The server renumbers rule ids to trigger positions after a delete
+      // or reorder; persistTriggers re-syncs the store, and the DM-fire
+      // tags (keyed by rule id) follow the same map.
+      const res = await persistTriggers(sessionId, rules, { fromStore: true, allowMassDelete: true });
+      setDmHints((prev) => {
+        const next: DmHints = {};
+        for (const [k, v] of Object.entries(prev)) {
+          const nid = res.idMap[k];
+          if (nid != null) next[String(nid)] = v;
+        }
+        return next;
+      });
       setStatusMsg('Triggers saved');
       setTimeout(() => setStatusMsg(null), 2000);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : String(e));
     } finally {
       setSaving(false);
     }
-  }, [sessionId, rules, markClean]);
+  }, [sessionId, rules]);
 
   // v1.19.65 — auto-save dirty triggers after 1.5s of idle. Without
   // this, edits made via the Triggers tab UI (or via Apply on
@@ -182,16 +193,6 @@ export function TriggerTab() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 120px)', minHeight: 500 }}>
-      {/* Under Construction banner */}
-      <div style={{
-        background: 'rgba(210, 153, 34, 0.1)', border: '1px solid #d29922', borderRadius: 6,
-        padding: '10px 16px', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 10,
-        color: '#d29922', fontSize: 13, fontWeight: 500,
-      }}>
-        <span style={{ fontSize: 18 }}>&#x1F6A7;</span>
-        Under Construction — This feature is still being developed.
-      </div>
-
       {/* Presets — save / load / export / import the current rule set
           so it can be reused across missions. (v1.19.36) */}
       <TriggerPresetsPanel
@@ -334,13 +335,18 @@ export function TriggerTab() {
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>{rule.name}</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>
+                        {rule.name}
+                        {rule.editable === false && (
+                          <span title={READ_ONLY_TIP} style={{ marginLeft: 6, fontSize: 11 }}>🔒</span>
+                        )}
+                      </div>
                       <span style={{
-                        fontSize: 11, padding: '2px 6px', borderRadius: 3,
-                        background: rule.eventType === 'once' ? '#3a3a3a' : rule.eventType === 'continuous' ? '#1a3a2a' : '#3a2a1a',
-                        color: rule.eventType === 'once' ? '#aaaaaa' : rule.eventType === 'continuous' ? '#60c080' : '#e0a040',
+                        fontSize: 11, padding: '2px 6px', borderRadius: 3, flexShrink: 0,
+                        background: (EVENT_BADGE[rule.eventType] ?? EVENT_BADGE.once).bg,
+                        color: (EVENT_BADGE[rule.eventType] ?? EVENT_BADGE.once).color,
                       }}>
-                        {rule.eventType}
+                        {EVENT_LABEL[rule.eventType] ?? rule.eventType}
                       </span>
                     </div>
                     <div style={{ fontSize: 12, color: '#aaaaaa', marginTop: 4, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -482,15 +488,22 @@ export function TriggerTab() {
 const EVENT_BADGE: Record<string, { bg: string; color: string }> = {
   once:           { bg: '#3a3a3a', color: '#aaaaaa' },
   continuous:     { bg: '#1a3a2a', color: '#60c080' },
+  switched:       { bg: '#1a2a3a', color: '#6ab4f0' },
   onMissionStart: { bg: '#3a2a1a', color: '#e0a040' },
 };
+
+const EVENT_LABEL: Record<string, string> = {
+  once: 'Once', continuous: 'Continuous', switched: 'Switched', onMissionStart: 'Mission Start',
+};
+
+const READ_ONLY_TIP = 'Read-only contents — see the note in the editor.';
 
 function TriggerOverview({ rules, flags, onEditRule }: {
   rules: TriggerRule[];
   flags: { flagId: string; setBy: string[]; readBy: string[] }[];
   onEditRule: (id: number) => void;
 }) {
-  const [filter, setFilter] = useState<'all' | 'once' | 'continuous' | 'onMissionStart' | 'disabled'>('all');
+  const [filter, setFilter] = useState<'all' | 'once' | 'continuous' | 'switched' | 'onMissionStart' | 'disabled'>('all');
   const [search, setSearch] = useState('');
 
   const filtered = rules.filter((r) => {
@@ -509,6 +522,7 @@ function TriggerOverview({ rules, flags, onEditRule }: {
   const onceCount = rules.filter((r) => r.eventType === 'once').length;
   const contCount = rules.filter((r) => r.eventType === 'continuous').length;
   const startCount = rules.filter((r) => r.eventType === 'onMissionStart').length;
+  const switchedCount = rules.filter((r) => r.eventType === 'switched').length;
   const disabledCount = rules.filter((r) => !r.enabled).length;
 
   return (
@@ -521,6 +535,7 @@ function TriggerOverview({ rules, flags, onEditRule }: {
         <OverviewStat label="Total" value={rules.length} color="#e0e0e0" />
         <OverviewStat label="Once" value={onceCount} color="#aaaaaa" />
         <OverviewStat label="Continuous" value={contCount} color="#60c080" />
+        {switchedCount > 0 && <OverviewStat label="Switched" value={switchedCount} color="#6ab4f0" />}
         <OverviewStat label="Mission Start" value={startCount} color="#e0a040" />
         {disabledCount > 0 && <OverviewStat label="Disabled" value={disabledCount} color="#e06060" />}
         <OverviewStat label="Flags" value={flags.length} color="#e0a040" />
@@ -528,8 +543,8 @@ function TriggerOverview({ rules, flags, onEditRule }: {
 
       {/* Filter + Search */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-        {(['all', 'once', 'continuous', 'onMissionStart', 'disabled'] as const).map((f) => {
-          const labels: Record<string, string> = { all: 'All', once: 'Once', continuous: 'Continuous', onMissionStart: 'Mission Start', disabled: 'Disabled' };
+        {(['all', 'once', 'continuous', 'switched', 'onMissionStart', 'disabled'] as const).map((f) => {
+          const labels: Record<string, string> = { all: 'All', ...EVENT_LABEL, disabled: 'Disabled' };
           return (
             <button
               key={f}
@@ -589,13 +604,16 @@ function TriggerOverview({ rules, flags, onEditRule }: {
                   </td>
                   <td style={{ ...overviewTd, fontWeight: 600 }}>
                     {rule.name}
+                    {rule.editable === false && (
+                      <span title={READ_ONLY_TIP} style={{ marginLeft: 6, fontSize: 11 }}>🔒</span>
+                    )}
                   </td>
                   <td style={overviewTd}>
                     <span style={{
                       fontSize: 11, padding: '2px 8px', borderRadius: 3,
                       background: badge.bg, color: badge.color, fontWeight: 500,
                     }}>
-                      {rule.eventType}
+                      {EVENT_LABEL[rule.eventType] ?? rule.eventType}
                     </span>
                   </td>
                   <td style={{ ...overviewTd, textAlign: 'center' }}>
@@ -1163,8 +1181,17 @@ function RuleEditor({
   onDelete: () => void;
   onDuplicate: () => void;
 }) {
+  const locked = rule.editable === false;
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {locked && (
+        <div style={{
+          background: 'rgba(106,180,240,0.08)', border: '1px solid #2a5a8a', borderRadius: 6,
+          padding: '8px 12px', color: '#9cd0ff', fontSize: 13,
+        }}>
+          🔒 {rule.readOnlyReason || 'This rule is read-only here.'}
+        </div>
+      )}
       {/* Header */}
       <div style={{ ...card, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
@@ -1180,10 +1207,13 @@ function RuleEditor({
           <select
             style={select}
             value={rule.eventType}
+            disabled={locked}
             onChange={(e) => onUpdate({ eventType: e.target.value as TriggerRule['eventType'] })}
+            title="Switched = fires each time the conditions go from false to true"
           >
             <option value="once">Once</option>
             <option value="continuous">Continuous</option>
+            <option value="switched">Switched</option>
             <option value="onMissionStart">On Mission Start</option>
           </select>
         </div>
@@ -1203,6 +1233,9 @@ function RuleEditor({
         </div>
       </div>
 
+      {/* Conditions + actions — locked for read-only rules (a disabled
+          fieldset disables every control inside it). */}
+      <fieldset disabled={locked} style={{ border: 'none', padding: 0, margin: 0, minWidth: 0, opacity: locked ? 0.75 : 1 }}>
       {/* Conditions */}
       <div style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
@@ -1258,7 +1291,50 @@ function RuleEditor({
           />
         ))}
       </div>
+      </fieldset>
     </div>
+  );
+}
+
+// ── Items the editor has no form for (carrier lights, AI task, radio menu
+// items, raw DCS actions…): show their fields read-only so the row never
+// pretends to be something else.
+
+const COND_EDITORS = new Set(CONDITION_TYPES.map((t) => t.value));
+// SOUND_TO_COUNTRY shares the sound form below even though it isn't offered
+// as a new-action choice.
+const ACT_EDITORS = new Set([...ACTION_TYPES.map((t) => t.value), 'SOUND_TO_COUNTRY']);
+
+function itemTypeLabel(item: TriggerCondition | TriggerAction): string {
+  if (item.type === 'DCS_RAW') return `DCS: ${String(item.raw?.predicate ?? '?')}`;
+  return item.type.toLowerCase().replace(/_/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
+
+function typeOptions(list: { value: string; label: string }[], item: TriggerCondition | TriggerAction) {
+  const known = list.some((t) => t.value === item.type);
+  return [...(known ? [] : [{ value: item.type, label: itemTypeLabel(item) }]), ...list];
+}
+
+function fmtParam(v: unknown): string {
+  if (Array.isArray(v)) return v.join(', ');
+  if (v && typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
+function ParamReadout({ params }: { params: Record<string, unknown> }) {
+  const entries = Object.entries(params);
+  if (entries.length === 0) return null;
+  return (
+    <span
+      title="Edit these fields in the DCS Mission Editor"
+      style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 12, color: '#aaaaaa' }}
+    >
+      {entries.map(([k, v]) => (
+        <span key={k} style={{ background: '#222222', border: '1px solid #3a3a3a', borderRadius: 3, padding: '2px 6px' }}>
+          {k}: <span style={{ color: '#e0e0e0' }}>{fmtParam(v)}</span>
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -1286,10 +1362,12 @@ function ConditionRow({
         value={condition.type}
         onChange={(e) => onChange({ type: e.target.value, params: getDefaultCondParams(e.target.value) })}
       >
-        {CONDITION_TYPES.map((ct) => (
+        {typeOptions(CONDITION_TYPES, condition).map((ct) => (
           <option key={ct.value} value={ct.value}>{ct.label}</option>
         ))}
       </select>
+
+      {!COND_EDITORS.has(condition.type) && <ParamReadout params={condition.params} />}
 
       {/* Type-specific params */}
       {(condition.type === 'TIME_MORE_THAN' || condition.type === 'TIME_LESS_THAN') && (
@@ -1351,13 +1429,13 @@ function ConditionRow({
         <>
           <input
             style={{ ...input, width: 130 }}
-            placeholder="Unit name"
+            placeholder="Unit ID"
             value={(condition.params.unit as string) || ''}
             onChange={(e) => updateParam('unit', e.target.value)}
           />
           <input
             style={{ ...input, width: 130 }}
-            placeholder="Zone name"
+            placeholder="Zone ID"
             value={(condition.params.zone as string) || ''}
             onChange={(e) => updateParam('zone', e.target.value)}
           />
@@ -1367,7 +1445,7 @@ function ConditionRow({
       {condition.type === 'UNIT_ALIVE' && (
         <input
           style={{ ...input, width: 180 }}
-          placeholder="Unit name"
+          placeholder="Unit ID"
           value={(condition.params.unit as string) || ''}
           onChange={(e) => updateParam('unit', e.target.value)}
         />
@@ -1376,7 +1454,7 @@ function ConditionRow({
       {(condition.type === 'GROUP_ALIVE' || condition.type === 'GROUP_DEAD') && (
         <input
           style={{ ...input, width: 180 }}
-          placeholder="Group name"
+          placeholder="Group ID"
           value={(condition.params.group as string) || ''}
           onChange={(e) => updateParam('group', e.target.value)}
         />
@@ -1394,7 +1472,7 @@ function ConditionRow({
           </select>
           <input
             style={{ ...input, width: 130 }}
-            placeholder="Zone name"
+            placeholder="Zone ID"
             value={(condition.params.zone as string) || ''}
             onChange={(e) => updateParam('zone', e.target.value)}
           />
@@ -1405,13 +1483,13 @@ function ConditionRow({
         <>
           <input
             style={{ ...input, width: 130 }}
-            placeholder="Group name"
+            placeholder="Group ID"
             value={(condition.params.group as string) || ''}
             onChange={(e) => updateParam('group', e.target.value)}
           />
           <input
             style={{ ...input, width: 130 }}
-            placeholder="Zone name"
+            placeholder="Zone ID"
             value={(condition.params.zone as string) || ''}
             onChange={(e) => updateParam('zone', e.target.value)}
           />
@@ -1429,8 +1507,8 @@ function ConditionRow({
       )}
 
       {condition.type === 'CUSTOM_LUA' && (
-        <input
-          style={{ ...input, flex: 1, minWidth: 200 }}
+        <textarea
+          style={{ ...input, flex: 1, minWidth: 200, minHeight: 34, fontFamily: "'B612 Mono', monospace", resize: 'vertical' }}
           placeholder="Lua expression"
           value={(condition.params.lua as string) || ''}
           onChange={(e) => updateParam('lua', e.target.value)}
@@ -1477,10 +1555,12 @@ function ActionRow({
         value={action.type}
         onChange={(e) => onChange({ type: e.target.value, params: getDefaultActParams(e.target.value) })}
       >
-        {ACTION_TYPES.map((at) => (
+        {typeOptions(ACTION_TYPES, action).map((at) => (
           <option key={at.value} value={at.value}>{at.label}</option>
         ))}
       </select>
+
+      {!ACT_EDITORS.has(action.type) && <ParamReadout params={action.params} />}
 
       {/* Flag actions */}
       {action.type === 'SET_FLAG' && (
@@ -1498,6 +1578,9 @@ function ActionRow({
           >
             <option value="true">ON</option>
             <option value="false">OFF</option>
+            {typeof action.params.value === 'number' && (
+              <option value={String(action.params.value)}>= {String(action.params.value)}</option>
+            )}
           </select>
         </>
       )}
@@ -1545,7 +1628,7 @@ function ActionRow({
           {action.type === 'SOUND_TO_GROUP' && (
             <input
               style={{ ...input, width: 130 }}
-              placeholder="Group name"
+              placeholder="Group ID"
               value={(action.params.group as string) || ''}
               onChange={(e) => updateParam('group', e.target.value)}
             />
@@ -1564,6 +1647,10 @@ function ActionRow({
             onChange={(e) => updateParam('file', e.target.value)}
           >
             <option value="">-- Select audio --</option>
+            {typeof action.params.file === 'string' && action.params.file
+              && !audioFiles.some((af) => af.path === action.params.file) && (
+              <option value={action.params.file}>{action.params.file}</option>
+            )}
             {audioFiles.map((af) => (
               <option key={af.path} value={af.path}>{af.filename}</option>
             ))}
@@ -1611,16 +1698,18 @@ function ActionRow({
       {(action.type === 'GROUP_ACTIVATE' || action.type === 'GROUP_DEACTIVATE' || action.type === 'AI_ON' || action.type === 'AI_OFF') && (
         <input
           style={{ ...input, width: 200 }}
-          placeholder="Group name"
+          placeholder="Group ID"
           value={(action.params.group as string) || ''}
           onChange={(e) => updateParam('group', e.target.value)}
         />
       )}
 
       {/* Script actions */}
+      {/* Textareas, not inputs: an <input> strips newlines, which would
+          collapse a multi-line script (and its -- comments) onto one line. */}
       {action.type === 'DO_SCRIPT' && (
-        <input
-          style={{ ...input, flex: 1, minWidth: 200 }}
+        <textarea
+          style={{ ...input, flex: '1 1 100%', minHeight: 60, fontFamily: "'B612 Mono', monospace", fontSize: 12, resize: 'vertical' }}
           placeholder="Lua code"
           value={(action.params.lua as string) || ''}
           onChange={(e) => updateParam('lua', e.target.value)}
@@ -1637,8 +1726,8 @@ function ActionRow({
       )}
 
       {action.type === 'CUSTOM_LUA' && (
-        <input
-          style={{ ...input, flex: 1, minWidth: 200 }}
+        <textarea
+          style={{ ...input, flex: '1 1 100%', minHeight: 60, fontFamily: "'B612 Mono', monospace", fontSize: 12, resize: 'vertical' }}
           placeholder="Lua code"
           value={(action.params.lua as string) || ''}
           onChange={(e) => updateParam('lua', e.target.value)}

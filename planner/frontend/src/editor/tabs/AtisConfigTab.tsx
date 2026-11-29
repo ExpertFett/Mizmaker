@@ -9,7 +9,8 @@
 import { useState, useMemo, useCallback } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useTriggerStore } from '../../store/triggerStore';
-import { getTriggers, saveTriggers } from '../../api/client';
+import { getTriggers } from '../../api/client';
+import { persistTriggers } from '../../store/persistTriggers';
 import { getAirbaseComms, atisForAirbase } from '../../data/airbaseComms';
 import { notifyError } from '../../store/notifyStore';
 
@@ -419,11 +420,10 @@ export function AtisConfigTab() {
 
       newRules.push(atisRule);
 
-      // Save back to backend
-      await saveTriggers(sessionId, { rules: newRules });
-
-      // Update local store so TriggerTab reflects the change
-      useTriggerStore.getState().replaceRulesAfterSave(newRules, atisRule.id);
+      // Save back to backend (also syncs the trigger store) and highlight
+      // the ATIS rule in the Triggers tab.
+      const res = await persistTriggers(sessionId, newRules);
+      useTriggerStore.getState().selectRule(res.idMap[String(atisRule.id)] ?? null);
 
       setAdded(true);
     } catch (e: unknown) {

@@ -2,7 +2,8 @@ import { createElement, useState } from 'react';
 import { useMissionStore } from '../store/missionStore';
 import { EditsTab } from '../editor/tabs/EditsTab';
 import { useEditStore } from '../store/editStore';
-import { closeSession, saveTriggers } from '../api/client';
+import { closeSession } from '../api/client';
+import { persistTriggers } from '../store/persistTriggers';
 import { useTriggerStore } from '../store/triggerStore';
 import { saveCurrentMission } from '../store/missionLibraryActions';
 import { getOriginalMiz } from '../store/originalMiz';
@@ -335,8 +336,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
     const triggerStore = useTriggerStore.getState();
     if (triggerStore.isDirty && triggerStore.loaded && sessionId) {
       try {
-        await saveTriggers(sessionId, { rules: triggerStore.rules });
-        useTriggerStore.getState().markClean();
+        await persistTriggers(sessionId, triggerStore.rules, { fromStore: true, allowMassDelete: true });
       } catch (e) {
         console.error('Pre-download trigger flush failed:', e);
         const proceed = window.confirm(

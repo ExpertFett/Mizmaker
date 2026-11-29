@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { TriggerRule, FlagInfo, AudioFile } from '../types/mission';
+import type { TriggerRule, FlagInfo, AudioFile, SaveTriggersResult } from '../types/mission';
 
 interface TriggerState {
   rules: TriggerRule[];
@@ -20,12 +20,12 @@ interface TriggerState {
   addAudioFile: (file: AudioFile) => void;
   removeAudioFile: (path: string) => void;
   markClean: () => void;
-  /** Apply server-confirmed rules after a save round-trip. AtisConfigTab
-   *  + CarrierSetupPanel call this once /api/triggers responds; we
-   *  replace rules, highlight the just-saved rule, and mark the store
-   *  clean. Doesn't touch flags or audioFiles (callers assume those
-   *  are unaffected by the kind of edits these tabs make). */
-  replaceRulesAfterSave: (rules: TriggerRule[], selectedRuleId: number | null) => void;
+  /** Adopt a /api/triggers save result. The server renumbers rule ids to
+   *  trigger positions, so:
+   *   - `fromStore` save whose list was edited while in flight → keep the
+   *     local edits (still dirty) but follow `idMap`;
+   *   - otherwise → take the server's rules (fresh editable/raw data). */
+  applySaveResult: (sent: TriggerRule[], res: SaveTriggersResult, fromStore: boolean) => void;
   /** Mission Library restore — rules from a saved snapshot, kept dirty
    *  so they get written on the next save/download. */
   restoreRules: (rules: TriggerRule[]) => void;
@@ -114,8 +114,31 @@ export const useTriggerStore = create<TriggerState>((set, get) => ({
 
   markClean: () => set({ isDirty: false }),
 
-  replaceRulesAfterSave: (rules, selectedRuleId) =>
-    set({ rules, selectedRuleId, isDirty: false, loaded: true }),
+  applySaveResult: (sent, res, fromStore) =>
+    set((s) => {
+      const map = (id: number | null) =>
+        id == null ? null : (res.idMap[String(id)] ?? null);
+      if (fromStore && s.rules !== sent) {
+        // Rules added locally during the save weren't in `sent`: give them
+        // ids clear of everything the server just assigned.
+        const taken = new Set<number>(Object.values(res.idMap));
+        let next = Math.max(0, ...taken, ...s.rules.map((r) => r.id)) + 1;
+        const moved = new Map<number, number>();
+        const rules = s.rules.map((r) => {
+          const nid = res.idMap[String(r.id)] ?? next++;
+          moved.set(r.id, nid);
+          return { ...r, id: nid };
+        });
+        const sel = s.selectedRuleId == null ? null : (moved.get(s.selectedRuleId) ?? null);
+        return { rules, selectedRuleId: sel };
+      }
+      return {
+        rules: res.rules,
+        flags: res.flags,
+        isDirty: false,
+        selectedRuleId: map(s.selectedRuleId),
+      };
+    }),
 
   restoreRules: (rules) =>
     set({ rules, loaded: true, isDirty: rules.length > 0 }),

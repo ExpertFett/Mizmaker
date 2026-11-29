@@ -161,24 +161,39 @@ describe('triggerStore', () => {
     });
   });
 
-  describe('replaceRulesAfterSave', () => {
-    it('replaces rules, sets selection, marks clean + loaded', () => {
-      useTriggerStore.getState().loadTriggers([makeRule()], [], []);
-      useTriggerStore.setState({ isDirty: true });
+  describe('applySaveResult', () => {
+    const three = () => [
+      makeRule({ id: 1, name: 'A' }), makeRule({ id: 2, name: 'B' }), makeRule({ id: 3, name: 'C' }),
+    ];
 
-      const fresh = [makeRule({ id: 5, name: 'Fresh' })];
-      useTriggerStore.getState().replaceRulesAfterSave(fresh, 5);
-
+    it('adopts the server rules and follows the id map for the selection', () => {
+      useTriggerStore.getState().loadTriggers(three(), [], []);
+      useTriggerStore.getState().deleteRule(2);          // dirty, [A(1), C(3)]
+      useTriggerStore.getState().selectRule(3);
+      const sent = useTriggerStore.getState().rules;
+      const saved = [makeRule({ id: 1, name: 'A' }), makeRule({ id: 2, name: 'C', editable: false })];
+      useTriggerStore.getState().applySaveResult(
+        sent, { rules: saved, flags: [], warnings: [], idMap: { 1: 1, 3: 2 } }, true);
       const s = useTriggerStore.getState();
-      expect(s.rules).toEqual(fresh);
-      expect(s.selectedRuleId).toBe(5);
+      expect(s.rules).toEqual(saved);
+      expect(s.selectedRuleId).toBe(2);
       expect(s.isDirty).toBe(false);
-      expect(s.loaded).toBe(true);
     });
 
-    it('accepts null for selectedRuleId', () => {
-      useTriggerStore.getState().replaceRulesAfterSave([makeRule()], null);
-      expect(useTriggerStore.getState().selectedRuleId).toBeNull();
+    it('keeps edits made while the save was in flight, renumbered', () => {
+      useTriggerStore.getState().loadTriggers(three(), [], []);
+      useTriggerStore.getState().deleteRule(1);          // sent: [B(2), C(3)]
+      const sent = useTriggerStore.getState().rules;
+      useTriggerStore.getState().updateRule(3, { name: 'C edited' });
+      useTriggerStore.getState().addRule();              // new local rule, id 4
+      useTriggerStore.getState().applySaveResult(
+        sent, { rules: [], flags: [], warnings: [], idMap: { 2: 1, 3: 2 } }, true);
+      const s = useTriggerStore.getState();
+      // The rule added mid-save gets an id above everything seen, so it
+      // can't collide with a renumbered server id.
+      expect(s.rules.map((r) => [r.id, r.name])).toEqual([[1, 'B'], [2, 'C edited'], [5, 'New Trigger 4']]);
+      expect(s.selectedRuleId).toBe(5);                  // the new rule, followed
+      expect(s.isDirty).toBe(true);                      // still needs saving
     });
   });
 

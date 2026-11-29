@@ -137,6 +137,16 @@ commits.
    Windows default is cp1252 and the mission Lua has non-cp1252 chars.
    Wrap diagnostic logging in try/except so a log-write failure can't
    kill a real edit.
+8. **Triggers live in two tables** (v1.19.163). `trigrules` is what the
+   ME shows; `trig` (conditions/actions/func/funcStartup/flag, keyed by
+   rule position) is what DCS actually RUNS. `services/trigger_rules.py`
+   owns both: `read_rules` marks a rule editable only when our compiler
+   reproduces DCS's own compiled `trig` byte-for-byte; `save_rules` takes
+   the FULL list (missing = deleted), reuses unchanged rules verbatim and
+   renumbers. Never write trigrules without trig. The parser
+   (parse_mission_text) only half-decodes strings — use `_unesc` on
+   values before comparing or re-encoding them. Frontend saves go
+   through `store/persistTriggers.ts` (follows the returned `idMap`).
 
 ### Frontend
 1. **`useMemo` is not `useEffect`**. Don't call `setState` inside a

@@ -4,6 +4,23 @@ Living list of ideas + open work. Not a hard plan — items here are
 candidates, not commitments. Roughly ordered by user-visible impact,
 not effort.
 
+## New features (picked 2026-11-29)
+
+Fett picked all four from the step-4 brainstorm. Not started.
+
+- **Route rehearsal playback.** Time scrubber on the map that moves every
+  flight along its route at planned speeds/times — who's where at TOT,
+  who meets the tanker together, when a route crosses a SAM ring.
+- **Plan vs actual AAR.** In AAR, overlay each flight's real track (Live
+  / Olympus feed) on its planned route, with per-waypoint timing deltas.
+- **Package conflict check.** One button that scans the whole package for
+  clashes: shared laser codes, tanker overbooking, same-altitude routes
+  crossing at the same time, frequency collisions. Builds on the existing
+  auto-TACAN deconfliction.
+- **Phone kneeboard via QR.** Per-flight QR code that opens that flight's
+  kneeboard cards + comms on a phone/tablet, read-only and live-updating
+  (flight-lead token scope).
+
 ## Map UX
 
 - ~~**Map unit-type filter dropdown.**~~ Shipped in v0.9.24 — inline
@@ -40,8 +57,9 @@ not effort.
   DMPIs, and hidden-from-flight-leads groups. Catches any
   regression in the planner-private persistence layer before a
   real user hits it.
-- **Phase 2 Supabase implementation.** Blocked on user provisioning
-  the Supabase project + creds. Auth scope decided: invite-only.
+- ~~**Phase 2 Supabase implementation.**~~ Shipped — `SUPABASE_URL` is
+  set on Railway and sessions survive restarts. v1.19.160 extended it to
+  events, edited mission text, hidden groups and live start time.
 
 ## Debug auto-fix
 
@@ -57,9 +75,10 @@ not effort.
   did GoalsTab + DmpiTab. Top candidates by inline-style hits:
   AtisConfigTab, CarrierSetupPanel, BatchEditTab, DatalinkTab.
   Opportunistic — touch a tab, swap its inputs.
-- **Split TriggerTab.tsx (2,852 LOC).** Largest monolith. Break
-  out per-feature subcomponents.
-- **Split DtcTab.tsx (1,723 LOC) + WeatherTab.tsx (1,612 LOC).**
+- **Split big files.** v1.19.162 moved TriggerTab's scenario parser +
+  script library and DtcTab's types/presets into modules. Still large:
+  LiveMap (~3.7k), BriefGenTab (~3k), TriggerTab (~2k), DtcTab (~2.5k),
+  WeatherTab (~1.5k) — mostly single big components, so a real refactor.
 
 ## Long-term
 

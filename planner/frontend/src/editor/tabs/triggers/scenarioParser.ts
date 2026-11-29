@@ -4,6 +4,16 @@
 
 import type { TriggerCondition, TriggerAction } from '../../../types/mission';
 
+/** DCS stores text and file references behind ResKey_/DictKey_ keys. */
+function ref(v: unknown): string {
+  const s = String(v ?? '?');
+  return /^(ResKey|DictKey)_/.test(s) ? `(${s})` : s;
+}
+
+function rawPred(item: TriggerCondition | TriggerAction): string {
+  return String(item.raw?.predicate ?? item.type);
+}
+
 /** Human-readable summary of a condition */
 export function conditionSummary(c: TriggerCondition): string {
   const p = c.params;
@@ -23,6 +33,9 @@ export function conditionSummary(c: TriggerCondition): string {
     case 'COALITION_IN_ZONE': return `${p.coalition} in zone "${p.zone}"`;
     case 'PART_OF_GROUP_IN_ZONE': return `Part of "${p.group}" in "${p.zone}"`;
     case 'RANDOM_LESS_THAN': return `Random < ${p.percent}%`;
+    case 'UNIT_DEAD': return `Unit ${p.unit} dead`;
+    case 'LUA_PREDICATE': return `Lua: ${String(p.lua || '').slice(0, 40)}`;
+    case 'DCS_RAW': return `DCS: ${rawPred(c)}`;
     case 'CUSTOM_LUA': return `Lua: ${String(p.lua || '').slice(0, 40)}${String(p.lua || '').length > 40 ? '...' : ''}`;
     default: return c.type;
   }
@@ -36,9 +49,10 @@ export function actionSummary(a: TriggerAction): string {
     case 'CLEAR_FLAG': return `Clear Flag ${p.flag}`;
     case 'FLAG_INCREASE': return `Flag ${p.flag} += ${p.value}`;
     case 'FLAG_DECREASE': return `Flag ${p.flag} -= ${p.value}`;
-    case 'SOUND_TO_ALL': return `Sound → All: ${p.file || '?'}`;
+    case 'SOUND_TO_ALL': return `Sound → All: ${ref(p.file)}`;
     case 'SOUND_TO_COALITION': return `Sound → ${p.coalition}: ${p.file || '?'}`;
     case 'SOUND_TO_GROUP': return `Sound → "${p.group}": ${p.file || '?'}`;
+    case 'SOUND_TO_COUNTRY': return `Sound → country ${p.country}: ${ref(p.file)}`;
     case 'MESSAGE_TO_ALL': return `Msg → All: "${String(p.text || '').slice(0, 30)}${String(p.text || '').length > 30 ? '...' : ''}"`;
     case 'MESSAGE_TO_COALITION': return `Msg → ${p.coalition}: "${String(p.text || '').slice(0, 25)}..."`;
     case 'GROUP_ACTIVATE': return `Activate "${p.group}"`;
@@ -46,7 +60,16 @@ export function actionSummary(a: TriggerAction): string {
     case 'AI_ON': return `AI On: "${p.group}"`;
     case 'AI_OFF': return `AI Off: "${p.group}"`;
     case 'DO_SCRIPT': return `Script: ${String(p.lua || '').slice(0, 40)}${String(p.lua || '').length > 40 ? '...' : ''}`;
-    case 'DO_SCRIPT_FILE': return `Script File: ${p.file || '?'}`;
+    case 'DO_SCRIPT_FILE': return `Script File: ${ref(p.file)}`;
+    case 'AI_TASK': return `AI task ${Array.isArray(p.ai_task) ? p.ai_task.join('/') : '?'}`;
+    case 'CARRIER_LIGHTS': {
+      const modes: Record<string, string> = { '-2': 'Off', '-1': 'Auto', '0': 'Nav', '1': 'Launch', '2': 'Recovery' };
+      return `Carrier ${p.unit} lights: ${modes[String(p.lightsMode ?? p.mode)] ?? p.lightsMode}`;
+    }
+    case 'RADIO_ITEM_COALITION': return `F10 item (${p.coalition}) ${ref(p.text)} → flag ${p.flag}`;
+    case 'ADD_RADIO_ITEM': return `F10 item ${ref(p.text)} → flag ${p.flag}`;
+    case 'REMOVE_RADIO_ITEM': return `Remove F10 item ${ref(p.text)}`;
+    case 'DCS_RAW': return `DCS: ${rawPred(a)}`;
     case 'EXPLOSION': return `Explosion`;
     case 'SMOKE_MARKER': return `Smoke Marker`;
     case 'END_MISSION': return `End Mission`;

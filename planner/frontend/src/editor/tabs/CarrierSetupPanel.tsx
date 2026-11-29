@@ -2,7 +2,8 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEditStore } from '../../store/editStore';
 import { isCarrierGroup } from '../../utils/groups';
-import { getTriggers, saveTriggers } from '../../api/client';
+import { getTriggers } from '../../api/client';
+import { persistTriggers } from '../../store/persistTriggers';
 import { useTriggerStore } from '../../store/triggerStore';
 import { useActiveSop } from '../../sop/sopStore';
 import type { MissionGroup } from '../../types/mission';
@@ -894,9 +895,9 @@ export function CarrierSetupPanel() {
       };
       filtered.push(carrierRule);
 
-      // Append the per-carrier flag-watcher rules. The backend's
-      // append_inline_rules upserts by name, so re-clicking
-      // "Add to Triggers" replaces in place instead of duplicating.
+      // Append the per-carrier flag-watcher rules. The backend replaces an
+      // existing rule with the same name in place, so re-clicking
+      // "Add to Triggers" updates instead of duplicating.
       const flagRules = buildCarrierFlagRules(nextId);
       filtered.push(...(flagRules as unknown as typeof filtered));
 
@@ -910,11 +911,10 @@ export function CarrierSetupPanel() {
         { carrierRule, flagRules },
       );
 
-      await saveTriggers(sessionId, { rules: filtered });
-
-      // Sync the trigger store so the Triggers tab shows the new rule
-      // immediately without a manual refresh.
-      useTriggerStore.getState().replaceRulesAfterSave(filtered, carrierRule.id);
+      // Saves and syncs the trigger store so the Triggers tab shows the
+      // new rule immediately without a manual refresh.
+      const res = await persistTriggers(sessionId, filtered);
+      useTriggerStore.getState().selectRule(res.idMap[String(carrierRule.id)] ?? null);
 
       setLastSaveSummary({
         carrierRules: 1,

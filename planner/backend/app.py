@@ -72,7 +72,6 @@ from services.trigger_editor import (
     get_audio_bytes,
     add_audio_to_miz,
     remove_audio_from_miz,
-    update_triggers_in_mission,
 )
 from services.unit_extractor import (
     find_client_units,
@@ -2220,72 +2219,39 @@ def save_triggers():
     if not trigger_data:
         return jsonify({"error": "No trigger data"}), 400
 
+    # The incoming list is the FULL desired rule list (order = trigger
+    # order; a rule missing from it is deleted). trigger_rules rebuilds
+    # trigrules + the compiled trig tables to match, reusing unchanged
+    # rules verbatim and refusing anything that could break the mission.
+    from services.trigger_rules import save_rules, TriggerSaveError
+    rules = trigger_data.get("rules")
+    if not isinstance(rules, list):
+        return jsonify({"error": "No trigger rules"}), 400
     try:
-        # Inline-format missions use a different on-disk shape than the
-        # indexed format our full serializer emits. Rewriting an inline
-        # mission with the indexed serializer wipes every rule's body.
-        # For inline missions we fall back to surgical APPEND of new
-        # rules only — original rules stay byte-for-byte intact.
-        from services.trigger_editor import extract_triggers, append_inline_rules
-        from services.miz_parser import parse_mission_text as _pmt
-
         current_text = session.get("mission_text", session["original_mission_text"])
-        is_inline = False
-        existing_rule_count = 0
-        try:
-            md = _pmt(current_text)
-            existing = extract_triggers(md)
-            is_inline = bool(existing.get("inlineFormat"))
-            existing_rule_count = len(existing.get("rules", []))
-        except Exception:
-            pass  # fall through to default path
-
-        # ── Always-prefer-append safety: if the ORIGINAL upload was
-        # inline (we track that on the session), use append even if the
-        # current text appears indexed (which can happen when the user
-        # uploaded a previously-corrupted _edited.miz). This prevents
-        # the rewrite path from compounding damage on already-broken
-        # missions.
-        if session.get("orig_inline_format"):
-            is_inline = True
-
-        rules = trigger_data.get("rules") or []
-
-        # ── Catastrophic-loss guard: refuse the save if it would empty
-        # out a substantial number of existing rules. Specifically: in
-        # the indexed (rewrite) path, if any incoming rule has an id
-        # matching an existing one but the rule's conditions+actions
-        # are empty, the rewrite would replace a working rule with an
-        # empty one. We can't always tell with certainty (some rules
-        # legitimately have no body), but if MORE THAN HALF the rules
-        # would be emptied we treat that as user error and refuse.
-        if not is_inline and existing_rule_count >= 4:
-            empty_count = sum(
-                1 for r in rules
-                if isinstance(r, dict)
-                and not r.get("conditions") and not r.get("actions")
-            )
-            if empty_count > existing_rule_count // 2:
-                return jsonify({
-                    "error": (
-                        "Refusing to save: this would wipe most existing trigger "
-                        "bodies. The mission's session state may be corrupted from "
-                        "a previous edit. Please re-upload the ORIGINAL .miz file "
-                        "(not an _edited version) and try again."
-                    ),
-                }), 422
-
-        if is_inline:
-            new_text = append_inline_rules(current_text, rules)
-        else:
-            new_text = update_triggers_in_mission(current_text, trigger_data)
-
+        md = parse_mission_text(current_text)
+        id_map: dict = {}
+        new_text, warnings = save_rules(
+            current_text, md, rules,
+            allow_mass_delete=bool(body.get("allowMassDelete")),
+            id_map_out=id_map,
+        )
+        fresh = extract_triggers(parse_mission_text(new_text))
         with _lock:
             session["mission_text"] = new_text
-        return jsonify({"ok": True, "inlineFormat": is_inline})
-    except Exception as e:
-        app.logger.exception("trigger route failed")
-        return jsonify({"error": str(e)}), 500
+        return jsonify({
+            "ok": True,
+            "rules": fresh.get("rules", []),
+            "flags": fresh.get("flags", []),
+            "warnings": warnings,
+            "idMap": {str(k): v for k, v in id_map.items()},
+        })
+    except TriggerSaveError as e:
+        return jsonify({"error": str(e)}), 422
+    except Exception:
+        app.logger.exception("trigger save failed")
+        return jsonify({"error": "Trigger save failed"}), 500
+
 
 
 @app.route("/api/audio/list", methods=["GET"])

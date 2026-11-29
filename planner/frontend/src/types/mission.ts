@@ -466,23 +466,46 @@ export interface TriggerCondition {
   type: string;
   params: Record<string, unknown>;
   rawLua?: string;
+  /** The original DCS inline dict (DCS field names + `predicate`). Sent
+   *  back untouched so fields the editor doesn't model survive a save. */
+  raw?: Record<string, unknown>;
 }
 
 export interface TriggerAction {
   type: string;
   params: Record<string, unknown>;
   rawLua?: string;
+  raw?: Record<string, unknown>;
 }
 
 export interface TriggerRule {
+  /** Position in the mission's trigger list (1-based). Renumbered by the
+   *  server when rules are deleted or reordered — follow `idMap`. */
   id: number;
   name: string;
   enabled: boolean;
   oneTime: boolean;
-  eventType: 'once' | 'continuous' | 'onMissionStart';
+  /** 'switched' = DCS "switched condition" (triggerFront). */
+  eventType: 'once' | 'continuous' | 'switched' | 'onMissionStart';
   conditions: TriggerCondition[];
   actions: TriggerAction[];
   predicate?: string;
+  /** False when DCS:OPT can't recompile this rule exactly as DCS did —
+   *  its conditions/actions are then read-only (rename, reorder,
+   *  enable/disable and delete still work). Absent = editable. */
+  editable?: boolean;
+  readOnlyReason?: string;
+}
+
+/** POST /api/triggers response. */
+export interface SaveTriggersResult {
+  rules: TriggerRule[];
+  flags: FlagInfo[];
+  /** Names of rules saved to the editor list that DCS:OPT couldn't
+   *  compile — DCS won't run them until the mission is re-saved in the ME. */
+  warnings: string[];
+  /** Sent rule id → saved rule id (string keys). */
+  idMap: Record<string, number>;
 }
 
 export interface FlagInfo {
