@@ -6,11 +6,13 @@ not effort.
 
 ## New features (picked 2026-11-29)
 
-Fett picked all four from the step-4 brainstorm. Not started.
+Fett picked all four from the step-4 brainstorm.
 
-- **Route rehearsal playback.** Time scrubber on the map that moves every
-  flight along its route at planned speeds/times — who's where at TOT,
-  who meets the tanker together, when a route crosses a SAM ring.
+- ~~**Route rehearsal playback.**~~ Shipped v1.19.164 — "▶ Rehearse routes"
+  on the map: scrubber + play at ×1–×300, moving markers (red inside enemy
+  SAM rings), list of every ring entry with jump-to. Logic in
+  `utils/routePlayback.ts`, UI in `map/controls/RoutePlayback.tsx`.
+  Possible next: tanker-join / TOT markers on the timeline.
 - **Plan vs actual AAR.** In AAR, overlay each flight's real track (Live
   / Olympus feed) on its planned route, with per-waypoint timing deltas.
 - **Package conflict check.** One button that scans the whole package for

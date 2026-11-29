@@ -44,6 +44,7 @@ import { savePlannerDrawings } from '../api/client';
 import { LayerSwitcher } from './controls/LayerSwitcher';
 
 import { WeatherPanel } from './controls/WeatherPanel';
+import { RoutePlayback } from './controls/RoutePlayback';
 
 const THEATER_CENTERS: Record<string, [number, number]> = {
   Caucasus: [43.5, 41.0],
@@ -145,6 +146,7 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
   useEffect(() => { onDmpiPickedRef.current = onDmpiPicked; }, [onDmpiPicked]);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<Map | null>(null);
+  const getMap = useCallback(() => mapInstance.current, []);
   const baseLayers = useRef<{ dark: LayerGroup; osm: TileLayer; satellite: TileLayer; topo: TileLayer } | null>(null);
   const layerRefs = useRef<{
     unit: ReturnType<typeof createUnitLayer> | null;
@@ -950,6 +952,12 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       <div ref={mapRef} style={{ width: '100%', height: '100%', position: 'relative', zIndex: 0 }} />
       <WeatherPanel coordRef={coordRef} />
       <LayerSwitcher />
+      <RoutePlayback
+        getMap={getMap}
+        groups={visibleGroups}
+        threats={visibleThreats}
+        missionStart={overview?.start_time ?? 0}
+      />
 
       {/* Visibility context menu — opens when the mission maker
           right-clicks a unit marker. v0.9.28. */}
