@@ -13,8 +13,13 @@ Fett picked all four from the step-4 brainstorm.
   SAM rings), list of every ring entry with jump-to. Logic in
   `utils/routePlayback.ts`, UI in `map/controls/RoutePlayback.tsx`.
   Possible next: tanker-join / TOT markers on the timeline.
-- **Plan vs actual AAR.** In AAR, overlay each flight's real track (Live
-  / Olympus feed) on its planned route, with per-waypoint timing deltas.
+- ~~**Plan vs actual AAR.**~~ Shipped v1.19.166 — from an imported Tacview
+  recording: per flight, waypoints hit (within 3 nm), timing vs plan, miss
+  distance; per-waypoint breakdown. Also: the Tacview importer now streams
+  (handles 70 MB+ recordings) and recovers unfinalised `.zip.acmi` files
+  (most DCS server recordings — no zip central directory). Possible next:
+  draw actual tracks on the map; Olympus live tracks as a second source;
+  smarter matching for orbit/CAP waypoints.
 - ~~**Package conflict check.**~~ Shipped v1.19.165 — "Package Check" tab
   (Planning section, both modes): radio nets, TACAN/ICLS, laser codes,
   tanker coverage/overbooking, mid-air (2 nm / 1,000 ft). Timed items open

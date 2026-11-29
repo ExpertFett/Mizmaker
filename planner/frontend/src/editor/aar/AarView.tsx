@@ -11,7 +11,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { TabHelp } from '../components/TabHelp';
-import { parseAcmiFile, type AcmiEvent, type AcmiSummary } from '../../utils/acmi';
+import { parseAcmiFile, type AcmiEvent, type AcmiSummary, type AcmiTrack } from '../../utils/acmi';
+import { PlanVsActual } from './PlanVsActual';
 
 interface AarEvent {
   type?: string;
@@ -73,15 +74,19 @@ export function AarView() {
   // Olympus-recorded session events. Tacview is the complete sortie record.
   const [tvEvents, setTvEvents] = useState<AcmiEvent[] | null>(null);
   const [tvSummary, setTvSummary] = useState<AcmiSummary | null>(null);
+  const [tvTracks, setTvTracks] = useState<AcmiTrack[]>([]);
+  const [tvTruncated, setTvTruncated] = useState(false);
   const [tvName, setTvName] = useState<string>('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const importTacview = useCallback(async (file: File) => {
     setBusy('import'); setErr(null);
     try {
-      const { events: evs, summary } = await parseAcmiFile(file);
+      const { events: evs, summary, tracks, truncated } = await parseAcmiFile(file);
       setTvEvents(evs);
       setTvSummary(summary);
+      setTvTracks(tracks);
+      setTvTruncated(!!truncated);
       setTvName(file.name);
       if (evs.length === 0) {
         setErr('Read the file but found no trackable objects — is it a DCS Tacview ACMI recording?');
@@ -214,8 +219,14 @@ export function AarView() {
             <div style={{ marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#9cd0ff', background: 'rgba(74,143,212,0.08)', border: '1px solid rgba(74,143,212,0.28)', borderRadius: '4px 4px 0 0', padding: '6px 12px' }}>
                 <span>Source: <b>Tacview</b> — {tvName} ({tvEvents.length} events). Drives the debrief + Generate.</span>
+                {tvTruncated && (
+                  <span title="The server stopped before Tacview finished writing the file. Everything up to that point was read."
+                    style={{ color: '#d29922' }}>
+                    · recording was cut off — read up to T+{Math.round(tvSummary?.durationMin ?? 0)} min
+                  </span>
+                )}
                 <div style={{ flex: 1 }} />
-                <button style={{ ...btnGhost, padding: '3px 10px' }} onClick={() => { setTvEvents(null); setTvSummary(null); setTvName(''); }}>Use Olympus log</button>
+                <button style={{ ...btnGhost, padding: '3px 10px' }} onClick={() => { setTvEvents(null); setTvSummary(null); setTvTracks([]); setTvName(''); }}>Use Olympus log</button>
               </div>
               {tvSummary && (
                 <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12, color: '#c8d4e0', background: '#1c2530', border: '1px solid rgba(74,143,212,0.28)', borderTop: 'none', borderRadius: '0 0 4px 4px', padding: '8px 12px' }}>
@@ -235,6 +246,8 @@ export function AarView() {
               {err}
             </div>
           )}
+
+          {tvEvents && tvTracks.length > 0 && <PlanVsActual tracks={tvTracks} />}
 
           {/* Engagement log */}
           <div style={{ border: '1px solid #3a3a3a', borderRadius: 6, background: '#222222', overflow: 'hidden' }}>
