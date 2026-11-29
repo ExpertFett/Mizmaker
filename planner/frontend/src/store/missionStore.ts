@@ -16,7 +16,8 @@ interface MissionState {
   // mission maker (full edit access, no flight assignment). Same edit
   // capabilities as 'mission_maker' but distinct so UI can show the
   // difference between the host and a guest editor in member lists.
-  role: 'mission_maker' | 'co_editor' | 'flight_lead' | 'pilot';
+  /** 'viewer' = read-only phone kneeboard link (QR) for one flight. */
+  role: 'mission_maker' | 'co_editor' | 'flight_lead' | 'pilot' | 'viewer';
   filename: string | null;
   theater: string | null;
   overview: MissionOverviewData | null;

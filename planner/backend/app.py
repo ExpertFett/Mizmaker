@@ -278,6 +278,8 @@ _get_session = _store.get
 #   mission_maker — the uploader (host_token)
 #   co_editor     — invited peer, can edit everything
 #   flight_lead   — invited, may only edit their assigned group
+#   viewer        — read-only phone/tablet kneeboard link for one flight
+#                   (QR code); every non-GET request is refused
 # --------------------------------------------------------------------------
 
 HOST_ROLES = ("mission_maker",)
@@ -315,6 +317,10 @@ def _session_auth(sid, roles=None, not_found="Session not found"):
         abort(make_response(jsonify({"error": "Missing or invalid session token"}), 403))
     if roles is not None and role not in roles:
         abort(make_response(jsonify({"error": "Not authorized for this action"}), 403))
+    # Viewer links (kneeboard QR codes) are read-only everywhere, whatever
+    # the route's own role checks say.
+    if role == "viewer" and request.method not in ("GET", "HEAD", "OPTIONS"):
+        abort(make_response(jsonify({"error": "This is a read-only kneeboard link"}), 403))
     return session, token, role
 
 
@@ -324,10 +330,13 @@ def _participant_id(token: str) -> str:
 
 
 def _public_participants(session):
+    # Kneeboard viewers aren't planners — keep them out of the participant
+    # bar and ready checks.
     return {
         _participant_id(t): {"name": p["name"], "group": p["group"],
                              "connected": p["connected"], "ready": p.get("ready", False)}
         for t, p in session["participants"].items()
+        if p.get("role") != "viewer"
     }
 
 
@@ -1103,13 +1112,14 @@ def session_invite(sid):
     # explicitly signals this with role="co_editor" (or by sending an
     # empty groupName along with role hint). Treated as a peer of the
     # mission maker: can edit everything, isn't pinned to one flight.
-    is_co_editor = role_hint == "co_editor" or (role_hint and not group_name)
+    is_viewer = role_hint == "viewer"
+    is_co_editor = not is_viewer and (role_hint == "co_editor" or (role_hint and not group_name))
 
     if not is_co_editor:
         if not group_name or group_name not in session["group_waypoints"]:
             return jsonify({"error": f"Group '{group_name}' not found"}), 404
 
-    role = "co_editor" if is_co_editor else "flight_lead"
+    role = "viewer" if is_viewer else "co_editor" if is_co_editor else "flight_lead"
     group = None if is_co_editor else group_name
 
     # Random, unguessable token. Re-inviting the same group/role hands back
@@ -1137,7 +1147,7 @@ def session_invite(sid):
         "inviteToken": invite_token,
         "joinUrl": f"/join/{sid}?token={invite_token}",
         "groupName": group_name,
-        "role": "co_editor" if is_co_editor else "flight_lead",
+        "role": role,
     })
 
 
@@ -1430,7 +1440,9 @@ def session_ready(sid):
     })
 
     # Check if all participants are ready
-    all_ready = all(p["ready"] for p in session["participants"].values() if p["connected"])
+    # Read-only kneeboard viewers can't mark ready, so they don't count.
+    all_ready = all(p["ready"] for p in session["participants"].values()
+                    if p["connected"] and p.get("role") != "viewer")
     if all_ready:
         _broadcast(session, "all_ready", {})
 

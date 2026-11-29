@@ -24,9 +24,14 @@ Fett picked all four from the step-4 brainstorm.
   (Planning section, both modes): radio nets, TACAN/ICLS, laser codes,
   tanker coverage/overbooking, mid-air (2 nm / 1,000 ft). Timed items open
   route rehearsal at that moment. Logic in `utils/packageCheck.ts`.
-- **Phone kneeboard via QR.** Per-flight QR code that opens that flight's
-  kneeboard cards + comms on a phone/tablet, read-only and live-updating
-  (flight-lead token scope).
+- ~~**Phone kneeboard via QR.**~~ Shipped v1.19.167 — Map sidebar → Share
+  Session → pick a flight → "📱 Phone kneeboard (QR)". New read-only
+  `viewer` role (any non-GET refused server-side; hidden from participants
+  and ready checks); phone view shows 8 cards with day/night + swipe, live
+  via the session stream. Limits: uses default card settings (host's
+  kneeboard settings/notes live in their browser), and the host's staged
+  unit edits (loadout, freqs) show once saved to the session. Possible
+  next: sync kneeboard settings to the session.
 
 ## Map UX
 

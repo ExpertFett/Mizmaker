@@ -6,6 +6,7 @@
 import { useState, useCallback } from 'react';
 import { useMissionStore } from '../store/missionStore';
 import { isPlayerGroup } from '../utils/groups';
+import { KneeboardQrButton } from './KneeboardQr';
 
 // v1.19.63 — special select value used to flag "Co-Editor (no flight)"
 // instead of a real groupName. Distinct sentinel string so it can never
@@ -117,6 +118,9 @@ export function InviteManager() {
         >
           Generate Invite Link
         </button>
+        {selectedGroup && selectedGroup !== CO_EDITOR_OPTION && (
+          <KneeboardQrButton groupName={selectedGroup} />
+        )}
       </div>
 
       {/* Active invites */}

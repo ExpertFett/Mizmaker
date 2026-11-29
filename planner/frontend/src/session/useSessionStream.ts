@@ -105,7 +105,7 @@ export function useSessionStream(sessionId: string | null, enabled: boolean = tr
     // the full picture; a flight lead re-joins so the server re-filters.
     es.addEventListener('visibility_update', async () => {
       const { role, sessionToken, loadMission } = useMissionStore.getState();
-      if (role !== 'flight_lead' || !sessionToken) return;
+      if ((role !== 'flight_lead' && role !== 'viewer') || !sessionToken) return;
       try {
         const res = await fetch(`/api/sessions/${sessionId}/join?token=${encodeURIComponent(sessionToken)}`);
         if (res.ok) loadMission(await res.json());

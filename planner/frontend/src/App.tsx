@@ -6,6 +6,7 @@ import { UploadPanel } from './panels/UploadPanel';
 import { LandingPage } from './panels/LandingPage';
 import { MissionEditor } from './editor/MissionEditor';
 import { JoinSession } from './session/JoinSession';
+import { PhoneKneeboard } from './session/PhoneKneeboard';
 import { DiscordButton } from './panels/DiscordButton';
 import { LiveTerminal } from './editor/live/LiveTerminal';
 import { LiveErrorBoundary } from './editor/live/LiveErrorBoundary';
@@ -14,6 +15,7 @@ import { HelpButton } from './panels/HelpButton';
 
 export default function App() {
   const sessionId = useMissionStore((s) => s.sessionId);
+  const role = useMissionStore((s) => s.role);
   const user = useAuthStore((s) => s.user);
   const checked = useAuthStore((s) => s.checked);
   const enteredAsGuest = useAuthStore((s) => s.enteredAsGuest);
@@ -89,6 +91,9 @@ export default function App() {
     view = <LiveStandalone />;
   } else if (!sessionId) {
     view = <UploadPanel />;
+  } else if (role === 'viewer') {
+    // Kneeboard QR link — read-only phone view of one flight's cards.
+    view = <PhoneKneeboard />;
   } else {
     view = <MissionEditor />;
   }

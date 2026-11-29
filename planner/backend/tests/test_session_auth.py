@@ -275,3 +275,50 @@ class TestIntelFiltering:
         # flight leads can't change it
         assert _as(setup, tok).post(f"/api/sessions/{sid}/visibility",
                                     json={"hiddenGroupIds": []}).status_code == 403
+
+
+class TestViewer:
+    """Kneeboard QR links: read-only, one flight, filtered like a flight lead."""
+
+    def test_viewer_can_read_but_never_write(self, setup):
+        own = setup["groups"][0]
+        tok = _invite(setup, groupName=own, role="viewer")
+        v = _as(setup, tok)
+        sid = setup["sid"]
+        join = setup["anon"].get(f"/api/sessions/{sid}/join?token={tok}").get_json()
+        assert join["role"] == "viewer" and join["assignedGroup"] == own
+        assert v.get(f"/api/sessions/{sid}/state").status_code == 200
+        assert v.get(f"/api/sessions/{sid}/events").status_code == 200
+        writes = [
+            ("post", f"/api/sessions/{sid}/edit", {"groupName": own, "action": "update", "wpIndex": 1,
+                                                   "data": {"field": "name", "value": "X"}}),
+            ("post", f"/api/sessions/{sid}/unit-edit", {"edit": {"groupName": own, "field": "x"}}),
+            ("post", f"/api/sessions/{sid}/events", {"event": {"type": "note"}}),
+            ("post", f"/api/sessions/{sid}/ready", {}),
+            ("post", f"/api/sessions/{sid}/aar", {"format": "md"}),
+            ("post", "/api/download", {"sessionId": sid}),
+            ("post", f"/api/sessions/{sid}/drawings", {"drawings": []}),
+        ]
+        for method, path, body in writes:
+            r = getattr(v, method)(path, json=body)
+            assert r.status_code == 403, (path, r.status_code)
+
+    def test_viewer_link_is_separate_and_hidden_from_participants(self, setup):
+        own = setup["groups"][0]
+        lead = _invite(setup, groupName=own)
+        view = _invite(setup, groupName=own, role="viewer")
+        assert view != lead
+        assert view == _invite(setup, groupName=own, role="viewer")   # stable
+        setup["anon"].get(f"/api/sessions/{setup['sid']}/join?token={view}")
+        parts = setup["host"].get(f"/api/sessions/{setup['sid']}/state").get_json()["participants"]
+        assert [p["name"] for p in parts.values()] == ["Flight Lead"]
+
+    def test_connected_viewer_does_not_block_all_ready(self, setup):
+        own = setup["groups"][0]
+        lead_tok = _invite(setup, groupName=own)
+        view_tok = _invite(setup, groupName=own, role="viewer")
+        sid = setup["sid"]
+        for t in (lead_tok, view_tok):
+            setup["anon"].get(f"/api/sessions/{sid}/join?token={t}")
+        r = _as(setup, lead_tok).post(f"/api/sessions/{sid}/ready", json={})
+        assert r.get_json()["allReady"] is True
