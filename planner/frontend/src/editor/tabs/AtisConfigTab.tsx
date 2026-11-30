@@ -52,7 +52,7 @@ function FreqSourceBadge({ source }: { source: 'db' | 'suggested' | 'custom' }) 
                  title: 'Frequency from the airbase comms database — matches DCS' },
     suggested: { label: 'AUTO',   bg: '#2a2e1a', border: '#4a4a2a', fg: '#d29922',
                  title: 'Suggested UHF frequency (deterministic by airbase name) — no published DCS value in the database for this field' },
-    custom:    { label: 'EDIT',   bg: '#1a2a3a', border: '#2a4a6a', fg: '#6ab4f0',
+    custom:    { label: 'EDIT',   bg: '#1e242e', border: '#2a4a6a', fg: '#6ab4f0',
                  title: 'Customised — you edited this away from the default' },
   }[source];
   return (
@@ -60,7 +60,7 @@ function FreqSourceBadge({ source }: { source: 'db' | 'suggested' | 'custom' }) 
       title={cfg.title}
       style={{
         padding: '1px 6px',
-        borderRadius: 3,
+        borderRadius: 4,
         background: cfg.bg,
         border: `1px solid ${cfg.border}`,
         color: cfg.fg,
@@ -91,13 +91,13 @@ function defaultInitials(name: string): string {
 /* ------------------------------------------------------------------ */
 
 const cardStyle: React.CSSProperties = {
-  background: '#1a1a1a', border: '1px solid #4a4a4a', borderRadius: 6,
+  background: '#0e1116', border: '1px solid #37414f', borderRadius: 8,
   padding: 12, marginBottom: 8,
 };
 
 const inputStyle: React.CSSProperties = {
-  background: '#262626', border: '1px solid #4a4a4a', borderRadius: 4,
-  color: '#e0e0e0', fontSize: 12, padding: '4px 8px', fontFamily: 'inherit',
+  background: '#191e26', border: '1px solid #37414f', borderRadius: 6,
+  color: '#e4e8ed', fontSize: 12, padding: '4px 8px', fontFamily: 'inherit',
 };
 
 const selectStyle: React.CSSProperties = {
@@ -106,18 +106,18 @@ const selectStyle: React.CSSProperties = {
 
 const btnDanger: React.CSSProperties = {
   background: 'rgba(217, 80, 80, 0.1)', border: '1px solid rgba(217, 80, 80, 0.2)',
-  borderRadius: 4, color: '#d95050', fontSize: 11, padding: '4px 8px',
+  borderRadius: 6, color: '#d95050', fontSize: 11, padding: '4px 8px',
   cursor: 'pointer', fontFamily: 'inherit',
 };
 
 const btnSuccess: React.CSSProperties = {
   background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 4, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 
 const checkboxStyle: React.CSSProperties = {
-  accentColor: '#4a8fd4', width: 16, height: 16, cursor: 'pointer',
+  accentColor: '#4a9eff', width: 16, height: 16, cursor: 'pointer',
 };
 
 /* ------------------------------------------------------------------ */
@@ -437,17 +437,17 @@ export function AtisConfigTab() {
 
   return (
     <div style={{ maxWidth: 700 }}>
-      <h2 style={{ fontSize: 18, fontWeight: 600, color: '#e0e0e0', marginBottom: 4 }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, color: '#e4e8ed', marginBottom: 4 }}>
         ATIS Configurator
       </h2>
-      <p style={{ fontSize: 12, color: '#aaaaaa', marginBottom: 16 }}>
+      <p style={{ fontSize: 12, color: '#9ba5b2', marginBottom: 16 }}>
         Configure SRS ATIS broadcasts for airbases.
-        A <strong style={{ color: '#e0e0e0' }}>STTS.lua</strong> DO_SCRIPT_FILE trigger will be added automatically if not already present.
+        A <strong style={{ color: '#e4e8ed' }}>STTS.lua</strong> DO_SCRIPT_FILE trigger will be added automatically if not already present.
       </p>
 
       {existingAtis && !added && (
         <div style={{
-          padding: '8px 12px', marginBottom: 12, borderRadius: 4,
+          padding: '8px 12px', marginBottom: 12, borderRadius: 6,
           background: 'rgba(210, 153, 34, 0.1)', border: '1px solid rgba(210, 153, 34, 0.3)',
           fontSize: 12, color: '#d29922',
         }}>
@@ -477,9 +477,9 @@ export function AtisConfigTab() {
       {/* Configured stations */}
       {entries.length === 0 && (
         <div style={{
-          padding: '24px 16px', background: 'rgba(74, 143, 212, 0.04)',
-          borderRadius: 6, border: '1px solid #4a4a4a', textAlign: 'center',
-          color: '#aaaaaa', fontSize: 13,
+          padding: '24px 16px', background: 'rgba(74, 158, 255, 0.04)',
+          borderRadius: 8, border: '1px solid #37414f', textAlign: 'center',
+          color: '#9ba5b2', fontSize: 13,
         }}>
           No ATIS stations configured. Select an airbase above to add one.
         </div>
@@ -491,7 +491,7 @@ export function AtisConfigTab() {
           <div key={entry.airbaseName} style={{
             ...cardStyle,
             opacity: entry.enabled ? 1 : 0.5,
-            borderColor: entry.enabled ? '#4a4a4a' : '#222222',
+            borderColor: entry.enabled ? '#37414f' : '#14181f',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -501,7 +501,7 @@ export function AtisConfigTab() {
                   onChange={(e) => handleUpdate(entry.airbaseName, { enabled: e.target.checked })}
                   style={checkboxStyle}
                 />
-                <strong style={{ color: '#e0e0e0', fontSize: 14 }}>
+                <strong style={{ color: '#e4e8ed', fontSize: 14 }}>
                   {entry.displayName || entry.airbaseName}
                 </strong>
                 {entry.initials && entry.initials !== entry.airbaseName.slice(0, entry.initials.length).toUpperCase() && (
@@ -510,10 +510,10 @@ export function AtisConfigTab() {
                                  letterSpacing: 0.5 }}>{entry.initials}</span>
                 )}
                 {comms?.runways && (
-                  <span style={{ fontSize: 11, color: '#aaaaaa' }}>RWY {comms.runways}</span>
+                  <span style={{ fontSize: 11, color: '#9ba5b2' }}>RWY {comms.runways}</span>
                 )}
                 {comms?.elevation != null && (
-                  <span style={{ fontSize: 11, color: '#aaaaaa' }}>{comms.elevation}ft</span>
+                  <span style={{ fontSize: 11, color: '#9ba5b2' }}>{comms.elevation}ft</span>
                 )}
               </div>
               <button style={btnDanger} onClick={() => handleRemove(entry.airbaseName)}>Remove</button>
@@ -525,7 +525,7 @@ export function AtisConfigTab() {
                 Pashkovsky International' or 'Sukhumi-Babushara' fit. */}
             <div style={{ display: 'flex', gap: 12, alignItems: 'center',
                           flexWrap: 'wrap', marginBottom: 8 }}>
-              <label style={{ fontSize: 11, color: '#aaaaaa',
+              <label style={{ fontSize: 11, color: '#9ba5b2',
                               display: 'flex', alignItems: 'center', gap: 4, flex: 1, minWidth: 280 }}>
                 Spoken name:
                 <input
@@ -536,7 +536,7 @@ export function AtisConfigTab() {
                   title="Used in the ATIS broadcast text and the brief"
                 />
               </label>
-              <label style={{ fontSize: 11, color: '#aaaaaa',
+              <label style={{ fontSize: 11, color: '#9ba5b2',
                               display: 'flex', alignItems: 'center', gap: 4 }}>
                 Initials / ICAO:
                 <input
@@ -551,7 +551,7 @@ export function AtisConfigTab() {
             </div>
 
             <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <label style={{ fontSize: 11, color: '#aaaaaa', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <label style={{ fontSize: 11, color: '#9ba5b2', display: 'flex', alignItems: 'center', gap: 4 }}>
                 Freq (MHz):
                 <input
                   type="text"
@@ -572,9 +572,9 @@ export function AtisConfigTab() {
                     title="Restore the database / suggested frequency"
                     style={{
                       background: 'transparent',
-                      border: '1px solid #3a3a3a',
-                      borderRadius: 3,
-                      color: '#aaaaaa',
+                      border: '1px solid #28303b',
+                      borderRadius: 4,
+                      color: '#9ba5b2',
                       cursor: 'pointer',
                       fontSize: 10,
                       padding: '2px 6px',
@@ -586,7 +586,7 @@ export function AtisConfigTab() {
                 )}
               </label>
 
-              <label style={{ fontSize: 11, color: '#aaaaaa', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <label style={{ fontSize: 11, color: '#9ba5b2', display: 'flex', alignItems: 'center', gap: 4 }}>
                 Mod:
                 <select
                   value={entry.modulation}
@@ -598,7 +598,7 @@ export function AtisConfigTab() {
                 </select>
               </label>
 
-              <label style={{ fontSize: 11, color: '#aaaaaa', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <label style={{ fontSize: 11, color: '#9ba5b2', display: 'flex', alignItems: 'center', gap: 4 }}>
                 Coalition:
                 <select
                   value={entry.coalition}
@@ -636,12 +636,12 @@ export function AtisConfigTab() {
       {/* Script preview */}
       {entries.length > 0 && activeCount > 0 && (
         <details style={{ marginTop: 16 }}>
-          <summary style={{ fontSize: 12, color: '#aaaaaa', cursor: 'pointer' }}>
+          <summary style={{ fontSize: 12, color: '#9ba5b2', cursor: 'pointer' }}>
             Preview generated script ({script.split('\n').length} lines)
           </summary>
           <pre style={{
-            marginTop: 8, padding: 12, background: '#060d14', borderRadius: 4,
-            border: '1px solid #4a4a4a', fontSize: 10, color: '#cccccc',
+            marginTop: 8, padding: 12, background: '#060d14', borderRadius: 6,
+            border: '1px solid #37414f', fontSize: 10, color: '#c1c8d1',
             overflow: 'auto', maxHeight: 300, whiteSpace: 'pre-wrap',
           }}>
             {script}

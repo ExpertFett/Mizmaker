@@ -21,7 +21,7 @@ export function TabHelp({ tabKey, children }: { tabKey: string; children: ReactN
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 5,
           background: 'transparent', border: 'none', cursor: 'pointer',
-          color: '#5a8ab0', fontSize: 11.5, fontFamily: 'inherit',
+          color: 'var(--text-3)', fontSize: 12, fontFamily: 'inherit',
           padding: '2px 0', marginBottom: 12,
         }}
       >
@@ -38,23 +38,23 @@ export function TabHelp({ tabKey, children }: { tabKey: string; children: ReactN
   return (
     <div style={{
       display: 'flex', gap: 10, alignItems: 'flex-start',
-      padding: '10px 12px', marginBottom: 14,
-      background: 'rgba(74, 143, 212, 0.07)',
-      border: '1px solid rgba(74, 143, 212, 0.22)',
-      borderRadius: 6,
+      padding: '10px 14px', marginBottom: 16,
+      background: 'var(--surface)',
+      border: '1px solid var(--border)',
+      borderRadius: 8,
     }}>
-      <span style={{ color: '#6ab4f0', fontWeight: 700, fontSize: 13, flexShrink: 0, whiteSpace: 'nowrap' }}>
+      <span style={{ color: 'var(--accent)', fontWeight: 600, fontSize: 12.5, flexShrink: 0, whiteSpace: 'nowrap', lineHeight: 1.55 }}>
         ⓘ How this works
       </span>
-      <div style={{ flex: 1, fontSize: 12.5, color: '#c8d4e0', lineHeight: 1.5 }}>
+      <div style={{ flex: 1, fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.55 }}>
         {children}
       </div>
       <button
         onClick={dismiss}
         title="Hide this (reopen it any time with the link)"
         style={{
-          background: 'transparent', border: 'none', color: '#7a8a9a',
-          fontSize: 16, cursor: 'pointer', flexShrink: 0, lineHeight: 1, padding: 0,
+          background: 'transparent', border: 'none', color: 'var(--text-3)',
+          fontSize: 16, cursor: 'pointer', flexShrink: 0, lineHeight: 1, padding: '2px 4px', borderRadius: 4,
         }}
       >
         ×

@@ -105,7 +105,7 @@ export function CommsLog({ group, onClose }: { group: GroupSummary; onClose?: ()
   };
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: streamUp ? C.green : C.red, boxShadow: streamUp ? `0 0 5px ${C.green}` : 'none' }} />
@@ -121,7 +121,7 @@ export function CommsLog({ group, onClose }: { group: GroupSummary; onClose?: ()
           </div>
         )}
         {messages.map((m) => (
-          <div key={m.id} style={{ display: 'flex', flexDirection: 'column', padding: '3px 0', borderBottom: `1px solid rgba(36,51,73,0.4)` }}>
+          <div key={m.id} style={{ display: 'flex', flexDirection: 'column', padding: '3px 0', borderBottom: `1px solid rgba(37, 45, 56,0.4)` }}>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', fontSize: 10, color: C.textDim }}>
               <span><span style={{ color: m.role === 'admin' ? C.amber : C.text, fontWeight: 600 }}>{m.author}</span> · {m.role.toUpperCase()}</span>
               <span style={{ fontVariantNumeric: 'tabular-nums' }}>{fmtTime(m.ts)}</span>
@@ -145,10 +145,10 @@ export function CommsLog({ group, onClose }: { group: GroupSummary; onClose?: ()
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
             placeholder="Broadcast (Enter to send, Shift+Enter newline)"
             rows={2}
-            style={{ flex: 1, resize: 'none', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, fontFamily: 'inherit', borderRadius: 3, outline: 'none' }}
+            style={{ flex: 1, resize: 'none', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, fontFamily: 'inherit', borderRadius: 4, outline: 'none' }}
           />
           <button onClick={send} disabled={sending || !input.trim()}
-                  style={{ background: C.accentDim, border: `1px solid ${C.accent}`, color: '#cfe6ff', padding: '0 10px', fontSize: 11, fontWeight: 700, letterSpacing: 1, borderRadius: 3, cursor: sending ? 'wait' : 'pointer', opacity: !input.trim() ? 0.5 : 1 }}>
+                  style={{ background: C.accentDim, border: `1px solid ${C.accent}`, color: '#cfe6ff', padding: '0 10px', fontSize: 11, fontWeight: 700, letterSpacing: 1, borderRadius: 4, cursor: sending ? 'wait' : 'pointer', opacity: !input.trim() ? 0.5 : 1 }}>
             {sending ? '…' : 'SEND'}
           </button>
         </div>

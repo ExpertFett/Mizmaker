@@ -339,19 +339,19 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
   const busy = state === 'connecting';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0e1116', color: '#d7dde5', fontSize: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', padding: '6px 8px', borderBottom: '1px solid #232a33', background: '#141a22' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0a0c10', color: '#dee2e8', fontSize: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', padding: '6px 8px', borderBottom: '1px solid #1f2630', background: '#101319' }}>
         <span style={{ fontWeight: 700, letterSpacing: 0.5, color: '#8fd0ff' }}>🎙 SRS VOICE</span>
-        <span style={{ marginLeft: 8, fontSize: 10, color: connected ? '#5fd38a' : state === 'error' ? '#ff7a7a' : '#7b8695' }}>
+        <span style={{ marginLeft: 8, fontSize: 10, color: connected ? '#5fd38a' : state === 'error' ? '#ff7a7a' : '#798391' }}>
           {connected ? '● LIVE' : busy ? '… connecting' : state === 'error' ? '● error' : '○ offline'}
         </span>
-        <button onClick={onClose} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: '#7b8695', cursor: 'pointer', fontSize: 14 }}>✕</button>
+        <button onClick={onClose} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: '#798391', cursor: 'pointer', fontSize: 14 }}>✕</button>
       </div>
 
       {!supported ? (
         <div style={{ padding: 12, lineHeight: 1.5 }}>
           <b style={{ color: '#ffd24a' }}>Browser voice needs Chrome or Edge.</b>
-          <p style={{ margin: '6px 0 0', color: '#9aa4b2' }}>
+          <p style={{ margin: '6px 0 0', color: '#959fac' }}>
             This browser lacks the WebCodecs Opus support the voice client uses. Open the Live panel in Chrome/Edge, or use the native SRS client in DCS. The SRS directory still works everywhere.
           </p>
         </div>
@@ -359,29 +359,29 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
         <div style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto' }}>
           {/* Frequency + modulation */}
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <label style={{ color: '#9aa4b2', minWidth: 34 }}>Freq</label>
+            <label style={{ color: '#959fac', minWidth: 34 }}>Freq</label>
             <input value={freqMhz} onChange={(e) => setFreqMhz(e.target.value)}
-                   style={{ width: 82, background: '#0b0e13', border: '1px solid #2a323d', color: '#e7edf5', padding: '4px 6px', borderRadius: 4, fontFamily: 'monospace' }} />
-            <span style={{ color: '#7b8695' }}>MHz</span>
-            <div style={{ display: 'flex', marginLeft: 'auto', border: '1px solid #2a323d', borderRadius: 4, overflow: 'hidden' }}>
+                   style={{ width: 82, background: '#080a0e', border: '1px solid #252d37', color: '#eff1f4', padding: '4px 6px', borderRadius: 6, fontFamily: "'B612 Mono', monospace" }} />
+            <span style={{ color: '#798391' }}>MHz</span>
+            <div style={{ display: 'flex', marginLeft: 'auto', border: '1px solid #252d37', borderRadius: 6, overflow: 'hidden' }}>
               {([[MOD_AM, 'AM'], [MOD_FM, 'FM']] as const).map(([v, l]) => (
                 <button key={l} onClick={() => setMod(v)}
-                        style={{ padding: '4px 10px', background: mod === v ? '#2a68b8' : 'transparent', color: mod === v ? '#fff' : '#9aa4b2', border: 'none', cursor: 'pointer', fontWeight: 600 }}>{l}</button>
+                        style={{ padding: '4px 10px', background: mod === v ? '#2a68b8' : 'transparent', color: mod === v ? '#fff' : '#959fac', border: 'none', cursor: 'pointer', fontWeight: 600 }}>{l}</button>
               ))}
             </div>
           </div>
 
           {/* Coalition (drives which EAM password the bridge uses) */}
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <label style={{ color: '#9aa4b2', minWidth: 34 }}>Side</label>
-            <div style={{ display: 'flex', border: '1px solid #2a323d', borderRadius: 4, overflow: 'hidden' }}>
+            <label style={{ color: '#959fac', minWidth: 34 }}>Side</label>
+            <div style={{ display: 'flex', border: '1px solid #252d37', borderRadius: 6, overflow: 'hidden' }}>
               {(['blue', 'red'] as const).map((c) => (
                 <button key={c} disabled={connected} onClick={() => setCoalition(c)}
-                        style={{ padding: '4px 12px', background: coalition === c ? (c === 'blue' ? '#2a68b8' : '#b8392a') : 'transparent', color: coalition === c ? '#fff' : '#9aa4b2', border: 'none', cursor: connected ? 'not-allowed' : 'pointer', fontWeight: 600, textTransform: 'uppercase' }}>{c}</button>
+                        style={{ padding: '4px 12px', background: coalition === c ? (c === 'blue' ? '#2a68b8' : '#b8392a') : 'transparent', color: coalition === c ? '#fff' : '#959fac', border: 'none', cursor: connected ? 'not-allowed' : 'pointer', fontWeight: 600, textTransform: 'uppercase' }}>{c}</button>
               ))}
             </div>
             {connected && (
-              <button onClick={applyTune} style={{ marginLeft: 'auto', padding: '4px 10px', background: 'transparent', border: '1px solid #2a68b8', color: '#8fd0ff', borderRadius: 4, cursor: 'pointer', fontWeight: 600 }}>Tune ⟳</button>
+              <button onClick={applyTune} style={{ marginLeft: 'auto', padding: '4px 10px', background: 'transparent', border: '1px solid #2a68b8', color: '#8fd0ff', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>Tune ⟳</button>
             )}
           </div>
 
@@ -389,12 +389,12 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
           {!connected ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <button onClick={() => connect(false)} disabled={busy}
-                      style={{ padding: '9px 0', background: busy ? '#33465f' : '#2a68b8', color: '#fff', border: 'none', borderRadius: 5, cursor: busy ? 'default' : 'pointer', fontWeight: 700, letterSpacing: 0.5 }}>
+                      style={{ padding: '9px 0', background: busy ? '#37414f' : '#2a68b8', color: '#fff', border: 'none', borderRadius: 6, cursor: busy ? 'default' : 'pointer', fontWeight: 700, letterSpacing: 0.5 }}>
                 {busy ? 'CONNECTING…' : 'CONNECT'}
               </button>
               <button onClick={() => connect(true)} disabled={busy}
                       title="Echo your own mic back through the full audio path — verifies your browser can capture, encode, round-trip, and play SRS voice with no server"
-                      style={{ padding: '6px 0', background: 'transparent', border: '1px solid #3a4a5e', color: '#9aa4b2', borderRadius: 5, cursor: busy ? 'default' : 'pointer', fontWeight: 600, fontSize: 11 }}>
+                      style={{ padding: '6px 0', background: 'transparent', border: '1px solid #3c4654', color: '#959fac', borderRadius: 6, cursor: busy ? 'default' : 'pointer', fontWeight: 600, fontSize: 11 }}>
                 🔁 Radio check (loopback)
               </button>
             </div>
@@ -403,25 +403,25 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
               <button
                 onMouseDown={() => setKey(true)} onMouseUp={() => setKey(false)} onMouseLeave={() => ptt && setKey(false)}
                 onTouchStart={(e) => { e.preventDefault(); setKey(true); }} onTouchEnd={(e) => { e.preventDefault(); setKey(false); }}
-                style={{ padding: '16px 0', background: ptt ? '#c02b2b' : '#1c3350', color: '#fff', border: `2px solid ${ptt ? '#ff6b6b' : '#2a68b8'}`, borderRadius: 6, cursor: 'pointer', fontWeight: 800, letterSpacing: 1, userSelect: 'none' }}>
+                style={{ padding: '16px 0', background: ptt ? '#c02b2b' : '#1c3350', color: '#fff', border: `2px solid ${ptt ? '#ff6b6b' : '#2a68b8'}`, borderRadius: 8, cursor: 'pointer', fontWeight: 800, letterSpacing: 1, userSelect: 'none' }}>
                 {ptt ? '● TRANSMITTING' : 'HOLD TO TALK'}
               </button>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 11 }}>
-                <span style={{ color: rx ? '#5fd38a' : '#4a5563' }}>● RX</span>
-                <span style={{ color: ptt ? '#ff6b6b' : '#4a5563' }}>● TX</span>
-                <label style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, color: '#9aa4b2', cursor: 'pointer' }}>
+                <span style={{ color: rx ? '#5fd38a' : '#495462' }}>● RX</span>
+                <span style={{ color: ptt ? '#ff6b6b' : '#495462' }}>● TX</span>
+                <label style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 4, color: '#959fac', cursor: 'pointer' }}>
                   <input type="checkbox" checked={spacePtt} onChange={(e) => setSpacePtt(e.target.checked)} /> Space = PTT
                 </label>
               </div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <span style={{ color: '#9aa4b2' }}>🔊</span>
+                <span style={{ color: '#959fac' }}>🔊</span>
                 <input type="range" min={0} max={1.5} step={0.05} value={volume} onChange={(e) => setVolume(parseFloat(e.target.value))} style={{ flex: 1 }} />
               </div>
-              <button onClick={disconnect} style={{ padding: '6px 0', background: 'transparent', border: '1px solid #55606e', color: '#9aa4b2', borderRadius: 5, cursor: 'pointer', fontWeight: 600 }}>DISCONNECT</button>
+              <button onClick={disconnect} style={{ padding: '6px 0', background: 'transparent', border: '1px solid #56616f', color: '#959fac', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>DISCONNECT</button>
             </>
           )}
 
-          <div style={{ fontSize: 10.5, color: state === 'error' ? '#ff9a9a' : '#7b8695', lineHeight: 1.4, borderTop: '1px solid #1c222b', paddingTop: 6 }}>
+          <div style={{ fontSize: 10.5, color: state === 'error' ? '#ff9a9a' : '#798391', lineHeight: 1.4, borderTop: '1px solid #181d25', paddingTop: 6 }}>
             {statusMsg}
           </div>
         </div>

@@ -99,9 +99,9 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
         // a fixed viewport height. Top-aligned (no justifyContent:center) so
         // content flowing past the viewport stays reachable via scroll.
         height: '100vh', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
-        background: '#1a1a1a',
-        color: '#cccccc',
-        fontFamily: 'system-ui, sans-serif',
+        background: '#0e1116',
+        color: '#c1c8d1',
+        fontFamily: 'inherit',
         paddingTop: 40,
         paddingBottom: 40,
       }}
@@ -114,16 +114,16 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             {discordAvatarUrl(user) && (
               <img src={discordAvatarUrl(user)!} alt="" style={{ width: 24, height: 24 }} />
             )}
-            <span style={{ fontSize: 13, color: '#cccccc' }}>{discordDisplayName(user)}</span>
+            <span style={{ fontSize: 13, color: '#c1c8d1' }}>{discordDisplayName(user)}</span>
             <button onClick={() => logout()} style={{
-              background: 'transparent', border: '1px solid #4a4a4a', color: '#aaaaaa',
+              background: 'transparent', border: '1px solid #37414f', borderRadius: 6, color: '#9ba5b2',
               fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit',
             }}>Log out</button>
           </>
         ) : (
           <a href="/api/auth/discord/login" style={{
             fontSize: 12, color: '#6ab4f0', textDecoration: 'none',
-            border: '1px solid #4a4a4a', padding: '3px 10px',
+            border: '1px solid #37414f', padding: '3px 10px',
           }}>Log in with Discord</a>
         )}
       </div>
@@ -139,11 +139,11 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             alt="DCS:OPT — Digital Combat Simulator Operational Planning Team"
             style={{ width: 480, maxWidth: '85%', height: 'auto', display: 'block', margin: '0 auto 12px' }}
           />
-          <p style={{ color: '#aaaaaa', fontSize: 14, margin: 0 }}>
+          <p style={{ color: '#9ba5b2', fontSize: 14, margin: 0 }}>
             VMFA-224(AW) Skunkworks
             <span style={{
               marginLeft: 10, padding: '2px 6px',
-              border: '1px solid #4a4a4a', color: '#cccccc',
+              border: '1px solid #37414f', color: '#c1c8d1',
               fontFamily: "'B612 Mono', monospace", fontSize: 11,
               letterSpacing: 0.5,
             }}>{VERSION}</span>
@@ -163,20 +163,20 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
           onDragOver={(e) => e.preventDefault()}
           onDragEnter={(e) => e.preventDefault()}
           style={{
-            border: '2px dashed #3a3a3a',
-            borderRadius: 10,
+            border: '2px dashed #28303b',
+            borderRadius: 12,
             padding: '40px 30px',
             textAlign: 'center',
             cursor: 'pointer',
-            background: '#222222',
+            background: '#14181f',
             marginBottom: 20,
           }}
           onClick={() => fileRef.current?.click()}
         >
-          <h2 style={{ color: '#e0e0e0', margin: '0 0 8px', fontSize: 18 }}>
+          <h2 style={{ color: '#e4e8ed', margin: '0 0 8px', fontSize: 18 }}>
             Drop .miz file here or click to browse
           </h2>
-          <p style={{ color: '#aaaaaa', fontSize: 14, margin: 0 }}>
+          <p style={{ color: '#9ba5b2', fontSize: 14, margin: 0 }}>
             Upload a DCS mission file to start planning
           </p>
           <input
@@ -186,7 +186,7 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             onChange={onChange}
             style={{ display: 'none' }}
           />
-          {loading && <p style={{ color: '#4a8fd4', marginTop: 12 }}>Parsing mission...</p>}
+          {loading && <p style={{ color: '#4a9eff', marginTop: 12 }}>Parsing mission...</p>}
           {error && <p style={{ color: '#d95050', marginTop: 12 }}>{error}</p>}
         </div>
 
@@ -197,13 +197,13 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
           <button
             onClick={() => { window.location.href = window.location.pathname + '?live=1'; }}
             style={{
-              background: 'transparent', border: '1px solid #3a3a3a', color: '#aaaaaa',
-              padding: '8px 18px', borderRadius: 6, cursor: 'pointer',
+              background: 'transparent', border: '1px solid #28303b', color: '#9ba5b2',
+              padding: '8px 18px', borderRadius: 8, cursor: 'pointer',
               fontFamily: 'inherit', fontSize: 13,
             }}
             title="Open the multiplayer Live terminal (Olympus groups) without uploading a mission"
           >
-            or → <span style={{ color: '#e0e0e0', fontWeight: 600 }}>Go Live without a mission</span>
+            or → <span style={{ color: '#e4e8ed', fontWeight: 600 }}>Go Live without a mission</span>
           </button>
         </div>
 
@@ -212,11 +212,11 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             tucked in the top-right corner; promoted here so first-time
             users see what AI does and how to enable it. */}
         <div style={{
-          background: '#222222',
+          background: '#14181f',
           border: `1px solid ${aiKey
             ? (lastTestOk && lastTestedAt > 0 ? 'rgba(63, 185, 80, 0.4)' : 'rgba(210, 153, 34, 0.4)')
-            : '#3a3a3a'}`,
-          borderRadius: 8,
+            : '#28303b'}`,
+          borderRadius: 10,
           padding: '20px 24px',
           marginBottom: 20,
         }}>
@@ -224,15 +224,15 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
             marginBottom: 10, flexWrap: 'wrap', gap: 12,
           }}>
-            <p style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 600, margin: 0 }}>
-              ✨ AI-Powered SOP Extraction <span style={{ color: '#aaaaaa', fontSize: 13, fontWeight: 400, marginLeft: 8 }}>(optional)</span>
+            <p style={{ color: '#e4e8ed', fontSize: 16, fontWeight: 600, margin: 0 }}>
+              ✨ AI-Powered SOP Extraction <span style={{ color: '#9ba5b2', fontSize: 13, fontWeight: 400, marginLeft: 8 }}>(optional)</span>
             </p>
             {aiKey && lastTestOk && lastTestedAt > 0 && (
               <span style={{
                 fontSize: 11, fontWeight: 700, letterSpacing: 0.5,
                 color: '#3fb950',
                 border: '1px solid rgba(63, 185, 80, 0.5)',
-                borderRadius: 3, padding: '2px 8px',
+                borderRadius: 4, padding: '2px 8px',
               }}>
                 CONNECTED — {aiProvider === 'gemini' ? 'GEMINI' : 'ANTHROPIC'}
               </span>
@@ -242,16 +242,16 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
                 fontSize: 11, fontWeight: 700, letterSpacing: 0.5,
                 color: '#d29922',
                 border: '1px solid rgba(210, 153, 34, 0.5)',
-                borderRadius: 3, padding: '2px 8px',
+                borderRadius: 4, padding: '2px 8px',
               }}>
                 KEY SET — UNTESTED
               </span>
             )}
           </div>
-          <p style={{ color: '#aaaaaa', fontSize: 13, lineHeight: 1.6, margin: '0 0 10px' }}>
+          <p style={{ color: '#9ba5b2', fontSize: 13, lineHeight: 1.6, margin: '0 0 10px' }}>
             Drop a kneeboard PNG / squadron SOP image into the SOP tab and the AI will
             read the page and fill in callsigns, frequencies, TACAN, and laser codes
-            for you. <strong style={{ color: '#cccccc' }}>Your typed values always win</strong> —
+            for you. <strong style={{ color: '#c1c8d1' }}>Your typed values always win</strong> —
             extraction only fills empty fields.
           </p>
           <div style={{
@@ -262,7 +262,7 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             <div style={infoTileStyle('#3fb950')}>
               <div style={tileLabelStyle}>FREE OPTION</div>
               <div style={tileBodyStyle}>
-                <strong style={{ color: '#e0e0e0' }}>Google Gemini</strong> — free key in 30s at{' '}
+                <strong style={{ color: '#e4e8ed' }}>Google Gemini</strong> — free key in 30s at{' '}
                 <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: '#3fb950' }}>
                   aistudio.google.com
                 </a>. 1500 extractions/day on the free tier. No credit card.
@@ -271,7 +271,7 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             <div style={infoTileStyle('#a371f7')}>
               <div style={tileLabelStyle}>PAID OPTION</div>
               <div style={tileBodyStyle}>
-                <strong style={{ color: '#e0e0e0' }}>Anthropic (Claude)</strong> — get a key at{' '}
+                <strong style={{ color: '#e4e8ed' }}>Anthropic (Claude)</strong> — get a key at{' '}
                 <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style={{ color: '#c8a8ff' }}>
                   console.anthropic.com
                 </a>. Pay-per-use (~$0.02/extract). Separate from Claude.ai Pro.
@@ -280,7 +280,7 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             <div style={infoTileStyle('#6ab4f0')}>
               <div style={tileLabelStyle}>PRIVACY</div>
               <div style={tileBodyStyle}>
-                Your key lives in <strong style={{ color: '#e0e0e0' }}>this browser only</strong>.
+                Your key lives in <strong style={{ color: '#e4e8ed' }}>this browser only</strong>.
                 Calls go directly browser → provider. Railway never sees the key or your images.
               </div>
             </div>
@@ -292,11 +292,11 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
                 ? (lastTestOk && lastTestedAt > 0
                     ? 'rgba(63, 185, 80, 0.15)'
                     : 'rgba(210, 153, 34, 0.15)')
-                : 'rgba(74, 143, 212, 0.12)',
+                : 'rgba(74, 158, 255, 0.12)',
               border: `1px solid ${aiKey
                 ? (lastTestOk && lastTestedAt > 0 ? '#3fb950' : '#d29922')
-                : '#4a8fd4'}`,
-              borderRadius: 4,
+                : '#4a9eff'}`,
+              borderRadius: 6,
               color: aiKey
                 ? (lastTestOk && lastTestedAt > 0 ? '#3fb950' : '#d29922')
                 : '#6ab4f0',
@@ -315,20 +315,20 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
 
         {/* Feature list */}
         <div style={{
-          background: '#222222',
-          borderRadius: 8,
+          background: '#14181f',
+          borderRadius: 10,
           padding: '20px 24px',
           fontSize: 14,
           lineHeight: 1.7,
         }}>
-          <p style={{ color: '#e0e0e0', fontSize: 15, fontWeight: 600, marginBottom: 8 }}>
+          <p style={{ color: '#e4e8ed', fontSize: 15, fontWeight: 600, marginBottom: 8 }}>
             What is this?
           </p>
-          <p style={{ color: '#aaaaaa', marginBottom: 12 }}>
+          <p style={{ color: '#9ba5b2', marginBottom: 12 }}>
             A mission planning tool for DCS World. Upload a .miz, edit your mission, download the modified file. Nothing is saved on the server.
           </p>
-          <p style={{ color: '#e0e0e0', fontWeight: 600, marginBottom: 6 }}>Features:</p>
-          <ul style={{ margin: '0 0 0 18px', color: '#aaaaaa', padding: 0 }}>
+          <p style={{ color: '#e4e8ed', fontWeight: 600, marginBottom: 6 }}>Features:</p>
+          <ul style={{ margin: '0 0 0 18px', color: '#9ba5b2', padding: 0 }}>
             <li><strong style={{ color: '#ffffff' }}>Interactive Map</strong> — route planning with waypoint editing, drag to move, right-click to add</li>
             <li><strong style={{ color: '#ffffff' }}>Flight Planning</strong> — per-waypoint speed (GS/CAS/TAS/Mach), altitude, ETE with wind correction</li>
             <li><strong style={{ color: '#ffffff' }}>Datalink</strong> — Link16 STN, voice callsigns, donors, team members</li>
@@ -346,9 +346,9 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
         </div>
 
         {/* DCS:OPT Suite — sibling product tiles (matches landing page style) */}
-        <div style={{ marginTop: 30, paddingTop: 24, borderTop: '1px solid #2a2a2a' }}>
+        <div style={{ marginTop: 30, paddingTop: 24, borderTop: '1px solid #1c222b' }}>
           <div style={{
-            fontSize: 12, fontWeight: 700, color: '#888', textAlign: 'center',
+            fontSize: 12, fontWeight: 700, color: '#7d8795', textAlign: 'center',
             letterSpacing: 2, marginBottom: 14,
           }}>
             PART OF THE DCS:OPT SUITE
@@ -360,17 +360,17 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
             ].map((p) => (
               <a key={p.name} href={p.href} target="_blank" rel="noreferrer"
                  style={{
-                   flex: '1 1 280px', maxWidth: 360, background: '#1a1a1a',
-                   border: '1px solid #2e2e2e', padding: '14px 18px', textDecoration: 'none',
-                   display: 'block', color: '#e0e0e0', transition: 'border-color 0.15s',
+                   flex: '1 1 280px', maxWidth: 360, background: '#0e1116',
+                   border: '1px solid #1f2630', borderRadius: 8, padding: '14px 18px', textDecoration: 'none',
+                   display: 'block', color: '#e4e8ed', transition: 'border-color 0.15s',
                  }}
                  onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#e8833a')}
-                 onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#2e2e2e')}
+                 onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#1f2630')}
               >
                 <div style={{ fontSize: 14, fontWeight: 700, color: '#e8833a', marginBottom: 4 }}>
-                  DCS:OPT {p.name} <span style={{ color: '#888', fontSize: 11, fontWeight: 400 }}>↗</span>
+                  DCS:OPT {p.name} <span style={{ color: '#7d8795', fontSize: 11, fontWeight: 400 }}>↗</span>
                 </div>
-                <div style={{ fontSize: 13, color: '#9a9a9a', lineHeight: 1.5 }}>{p.desc}</div>
+                <div style={{ fontSize: 13, color: '#8d97a4', lineHeight: 1.5 }}>{p.desc}</div>
               </a>
             ))}
           </div>
@@ -385,17 +385,17 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
 // without requiring users to read every line.
 function infoTileStyle(accent: string): React.CSSProperties {
   return {
-    background: '#1a1a1a',
-    border: '1px solid #3a3a3a',
+    background: '#0e1116',
+    border: '1px solid #28303b',
     borderLeft: `3px solid ${accent}`,
-    borderRadius: 4,
+    borderRadius: 6,
     padding: '8px 10px',
   };
 }
 const tileLabelStyle: React.CSSProperties = {
-  fontSize: 10, fontWeight: 700, color: '#888', letterSpacing: 1,
+  fontSize: 10, fontWeight: 700, color: '#7d8795', letterSpacing: 1,
   marginBottom: 4, textTransform: 'uppercase',
 };
 const tileBodyStyle: React.CSSProperties = {
-  fontSize: 12, color: '#aaaaaa', lineHeight: 1.5,
+  fontSize: 12, color: '#9ba5b2', lineHeight: 1.5,
 };

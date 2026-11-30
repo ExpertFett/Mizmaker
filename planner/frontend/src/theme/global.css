@@ -1,0 +1,213 @@
+/*
+ * DCS:OPT global styles — "Modern ops console" (v1.19.168).
+ *
+ * Most of the app is styled inline, so this file does the things inline
+ * styles cannot: design tokens, the page font, hover / focus / disabled
+ * states, scrollbars, and a few shared classes for the shell.
+ *
+ * Tokens mirror theme/colors.ts (EDITOR). New code should use the tokens
+ * (CSS: var(--x); TS: EDITOR.x) rather than hard-coded hex.
+ */
+
+:root {
+  color-scheme: dark;
+
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'B612 Mono', 'Consolas', monospace;
+
+  --bg: #0e1116;            /* app background */
+  --panel: #14181f;         /* sidebar, top bar */
+  --surface: #191e26;       /* cards, inputs */
+  --surface-2: #1f2630;     /* raised: hover, secondary buttons */
+  --border: #28303b;
+  --border-strong: #37414f;
+
+  --text: #e4e8ed;
+  --text-2: #9ba5b2;
+  --text-3: #7d8795;
+
+  --accent: #4a9eff;
+  --accent-hover: #6bb0ff;
+  --accent-soft: rgba(74, 158, 255, 0.12);
+  --on-accent: #06121f;
+
+  --ok: #3fb950;
+  --warn: #d29922;
+  --danger: #d95050;
+  --brand: #ff8a1f;         /* logo orange — brand moments only */
+
+  --r-chip: 4px;
+  --r-control: 6px;
+  --r-card: 8px;
+
+  --shadow-pop: 0 8px 28px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { font-size: 15px; }
+
+body {
+  overflow: hidden;
+  font-size: 15px;
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular data — coords, frequencies, channel numbers — stays mono. */
+pre, code, kbd, samp { font-family: var(--font-mono); }
+
+input, select, button, textarea { font-size: inherit; font-family: inherit; }
+
+/* Default corner for controls. Inline radii still win; this catches the
+   many controls styled without one. */
+button, select, textarea,
+input:not([type='checkbox']):not([type='radio']):not([type='range']) { border-radius: var(--r-control); }
+
+::selection { background: rgba(74, 158, 255, 0.32); }
+::placeholder { color: #56616f; opacity: 1; }
+
+/* ── Interaction states (inline styles can't express these) ───────────── */
+
+button, [role='button'], a {
+  transition: background-color 0.12s ease, border-color 0.12s ease,
+              color 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+}
+button:not(:disabled):hover { filter: brightness(1.14); }
+button:not(:disabled):active { filter: brightness(0.94); }
+button:disabled { cursor: not-allowed; }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+select, textarea {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):focus,
+select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.18);
+}
+
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--accent); }
+input[type='checkbox'], input[type='radio'] { cursor: pointer; }
+
+/* Hide number input spinners (the up/down arrows) */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; }
+
+/* ── Scrollbars ───────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: #2c3541;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: #465264; }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: #2c3541 transparent; }
+}
+
+/* ── Shell classes ────────────────────────────────────────────────────── */
+
+/* Sidebar navigation rows */
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  width: calc(100% - 12px); margin: 1px 6px;
+  padding: 6px 9px;
+  border: none; border-radius: var(--r-control);
+  background: transparent; color: var(--text-2);
+  font-size: 13px; font-family: inherit; text-align: left;
+  white-space: nowrap; overflow: hidden; cursor: pointer; position: relative;
+  flex-shrink: 0;           /* short windows: the list scrolls, rows don't squash */
+}
+.nav-item:not(:disabled):hover { background: var(--surface); color: var(--text); filter: none; }
+.nav-item[aria-current='page'] { background: var(--surface-2); color: var(--text); font-weight: 500; }
+.nav-item[aria-current='page']::before {
+  content: ''; position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px;
+  border-radius: 0 3px 3px 0; background: var(--accent);
+}
+.nav-item.is-rail { justify-content: center; gap: 0; padding: 8px 0; }
+
+.nav-section {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  background: transparent; border: none; cursor: pointer;
+  padding: 12px 15px 4px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--text-3); font-family: inherit; text-align: left;
+  flex-shrink: 0;
+}
+.nav-section:not(:disabled):hover { color: var(--text-2); filter: none; }
+
+/* Buttons — the three weights the app uses */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 6px 12px; border-radius: var(--r-control);
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-size: 13px; font-weight: 500; font-family: inherit;
+  cursor: pointer; white-space: nowrap;
+}
+.btn:not(:disabled):hover { background: #27303c; border-color: #465264; filter: none; }
+.btn:disabled { opacity: 0.45; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn-primary:not(:disabled):hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn-ghost:not(:disabled):hover { background: var(--surface); border-color: transparent; color: var(--text); }
+.btn-danger { background: transparent; border-color: rgba(217, 80, 80, 0.4); color: #f08a84; }
+.btn-danger:not(:disabled):hover { background: rgba(217, 80, 80, 0.12); border-color: rgba(217, 80, 80, 0.6); }
+.btn-block { width: 100%; }
+
+/* Segmented control (mode switch, sub-tabs) */
+.seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
+.seg > button {
+  border: none; background: transparent; color: var(--text-2);
+  padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+  font-family: inherit; cursor: pointer;
+}
+.seg > button:not(:disabled):hover { color: var(--text); filter: none; }
+.seg > button[aria-pressed='true'] { background: var(--surface-2); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+
+/* ── OpenLayers chrome ────────────────────────────────────────────────── */
+
+.ol-control { background: transparent !important; padding: 0 !important; }
+.ol-control button {
+  background: var(--panel) !important; color: var(--text) !important;
+  border: 1px solid var(--border) !important; border-radius: var(--r-control) !important;
+  width: 26px !important; height: 26px !important; margin: 0 0 4px !important;
+  font-size: 15px !important; font-weight: 500 !important;
+}
+.ol-control button:hover { background: var(--surface-2) !important; }
+.ol-scale-line { background: rgba(14, 17, 22, 0.78) !important; border-radius: var(--r-chip) !important; padding: 3px 6px !important; }
+.ol-scale-line-inner { border-color: var(--text-2) !important; color: var(--text-2) !important; font-size: 11px !important; font-family: var(--font-mono) !important; }
+
+/* ── Kneeboard cards ──────────────────────────────────────────────────── */
+/* Cards are exported into DCS as images and are a separate visual surface:
+   keep them exactly as they were (square corners, their own letter-spacing
+   and font rendering), wherever they are mounted. */
+.kb-surface, .kb-surface * { border-radius: 0 !important; }
+.kb-surface {
+  letter-spacing: 0.005em; color-scheme: normal;
+  -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; text-rendering: auto;
+}
+
+/* ── Sub-tabs (editor/components/SubTabBar) ───────────────────────────── */
+
+.subtabs { display: flex; gap: 2px; margin-bottom: 18px; border-bottom: 1px solid var(--border); }
+.subtab {
+  background: transparent; border: none; border-bottom: 2px solid transparent;
+  margin-bottom: -1px; padding: 8px 14px; border-radius: 6px 6px 0 0;
+  color: var(--text-2); font-size: 13px; font-weight: 500; font-family: inherit; cursor: pointer;
+}
+.subtab:not(:disabled):hover { color: var(--text); background: var(--surface); filter: none; }
+.subtab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }

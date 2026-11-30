@@ -62,7 +62,7 @@ import { LIVE } from '../../theme/colors';
 // ── Olympus-style palette ──────────────────────────────────────────────────
 const C = {
   ...LIVE,
-  bg: 'rgba(13,19,29,0.92)',
+  bg: 'rgba(12, 15, 19,0.92)',
 };
 const SIDE_COLOR: Record<number, string> = { 0: C.neutral, 1: C.red, 2: C.blue };
 
@@ -89,9 +89,9 @@ function styleForUnit(u: UnitT, labelsMode: LabelsMode = 0, bullseye?: { lat: nu
     : cat.includes('ground') ? 'ground' : 'dot';
   const side = u.coalition ?? -1;
   const dead = u.alive === 0;
-  const color = dead ? '#6b7280' : (SIDE_COLOR[side] ?? C.neutral);
-  const fill = new Fill({ color: dead ? 'rgba(107,114,128,0.35)' : color });
-  const stroke = new Stroke({ color: dead ? 'rgba(107,114,128,0.9)' : 'rgba(0,0,0,0.65)', width: dead ? 1 : 1.25 });
+  const color = dead ? '#636e7c' : (SIDE_COLOR[side] ?? C.neutral);
+  const fill = new Fill({ color: dead ? 'rgba(99, 110, 124,0.35)' : color });
+  const stroke = new Stroke({ color: dead ? 'rgba(99, 110, 124,0.9)' : 'rgba(0,0,0,0.65)', width: dead ? 1 : 1.25 });
   const rot = headingRad(u);
   // 2525-faithful symbology (Phase 5): hostile = chevron, friendly = circle,
   // neutral / unknown = square. All air markers still rotated to heading; the
@@ -110,7 +110,7 @@ function styleForUnit(u: UnitT, labelsMode: LabelsMode = 0, bullseye?: { lat: nu
       // Friendly half-moon — circle with a thin heading tick added below via
       // a second Style image is too heavy in OL; use a solid circle with a
       // stroke ring instead, and rely on the GCI label rich mode for heading.
-      image = new CircleStyle({ radius: 6.5, fill, stroke: new Stroke({ color: dead ? 'rgba(107,114,128,0.9)' : color, width: 2 }) });
+      image = new CircleStyle({ radius: 6.5, fill, stroke: new Stroke({ color: dead ? 'rgba(99, 110, 124,0.9)' : color, width: 2 }) });
     } else {
       // Neutral / unknown air — square, rotated to heading.
       image = new RegularShape({ points: 4, radius: 6, angle: Math.PI / 4, fill, stroke, rotation: rot });
@@ -124,8 +124,8 @@ function styleForUnit(u: UnitT, labelsMode: LabelsMode = 0, bullseye?: { lat: nu
     const label = u.unitName || u.name || '';
     if (label) style.setText(new Text({
       text: label, font: '10px sans-serif', offsetY: 15,
-      fill: new Fill({ color: dead ? '#8a93a0' : '#cfe0f0' }),
-      stroke: new Stroke({ color: 'rgba(8,12,18,0.9)', width: 2.5 }),
+      fill: new Fill({ color: dead ? '#86909e' : '#cfe0f0' }),
+      stroke: new Stroke({ color: 'rgba(9, 11, 14,0.9)', width: 2.5 }),
     }));
   } else if (labelsMode === 2) {
     // GCI block: line 1 callsign, line 2 alt(thousands) + 3-digit heading, line 3 knots.
@@ -151,8 +151,8 @@ function styleForUnit(u: UnitT, labelsMode: LabelsMode = 0, bullseye?: { lat: nu
     ].filter((s) => s && !s.startsWith(' ')).join('\n');
     if (lines) style.setText(new Text({
       text: lines, font: 'bold 10px sans-serif', offsetY: 22, textAlign: 'center',
-      fill: new Fill({ color: dead ? '#8a93a0' : '#e7f0fb' }),
-      stroke: new Stroke({ color: 'rgba(8,12,18,0.95)', width: 3 }),
+      fill: new Fill({ color: dead ? '#86909e' : '#e7f0fb' }),
+      stroke: new Stroke({ color: 'rgba(9, 11, 14,0.95)', width: 3 }),
     }));
   }
   return style;
@@ -188,7 +188,7 @@ function clusterStyle(features: Feature[], labelsMode: LabelsMode = 0, bullseye?
   const color = SIDE_COLOR[side] ?? C.neutral;
   return new Style({
     image: new CircleStyle({ radius: 11, fill: new Fill({ color: hexA(color, 0.85) }), stroke: new Stroke({ color: 'rgba(0,0,0,0.6)', width: 1.5 }) }),
-    text: new Text({ text: String(features.length), font: 'bold 11px sans-serif', fill: new Fill({ color: '#0b0f16' }) }),
+    text: new Text({ text: String(features.length), font: 'bold 11px sans-serif', fill: new Fill({ color: '#0a0d10' }) }),
   });
 }
 
@@ -198,7 +198,7 @@ function measureFeatureStyle(feature: Feature): Style {
   if (label) return new Style({
     text: new Text({ text: label, font: feature.get('_total') ? 'bold 12px sans-serif' : '11px sans-serif', offsetY: -12,
       fill: new Fill({ color: '#fff' }), stroke: new Stroke({ color: 'rgba(0,0,0,0.85)', width: 3 }),
-      backgroundFill: new Fill({ color: 'rgba(10,15,22,0.7)' }), padding: [2, 4, 1, 4] }),
+      backgroundFill: new Fill({ color: 'rgba(10, 12, 16,0.7)' }), padding: [2, 4, 1, 4] }),
   });
   if (feature.get('_vertex')) return new Style({
     image: new CircleStyle({ radius: 3.5, fill: new Fill({ color: '#fff' }), stroke: new Stroke({ color: 'rgba(0,0,0,0.7)', width: 1 }) }),
@@ -216,7 +216,7 @@ function braFeatureStyle(feature: Feature): Style {
   if (role === 'label' && label) return new Style({
     text: new Text({ text: label, font: 'bold 12px sans-serif', offsetY: -14,
       fill: new Fill({ color: '#fff' }), stroke: new Stroke({ color: 'rgba(0,0,0,0.9)', width: 3 }),
-      backgroundFill: new Fill({ color: 'rgba(9,13,20,0.92)' }),
+      backgroundFill: new Fill({ color: 'rgba(9, 11, 15,0.92)' }),
       backgroundStroke: new Stroke({ color: '#ffd24a', width: 1 }), padding: [3, 6, 2, 6] }),
   });
   if (role === 'anchor') return new Style({
@@ -233,7 +233,7 @@ function braFeatureStyle(feature: Feature): Style {
 function iadsFeatureStyle(feature: Feature): Style {
   const geom = feature.getGeometry();
   if (geom && geom.getType() === 'Point') return new Style({
-    image: new CircleStyle({ radius: 4, fill: new Fill({ color: C.accent }), stroke: new Stroke({ color: '#0b0f16', width: 1 }) }),
+    image: new CircleStyle({ radius: 4, fill: new Fill({ color: C.accent }), stroke: new Stroke({ color: '#0a0d10', width: 1 }) }),
   });
   return new Style({ stroke: new Stroke({ color: C.accent, width: 1.6, lineDash: [8, 5] }), fill: new Fill({ color: 'rgba(74,158,255,0.07)' }) });
 }
@@ -1194,7 +1194,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
           text: label, font: 'bold 11px sans-serif', offsetY: -10,
           fill: new Fill({ color: d.color }),
           stroke: new Stroke({ color: 'rgba(0,0,0,0.95)', width: 3 }),
-          backgroundFill: new Fill({ color: 'rgba(9,13,20,0.85)' }),
+          backgroundFill: new Fill({ color: 'rgba(9, 11, 15,0.85)' }),
           backgroundStroke: new Stroke({ color: d.color, width: 1 }),
           padding: [3, 6, 2, 6],
         }) }));
@@ -2226,7 +2226,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         <span style={{ width: 16, textAlign: 'center', fontSize: 14 }}>{icon}</span>
         <span style={{ flex: 1 }}>{label}</span>
         {badge != null && (
-          <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 5px', background: C.bgSolid, color: active ? C.accent : C.textDim, border: `1px solid ${C.border}`, borderRadius: 2 }}>{badge}</span>
+          <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 5px', background: C.bgSolid, color: active ? C.accent : C.textDim, border: `1px solid ${C.border}`, borderRadius: 3 }}>{badge}</span>
         )}
       </button>
       {clear && (
@@ -2254,19 +2254,19 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
             admin/commander = blue (commands AI); jtac = green (CAS coord);
             atc = amber (approach); operator = grey. */}
         <div style={{
-          margin: '8px 8px 0', padding: '5px 8px', borderRadius: 4,
+          margin: '8px 8px 0', padding: '5px 8px', borderRadius: 6,
           fontSize: 10, fontWeight: 700, letterSpacing: 0.8, textAlign: 'center',
           background: (
             group.role === 'admin' || group.role === 'commander' ? 'rgba(74,158,255,0.15)' :
             group.role === 'jtac' ? 'rgba(63,185,80,0.15)' :
             group.role === 'atc' ? 'rgba(255,165,0,0.15)' :
-            'rgba(187,187,187,0.10)'
+            'rgba(174, 182, 194,0.10)'
           ),
           border: `1px solid ${(
             group.role === 'admin' || group.role === 'commander' ? '#4a9eff' :
             group.role === 'jtac' ? '#3fb950' :
             group.role === 'atc' ? '#ffa500' :
-            '#666'
+            '#56616f'
           )}`,
           color: (
             group.role === 'admin' || group.role === 'commander' ? '#4a9eff' :
@@ -2306,7 +2306,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                         padding: '4px 6px', fontSize: 10, fontWeight: 600, letterSpacing: 0.3,
                         background: basemap === b ? C.accentDim : 'transparent',
                         border: `1px solid ${basemap === b ? C.accent : C.border}`,
-                        color: basemap === b ? C.text : C.textDim, cursor: 'pointer', borderRadius: 3,
+                        color: basemap === b ? C.text : C.textDim, cursor: 'pointer', borderRadius: 4,
                         fontFamily: 'inherit',
                       }}>
                 {b === 'dark' ? '🌑 Dark' : b === 'voyager' ? '🗺 Street' : b === 'satellite' ? '🛰 Sat' : '⛰ Topo'}
@@ -2406,7 +2406,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
               </div>
             </div>
             <input placeholder="Search name…" value={selSearch} onChange={(e) => setSelSearch(e.target.value)}
-                   style={{ background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '6px 8px', fontSize: 12, fontFamily: 'inherit', borderRadius: 4, outline: 'none' }} />
+                   style={{ background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '6px 8px', fontSize: 12, fontFamily: 'inherit', borderRadius: 6, outline: 'none' }} />
             <button onClick={runSelectByFilter} style={{ ...mbtn, background: C.accentDim, borderColor: C.accent, color: '#cfe6ff', padding: '8px', fontWeight: 700 }}>Select units</button>
             {selCount > 0 && <button onClick={() => setSelectedIds(new Set())} style={{ ...mbtn, padding: '6px' }}>Clear selection ({selCount})</button>}
             {/* Mass delete — gated on canDelete + non-empty selection. Uses
@@ -2432,9 +2432,9 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       )}
 
       {/* ── Top command / status bar ─────────────────────────────────────── */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 44, display: 'flex', alignItems: 'center', gap: 14, padding: '0 12px', zIndex: 3, background: 'linear-gradient(180deg, rgba(9,13,20,0.96), rgba(9,13,20,0.72))', borderBottom: `1px solid ${C.border}` }}>
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 44, display: 'flex', alignItems: 'center', gap: 14, padding: '0 12px', zIndex: 3, background: 'linear-gradient(180deg, rgba(9, 11, 15,0.96), rgba(9, 11, 15,0.72))', borderBottom: `1px solid ${C.border}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ width: 8, height: 8, borderRadius: 2, background: err ? C.red : C.green, boxShadow: `0 0 8px ${err ? C.red : C.green}` }} />
+          <span style={{ width: 8, height: 8, borderRadius: 3, background: err ? C.red : C.green, boxShadow: `0 0 8px ${err ? C.red : C.green}` }} />
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1.5, color: C.text }}>LIVE TACTICAL</span>
         </div>
 
@@ -2458,7 +2458,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {/* Decoded-feed inspector (click the feed counter). Shows what the browser
           actually received — newest olympusID first — to diagnose missing units. */}
       {dbgOpen && (
-        <div style={{ position: 'absolute', top: 50, right: 12, width: 320, maxHeight: 'calc(100% - 90px)', zIndex: 6, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: 50, right: 12, width: 320, maxHeight: 'calc(100% - 90px)', zIndex: 6, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
           <div style={{ padding: '7px 10px', fontSize: 11, fontWeight: 700, borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between' }}>
             <span>DECODED FEED ({dbg})</span>
             <span onClick={() => setDbgOpen(false)} style={{ cursor: 'pointer', color: C.textDim }}>×</span>
@@ -2486,7 +2486,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
               </div>
             );
           })()}
-          <div style={{ overflowY: 'auto', fontSize: 11, fontFamily: 'monospace' }}>
+          <div style={{ overflowY: 'auto', fontSize: 11, fontFamily: "'B612 Mono', monospace" }}>
             {Object.values(unitsRef.current)
               .map((x) => x.u)
               .sort((a, b) => (b.olympusID ?? 0) - (a.olympusID ?? 0))
@@ -2640,7 +2640,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── Armed-action banner ──────────────────────────────────────────── */}
       {armed && (
-        <div style={{ position: 'absolute', bottom: 36, left: '50%', transform: 'translateX(-50%)', zIndex: 4, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid ${C.accent}`, color: '#cfe6ff', fontSize: 12, boxShadow: `0 0 16px rgba(74,158,255,0.25)` }}>
+        <div style={{ position: 'absolute', bottom: 36, left: '50%', transform: 'translateX(-50%)', zIndex: 4, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${C.accent}`, color: '#cfe6ff', fontSize: 12, boxShadow: `0 0 16px rgba(74,158,255,0.25)` }}>
           <span style={{ fontWeight: 600 }}>
             {(armed.kind === 'move' ? '📍 Click the map to MOVE'
               : armed.kind === 'attack' ? '🎯 Click a TARGET unit'
@@ -2654,7 +2654,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── GCI ring tool prompt + radius slider ─────────────────────────── */}
       {tool === 'gci' && (
-        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '8px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid #9ad0ff`, color: '#9ad0ff', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(154,208,255,0.25)', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '8px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid #9ad0ff`, color: '#9ad0ff', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(154,208,255,0.25)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <span>◎ Click to drop a {gciDefaultNm} NM ring</span>
           <input type="range" min={5} max={150} step={5} value={gciDefaultNm}
                  onChange={(e) => setGciDefaultNm(Number(e.target.value))}
@@ -2665,28 +2665,28 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── Bullseye tool prompt ─────────────────────────────────────────── */}
       {tool === 'be' && (
-        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '6px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid #f0b840`, color: '#f0b840', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(240,184,64,0.25)' }}>
+        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '6px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid #f0b840`, color: '#f0b840', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(240,184,64,0.25)' }}>
           🎯 Click the map to drop the bullseye reference
         </div>
       )}
 
       {/* ── Drawing tool prompt + kind/colour/info-mode controls ─────────── */}
       {tool === 'draw' && (
-        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '7px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid ${drawColor}`, color: drawColor, fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: `0 0 14px ${drawColor}40`, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '7px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${drawColor}`, color: drawColor, fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: `0 0 14px ${drawColor}40`, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <span>🖊 {drawKind === 'line' ? 'Click two points' : drawKind === 'arrow' ? 'Click start → end' : 'Click + drag to draw'}</span>
           <div style={{ display: 'flex', gap: 3 }}>
             {(['line', 'arrow', 'freehand'] as const).map((k) => (
               <button key={k} onClick={() => setDrawKind(k)}
-                      style={{ padding: '3px 7px', fontSize: 10, letterSpacing: 0.5, fontWeight: 700, border: `1px solid ${drawKind === k ? drawColor : C.border}`, borderRadius: 3, cursor: 'pointer', background: drawKind === k ? `${drawColor}22` : 'transparent', color: drawKind === k ? drawColor : C.textDim }}>
+                      style={{ padding: '3px 7px', fontSize: 10, letterSpacing: 0.5, fontWeight: 700, border: `1px solid ${drawKind === k ? drawColor : C.border}`, borderRadius: 4, cursor: 'pointer', background: drawKind === k ? `${drawColor}22` : 'transparent', color: drawKind === k ? drawColor : C.textDim }}>
                 {k.toUpperCase()}
               </button>
             ))}
           </div>
           <div style={{ display: 'flex', gap: 3 }}>
-            {(['#ffd24a', '#5a9fd4', '#e0554f', '#3fb950', '#c090d0', '#bbbbbb'] as const).map((c) => (
+            {(['#ffd24a', '#5a9fd4', '#e0554f', '#3fb950', '#c090d0', '#aeb6c2'] as const).map((c) => (
               <button key={c} onClick={() => setDrawColor(c)}
                       title={c}
-                      style={{ width: 16, height: 16, padding: 0, background: c, border: drawColor === c ? '2px solid #fff' : '1px solid rgba(0,0,0,0.5)', borderRadius: 2, cursor: 'pointer' }} />
+                      style={{ width: 16, height: 16, padding: 0, background: c, border: drawColor === c ? '2px solid #fff' : '1px solid rgba(0,0,0,0.5)', borderRadius: 3, cursor: 'pointer' }} />
             ))}
           </div>
           {/* Stroke width selector — visual sample of each thickness as a
@@ -2695,7 +2695,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
             {[1, 2, 3, 4, 5].map((w) => (
               <button key={w} onClick={() => setDrawWidth(w)}
                       title={`Stroke width ${w} px`}
-                      style={{ height: 18, width: 22, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${drawWidth === w ? drawColor : C.border}`, borderRadius: 3, cursor: 'pointer', background: drawWidth === w ? `${drawColor}22` : 'transparent' }}>
+                      style={{ height: 18, width: 22, padding: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${drawWidth === w ? drawColor : C.border}`, borderRadius: 4, cursor: 'pointer', background: drawWidth === w ? `${drawColor}22` : 'transparent' }}>
                 <div style={{ width: 14, height: w, background: drawColor, borderRadius: w / 2 }} />
               </button>
             ))}
@@ -2709,7 +2709,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                         onClick={() => enabled && setDrawInfoMode(m)}
                         disabled={!enabled}
                         title={m === 'bullseye' && !enabled ? 'Set a bullseye to enable BE labels' : ''}
-                        style={{ padding: '3px 7px', fontSize: 10, letterSpacing: 0.5, fontWeight: 700, border: `1px solid ${drawInfoMode === m ? drawColor : C.border}`, borderRadius: 3, cursor: enabled ? 'pointer' : 'not-allowed', background: drawInfoMode === m ? `${drawColor}22` : 'transparent', color: !enabled ? C.textDim : drawInfoMode === m ? drawColor : C.textDim, opacity: enabled ? 1 : 0.5 }}>
+                        style={{ padding: '3px 7px', fontSize: 10, letterSpacing: 0.5, fontWeight: 700, border: `1px solid ${drawInfoMode === m ? drawColor : C.border}`, borderRadius: 4, cursor: enabled ? 'pointer' : 'not-allowed', background: drawInfoMode === m ? `${drawColor}22` : 'transparent', color: !enabled ? C.textDim : drawInfoMode === m ? drawColor : C.textDim, opacity: enabled ? 1 : 0.5 }}>
                   {m === 'bra' ? 'BRA' : m === 'bullseye' ? 'BE' : 'OFF'}
                 </button>
               );
@@ -2730,7 +2730,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── Airfield search panel (left, below the tool rail) ────────────── */}
       {airfieldSearchOpen && (
-        <div style={{ position: 'absolute', top: 56, left: 56, width: 280, zIndex: 4, background: 'rgba(9,13,20,0.96)', border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column' }}>
+        <div style={{ position: 'absolute', top: 56, left: 56, width: 280, zIndex: 4, background: 'rgba(9, 11, 15,0.96)', border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
             <span>🔍 AIRFIELDS</span>
             <span onClick={() => setAirfieldSearchOpen(false)} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>
@@ -2738,7 +2738,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
           <div style={{ padding: 8 }}>
             <input value={airfieldQuery} onChange={(e) => setAirfieldQuery(e.target.value)}
                    placeholder={`Filter ${airfieldList.length} fields…`}
-                   style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 8px', fontSize: 12, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }} />
+                   style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 8px', fontSize: 12, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
           </div>
           <div style={{ maxHeight: 240, overflowY: 'auto', borderTop: `1px solid ${C.border}` }}>
             {airfieldList
@@ -2750,7 +2750,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                        const v = mapRef.current?.getView();
                        if (v) v.animate({ center: fromLonLat([a.lng, a.lat]), zoom: 11, duration: 350 });
                      }}
-                     style={{ padding: '5px 10px', fontSize: 12, color: C.text, cursor: 'pointer', borderTop: i > 0 ? `1px solid rgba(36,51,73,0.5)` : 'none' }}>
+                     style={{ padding: '5px 10px', fontSize: 12, color: C.text, cursor: 'pointer', borderTop: i > 0 ? `1px solid rgba(37, 45, 56,0.5)` : 'none' }}>
                   {a.name}
                   <span style={{ color: C.textDim, marginLeft: 6, fontSize: 10 }}>
                     {a.lat.toFixed(3)}, {a.lng.toFixed(3)}
@@ -2789,7 +2789,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
             position: 'absolute',
             display: 'none',  // populated by the pointermove handler
             zIndex: 50, pointerEvents: 'none',
-            border: '2px dashed #ffd24a',
+            border: '2px dashed #ffd24a', borderRadius: 6,
             background: 'rgba(0,0,0,0.25)',
             boxShadow: '0 0 14px rgba(255,210,74,0.35)',
           }}>
@@ -2798,10 +2798,10 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         </div>
       )}
       {pendingChartPlacement && (
-        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 51, padding: '6px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: '1px solid #ffd24a', color: '#ffd24a', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(255,210,74,0.25)', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 51, padding: '6px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: '1px solid #ffd24a', color: '#ffd24a', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(255,210,74,0.25)', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
           <span>🗺 Click to drop "{pendingChartPlacement.label}" · Esc / right-click to cancel</span>
           <button onClick={() => setPendingChartPlacement(null)}
-                  style={{ background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '2px 8px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 3, cursor: 'pointer' }}>
+                  style={{ background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '2px 8px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 4, cursor: 'pointer' }}>
             CANCEL
           </button>
         </div>
@@ -2809,7 +2809,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── Right-click track context menu (rename / clear override) ──────── */}
       {trackMenu && (
-        <div style={{ position: 'absolute', left: trackMenu.x, top: trackMenu.y, zIndex: 10, minWidth: 220, background: 'rgba(9,13,20,0.98)', border: `1px solid ${C.border}`, borderRadius: 5, boxShadow: '0 4px 14px rgba(0,0,0,0.6)', padding: 8 }}>
+        <div style={{ position: 'absolute', left: trackMenu.x, top: trackMenu.y, zIndex: 10, minWidth: 220, background: 'rgba(9, 11, 15,0.98)', border: `1px solid ${C.border}`, borderRadius: 6, boxShadow: '0 4px 14px rgba(0,0,0,0.6)', padding: 8 }}>
           <div style={{ fontSize: 11, color: C.textDim, marginBottom: 6, letterSpacing: 0.5 }}>
             Track: <span style={{ color: C.text, fontWeight: 600 }}>{(trackMenu.unit.olympusID != null && unitLabels[trackMenu.unit.olympusID]) || trackMenu.unit.unitName || trackMenu.unit.name || '—'}</span>
           </div>
@@ -2834,7 +2834,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                     setTrackMenu(null);
                   }
                 }}
-                style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }}
+                style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }}
               />
               <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
                 <button onClick={() => {
@@ -2842,11 +2842,11 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                   setUnitLabels((p) => { const n = { ...p }; delete n[id]; return n; });
                   setTrackMenu(null);
                 }}
-                        style={{ flex: 1, background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim, padding: '4px 8px', fontSize: 11, borderRadius: 3, cursor: 'pointer' }}>
+                        style={{ flex: 1, background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim, padding: '4px 8px', fontSize: 11, borderRadius: 4, cursor: 'pointer' }}>
                   Reset
                 </button>
                 <button onClick={() => setTrackMenu(null)}
-                        style={{ flex: 1, background: 'transparent', border: `1px solid ${C.border}`, color: C.text, padding: '4px 8px', fontSize: 11, borderRadius: 3, cursor: 'pointer' }}>
+                        style={{ flex: 1, background: 'transparent', border: `1px solid ${C.border}`, color: C.text, padding: '4px 8px', fontSize: 11, borderRadius: 4, cursor: 'pointer' }}>
                   Cancel
                 </button>
               </div>
@@ -2863,17 +2863,17 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── Marker tool prompt + label/colour controls ───────────────────── */}
       {tool === 'marker' && (
-        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '7px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid ${markerColor}`, color: markerColor, fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: `0 0 14px ${markerColor}40`, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '7px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${markerColor}`, color: markerColor, fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: `0 0 14px ${markerColor}40`, display: 'flex', alignItems: 'center', gap: 10 }}>
           <span>📌 Drop marker:</span>
           <input value={markerLabel}
                  onChange={(e) => setMarkerLabel(e.target.value.slice(0, 8).toUpperCase())}
                  placeholder="LABEL"
-                 style={{ width: 90, background: 'rgba(0,0,0,0.4)', border: `1px solid ${markerColor}66`, color: markerColor, padding: '3px 6px', fontSize: 11, fontFamily: 'inherit', borderRadius: 3, outline: 'none', textAlign: 'center', letterSpacing: 1 }} />
+                 style={{ width: 90, background: 'rgba(0,0,0,0.4)', border: `1px solid ${markerColor}66`, color: markerColor, padding: '3px 6px', fontSize: 11, fontFamily: 'inherit', borderRadius: 4, outline: 'none', textAlign: 'center', letterSpacing: 1 }} />
           <div style={{ display: 'flex', gap: 3 }}>
-            {(['#ffd24a', '#5a9fd4', '#e0554f', '#3fb950', '#c090d0', '#bbbbbb'] as const).map((c) => (
+            {(['#ffd24a', '#5a9fd4', '#e0554f', '#3fb950', '#c090d0', '#aeb6c2'] as const).map((c) => (
               <button key={c} onClick={() => setMarkerColor(c)}
                       title={c}
-                      style={{ width: 16, height: 16, padding: 0, background: c, border: markerColor === c ? '2px solid #fff' : '1px solid rgba(0,0,0,0.5)', borderRadius: 2, cursor: 'pointer' }} />
+                      style={{ width: 16, height: 16, padding: 0, background: c, border: markerColor === c ? '2px solid #fff' : '1px solid rgba(0,0,0,0.5)', borderRadius: 3, cursor: 'pointer' }} />
             ))}
           </div>
           <span style={{ color: C.textDim, fontWeight: 400, fontSize: 10 }}>{markers.length} placed</span>
@@ -2882,7 +2882,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── BRA tool prompt (top-centre, only while BRA is the active tool) ── */}
       {tool === 'bra' && (
-        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '6px 12px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid #ffd24a`, color: '#ffd24a', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(255,210,74,0.25)', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '6px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid #ffd24a`, color: '#ffd24a', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(255,210,74,0.25)', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
           <span>
             {!braAnchor ? '📐 Click an ANCHOR (own-ship, GCI station, or a friendly track)'
               : !braTarget ? '📐 Click a TARGET (clicking a live unit captures alt + track)'
@@ -2891,7 +2891,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
           {!braAnchor && bullseyePin && (
             <button onClick={() => setBraAnchor({ lat: bullseyePin.lat, lng: bullseyePin.lng, label: 'Bullseye' })}
                     title="Use the bullseye as the BRA anchor"
-                    style={{ background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '2px 7px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 3, cursor: 'pointer' }}>
+                    style={{ background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '2px 7px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 4, cursor: 'pointer' }}>
               FROM BE
             </button>
           )}
@@ -2976,11 +2976,11 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {!pictureOpen ? (
         <button onClick={togglePicture}
                 title="Open the PICTURE call (auto bogey-dope summary)"
-                style={{ position: 'absolute', bottom: 130, right: 12, zIndex: 4, padding: '6px 10px', borderRadius: 6, background: 'rgba(9,13,20,0.95)', border: `1px solid ${C.border}`, color: C.textDim, fontSize: 11, fontWeight: 700, letterSpacing: 1, cursor: 'pointer' }}>
+                style={{ position: 'absolute', bottom: 130, right: 12, zIndex: 4, padding: '6px 10px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${C.border}`, color: C.textDim, fontSize: 11, fontWeight: 700, letterSpacing: 1, cursor: 'pointer' }}>
           📡 PICTURE{pictureCall.call ? ` · ${pictureCall.call.totalBandits}` : ''}
         </button>
       ) : (
-        <div style={{ position: 'absolute', bottom: 130, right: 12, width: 280, zIndex: 4, background: 'rgba(9,13,20,0.96)', border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', bottom: 130, right: 12, width: 280, zIndex: 4, background: 'rgba(9, 11, 15,0.96)', border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: 'rgba(74,158,255,0.10)', borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
             <span>📡 PICTURE</span>
             <span onClick={togglePicture} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>
@@ -3007,7 +3007,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                               onClick={() => enabled && setPictureMode(m)}
                               disabled={!enabled}
                               title={m === 'bullseye' && !enabled ? 'Set a bullseye to enable bullseye-relative calls' : ''}
-                              style={{ flex: 1, padding: '3px 4px', fontSize: 10, letterSpacing: 0.5, fontWeight: 700, border: `1px solid ${on ? '#ffd24a' : C.border}`, borderRadius: 3, cursor: enabled ? 'pointer' : 'not-allowed', background: on ? 'rgba(255,210,74,0.12)' : 'transparent', color: !enabled ? C.textDim : on ? '#ffd24a' : C.textDim, opacity: enabled ? 1 : 0.5 }}>
+                              style={{ flex: 1, padding: '3px 4px', fontSize: 10, letterSpacing: 0.5, fontWeight: 700, border: `1px solid ${on ? '#ffd24a' : C.border}`, borderRadius: 4, cursor: enabled ? 'pointer' : 'not-allowed', background: on ? 'rgba(255,210,74,0.12)' : 'transparent', color: !enabled ? C.textDim : on ? '#ffd24a' : C.textDim, opacity: enabled ? 1 : 0.5 }}>
                         {m === 'braa' ? 'BRAA' : 'BULLSEYE'}
                       </button>
                     );
@@ -3016,7 +3016,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                 {(pictureMode === 'bullseye' && pictureCall.call.bandsBE ? pictureCall.call.bandsBE : pictureCall.call.bands).map((b) => (
                   <div key={b.band} style={{ display: 'flex', alignItems: 'baseline', gap: 6, padding: '3px 0', borderTop: `1px solid ${C.border}` }}>
                     <span style={{ fontSize: 10, letterSpacing: 1, color: C.textDim, width: 36 }}>{b.band.toUpperCase()}</span>
-                    <span style={{ fontFamily: 'ui-monospace, monospace', fontSize: 11, color: '#ffd24a', flex: 1 }}>{b.line}</span>
+                    <span style={{ fontFamily: "'B612 Mono', monospace", fontSize: 11, color: '#ffd24a', flex: 1 }}>{b.line}</span>
                   </div>
                 ))}
                 <button onClick={() => {
@@ -3036,14 +3036,14 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
 
       {/* ── Track hover chip (positioned by the OL pointermove handler) ──── */}
       <div ref={hoverRef}
-           style={{ position: 'absolute', display: 'none', zIndex: 5, padding: '5px 8px', fontSize: 11, lineHeight: 1.4, color: C.text, background: 'rgba(9,13,20,0.95)', border: `1px solid ${C.border}`, borderRadius: 4, whiteSpace: 'pre', fontFamily: 'ui-monospace, monospace', pointerEvents: 'none', boxShadow: '0 4px 10px rgba(0,0,0,0.5)' }} />
+           style={{ position: 'absolute', display: 'none', zIndex: 5, padding: '5px 8px', fontSize: 11, lineHeight: 1.4, color: C.text, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${C.border}`, borderRadius: 6, whiteSpace: 'pre', fontFamily: "'B612 Mono', monospace", pointerEvents: 'none', boxShadow: '0 4px 10px rgba(0,0,0,0.5)' }} />
 
       {/* ── Live drawing readout (BRA/BE while laying a line/arrow) ──────── */}
       <div ref={liveDrawInfoRef}
-           style={{ position: 'absolute', display: 'none', zIndex: 6, padding: '3px 7px', fontSize: 11, color: drawColor, background: 'rgba(9,13,20,0.92)', border: `1px solid ${drawColor}`, borderRadius: 3, fontFamily: 'ui-monospace, monospace', fontWeight: 700, pointerEvents: 'none', boxShadow: `0 0 10px ${drawColor}40` }} />
+           style={{ position: 'absolute', display: 'none', zIndex: 6, padding: '3px 7px', fontSize: 11, color: drawColor, background: 'rgba(9, 11, 15,0.92)', border: `1px solid ${drawColor}`, borderRadius: 4, fontFamily: "'B612 Mono', monospace", fontWeight: 700, pointerEvents: 'none', boxShadow: `0 0 10px ${drawColor}40` }} />
 
       {/* ── Bottom status bar ────────────────────────────────────────────── */}
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 26, display: 'flex', alignItems: 'center', gap: 16, padding: '0 12px', zIndex: 2, background: 'linear-gradient(0deg, rgba(9,13,20,0.96), rgba(9,13,20,0.55))', borderTop: `1px solid ${C.border}`, fontSize: 11, color: C.textDim, fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 26, display: 'flex', alignItems: 'center', gap: 16, padding: '0 12px', zIndex: 2, background: 'linear-gradient(0deg, rgba(9, 11, 15,0.96), rgba(9, 11, 15,0.55))', borderTop: `1px solid ${C.border}`, fontSize: 11, color: C.textDim, fontVariantNumeric: 'tabular-nums' }}>
         <span ref={coordRef}>—</span>
         {bullseyePin && (
           <span title={`Bullseye (${bullseyePin.source})`}
@@ -3083,7 +3083,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
             {tool !== 'select' && (
               <button onClick={() => setTool('select')}
                       title="Switch back to ⊹ Pointer (selects units)"
-                      style={{ marginLeft: 6, background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '0 5px', fontSize: 9, fontWeight: 700, borderRadius: 2, cursor: 'pointer' }}>
+                      style={{ marginLeft: 6, background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '0 5px', fontSize: 9, fontWeight: 700, borderRadius: 3, cursor: 'pointer' }}>
                 ⊹ POINTER
               </button>
             )}
@@ -3397,13 +3397,13 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
   // exposed today; legacy charts saved with it still render unstretched
   // when the slider is dragged.
   return (
-    <div style={{ position: 'absolute', top: 56, left: 56, width: 320, maxHeight: 'calc(100% - 90px)', zIndex: 4, background: 'rgba(9,13,20,0.96)', border: '1px solid #243349', borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: 'rgba(74,158,255,0.18)', borderBottom: '1px solid #243349', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#dce6f2' }}>
+    <div style={{ position: 'absolute', top: 56, left: 56, width: 320, maxHeight: 'calc(100% - 90px)', zIndex: 4, background: 'rgba(9, 11, 15,0.96)', border: '1px solid #252d38', borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: 'rgba(74,158,255,0.18)', borderBottom: '1px solid #252d38', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#dce6f2' }}>
         <span>🗺 CHART OVERLAYS</span>
-        <span onClick={onClose} style={{ cursor: 'pointer', color: '#8aa0ba', fontWeight: 400 }}>×</span>
+        <span onClick={onClose} style={{ cursor: 'pointer', color: '#909aa7', fontWeight: 400 }}>×</span>
       </div>
-      <div style={{ padding: 10, borderBottom: '1px solid #243349', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <label style={{ fontSize: 10, color: '#8aa0ba', letterSpacing: 1 }}>UPLOAD (PNG / JPG, ≤ 5 MB)</label>
+      <div style={{ padding: 10, borderBottom: '1px solid #252d38', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <label style={{ fontSize: 10, color: '#909aa7', letterSpacing: 1 }}>UPLOAD (PNG / JPG, ≤ 5 MB)</label>
         <input type="file" accept="image/png,image/jpeg,image/webp"
                onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])}
                style={{ fontSize: 11, color: '#dce6f2' }} />
@@ -3419,14 +3419,14 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
             currency). Hits aeronav.faa.gov server-side, converts
             PDF→PNG if Poppler's installed, then drops the result into
             the existing single-file flow. */}
-        <label style={{ fontSize: 10, color: '#8aa0ba', letterSpacing: 1, marginTop: 4 }}>
+        <label style={{ fontSize: 10, color: '#909aa7', letterSpacing: 1, marginTop: 4 }}>
           FETCH FAA CHART (public domain, US fields only)
         </label>
         <div style={{ display: 'flex', gap: 6 }}>
           <input id="faa-icao" type="text" placeholder="ICAO (e.g. KLSV)"
                  maxLength={5}
-                 style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #243349',
-                          color: '#dce6f2', padding: '4px 7px', fontSize: 11, borderRadius: 3,
+                 style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #252d38',
+                          color: '#dce6f2', padding: '4px 7px', fontSize: 11, borderRadius: 4,
                           outline: 'none', fontFamily: 'inherit', textTransform: 'uppercase' }}
                  onKeyDown={(e) => {
                    if (e.key === 'Enter') (document.getElementById('faa-fetch-btn') as HTMLButtonElement)?.click();
@@ -3459,11 +3459,11 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                   }}
                   style={{ padding: '4px 10px', fontSize: 11, fontWeight: 700, color: '#cfe6ff',
                            background: 'rgba(74,158,255,0.18)', border: '1px solid #4a9eff',
-                           borderRadius: 3, cursor: 'pointer' }}>
+                           borderRadius: 4, cursor: 'pointer' }}>
             ⬇ FETCH
           </button>
         </div>
-        <label style={{ fontSize: 10, color: '#8aa0ba', letterSpacing: 1, marginTop: 4 }}>
+        <label style={{ fontSize: 10, color: '#909aa7', letterSpacing: 1, marginTop: 4 }}>
           BULK IMPORT (auto-match by filename)
         </label>
         <input type="file" accept="image/png,image/jpeg,image/webp" multiple
@@ -3480,10 +3480,10 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
           <div style={{ fontSize: 10, color: '#ffd24a' }}>Importing…</div>
         )}
         {bulkResult && (
-          <div style={{ fontSize: 10, color: '#dce6f2', padding: '6px 8px', background: 'rgba(0,0,0,0.32)', border: '1px solid #243349', borderRadius: 3, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 10, color: '#dce6f2', padding: '6px 8px', background: 'rgba(0,0,0,0.32)', border: '1px solid #252d38', borderRadius: 4, lineHeight: 1.5 }}>
             <div>
               <span style={{ color: '#3fb950', fontWeight: 700 }}>✓ {bulkResult.placed} placed</span>
-              {bulkResult.skipped > 0 && <span style={{ color: '#8aa0ba', marginLeft: 8 }}>· {bulkResult.skipped} skipped (non-image)</span>}
+              {bulkResult.skipped > 0 && <span style={{ color: '#909aa7', marginLeft: 8 }}>· {bulkResult.skipped} skipped (non-image)</span>}
             </div>
             {bulkResult.unmatched.length > 0 && (
               <div style={{ marginTop: 4, color: '#ffd24a' }}>
@@ -3494,24 +3494,24 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
               </div>
             )}
             <button onClick={() => setBulkResult(null)}
-                    style={{ marginTop: 4, background: 'transparent', border: 'none', color: '#8aa0ba', cursor: 'pointer', fontSize: 10, padding: 0, textDecoration: 'underline' }}>
+                    style={{ marginTop: 4, background: 'transparent', border: 'none', color: '#909aa7', cursor: 'pointer', fontSize: 10, padding: 0, textDecoration: 'underline' }}>
               dismiss
             </button>
           </div>
         )}
         {pendingFile && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 8, border: '1px solid #3a6ea5', borderRadius: 4, background: 'rgba(74,158,255,0.06)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: 8, border: '1px solid #3a6ea5', borderRadius: 6, background: 'rgba(74,158,255,0.06)' }}>
             <img src={pendingFile.dataUrl} alt="preview" style={{ maxWidth: '100%', maxHeight: 80, objectFit: 'contain', background: 'rgba(0,0,0,0.4)' }} />
             <input value={pendingLabel} onChange={(e) => setPendingLabel(e.target.value)}
                    placeholder="Label (e.g. Senaki TACAN approach)"
-                   style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid #243349', color: '#dce6f2', padding: '4px 7px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }} />
+                   style={{ background: 'rgba(0,0,0,0.4)', border: '1px solid #252d38', color: '#dce6f2', padding: '4px 7px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
             {/* Single SIZE slider (v1.19.8) — width in NM. Height is always
                 derived from the image's natural aspect ratio so plates can
                 never get squashed. Log-scale slider covers 1–200 NM with
                 useful resolution at both ends (small plates → big sector
                 graphics). */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontSize: 10, color: '#8aa0ba', width: 36, letterSpacing: 0.5 }}>SIZE</span>
+              <span style={{ fontSize: 10, color: '#909aa7', width: 36, letterSpacing: 0.5 }}>SIZE</span>
               <input type="range" min={0} max={100} step={1}
                      value={Math.round(Math.log10(Math.max(1, pendingWidthNm)) / Math.log10(200) * 100)}
                      onChange={(e) => {
@@ -3525,12 +3525,12 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                        }
                      }}
                      style={{ flex: 1 }} />
-              <span style={{ fontSize: 11, color: '#ffd24a', fontFamily: 'ui-monospace, monospace', minWidth: 80, textAlign: 'right' }}>
+              <span style={{ fontSize: 11, color: '#ffd24a', fontFamily: "'B612 Mono', monospace", minWidth: 80, textAlign: 'right' }}>
                 {pendingWidthNm}×{pendingHeightNm} NM
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span style={{ fontSize: 10, color: '#8aa0ba', width: 36 }}>OPACITY</span>
+              <span style={{ fontSize: 10, color: '#909aa7', width: 36 }}>OPACITY</span>
               <input type="range" min={0.1} max={1} step={0.05} value={pendingOpacity}
                      onChange={(e) => setPendingOpacity(Number(e.target.value))}
                      style={{ flex: 1 }} />
@@ -3538,21 +3538,21 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
             </div>
             {/* Placement method 1 — cursor-driven */}
             <button onClick={startCursorPlacement}
-                    style={{ padding: '6px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: '#cfe6ff', background: 'rgba(74,158,255,0.18)', border: '1px solid #4a9eff', borderRadius: 3, cursor: 'pointer' }}>
+                    style={{ padding: '6px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: '#cfe6ff', background: 'rgba(74,158,255,0.18)', border: '1px solid #4a9eff', borderRadius: 4, cursor: 'pointer' }}>
               📍 PLACE WITH CURSOR
             </button>
             {/* Placement method 2 — snap to a known airfield */}
             {airfields.length > 0 && (
               <div style={{ display: 'flex', gap: 4 }}>
                 <select value={autoAirfield} onChange={(e) => setAutoAirfield(e.target.value)}
-                        style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #243349', color: '#dce6f2', padding: '4px 7px', fontSize: 11, borderRadius: 3, outline: 'none' }}>
+                        style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #252d38', color: '#dce6f2', padding: '4px 7px', fontSize: 11, borderRadius: 4, outline: 'none' }}>
                   <option value="">Pick an airfield…</option>
                   {airfields.slice().sort((a, b) => a.name.localeCompare(b.name)).map((a) => (
                     <option key={a.name + a.lat} value={a.name}>{a.name}</option>
                   ))}
                 </select>
                 <button onClick={placeOnAirfield} disabled={!autoAirfield}
-                        style={{ padding: '4px 10px', fontSize: 11, fontWeight: 700, color: autoAirfield ? '#cfe6ff' : '#8aa0ba', background: autoAirfield ? 'rgba(74,158,255,0.18)' : 'transparent', border: `1px solid ${autoAirfield ? '#4a9eff' : '#243349'}`, borderRadius: 3, cursor: autoAirfield ? 'pointer' : 'not-allowed' }}>
+                        style={{ padding: '4px 10px', fontSize: 11, fontWeight: 700, color: autoAirfield ? '#cfe6ff' : '#909aa7', background: autoAirfield ? 'rgba(74,158,255,0.18)' : 'transparent', border: `1px solid ${autoAirfield ? '#4a9eff' : '#252d38'}`, borderRadius: 4, cursor: autoAirfield ? 'pointer' : 'not-allowed' }}>
                   🛬 SNAP
                 </button>
               </div>
@@ -3566,7 +3566,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                       title={aiAvailable
                         ? 'AI reads the chart\'s ICAO / city / runway labels and picks the best match.'
                         : 'Set an Anthropic or Gemini API key in Tools → AI Settings to enable AI identification.'}
-                      style={{ padding: '5px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: aiAvailable ? '#c090d0' : '#8aa0ba', background: aiAvailable ? 'rgba(192,144,208,0.10)' : 'transparent', border: `1px solid ${aiAvailable ? '#c090d0' : '#243349'}`, borderRadius: 3, cursor: aiAvailable && !aiIdentifying ? 'pointer' : 'not-allowed' }}>
+                      style={{ padding: '5px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: aiAvailable ? '#c090d0' : '#909aa7', background: aiAvailable ? 'rgba(192,144,208,0.10)' : 'transparent', border: `1px solid ${aiAvailable ? '#c090d0' : '#252d38'}`, borderRadius: 4, cursor: aiAvailable && !aiIdentifying ? 'pointer' : 'not-allowed' }}>
                 {aiIdentifying ? '🤖 Identifying…' : '🤖 AI IDENTIFY AIRFIELD'}
               </button>
             )}
@@ -3576,7 +3576,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
               </div>
             )}
             <button onClick={() => { setPendingFile(null); setPendingLabel(''); }}
-                    style={{ background: 'transparent', border: '1px solid #243349', color: '#8aa0ba', padding: '5px 10px', fontSize: 11, borderRadius: 3, cursor: 'pointer' }}>
+                    style={{ background: 'transparent', border: '1px solid #252d38', color: '#909aa7', padding: '5px 10px', fontSize: 11, borderRadius: 4, cursor: 'pointer' }}>
               Cancel
             </button>
           </div>
@@ -3584,17 +3584,17 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
       </div>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         {charts.length === 0 ? (
-          <div style={{ padding: 14, fontSize: 11, color: '#8aa0ba', textAlign: 'center', lineHeight: 1.5 }}>
+          <div style={{ padding: 14, fontSize: 11, color: '#909aa7', textAlign: 'center', lineHeight: 1.5 }}>
             No overlays yet. Upload a chart, plate, or sector graphic and pin it.
           </div>
         ) : charts.map((c) => (
-          <div key={c.id} style={{ borderTop: '1px solid #243349', padding: 8 }}>
+          <div key={c.id} style={{ borderTop: '1px solid #252d38', padding: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 5 }}>
               <input type="checkbox" checked={c.visible} onChange={(e) => onUpdate(c.id, { visible: e.target.checked })} />
               <input value={c.label} onChange={(e) => onUpdate(c.id, { label: e.target.value })}
-                     style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #243349', color: '#dce6f2', padding: '3px 6px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }} />
+                     style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #252d38', color: '#dce6f2', padding: '3px 6px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
               <button onClick={() => onRemove(c.id)}
-                      style={{ background: 'transparent', border: '1px solid #5a3a3a', color: '#e0554f', padding: '3px 6px', fontSize: 11, borderRadius: 3, cursor: 'pointer' }}>×</button>
+                      style={{ background: 'transparent', border: '1px solid #5a3a3a', color: '#e0554f', padding: '3px 6px', fontSize: 11, borderRadius: 4, cursor: 'pointer' }}>×</button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
               <NumberRow label="Lat" v={c.centerLat} step={0.001} onChange={(n) => onUpdate(c.id, { centerLat: n })} />
@@ -3603,7 +3603,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
             {/* SIZE slider — single control, height always derived from the
                 image's natural aspect ratio. Log scale 1–200 NM. v1.19.8. */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <span style={{ fontSize: 10, color: '#8aa0ba', width: 36, letterSpacing: 0.5 }}>SIZE</span>
+              <span style={{ fontSize: 10, color: '#909aa7', width: 36, letterSpacing: 0.5 }}>SIZE</span>
               <input type="range" min={0} max={100} step={1}
                      value={Math.round(Math.log10(Math.max(1, c.widthNm)) / Math.log10(200) * 100)}
                      onChange={(e) => {
@@ -3614,12 +3614,12 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                        onUpdate(c.id, { widthNm: w, heightNm: h });
                      }}
                      style={{ flex: 1 }} />
-              <span style={{ fontSize: 10, color: '#ffd24a', fontFamily: 'ui-monospace, monospace', width: 76, textAlign: 'right' }}>
+              <span style={{ fontSize: 10, color: '#ffd24a', fontFamily: "'B612 Mono', monospace", width: 76, textAlign: 'right' }}>
                 {c.widthNm}×{c.heightNm} NM
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 4 }}>
-              <span style={{ fontSize: 10, color: '#8aa0ba', width: 36 }}>OPACITY</span>
+              <span style={{ fontSize: 10, color: '#909aa7', width: 36 }}>OPACITY</span>
               <input type="range" min={0.1} max={1} step={0.05} value={c.opacity}
                      onChange={(e) => onUpdate(c.id, { opacity: Number(e.target.value) })}
                      style={{ flex: 1 }} />
@@ -3635,10 +3635,10 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
 function NumberRow({ label, v, step, onChange }: { label: string; v: number; step: number; onChange: (n: number) => void }) {
   return (
     <label style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-      <span style={{ fontSize: 10, color: '#8aa0ba', width: 36 }}>{label}</span>
+      <span style={{ fontSize: 10, color: '#909aa7', width: 36 }}>{label}</span>
       <input type="number" value={v} step={step}
              onChange={(e) => onChange(Number(e.target.value))}
-             style={{ flex: 1, minWidth: 0, background: 'rgba(0,0,0,0.4)', border: '1px solid #243349', color: '#dce6f2', padding: '2px 5px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'ui-monospace, monospace' }} />
+             style={{ flex: 1, minWidth: 0, background: 'rgba(0,0,0,0.4)', border: '1px solid #252d38', color: '#dce6f2', padding: '2px 5px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: "'B612 Mono', monospace" }} />
     </label>
   );
 }
@@ -3665,7 +3665,7 @@ function Chip({ on, accent, onClick, children }: { on: boolean; accent?: string;
 // Segmented button row — tap to send a command; highlights the unit's current value.
 function Seg({ options, active, onPick }: { options: string[]; active?: number; onPick: (i: number) => void }) {
   return (
-    <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 4, overflow: 'hidden' }}>
+    <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
       {options.map((o, i) => (
         <button key={i} onClick={() => onPick(i)} style={{ flex: 1, ...segBtn, ...(active === i ? segBtnOn : {}), borderLeft: i ? `1px solid ${C.border}` : 'none' }}>{o}</button>
       ))}
@@ -3673,7 +3673,7 @@ function Seg({ options, active, onPick }: { options: string[]; active?: number; 
   );
 }
 
-const glass: React.CSSProperties = { background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' };
+const glass: React.CSSProperties = { background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' };
 const panelHead: React.CSSProperties = { padding: '8px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text, background: 'rgba(255,255,255,0.03)', borderBottom: `1px solid ${C.border}` };
 // `fGroup` (the icon-row container style) removed v1.19.26 — no more
 // icon rows in the top bar; everything is sidebar SidebarBtn now.
@@ -3681,7 +3681,7 @@ const panelHead: React.CSSProperties = { padding: '8px 10px', fontSize: 11, font
 // replaced the floating rail with text-labelled rows inside SidebarBtn.
 // `seg`/`segOn` removed v1.19.24 along with the top-bar mode segmented
 // control (now lives in the left sidebar as proper SidebarBtns).
-const mbtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}`, borderRadius: 4, color: C.text, padding: '3px 10px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
-const cardBtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}`, borderRadius: 4, color: C.text, padding: '5px 9px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
+const mbtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}`, borderRadius: 6, color: C.text, padding: '3px 10px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
+const cardBtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}`, borderRadius: 6, color: C.text, padding: '5px 9px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
 const segBtn: React.CSSProperties = { background: 'transparent', border: 'none', color: C.textDim, padding: '4px 6px', cursor: 'pointer', fontSize: 11, fontFamily: 'inherit' };
 const segBtnOn: React.CSSProperties = { background: C.accentDim, color: '#cfe6ff', fontWeight: 700 };

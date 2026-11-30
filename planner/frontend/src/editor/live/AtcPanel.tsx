@@ -42,12 +42,12 @@ import { LIVE } from '../../theme/colors';
 // to import the LiveMap color block.
 const C = {
   ...LIVE,
-  bg: 'rgba(9,13,20,0.96)',
-  borderHi: '#4a8fd4',
-  text: '#e0e0e0',
-  textDim: '#7d8a9a',
-  accent: '#4a8fd4',
-  accentDim: 'rgba(74,143,212,0.12)',
+  bg: 'rgba(9, 11, 15,0.96)',
+  borderHi: '#4a9eff',
+  text: '#e4e8ed',
+  textDim: '#7d8795',
+  accent: '#4a9eff',
+  accentDim: 'rgba(74, 158, 255,0.12)',
   amber: '#ffb24a',
 };
 
@@ -237,11 +237,11 @@ export function AtcPanel({ trackedUnit, onClose, focusName }: AtcPanelProps) {
         <input value={filter} onChange={(e) => setFilter(e.target.value)}
                placeholder={`Filter ${airbases.length} fields…`}
                style={{ width: '100%', background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`,
-                        color: C.text, padding: '5px 8px', fontSize: 12, borderRadius: 3,
+                        color: C.text, padding: '5px 8px', fontSize: 12, borderRadius: 4,
                         outline: 'none', fontFamily: 'inherit', boxSizing: 'border-box' }} />
         <select value={selected.name} onChange={(e) => setSelectedName(e.target.value)}
                 style={{ width: '100%', marginTop: 6, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`,
-                         color: C.text, padding: '5px 8px', fontSize: 12, borderRadius: 3,
+                         color: C.text, padding: '5px 8px', fontSize: 12, borderRadius: 4,
                          outline: 'none', fontFamily: 'inherit' }}>
           {filteredAirbases.map((a) => (
             <option key={a.name} value={a.name}>{a.name}</option>
@@ -286,7 +286,7 @@ export function AtcPanel({ trackedUnit, onClose, focusName }: AtcPanelProps) {
                     title={`Approach axis ${rw.heading}° magnetic`}
                     style={{
                       display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between',
-                      padding: '5px 8px', marginTop: 4, borderRadius: 4,
+                      padding: '5px 8px', marginTop: 4, borderRadius: 6,
                       background: isActive ? 'rgba(63,185,80,0.14)' : 'rgba(0,0,0,0.32)',
                       border: `1px solid ${isActive ? C.green : C.border}`,
                       color: isActive ? C.green : C.text,
@@ -389,7 +389,7 @@ function AirportSchematic({ airbaseName, runwayEnds, activeEnd }: {
 
   return (
     <div style={{ padding: '0 10px 10px' }}>
-      <svg width={W} height={H} style={{ display: 'block', background: 'rgba(0,0,0,0.45)', border: `1px solid ${C.border}`, borderRadius: 4 }}>
+      <svg width={W} height={H} style={{ display: 'block', background: 'rgba(0,0,0,0.45)', border: `1px solid ${C.border}`, borderRadius: 6 }}>
         {/* North arrow + compass rose */}
         <g opacity={0.6}>
           <line x1={W - 18} y1={6} x2={W - 18} y2={20} stroke={C.textDim} strokeWidth={1.2} />
@@ -421,9 +421,9 @@ function AirportSchematic({ airbaseName, runwayEnds, activeEnd }: {
           // Centerline.
           return (
             <g key={i}>
-              <polygon points={poly} fill="#3a3a3a" stroke="#1a1a1a" strokeWidth={0.5} />
+              <polygon points={poly} fill="#28303b" stroke="#0e1116" strokeWidth={0.5} />
               <line x1={e1.x} y1={e1.y} x2={e2.x} y2={e2.y}
-                    stroke="#e0e0e0" strokeWidth={0.8} strokeDasharray="3 3" opacity={0.7} />
+                    stroke="#e4e8ed" strokeWidth={0.8} strokeDasharray="3 3" opacity={0.7} />
               {/* End A label */}
               <EndLabel end={pair.a} pos={e1} activeEnd={activeEnd} />
               {pair.b && <EndLabel end={pair.b} pos={e2} activeEnd={activeEnd} />}
@@ -490,7 +490,7 @@ function ParScope({ airbaseName, runwayHeading, par, trackedName }: {
       {/* Status line */}
       <div style={{ fontSize: 10, color: '#cfeff5', marginBottom: 4, fontFamily: "'B612 Mono', monospace" }}>
         APP HDG {String(runwayHeading).padStart(3, '0')}°&nbsp;·&nbsp;
-        {trackedName ? <>TGT <b style={{ color: '#e0e0e0' }}>{trackedName}</b></>
+        {trackedName ? <>TGT <b style={{ color: '#e4e8ed' }}>{trackedName}</b></>
                      : <span style={{ color: C.amber }}>NO TARGET — select an aircraft on the scope</span>}
       </div>
 
@@ -529,7 +529,7 @@ function ParScope({ airbaseName, runwayHeading, par, trackedName }: {
 
       {/* Readout */}
       {par && (
-        <div style={{ marginTop: 6, padding: '5px 8px', background: 'rgba(0,0,0,0.32)', border: `1px solid ${C.border}`, borderRadius: 4, fontFamily: "'B612 Mono', monospace", fontSize: 11, color: C.text, lineHeight: 1.5 }}>
+        <div style={{ marginTop: 6, padding: '5px 8px', background: 'rgba(0,0,0,0.32)', border: `1px solid ${C.border}`, borderRadius: 6, fontFamily: "'B612 Mono', monospace", fontSize: 11, color: C.text, lineHeight: 1.5 }}>
           <KV k="Range"    v={`${par.rangeNm.toFixed(1)} NM`} />
           <KV k="Alt"      v={`${Math.round(par.aircraftAltFt)} ft (ideal ${Math.round(par.idealAltFt)})`} />
           <KV k="Glide"    v={`${par.glideslopeFt > 0 ? '+' : ''}${Math.round(par.glideslopeFt)} ft`}
@@ -553,7 +553,7 @@ function ParScopeBlock({ title, labelTop, labelBot, height, children }: {
   return (
     <div style={{ position: 'relative', marginTop: 6 }}>
       <div style={{ fontSize: 9, color: '#cfeff5', letterSpacing: 1, fontWeight: 700, marginBottom: 2 }}>{title}</div>
-      <svg width={W} height={height} style={{ display: 'block', background: 'rgba(0,0,0,0.45)', border: `1px solid ${C.border}`, borderRadius: 4 }}>
+      <svg width={W} height={height} style={{ display: 'block', background: 'rgba(0,0,0,0.45)', border: `1px solid ${C.border}`, borderRadius: 6 }}>
         {/* Frame text labels */}
         <text x={W - 4} y={11} fontSize={8} textAnchor="end" fill={C.textDim} fontFamily="'B612 Mono', monospace">{labelTop}</text>
         <text x={W - 4} y={height - 3} fontSize={8} textAnchor="end" fill={C.textDim} fontFamily="'B612 Mono', monospace">{labelBot}</text>
@@ -590,7 +590,7 @@ const dock: React.CSSProperties = {
   zIndex: 5,
   background: C.bg,
   border: `1px solid ${C.border}`,
-  borderRadius: 8,
+  borderRadius: 10,
   boxShadow: '0 6px 20px rgba(0,0,0,0.5)',
   color: C.text,
   fontFamily: 'inherit',

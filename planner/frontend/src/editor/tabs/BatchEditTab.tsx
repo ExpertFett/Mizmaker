@@ -194,8 +194,8 @@ export function BatchEditTab() {
 
   return (
     <div>
-      <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>Batch Edit</h2>
-      <p style={{ margin: '0 0 16px', fontSize: 13, color: '#aaaaaa' }}>
+      <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>Batch Edit</h2>
+      <p style={{ margin: '0 0 16px', fontSize: 13, color: '#9ba5b2' }}>
         Apply changes to multiple units at once by country and type.
       </p>
 
@@ -220,39 +220,39 @@ export function BatchEditTab() {
           {/* Step 2: Unit Types */}
           <StepHeader num={2} title="Unit Types" subtitle="empty = all" />
           {!country ? (
-            <div style={{ color: '#aaaaaa', fontSize: 13, padding: '8px 0' }}>Select a country first</div>
+            <div style={{ color: '#9ba5b2', fontSize: 13, padding: '8px 0' }}>Select a country first</div>
           ) : (
             <>
               {/* Filter pills */}
               <div style={{
                 display: 'flex', gap: 4, marginBottom: 10, flexWrap: 'wrap',
-                padding: '6px 8px', background: '#0a1218', borderRadius: 6,
-                border: '1px solid #222222',
+                padding: '6px 8px', background: '#0b0e12', borderRadius: 8,
+                border: '1px solid #14181f',
               }}>
                 <FilterPill label="All" active={checkedTypes.size === typeMeta.length && typeMeta.length > 0} onClick={() => selectAllTypes(true)} />
                 <FilterPill label="None" active={checkedTypes.size === 0} onClick={() => selectAllTypes(false)} />
-                <span style={{ width: 1, background: '#3a3a3a', margin: '2px 4px' }} />
-                <FilterPill label="✈ Planes" active={typeMeta.filter(t => t.category === 'plane').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'plane')} onClick={() => selectCategory('plane')} color="#4a8fd4" />
+                <span style={{ width: 1, background: '#28303b', margin: '2px 4px' }} />
+                <FilterPill label="✈ Planes" active={typeMeta.filter(t => t.category === 'plane').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'plane')} onClick={() => selectCategory('plane')} color="#4a9eff" />
                 <FilterPill label="🚁 Helis" active={typeMeta.filter(t => t.category === 'helicopter').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'helicopter')} onClick={() => selectCategory('helicopter')} color="#60c080" />
                 <FilterPill label="🚗 Ground" active={typeMeta.filter(t => t.category === 'vehicle').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'vehicle')} onClick={() => selectCategory('vehicle')} color="#d29922" />
                 <FilterPill label="⚓ Ships" active={typeMeta.filter(t => t.category === 'ship').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'ship')} onClick={() => selectCategory('ship')} color="#b07ed8" />
               </div>
               {/* Unit type list */}
               <div style={{
-                maxHeight: 300, overflow: 'auto', borderRadius: 6,
-                border: '1px solid #222222', background: '#0a1218',
+                maxHeight: 300, overflow: 'auto', borderRadius: 8,
+                border: '1px solid #14181f', background: '#0b0e12',
               }}>
                 {typeMeta.map((t, i) => {
                   const checked = checkedTypes.has(t.type);
-                  const catColor = t.category === 'plane' ? '#4a8fd4' : t.category === 'helicopter' ? '#60c080' : t.category === 'vehicle' ? '#d29922' : t.category === 'ship' ? '#b07ed8' : '#aaaaaa';
+                  const catColor = t.category === 'plane' ? '#4a9eff' : t.category === 'helicopter' ? '#60c080' : t.category === 'vehicle' ? '#d29922' : t.category === 'ship' ? '#b07ed8' : '#9ba5b2';
                   return (
                     <label
                       key={t.type}
                       style={{
                         display: 'flex', alignItems: 'center', gap: 8, padding: '6px 12px',
-                        borderBottom: i < typeMeta.length - 1 ? '1px solid #0f1a24' : 'none',
+                        borderBottom: i < typeMeta.length - 1 ? '1px solid #0f1318' : 'none',
                         cursor: 'pointer', fontSize: 13,
-                        background: checked ? 'rgba(74, 143, 212, 0.06)' : 'transparent',
+                        background: checked ? 'rgba(74, 158, 255, 0.06)' : 'transparent',
                         transition: 'background 0.15s',
                       }}
                     >
@@ -260,19 +260,19 @@ export function BatchEditTab() {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleType(t.type)}
-                        style={{ accentColor: '#4a8fd4' }}
+                        style={{ accentColor: '#4a9eff' }}
                       />
                       <span style={{
-                        fontSize: 10, padding: '1px 5px', borderRadius: 3,
+                        fontSize: 10, padding: '1px 5px', borderRadius: 4,
                         background: `${catColor}15`, color: catColor,
                         border: `1px solid ${catColor}30`, fontWeight: 600,
                         minWidth: 16, textAlign: 'center',
                       }}>{CAT_ICONS[t.category] || '?'}</span>
-                      <span style={{ color: checked ? '#e0e0e0' : '#cccccc', flex: 1, fontWeight: checked ? 500 : 400 }}>{t.type}</span>
+                      <span style={{ color: checked ? '#e4e8ed' : '#c1c8d1', flex: 1, fontWeight: checked ? 500 : 400 }}>{t.type}</span>
                       <span style={{
-                        color: '#aaaaaa', fontFamily: "'B612 Mono', monospace", fontSize: 11,
-                        background: '#262626', padding: '1px 6px', borderRadius: 3,
-                        border: '1px solid #3a3a3a',
+                        color: '#9ba5b2', fontFamily: "'B612 Mono', monospace", fontSize: 11,
+                        background: '#191e26', padding: '1px 6px', borderRadius: 4,
+                        border: '1px solid #28303b',
                       }}>{t.count}</span>
                     </label>
                   );
@@ -297,7 +297,7 @@ export function BatchEditTab() {
                 ))}
               </select>
               {checkedTypes.size > 0 && availableLiveries.length === 0 && (
-                <div style={{ fontSize: 11, color: '#aaaaaa', marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: '#9ba5b2', marginTop: 4 }}>
                   No liveries found for selected types
                 </div>
               )}
@@ -342,7 +342,7 @@ export function BatchEditTab() {
                   max={9999}
                   style={{ ...inputStyle, flex: 1 }}
                 />
-                <span style={{ color: '#aaaaaa', fontSize: 12 }}>–</span>
+                <span style={{ color: '#9ba5b2', fontSize: 12 }}>–</span>
                 <input
                   type="number"
                   value={tailMax}
@@ -354,7 +354,7 @@ export function BatchEditTab() {
                 />
               </div>
               {tailMin && affected > 0 && (
-                <div style={{ fontSize: 11, color: '#aaaaaa', marginTop: 4 }}>
+                <div style={{ fontSize: 11, color: '#9ba5b2', marginTop: 4 }}>
                   {affected} random octal tail numbers from {tailMin} – {tailMax || parseInt(tailMin, 10) + affected * 5}
                 </div>
               )}
@@ -417,16 +417,16 @@ export function BatchEditTab() {
               }}
               disabled={!country || affected === 0}
               style={{
-                background: country && affected > 0 ? '#4a4a4a' : '#3a3a3a',
-                border: `1px solid ${country && affected > 0 ? '#4a8fd4' : '#3a3a3a'}`,
-                borderRadius: 4, color: country && affected > 0 ? '#4a8fd4' : '#aaaaaa',
+                background: country && affected > 0 ? '#37414f' : '#28303b',
+                border: `1px solid ${country && affected > 0 ? '#4a9eff' : '#28303b'}`,
+                borderRadius: 6, color: country && affected > 0 ? '#4a9eff' : '#9ba5b2',
                 cursor: country && affected > 0 ? 'pointer' : 'not-allowed',
                 fontSize: 13, fontWeight: 600, padding: '6px 14px', width: '100%',
               }}
             >
               Auto-Assign Callsigns (aircraft only){activeSop && activeSop.flights.length > 0 ? ' — using SOP' : ''}
             </button>
-            <div style={{ fontSize: 11, color: '#aaaaaa', marginTop: 4 }}>
+            <div style={{ fontSize: 11, color: '#9ba5b2', marginTop: 4 }}>
               {activeSop && activeSop.flights.length > 0
                 ? `Using SOP "${activeSop.name}" — ${activeSop.flights.map((f) => f.callsign).slice(0, 5).join(', ')}${activeSop.flights.length > 5 ? '...' : ''}`
                 : 'Each group gets a unique callsign: Enfield 1-1, Springfield 1-1, Uzi 1-1, ...'}
@@ -434,16 +434,16 @@ export function BatchEditTab() {
           </div>
 
           {/* Preview + Apply */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid #3a3a3a' }}>
-            <span style={{ color: '#cccccc', fontSize: 14 }}>
-              <strong style={{ color: '#e0e0e0' }}>{affected}</strong> unit{affected !== 1 ? 's' : ''} will be affected
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderTop: '1px solid #28303b' }}>
+            <span style={{ color: '#c1c8d1', fontSize: 14 }}>
+              <strong style={{ color: '#e4e8ed' }}>{affected}</strong> unit{affected !== 1 ? 's' : ''} will be affected
             </span>
             <button
               onClick={handleApply}
               disabled={!country || affected === 0}
               style={{
-                background: country && affected > 0 ? '#d29922' : '#3a3a3a',
-                border: 'none', borderRadius: 4, color: '#1a1a1a',
+                background: country && affected > 0 ? '#d29922' : '#28303b',
+                border: 'none', borderRadius: 6, color: '#0e1116',
                 cursor: country && affected > 0 ? 'pointer' : 'not-allowed',
                 fontSize: 14, fontWeight: 600, padding: '8px 16px',
               }}
@@ -452,7 +452,7 @@ export function BatchEditTab() {
             </button>
           </div>
           {result && (
-            <div style={{ padding: '8px 12px', background: 'rgba(63, 185, 80, 0.1)', border: '1px solid #3fb950', borderRadius: 4, color: '#3fb950', fontSize: 13, marginTop: 8 }}>
+            <div style={{ padding: '8px 12px', background: 'rgba(63, 185, 80, 0.1)', border: '1px solid #3fb950', borderRadius: 6, color: '#3fb950', fontSize: 13, marginTop: 8 }}>
               ✓ {result}
             </div>
           )}
@@ -466,23 +466,23 @@ function StepHeader({ num, title, subtitle }: { num: number; title: string; subt
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, marginTop: num > 1 ? 16 : 0 }}>
       <span style={{
-        width: 24, height: 24, borderRadius: '50%', background: '#4a4a4a',
-        color: '#4a8fd4', fontWeight: 700, fontSize: 14,
+        width: 24, height: 24, borderRadius: '50%', background: '#37414f',
+        color: '#4a9eff', fontWeight: 700, fontSize: 14,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
       }}>{num}</span>
-      <span style={{ color: '#e0e0e0', fontWeight: 600, fontSize: 14 }}>{title}</span>
-      {subtitle && <span style={{ color: '#aaaaaa', fontSize: 12 }}>({subtitle})</span>}
+      <span style={{ color: '#e4e8ed', fontWeight: 600, fontSize: 14 }}>{title}</span>
+      {subtitle && <span style={{ color: '#9ba5b2', fontSize: 12 }}>({subtitle})</span>}
     </div>
   );
 }
 
 function FilterPill({ label, active, onClick, color }: { label: string; active?: boolean; onClick: () => void; color?: string }) {
-  const c = color || '#cccccc';
+  const c = color || '#c1c8d1';
   return (
     <button onClick={onClick} style={{
       background: active ? `${c}20` : 'transparent',
-      border: `1px solid ${active ? `${c}50` : '#3a3a3a'}`,
-      borderRadius: 12, color: active ? c : '#aaaaaa',
+      border: `1px solid ${active ? `${c}50` : '#28303b'}`,
+      borderRadius: 12, color: active ? c : '#9ba5b2',
       cursor: 'pointer', fontSize: 11, padding: '3px 10px',
       fontWeight: active ? 600 : 400,
       transition: 'all 0.15s',
@@ -491,13 +491,13 @@ function FilterPill({ label, active, onClick, color }: { label: string; active?:
 }
 
 const selectStyle: React.CSSProperties = {
-  background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#e0e0e0', fontSize: 13, padding: '6px 10px', width: '100%',
+  background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+  color: '#e4e8ed', fontSize: 13, padding: '6px 10px', width: '100%',
 };
 const inputStyle: React.CSSProperties = {
-  background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#e0e0e0', fontSize: 13, padding: '6px 10px', fontFamily: "'B612 Mono', monospace",
+  background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+  color: '#e4e8ed', fontSize: 13, padding: '6px 10px', fontFamily: "'B612 Mono', monospace",
 };
 const labelStyle: React.CSSProperties = {
-  display: 'block', color: '#aaaaaa', fontSize: 12, marginBottom: 4, fontWeight: 500,
+  display: 'block', color: '#9ba5b2', fontSize: 12, marginBottom: 4, fontWeight: 500,
 };

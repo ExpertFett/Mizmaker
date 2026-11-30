@@ -71,7 +71,7 @@ export function PackageCheckTab({ onNavigate }: { onNavigate: (tab: string) => v
 
       <div style={{
         display: 'flex', gap: 16, alignItems: 'center', padding: '10px 14px', marginBottom: 16,
-        background: EDITOR.surface, border: `1px solid ${EDITOR.border}`,
+        background: EDITOR.surface, border: `1px solid ${EDITOR.border}`, borderRadius: 8,
       }}>
         {findings.length === 0 ? (
           <span style={{ color: EDITOR.ok, fontWeight: 600 }}>✓ No conflicts found</span>
@@ -138,6 +138,6 @@ export function PackageCheckTab({ onNavigate }: { onNavigate: (tab: string) => v
 }
 
 const linkBtn: React.CSSProperties = {
-  background: 'transparent', border: `1px solid ${EDITOR.border}`, color: EDITOR.accent,
+  background: 'transparent', border: `1px solid ${EDITOR.border}`, borderRadius: 6, color: EDITOR.accent,
   fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };

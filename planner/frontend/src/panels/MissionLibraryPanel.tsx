@@ -20,9 +20,9 @@ import {
 } from '../store/missionLibrary';
 import { loadLibraryEntry } from '../store/missionLibraryActions';
 
-const PANEL_BG = 'rgba(15, 25, 40, 0.6)';
-const ROW_BG = '#1a2030';
-const ROW_BORDER = '#2a3a52';
+const PANEL_BG = 'rgba(20, 24, 31, 0.6)';
+const ROW_BG = '#161b22';
+const ROW_BORDER = '#2b3440';
 
 function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -105,20 +105,20 @@ export function MissionLibraryPanel() {
   return (
     <div style={{
       background: PANEL_BG,
-      border: '1px solid #2a3a52',
-      borderRadius: 8,
+      border: '1px solid #2b3440',
+      borderRadius: 10,
       padding: '14px 18px',
       marginBottom: 18,
-      color: '#e0e0e0',
+      color: '#e4e8ed',
     }}>
       <div style={{
         display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
         marginBottom: 10,
       }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: '#4a8fd4', letterSpacing: 0.5 }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: '#4a9eff', letterSpacing: 0.5 }}>
           ⏱ RECENT MISSIONS
         </div>
-        <div style={{ fontSize: 11, color: '#888' }}>
+        <div style={{ fontSize: 11, color: '#7d8795' }}>
           {entries.length}/{MISSION_LIBRARY_MAX} · saved in this browser only
         </div>
       </div>
@@ -129,7 +129,7 @@ export function MissionLibraryPanel() {
           color: '#ff8080',
           fontSize: 12,
           padding: '6px 10px',
-          borderRadius: 4,
+          borderRadius: 6,
           marginBottom: 8,
         }}>{error}</div>
       )}
@@ -141,16 +141,16 @@ export function MissionLibraryPanel() {
             <div key={e.id} style={{
               display: 'flex', alignItems: 'center', gap: 12,
               background: ROW_BG, border: `1px solid ${ROW_BORDER}`,
-              borderRadius: 4, padding: '8px 12px',
+              borderRadius: 6, padding: '8px 12px',
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{
-                  fontSize: 13, fontWeight: 500, color: '#e0e0e0',
+                  fontSize: 13, fontWeight: 500, color: '#e4e8ed',
                   whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                 }} title={e.name}>
                   {e.name}
                 </div>
-                <div style={{ fontSize: 11, color: '#888', marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: '#7d8795', marginTop: 2 }}>
                   {fmtAgo(e.lastOpenedAt)} · {fmtBytes(e.size)}
                   {edits > 0 && (
                     <span style={{ color: '#d29922' }}> · {edits} staged edit{edits !== 1 ? 's' : ''}</span>
@@ -161,12 +161,12 @@ export function MissionLibraryPanel() {
                 onClick={() => handleOpen(e)}
                 disabled={isOpening}
                 style={{
-                  background: isOpening ? '#2a3a52' : 'rgba(74, 143, 212, 0.18)',
-                  border: '1px solid rgba(74, 143, 212, 0.55)',
-                  color: '#4a8fd4',
+                  background: isOpening ? '#2b3440' : 'rgba(74, 158, 255, 0.18)',
+                  border: '1px solid rgba(74, 158, 255, 0.55)',
+                  color: '#4a9eff',
                   cursor: isOpening ? 'wait' : 'pointer',
                   fontSize: 12, fontWeight: 600, padding: '5px 14px',
-                  borderRadius: 4,
+                  borderRadius: 6,
                 }}
                 title={`Re-open "${e.name}" with all queued edits restored`}
               >
@@ -181,7 +181,7 @@ export function MissionLibraryPanel() {
                   color: '#d95050',
                   cursor: 'pointer',
                   fontSize: 12, padding: '5px 10px',
-                  borderRadius: 4,
+                  borderRadius: 6,
                 }}
               >
                 🗑

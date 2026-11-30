@@ -210,7 +210,7 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
               {e.filename && !imgFail && (
                 <img src={unitImageUrl(group.id, profile.id, e.filename)} alt={e.label}
                      onError={() => setImgFail(true)}
-                     style={{ width: '100%', borderRadius: 6, border: `1px solid ${C.border}`, objectFit: 'cover', maxHeight: 150 }} />
+                     style={{ width: '100%', borderRadius: 8, border: `1px solid ${C.border}`, objectFit: 'cover', maxHeight: 150 }} />
               )}
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -225,10 +225,10 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
               </div>
 
               <Row label="Coalition">
-                <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 5, overflow: 'hidden' }}>
+                <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
                   {(['blue', 'neutral', 'red'] as const).map((c) => {
                     const on = coalition === c;
-                    const col = c === 'red' ? C.red : c === 'blue' ? C.blue : '#bbbbbb';
+                    const col = c === 'red' ? C.red : c === 'blue' ? C.blue : '#aeb6c2';
                     return (
                       <button key={c} onClick={() => setCoalition(c)}
                               style={{ background: on ? `${col}22` : 'transparent', color: on ? col : C.dim, border: 'none', padding: '4px 11px', cursor: 'pointer', fontSize: 12, fontWeight: on ? 700 : 400, fontFamily: 'inherit' }}>
@@ -246,7 +246,7 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: 12, color: C.dim }}>Altitude</span>
-                    <div style={{ display: 'flex', gap: 0, border: `1px solid ${C.border}`, borderRadius: 4, overflow: 'hidden' }}>
+                    <div style={{ display: 'flex', gap: 0, border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
                       {(['AGL', 'ASL'] as const).map((t) => (
                         <button key={t} onClick={() => setAltType(t)} style={{ ...seg, ...(altType === t ? segOn : {}) }}>{t}</button>
                       ))}
@@ -268,7 +268,7 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
                     </select>
                   </Row>
                 </> : (
-                  <div style={{ fontSize: 11, color: C.dim, background: 'rgba(255,255,255,0.03)', border: `1px solid ${C.border}`, borderRadius: 5, padding: '7px 9px' }}>
+                  <div style={{ fontSize: 11, color: C.dim, background: 'rgba(255,255,255,0.03)', border: `1px solid ${C.border}`, borderRadius: 6, padding: '7px 9px' }}>
                     AI-only airframe — Olympus defines no selectable loadouts or liveries for it, so it spawns with default stores. (Use the player-module variant, e.g. "F-16C Viper", for loadout options.)
                   </div>
                 )}
@@ -294,7 +294,7 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
               )}
 
               {air && currentLoadout && (
-                <div style={{ border: `1px solid ${C.border}`, borderRadius: 5, overflow: 'hidden' }}>
+                <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
                   <div style={{ background: 'rgba(255,255,255,0.03)', padding: '6px 9px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: C.text, borderBottom: `1px solid ${C.border}`, display: 'flex', justifyContent: 'space-between' }}>
                     <span>LOADOUT</span><span style={{ color: C.dim, fontWeight: 400 }}>{(currentLoadout.items || []).length} stores</span>
                   </div>
@@ -399,7 +399,7 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
 
 // ── small pieces ─────────────────────────────────────────────────────────
 function Dock({ children }: { children: React.ReactNode }) {
-  return <div style={{ position: 'absolute', top: 56, left: 56, bottom: 44, width: 300, zIndex: 3, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' }}>{children}</div>;
+  return <div style={{ position: 'absolute', top: 56, left: 56, bottom: 44, width: 300, zIndex: 3, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' }}>{children}</div>;
 }
 function Header({ title, onClose, onBack }: { title: string; onClose: () => void; onBack?: () => void }) {
   return (
@@ -420,7 +420,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 function UnitRow({ label, icon, badge, onClick }: { label: string; icon: string; badge?: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: C.text, padding: '6px 8px', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit', textAlign: 'left', borderRadius: 4 }}
+    <button onClick={onClick} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: C.text, padding: '6px 8px', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit', textAlign: 'left', borderRadius: 6 }}
             onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}>
       <span style={{ width: 18, textAlign: 'center', flexShrink: 0 }}>{icon}</span>
@@ -433,7 +433,7 @@ function UnitRow({ label, icon, badge, onClick }: { label: string; icon: string;
 function Stepper({ value, min, max, wrap, onChange }: { value: number; min: number; max: number; wrap?: boolean; onChange: (n: number) => void }) {
   const clamp = (n: number) => wrap ? ((n - min + (max - min + 1)) % (max - min + 1)) + min : Math.max(min, Math.min(max, n));
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: `1px solid ${C.border}`, borderRadius: 4, overflow: 'hidden' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
       <button onClick={() => onChange(clamp(value - 1))} style={stepBtn}>−</button>
       <span style={{ minWidth: 36, textAlign: 'center', fontSize: 13 }}>{value}</span>
       <button onClick={() => onChange(clamp(value + 1))} style={stepBtn}>+</button>
@@ -463,11 +463,11 @@ function HeadingDial({ value, onChange }: { value: number; onChange: (n: number)
          style={{ width: 46, height: 46, borderRadius: '50%', boxSizing: 'border-box', border: `1px solid ${C.borderHi}`, position: 'relative', cursor: 'grab', background: 'radial-gradient(circle, rgba(74,158,255,0.10), rgba(0,0,0,0.35))', flexShrink: 0 }}>
       <span style={{ position: 'absolute', top: 1, left: '50%', transform: 'translateX(-50%)', fontSize: 7, color: C.dim }}>N</span>
       {/* needle toward heading */}
-      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 2, height: R, background: C.accent, borderRadius: 1, transformOrigin: 'bottom center', transform: `translate(-50%,-100%) rotate(${value}deg)` }} />
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 2, height: R, background: C.accent, borderRadius: 3, transformOrigin: 'bottom center', transform: `translate(-50%,-100%) rotate(${value}deg)` }} />
       {/* centre hub */}
       <div style={{ position: 'absolute', left: '50%', top: '50%', width: 4, height: 4, borderRadius: '50%', background: C.text, transform: 'translate(-50%,-50%)' }} />
       {/* round heading bug on the rim */}
-      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 7, height: 7, borderRadius: '50%', background: C.accent, border: '1px solid #0b0f16', transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))` }} />
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 7, height: 7, borderRadius: '50%', background: C.accent, border: '1px solid #0a0d10', transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))` }} />
     </div>
   );
 }
@@ -485,9 +485,9 @@ function badgeFor(e: UnitDbEntry): string | undefined {
   return roles.length > 1 ? 'Multirole' : roles[0];
 }
 
-const inp: React.CSSProperties = { background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, fontFamily: 'inherit', borderRadius: 4, outline: 'none' };
-const chip: React.CSSProperties = { background: 'rgba(255,255,255,0.06)', border: `1px solid ${C.border}`, borderRadius: 10, padding: '1px 8px', fontSize: 11, color: C.dim, whiteSpace: 'nowrap' };
-const chipAi: React.CSSProperties = { ...chip, color: '#7a8aa0', opacity: 0.7, fontSize: 10, letterSpacing: 0.5 };
+const inp: React.CSSProperties = { background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, fontFamily: 'inherit', borderRadius: 6, outline: 'none' };
+const chip: React.CSSProperties = { background: 'rgba(255,255,255,0.06)', border: `1px solid ${C.border}`, borderRadius: 12, padding: '1px 8px', fontSize: 11, color: C.dim, whiteSpace: 'nowrap' };
+const chipAi: React.CSSProperties = { ...chip, color: '#7d8795', opacity: 0.7, fontSize: 10, letterSpacing: 0.5 };
 const iconBtn: React.CSSProperties = { background: 'none', border: 'none', color: C.dim, cursor: 'pointer', fontSize: 16, lineHeight: 1, fontFamily: 'inherit' };
 const stepBtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: 'none', color: C.text, cursor: 'pointer', fontSize: 14, width: 26, height: 24, fontFamily: 'inherit' };
 const seg: React.CSSProperties = { background: 'transparent', border: 'none', color: C.dim, padding: '3px 9px', cursor: 'pointer', fontSize: 11, fontFamily: 'inherit' };

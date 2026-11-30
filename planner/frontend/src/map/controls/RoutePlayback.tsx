@@ -67,7 +67,7 @@ export function RoutePlayback({ getMap, groups, threats, missionStart }: Props) 
     const out: PlayTrack[] = [];
     for (const g of filtered) {
       const player = isPlayerGroup(g);
-      const color = player ? getFlightColor(g, playerIdx) : (SIDE_COLOR[g.coalition] ?? '#bbbbbb');
+      const color = player ? getFlightColor(g, playerIdx) : (SIDE_COLOR[g.coalition] ?? '#aeb6c2');
       if (player) playerIdx++;
       const tr = buildTrack(g);
       if (tr) out.push({ ...tr, color, player, air: AIR.has(g.category) });
@@ -199,7 +199,7 @@ export function RoutePlayback({ getMap, groups, threats, missionStart }: Props) 
     <div style={{
       position: 'absolute', bottom: 12, left: '50%', transform: 'translateX(-50%)',
       width: 'min(760px, calc(100% - 140px))', zIndex: 120,
-      background: LIVE.bg, border: `1px solid ${LIVE.border}`, borderRadius: 6,
+      background: LIVE.bg, border: `1px solid ${LIVE.border}`, borderRadius: 8,
       color: LIVE.text, fontSize: 12, boxShadow: '0 6px 20px rgba(0,0,0,0.5)',
     }}>
       {showEntries && (
@@ -283,13 +283,13 @@ export function RoutePlayback({ getMap, groups, threats, missionStart }: Props) 
 }
 
 const pill: React.CSSProperties = {
-  background: LIVE.bg, border: `1px solid ${LIVE.borderHi}`, borderRadius: 16,
+  background: LIVE.bg, border: `1px solid ${LIVE.borderHi}`, borderRadius: 999,
   color: LIVE.text, padding: '6px 16px', fontSize: 13, cursor: 'pointer',
   fontFamily: 'inherit', boxShadow: '0 4px 14px rgba(0,0,0,0.45)',
 };
 
 const iconBtn: React.CSSProperties = {
-  background: 'transparent', border: `1px solid ${LIVE.border}`, borderRadius: 4,
+  background: 'transparent', border: `1px solid ${LIVE.border}`, borderRadius: 6,
   color: LIVE.text, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12,
   height: 28, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
 };

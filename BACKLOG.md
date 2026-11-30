@@ -83,6 +83,10 @@ Fett picked all four from the step-4 brainstorm.
 
 ## Frontend hygiene
 
+- **Move inline hex to tokens.** v1.19.168 restyled the app with a
+  literal sweep, so most components still carry hard-coded slate hex
+  rather than `var(--x)` / `EDITOR.x`. Opportunistic — touch a tab,
+  swap its literals for tokens and its hand-rolled buttons for `.btn`.
 - **Migrate more tabs to TextInput / Select primitives.** v0.9.18
   did GoalsTab + DmpiTab. Top candidates by inline-style hits:
   AtisConfigTab, CarrierSetupPanel, BatchEditTab, DatalinkTab.

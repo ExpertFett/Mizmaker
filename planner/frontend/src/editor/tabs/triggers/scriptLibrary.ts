@@ -415,8 +415,8 @@ iads:StartMapDebug(15)`,
 
 export const CATEGORY_META: Record<string, { label: string; color: string }> = {
   framework: { label: 'Framework', color: '#b07ed8' },
-  carrier:   { label: 'Carrier',   color: '#4a8fd4' },
+  carrier:   { label: 'Carrier',   color: '#4a9eff' },
   ground:    { label: 'Ground',    color: '#60c080' },
   air:       { label: 'Air',       color: '#d29922' },
-  utility:   { label: 'Utility',   color: '#cccccc' },
+  utility:   { label: 'Utility',   color: '#c1c8d1' },
 };

@@ -70,15 +70,12 @@ export function InviteManager() {
 
   return (
     <div style={{ marginTop: 12 }}>
-      <div style={{
-        fontSize: 12, color: '#aaaaaa', fontWeight: 600,
-        textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6,
-      }}>
-        Share Session
+      <div style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 600, letterSpacing: '0.04em', marginBottom: 6 }}>
+        Share session
       </div>
 
       {/* Create invite */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 8 }}>
         <select
           value={selectedGroup}
           onChange={(e) => setSelectedGroup(e.target.value)}
@@ -107,16 +104,9 @@ export function InviteManager() {
         <button
           onClick={handleCreateInvite}
           disabled={!selectedGroup}
-          style={{
-            background: selectedGroup ? '#4a4a4a' : '#262626',
-            border: '1px solid #4a4a4a',
-            borderRadius: 4,
-            color: selectedGroup ? '#4a8fd4' : '#4a4a4a',
-            cursor: selectedGroup ? 'pointer' : 'not-allowed',
-            fontSize: 13, padding: '6px 10px',
-          }}
+          className="btn btn-block"
         >
-          Generate Invite Link
+          Generate invite link
         </button>
         {selectedGroup && selectedGroup !== CO_EDITOR_OPTION && (
           <KneeboardQrButton groupName={selectedGroup} />
@@ -128,26 +118,26 @@ export function InviteManager() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {invites.map((inv, i) => (
             <div key={i} style={{
-              background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
+              background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
               padding: '6px 8px', fontSize: 12,
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: '#e0e0e0', fontWeight: 500 }}>{inv.groupName}</span>
-                <span style={{ color: '#aaaaaa' }}>{inv.name}</span>
+                <span style={{ color: '#e4e8ed', fontWeight: 500 }}>{inv.groupName}</span>
+                <span style={{ color: '#9ba5b2' }}>{inv.name}</span>
               </div>
               <div style={{ display: 'flex', gap: 4, marginTop: 4 }}>
                 <input
                   readOnly
                   value={inv.url}
-                  style={{ ...inputStyle, flex: 1, fontSize: 11, color: '#aaaaaa' }}
+                  style={{ ...inputStyle, flex: 1, fontSize: 11, color: '#9ba5b2' }}
                   onClick={(e) => (e.target as HTMLInputElement).select()}
                 />
                 <button
                   onClick={() => copyUrl(i)}
                   style={{
-                    background: inv.copied ? '#1a4a2a' : '#3a3a3a',
-                    border: 'none', borderRadius: 3,
-                    color: inv.copied ? '#3fb950' : '#cccccc',
+                    background: inv.copied ? '#1a4a2a' : '#28303b',
+                    border: 'none', borderRadius: 4,
+                    color: inv.copied ? '#3fb950' : '#c1c8d1',
                     cursor: 'pointer', fontSize: 11, padding: '3px 8px',
                   }}
                 >
@@ -163,10 +153,10 @@ export function InviteManager() {
 }
 
 const selectStyle: React.CSSProperties = {
-  background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#e0e0e0', fontSize: 13, padding: '5px 8px',
+  background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6,
+  color: 'var(--text)', fontSize: 13, padding: '6px 8px',
 };
 const inputStyle: React.CSSProperties = {
-  background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#e0e0e0', fontSize: 13, padding: '5px 8px',
+  background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6,
+  color: 'var(--text)', fontSize: 13, padding: '6px 8px',
 };

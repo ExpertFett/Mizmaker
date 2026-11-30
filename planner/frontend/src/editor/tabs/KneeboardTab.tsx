@@ -535,19 +535,19 @@ export function KneeboardTab() {
   };
 
   const selectStyle: React.CSSProperties = {
-    background: '#262626',
-    border: '1px solid #3a3a3a',
-    borderRadius: 4,
-    color: '#e0e0e0',
+    background: '#191e26',
+    border: '1px solid #28303b',
+    borderRadius: 6,
+    color: '#e4e8ed',
     fontSize: 13,
     padding: '4px 8px',
   };
 
   const btnStyle: React.CSSProperties = {
-    background: '#333333',
-    border: '1px solid #4a4a4a',
-    borderRadius: 4,
-    color: '#e0e0e0',
+    background: '#232a35',
+    border: '1px solid #37414f',
+    borderRadius: 6,
+    color: '#e4e8ed',
     padding: '6px 14px',
     cursor: 'pointer',
     fontSize: 13,
@@ -556,7 +556,7 @@ export function KneeboardTab() {
 
   return (
     <div style={{ maxWidth: 1500 }}>
-      <h2 style={{ color: '#e0e0e0', fontSize: 18, margin: '0 0 16px', fontWeight: 600 }}>
+      <h2 style={{ color: '#e4e8ed', fontSize: 18, margin: '0 0 16px', fontWeight: 600 }}>
         Kneeboards
       </h2>
 
@@ -567,7 +567,7 @@ export function KneeboardTab() {
 
       {/* Controls */}
       <div style={{ display: 'flex', gap: 12, marginBottom: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-        <label style={{ fontSize: 13, color: '#aaaaaa' }}>
+        <label style={{ fontSize: 13, color: '#9ba5b2' }}>
           Flight:
           <select
             value={selectedGroupId ?? ''}
@@ -580,7 +580,7 @@ export function KneeboardTab() {
           </select>
         </label>
 
-        <label style={{ fontSize: 13, color: '#aaaaaa' }}>
+        <label style={{ fontSize: 13, color: '#9ba5b2' }}>
           Coords:
           <select
             value={coordFormat}
@@ -592,7 +592,7 @@ export function KneeboardTab() {
           </select>
         </label>
 
-        <label style={{ fontSize: 13, color: '#aaaaaa' }}>
+        <label style={{ fontSize: 13, color: '#9ba5b2' }}>
           Speed:
           <select
             value={speedRef}
@@ -608,7 +608,7 @@ export function KneeboardTab() {
         </label>
 
         {speedRef === 'auto' && (
-          <label style={{ fontSize: 13, color: '#aaaaaa' }}>
+          <label style={{ fontSize: 13, color: '#9ba5b2' }}>
             Mach above:
             <select
               value={machThreshold}
@@ -626,7 +626,7 @@ export function KneeboardTab() {
         )}
 
         <label
-          style={{ fontSize: 13, color: '#aaaaaa' }}
+          style={{ fontSize: 13, color: '#9ba5b2' }}
           title="How much info the threat card reveals. Realistic = vague threat zones, no specific systems (training default)."
         >
           Threat fidelity:
@@ -647,7 +647,7 @@ export function KneeboardTab() {
                 : '#3fb950',
               borderColor: threatFidelity === 'full' ? '#5a2a2a'
                 : threatFidelity === 'operational' ? '#5a4a2a'
-                : '#3a3a3a',
+                : '#28303b',
             }}
           >
             <option value="realistic">Realistic — vague zones (default)</option>
@@ -668,7 +668,7 @@ export function KneeboardTab() {
             alignItems: 'center',
             gap: 6,
             fontSize: 13,
-            color: '#aaaaaa',
+            color: '#9ba5b2',
             cursor: 'pointer',
             userSelect: 'none',
           }}
@@ -678,7 +678,7 @@ export function KneeboardTab() {
             type="checkbox"
             checked={threatMapVisible}
             onChange={(e) => setKneeboardSettings({ threatMapVisible: e.target.checked })}
-            style={{ accentColor: '#4a8fd4' }}
+            style={{ accentColor: '#4a9eff' }}
           />
           Show threats on map
         </label>
@@ -688,7 +688,7 @@ export function KneeboardTab() {
         <label
           style={{
             display: 'flex', alignItems: 'center', gap: 6, fontSize: 13,
-            color: '#aaaaaa', cursor: 'pointer', userSelect: 'none',
+            color: '#9ba5b2', cursor: 'pointer', userSelect: 'none',
           }}
           title="White background for the kneeboards (daylight / printing). Off = dark night background."
         >
@@ -696,7 +696,7 @@ export function KneeboardTab() {
             type="checkbox"
             checked={theme === 'day'}
             onChange={(e) => setKneeboardSettings({ theme: e.target.checked ? 'day' : 'night' })}
-            style={{ accentColor: '#4a8fd4' }}
+            style={{ accentColor: '#4a9eff' }}
           />
           Day mode (white)
         </label>
@@ -720,11 +720,11 @@ export function KneeboardTab() {
 
       {/* Card Selection */}
       <div style={{
-        marginBottom: 16, padding: '10px 14px', background: '#1a1a1a', borderRadius: 6,
-        border: '1px solid #3a3a3a',
+        marginBottom: 16, padding: '10px 14px', background: '#0e1116', borderRadius: 8,
+        border: '1px solid #28303b',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>Card Types</span>
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>Card Types</span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               onClick={() => {
@@ -750,15 +750,15 @@ export function KneeboardTab() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '6px 24px', marginBottom: 12 }}>
           {PER_FLIGHT_CARDS.map((card) => (
-            <label key={card.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e0e0e0', cursor: 'pointer', padding: '3px 0' }}>
+            <label key={card.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e4e8ed', cursor: 'pointer', padding: '3px 0' }}>
               <input
                 type="checkbox"
                 checked={kneeboardSettings.cards[card.key]}
                 onChange={(e) => setKneeboardSettings({ cards: { ...kneeboardSettings.cards, [card.key]: e.target.checked } })}
-                style={{ accentColor: '#4a8fd4', flexShrink: 0 }}
+                style={{ accentColor: '#4a9eff', flexShrink: 0 }}
               />
               <span style={{ whiteSpace: 'nowrap' }}>{card.label}</span>
-              <span style={{ fontSize: 11, color: '#555555' }}>{card.desc}</span>
+              <span style={{ fontSize: 11, color: '#434e5c' }}>{card.desc}</span>
             </label>
           ))}
         </div>
@@ -768,27 +768,27 @@ export function KneeboardTab() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '6px 24px', marginBottom: 10 }}>
           {SHARED_CARDS.map((card) => (
-            <label key={card.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e0e0e0', cursor: 'pointer', padding: '3px 0' }}>
+            <label key={card.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e4e8ed', cursor: 'pointer', padding: '3px 0' }}>
               <input
                 type="checkbox"
                 checked={kneeboardSettings.cards[card.key]}
                 onChange={(e) => setKneeboardSettings({ cards: { ...kneeboardSettings.cards, [card.key]: e.target.checked } })}
-                style={{ accentColor: '#4a8fd4', flexShrink: 0 }}
+                style={{ accentColor: '#4a9eff', flexShrink: 0 }}
               />
               <span style={{ whiteSpace: 'nowrap' }}>{card.label}</span>
-              <span style={{ fontSize: 11, color: '#555555' }}>{card.desc}</span>
+              <span style={{ fontSize: 11, color: '#434e5c' }}>{card.desc}</span>
             </label>
           ))}
         </div>
 
         {/* Inject toggle */}
-        <div style={{ borderTop: '1px solid #3a3a3a', paddingTop: 8 }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e0e0e0', cursor: 'pointer' }}>
+        <div style={{ borderTop: '1px solid #28303b', paddingTop: 8 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e4e8ed', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={injectKneeboards}
               onChange={(e) => setInjectKneeboards(e.target.checked)}
-              style={{ accentColor: '#4a8fd4' }}
+              style={{ accentColor: '#4a9eff' }}
             />
             Inject selected cards into .miz on download
           </label>
@@ -802,12 +802,12 @@ export function KneeboardTab() {
           space). Per-flight cards show the same note on every flight's
           copy. (v0.9.70) */}
       <div style={{
-        marginBottom: 16, padding: '10px 14px', background: '#1a1a1a', borderRadius: 6,
-        border: '1px solid #3a3a3a',
+        marginBottom: 16, padding: '10px 14px', background: '#0e1116', borderRadius: 8,
+        border: '1px solid #28303b',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>Notes on Cards</span>
-          <span style={{ fontSize: 11, color: '#666' }}>
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>Notes on Cards</span>
+          <span style={{ fontSize: 11, color: '#56616f' }}>
             Fills the NOTES box on each enabled card
           </span>
         </div>
@@ -816,7 +816,7 @@ export function KneeboardTab() {
           const enabled = NOTE_CARDS.filter((c) => cards[c.key]);
           if (enabled.length === 0) {
             return (
-              <div style={{ fontSize: 12, color: '#888', fontStyle: 'italic', padding: '6px 0' }}>
+              <div style={{ fontSize: 12, color: '#7d8795', fontStyle: 'italic', padding: '6px 0' }}>
                 No note-capable cards are enabled. Tick cards in Card Types above
                 (Route, Flight, Comms, Threat, etc.) to add notes to them.
               </div>
@@ -825,13 +825,13 @@ export function KneeboardTab() {
           return (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 12 }}>
               {enabled.map((c) => (
-                <label key={c.key} style={{ display: 'block', fontSize: 11, color: '#aaaaaa' }}>
+                <label key={c.key} style={{ display: 'block', fontSize: 11, color: '#9ba5b2' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                    <span style={{ color: '#cccccc', fontWeight: 600 }}>{c.label}</span>
+                    <span style={{ color: '#c1c8d1', fontWeight: 600 }}>{c.label}</span>
                     {c.perFlight && (
                       <span
                         title="This card is rendered once per flight — the note shows on every flight's copy."
-                        style={{ fontSize: 9, color: '#5a8a6a', border: '1px solid #2a4a3a', borderRadius: 3, padding: '0 4px' }}
+                        style={{ fontSize: 9, color: '#5a8a6a', border: '1px solid #2a4a3a', borderRadius: 4, padding: '0 4px' }}
                       >
                         per-flight
                       </span>
@@ -845,8 +845,8 @@ export function KneeboardTab() {
                     placeholder={`Notes for the ${c.label}…`}
                     rows={3}
                     style={{
-                      width: '100%', background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-                      color: '#e0e0e0', fontSize: 12, padding: '6px 8px', fontFamily: 'inherit',
+                      width: '100%', background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+                      color: '#e4e8ed', fontSize: 12, padding: '6px 8px', fontFamily: 'inherit',
                       lineHeight: 1.4, resize: 'vertical',
                     }}
                   />
@@ -876,12 +876,12 @@ export function KneeboardTab() {
         };
         const effective = cardsFor(gName);
         return (
-          <div style={{ border: '1px solid #333333', borderRadius: 4, padding: '8px 10px', marginTop: 10 }}>
+          <div style={{ border: '1px solid #232a35', borderRadius: 6, padding: '8px 10px', marginTop: 10 }}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: '#cccccc' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: '#c1c8d1' }}>
                 Cards for {gName}
               </span>
-              <span style={{ fontSize: 11, color: '#888888', flex: 1 }}>
+              <span style={{ fontSize: 11, color: '#7d8795', flex: 1 }}>
                 {overridden ? `${overridden} differ from the default set` : 'using the default set'}
               </span>
               {overridden > 0 && (
@@ -895,7 +895,7 @@ export function KneeboardTab() {
                   style={{
                     fontSize: 10, cursor: 'pointer', padding: '1px 6px',
                     background: 'transparent', color: '#7aa7ff',
-                    border: '1px solid #3a3a3a', borderRadius: 2,
+                    border: '1px solid #28303b', borderRadius: 3,
                   }}
                 >
                   reset
@@ -909,7 +909,7 @@ export function KneeboardTab() {
                 return (
                   <label key={c.key} style={{
                     display: 'flex', alignItems: 'center', gap: 5,
-                    fontSize: 11.5, color: differs ? '#e0b566' : '#cccccc', cursor: 'pointer',
+                    fontSize: 11.5, color: differs ? '#e0b566' : '#c1c8d1', cursor: 'pointer',
                   }}>
                     <input type="checkbox" checked={on}
                            onChange={(e) => setCard(c.key, e.target.checked)} />
@@ -934,19 +934,19 @@ export function KneeboardTab() {
           setKneeboardSettings({ camelotOverrides: map });
         };
         const field = (label: string, key: keyof typeof ovr, width = 90, hint = '') => (
-          <label style={{ display: 'block', fontSize: 11, color: '#aaaaaa' }}>
-            <span style={{ display: 'block', color: '#cccccc', fontWeight: 600, marginBottom: 3 }}>{label}</span>
+          <label style={{ display: 'block', fontSize: 11, color: '#9ba5b2' }}>
+            <span style={{ display: 'block', color: '#c1c8d1', fontWeight: 600, marginBottom: 3 }}>{label}</span>
             <input
               type="text" value={ovr[key] ?? ''} placeholder={hint}
               onChange={(e) => setField(key, e.target.value)}
-              style={{ width, background: '#262626', border: '1px solid #3a3a3a',
-                       borderRadius: 3, color: '#e0e0e0', fontSize: 12, padding: '4px 6px' }}
+              style={{ width, background: '#191e26', border: '1px solid #28303b',
+                       borderRadius: 4, color: '#e4e8ed', fontSize: 12, padding: '4px 6px' }}
             />
           </label>
         );
         return (
-          <div style={{ border: '1px solid #333333', borderRadius: 4, padding: '8px 10px', marginTop: 10 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#cccccc', marginBottom: 6 }}>
+          <div style={{ border: '1px solid #232a35', borderRadius: 6, padding: '8px 10px', marginTop: 10 }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#c1c8d1', marginBottom: 6 }}>
               Camelot card — {gName}
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -957,7 +957,7 @@ export function KneeboardTab() {
               {field('M1', 'm1', 48, '21')}
               {field('M3 base', 'm3Base', 64, '3211')}
             </div>
-            <div style={{ fontSize: 10, color: '#888888', marginTop: 5 }}>
+            <div style={{ fontSize: 10, color: '#7d8795', marginTop: 5 }}>
               M3 counts up per crew row. Laser, presets, flight plan, home field and the
               tanker line fill from the mission; blank cells stay blank for handwriting.
             </div>
@@ -978,11 +978,11 @@ export function KneeboardTab() {
           setKneeboardSettings({ reconGroupIds: next });
         };
         return (
-          <div style={{ border: '1px solid #333333', borderRadius: 4, padding: '8px 10px', marginTop: 10 }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#cccccc', marginBottom: 2 }}>
+          <div style={{ border: '1px solid #232a35', borderRadius: 6, padding: '8px 10px', marginTop: 10 }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#c1c8d1', marginBottom: 2 }}>
               Recon imagery — pick target groups
             </div>
-            <div style={{ fontSize: 10, color: '#888888', marginBottom: 6 }}>
+            <div style={{ fontSize: 10, color: '#7d8795', marginBottom: 6 }}>
               One print per group: monochrome satellite of the mission coordinates,
               every unit numbered with a coordinate table. Red groups listed first.
             </div>
@@ -991,12 +991,12 @@ export function KneeboardTab() {
               {candidates.map((g) => (
                 <label key={g.groupId} style={{
                   display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5,
-                  color: g.coalition === 'red' ? '#e08a8a' : '#cccccc', cursor: 'pointer',
+                  color: g.coalition === 'red' ? '#e08a8a' : '#c1c8d1', cursor: 'pointer',
                 }}>
                   <input type="checkbox" checked={reconGroupIds.includes(g.groupId)}
                          onChange={(e) => togglePick(g.groupId, e.target.checked)} />
                   {g.groupName}
-                  <span style={{ color: '#777777', fontSize: 10 }}>({g.units.length})</span>
+                  <span style={{ color: '#6a7482', fontSize: 10 }}>({g.units.length})</span>
                 </label>
               ))}
             </div>
@@ -1025,10 +1025,10 @@ export function KneeboardTab() {
         );
         return (
           <div style={{
-            border: '1px solid #333333', borderRadius: 4,
+            border: '1px solid #232a35', borderRadius: 6,
             padding: '8px 10px', marginTop: 10,
           }}>
-            <div style={{ fontSize: 12, fontWeight: 600, color: '#cccccc', marginBottom: 6 }}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: '#c1c8d1', marginBottom: 6 }}>
               Radio Ladder order
             </div>
             <RadioLadderOrderEditor
@@ -1077,16 +1077,16 @@ export function KneeboardTab() {
           setKneeboardSettings({ fuelOverrides: map });
         };
         const field = (label: string, key: 'start' | 'joker' | 'bingo', auto: number) => (
-          <label style={{ display: 'block', fontSize: 11, color: '#aaaaaa' }}>
-            <span style={{ display: 'block', color: '#cccccc', fontWeight: 600, marginBottom: 3 }}>{label}</span>
+          <label style={{ display: 'block', fontSize: 11, color: '#9ba5b2' }}>
+            <span style={{ display: 'block', color: '#c1c8d1', fontWeight: 600, marginBottom: 3 }}>{label}</span>
             <input
               value={ovr[key] ?? ''}
               onChange={(e) => setKey(key, parse(e.target.value))}
               placeholder={`auto ${auto.toLocaleString()}`}
               inputMode="numeric"
               style={{
-                width: '100%', boxSizing: 'border-box', background: '#262626',
-                border: '1px solid #3a3a3a', borderRadius: 4, color: '#e0e0e0',
+                width: '100%', boxSizing: 'border-box', background: '#191e26',
+                border: '1px solid #28303b', borderRadius: 6, color: '#e4e8ed',
                 fontSize: 13, padding: '6px 8px', fontFamily: 'inherit',
               }}
             />
@@ -1094,14 +1094,14 @@ export function KneeboardTab() {
         );
         return (
           <div style={{
-            marginBottom: 16, padding: '10px 14px', background: '#1a1a1a', borderRadius: 6,
-            border: '1px solid #3a3a3a',
+            marginBottom: 16, padding: '10px 14px', background: '#0e1116', borderRadius: 8,
+            border: '1px solid #28303b',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>
                 Fuel Ladder — {gName}
               </span>
-              <span style={{ fontSize: 11, color: '#666' }}>Absolute lbs · blank = auto</span>
+              <span style={{ fontSize: 11, color: '#56616f' }}>Absolute lbs · blank = auto</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
               {field('Start (lbs)', 'start', autoStart)}
@@ -1112,8 +1112,8 @@ export function KneeboardTab() {
               <button
                 onClick={clearAll}
                 style={{
-                  marginTop: 8, background: '#2a2a2a', border: '1px solid #3a3a3a',
-                  borderRadius: 4, color: '#aaaaaa', fontSize: 11, padding: '4px 10px',
+                  marginTop: 8, background: '#1c222b', border: '1px solid #28303b',
+                  borderRadius: 6, color: '#9ba5b2', fontSize: 11, padding: '4px 10px',
                   cursor: 'pointer', fontFamily: 'inherit',
                 }}
               >
@@ -1152,15 +1152,15 @@ export function KneeboardTab() {
           setKneeboardSettings({ flightDataOverrides: map });
         };
         const field = (label: string, key: 'tacan' | 'icls' | 'iffM1' | 'iffM3', ph: string) => (
-          <label style={{ display: 'block', fontSize: 11, color: '#aaaaaa' }}>
-            <span style={{ display: 'block', color: '#cccccc', fontWeight: 600, marginBottom: 3 }}>{label}</span>
+          <label style={{ display: 'block', fontSize: 11, color: '#9ba5b2' }}>
+            <span style={{ display: 'block', color: '#c1c8d1', fontWeight: 600, marginBottom: 3 }}>{label}</span>
             <input
               value={ovr[key] ?? ''}
               onChange={(e) => setKey(key, e.target.value)}
               placeholder={ph}
               style={{
-                width: '100%', boxSizing: 'border-box', background: '#262626',
-                border: '1px solid #3a3a3a', borderRadius: 4, color: '#e0e0e0',
+                width: '100%', boxSizing: 'border-box', background: '#191e26',
+                border: '1px solid #28303b', borderRadius: 6, color: '#e4e8ed',
                 fontSize: 13, padding: '6px 8px', fontFamily: 'inherit',
               }}
             />
@@ -1168,12 +1168,12 @@ export function KneeboardTab() {
         );
         return (
           <div style={{
-            marginBottom: 16, padding: '10px 14px', background: '#1a1a1a', borderRadius: 6,
-            border: '1px solid #3a3a3a',
+            marginBottom: 16, padding: '10px 14px', background: '#0e1116', borderRadius: 8,
+            border: '1px solid #28303b',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>Flight Data — {gName}</span>
-              <span style={{ fontSize: 11, color: '#666' }}>Fills the Flight Card top row</span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>Flight Data — {gName}</span>
+              <span style={{ fontSize: 11, color: '#56616f' }}>Fills the Flight Card top row</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 12 }}>
               {field('TACAN', 'tacan', autoTacan || 'e.g. 51X')}
@@ -1181,7 +1181,7 @@ export function KneeboardTab() {
               {field('IFF M1', 'iffM1', 'e.g. 41')}
               {field('IFF M3', 'iffM3', 'e.g. 4300')}
             </div>
-            <div style={{ fontSize: 11, color: '#666', marginTop: 6, lineHeight: 1.4 }}>
+            <div style={{ fontSize: 11, color: '#56616f', marginTop: 6, lineHeight: 1.4 }}>
               IFF M1/M3 live only here — DCS doesn't store them in the mission.
               TACAN &amp; ICLS also have a real editor in the <b>TACAN tab</b> (which sets them in the jet); these fields only fill the card.
             </div>
@@ -1189,8 +1189,8 @@ export function KneeboardTab() {
               <button
                 onClick={clearAll}
                 style={{
-                  marginTop: 8, background: '#2a2a2a', border: '1px solid #3a3a3a',
-                  borderRadius: 4, color: '#aaaaaa', fontSize: 11, padding: '4px 10px',
+                  marginTop: 8, background: '#1c222b', border: '1px solid #28303b',
+                  borderRadius: 6, color: '#9ba5b2', fontSize: 11, padding: '4px 10px',
                   cursor: 'pointer', fontFamily: 'inherit',
                 }}
               >
@@ -1205,17 +1205,17 @@ export function KneeboardTab() {
           "Mission Notes" kneeboard card (separate from the per-card
           notes above). Typing here auto-enables that card. */}
       <div style={{
-        marginBottom: 16, padding: '10px 14px', background: '#1a1a1a', borderRadius: 6,
-        border: '1px solid #3a3a3a',
+        marginBottom: 16, padding: '10px 14px', background: '#0e1116', borderRadius: 8,
+        border: '1px solid #28303b',
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <span style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>Standalone Notes Card</span>
-          <span style={{ fontSize: 11, color: '#666' }}>
+          <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>Standalone Notes Card</span>
+          <span style={{ fontSize: 11, color: '#56616f' }}>
             Prints as its own “Mission Notes” page
           </span>
         </div>
 
-        <label style={{ display: 'block', fontSize: 11, color: '#aaaaaa', marginBottom: 8 }}>
+        <label style={{ display: 'block', fontSize: 11, color: '#9ba5b2', marginBottom: 8 }}>
           <span style={{ textTransform: 'uppercase', letterSpacing: 0.5 }}>Card heading (optional)</span>
           <input
             value={notesTitle}
@@ -1223,8 +1223,8 @@ export function KneeboardTab() {
             placeholder="MISSION NOTES"
             style={{
               display: 'block', width: '100%', marginTop: 4,
-              background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-              color: '#e0e0e0', fontSize: 13, padding: '6px 8px', fontFamily: 'inherit',
+              background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+              color: '#e4e8ed', fontSize: 13, padding: '6px 8px', fontFamily: 'inherit',
             }}
           />
         </label>
@@ -1250,12 +1250,12 @@ export function KneeboardTab() {
           }
           rows={8}
           style={{
-            width: '100%', background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-            color: '#e0e0e0', fontSize: 13, padding: '8px', fontFamily: 'inherit',
+            width: '100%', background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+            color: '#e4e8ed', fontSize: 13, padding: '8px', fontFamily: 'inherit',
             lineHeight: 1.5, resize: 'vertical',
           }}
         />
-        <div style={{ fontSize: 11, color: '#666', marginTop: 6 }}>
+        <div style={{ fontSize: 11, color: '#56616f', marginTop: 6 }}>
           {notesText.trim().length > 0
             ? `${notesText.trim().length} characters · line breaks are preserved on the card`
             : 'Tip: keep it punchy — long notes may run off the bottom of a single card.'}
@@ -1275,7 +1275,7 @@ export function KneeboardTab() {
               ? 'rgba(217, 80, 80, 0.10)'
               : 'rgba(210, 153, 34, 0.08)',
             border: `1px solid ${threatFidelity === 'full' ? '#5a2a2a' : '#5a4a2a'}`,
-            borderRadius: 6,
+            borderRadius: 8,
             fontSize: 13,
             color: threatFidelity === 'full' ? '#d95050' : '#d29922',
             display: 'flex',
@@ -1286,7 +1286,7 @@ export function KneeboardTab() {
           <span style={{ fontWeight: 700 }}>
             {threatFidelity === 'full' ? 'SPOILER WARNING' : 'PARTIAL REVEAL'}
           </span>
-          <span style={{ color: '#cccccc' }}>
+          <span style={{ color: '#c1c8d1' }}>
             {threatFidelity === 'full'
               ? 'Threat card will show every SAM with name, range, and MGRS — only print this for instructor / debrief copies.'
               : 'Threat card will show ring sizes and rough positions. Pilot kneeboards usually want "Realistic — vague zones" instead.'}
@@ -1297,9 +1297,9 @@ export function KneeboardTab() {
       {/* Weapon Reference — pick which stores get a card. Shown when the
           Weapon Reference card type is enabled. */}
       {cards.weaponsRef && (
-        <div style={{ margin: '10px 0', padding: '10px 14px', background: '#222', border: '1px solid #3a3a3a', borderRadius: 6 }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#e0e0e0', marginBottom: 8 }}>
-            Weapon cards <span style={{ color: '#888', fontWeight: 400 }}>— {weaponIds.length} selected (one card each)</span>
+        <div style={{ margin: '10px 0', padding: '10px 14px', background: '#14181f', border: '1px solid #28303b', borderRadius: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#e4e8ed', marginBottom: 8 }}>
+            Weapon cards <span style={{ color: '#7d8795', fontWeight: 400 }}>— {weaponIds.length} selected (one card each)</span>
           </div>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {WEAPONS.map((w) => {
@@ -1309,8 +1309,8 @@ export function KneeboardTab() {
                   onClick={() => setKneeboardSettings({ weaponIds: on ? weaponIds.filter((x) => x !== w.id) : [...weaponIds, w.id] })}
                   style={{
                     background: on ? 'rgba(74,158,255,0.18)' : 'transparent',
-                    border: `1px solid ${on ? '#4a9eff' : '#3a3a3a'}`,
-                    color: on ? '#cfe6ff' : '#aaaaaa', borderRadius: 14, padding: '3px 10px',
+                    border: `1px solid ${on ? '#4a9eff' : '#28303b'}`,
+                    color: on ? '#cfe6ff' : '#9ba5b2', borderRadius: 999, padding: '3px 10px',
                     fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
                   }}>
                   {w.name}
@@ -1343,19 +1343,19 @@ export function KneeboardTab() {
           gap: 12,
           margin: '0 0 10px',
           padding: '8px 12px',
-          background: '#1a1a1a',
-          border: '1px solid #3a3a3a',
-          borderRadius: 6,
+          background: '#0e1116',
+          border: '1px solid #28303b',
+          borderRadius: 8,
           fontSize: 12,
         }}
       >
         <button
           onClick={() => setRebuildAt(Date.now())}
           style={{
-            background: '#262626',
-            border: '1px solid #4a8fd4',
-            borderRadius: 4,
-            color: '#4a8fd4',
+            background: '#191e26',
+            border: '1px solid #4a9eff',
+            borderRadius: 6,
+            color: '#4a9eff',
             cursor: 'pointer',
             fontSize: 12,
             fontWeight: 600,
@@ -1366,13 +1366,13 @@ export function KneeboardTab() {
         >
           ↻ Rebuild
         </button>
-        <span style={{ color: '#aaaaaa' }}>
+        <span style={{ color: '#9ba5b2' }}>
           Last built:{' '}
-          <span style={{ color: '#cccccc', fontFamily: "'B612 Mono', monospace" }}>
+          <span style={{ color: '#c1c8d1', fontFamily: "'B612 Mono', monospace" }}>
             {new Date(rebuildAt).toLocaleTimeString()}
           </span>
         </span>
-        <span style={{ color: '#666', fontSize: 11, marginLeft: 'auto' }}>
+        <span style={{ color: '#56616f', fontSize: 11, marginLeft: 'auto' }}>
           Cards auto-update on edits — Rebuild is a manual refresh / sanity check.
         </span>
       </div>
@@ -1808,9 +1808,9 @@ function CardCarousel({
   if (cardList.length === 0) {
     return (
       <div style={{
-        width: 600, height: 400, border: '1px dashed #4a4a4a', borderRadius: 6,
+        width: 600, height: 400, border: '1px dashed #37414f', borderRadius: 8,
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#aaaaaa', fontSize: 15,
+        color: '#9ba5b2', fontSize: 15,
       }}>
         {!selectedGroup ? 'Select a flight to preview' : 'No card types selected'}
       </div>
@@ -1820,10 +1820,10 @@ function CardCarousel({
   const current = cardList[cardIndex];
 
   const arrowBtn: React.CSSProperties = {
-    background: '#262626',
-    border: '1px solid #4a4a4a',
-    borderRadius: 6,
-    color: '#4a8fd4',
+    background: '#191e26',
+    border: '1px solid #37414f',
+    borderRadius: 8,
+    color: '#4a9eff',
     cursor: 'pointer',
     fontSize: 22,
     fontWeight: 700,
@@ -1837,7 +1837,7 @@ function CardCarousel({
 
   const arrowDisabled: React.CSSProperties = {
     ...arrowBtn,
-    color: '#3a3a3a',
+    color: '#28303b',
     cursor: 'default',
   };
 
@@ -1851,13 +1851,13 @@ function CardCarousel({
         {/* Tactical C/S pilot selector */}
         {pilots.length > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginRight: 8 }}>
-            <span style={{ fontSize: 11, color: '#aaaaaa', fontWeight: 600, letterSpacing: 0.5 }}>PILOT:</span>
+            <span style={{ fontSize: 11, color: '#9ba5b2', fontWeight: 600, letterSpacing: 0.5 }}>PILOT:</span>
             <select
               value={selectedPilotId ?? '__all__'}
               onChange={(e) => setSelectedPilotId(e.target.value === '__all__' ? null : Number(e.target.value))}
               style={{
-                background: '#262626', border: '1px solid #4a4a4a', borderRadius: 3,
-                color: selectedPilotId ? '#4a8fd4' : '#cccccc',
+                background: '#191e26', border: '1px solid #37414f', borderRadius: 4,
+                color: selectedPilotId ? '#4a9eff' : '#c1c8d1',
                 fontSize: 12, fontWeight: 600, padding: '3px 8px', fontFamily: 'inherit',
               }}
             >
@@ -1877,10 +1877,10 @@ function CardCarousel({
           ‹
         </button>
         <div style={{ textAlign: 'center', minWidth: 180 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>
             {current.label}
           </div>
-          <div style={{ fontSize: 11, color: '#aaaaaa' }}>
+          <div style={{ fontSize: 11, color: '#9ba5b2' }}>
             {cardIndex + 1} / {cardList.length}
           </div>
         </div>
@@ -1895,9 +1895,8 @@ function CardCarousel({
 
       {/* Card preview — themed wrapper sets the --kb-* CSS variables so
           the in-page preview matches the day/night PNG output. */}
-      <div style={{
-        border: '1px solid #4a4a4a',
-        borderRadius: 6,
+      <div className="kb-surface" style={{
+        border: '1px solid #37414f',
         overflow: 'hidden',
         display: 'inline-block',
         boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
@@ -1918,9 +1917,9 @@ function CardCarousel({
             style={{
               width: i === cardIndex ? 20 : 8,
               height: 8,
-              borderRadius: 4,
+              borderRadius: 6,
               border: 'none',
-              background: i === cardIndex ? '#4a8fd4' : '#3a3a3a',
+              background: i === cardIndex ? '#4a9eff' : '#28303b',
               cursor: 'pointer',
               transition: 'width 0.15s, background 0.15s',
               padding: 0,

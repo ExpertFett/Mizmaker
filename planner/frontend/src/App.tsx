@@ -83,7 +83,7 @@ export default function App() {
   } else if (!checked && !enteredAsGuest) {
     // Wait for the auth probe (avoids a landing-page flash for logged-in users
     // on refresh). Returning guests skip the wait.
-    view = <div style={{ height: '100vh', background: '#141414' }} />;
+    view = <div style={{ height: '100vh', background: '#0b0e12' }} />;
   } else if (!user && !enteredAsGuest) {
     // Gate: landing/login page until the user logs in or chooses guest.
     view = <LandingPage authError={authError} authDetail={authDetail} />;
@@ -135,10 +135,10 @@ function LiveStandalone() {
     window.location.reload();
   };
   return (
-    <div style={{ minHeight: '100vh', background: '#141414' }}>
-      <div style={{ padding: '10px 16px', borderBottom: '1px solid #2a2a2a', display: 'flex', alignItems: 'center', gap: 12 }}>
-        <button onClick={back} style={{ background: 'transparent', border: '1px solid #4a4a4a', color: '#cccccc', padding: '6px 14px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, borderRadius: 4 }}>← Back to Upload</button>
-        <span style={{ fontSize: 13, color: '#888' }}>Live mode · no mission loaded</span>
+    <div style={{ minHeight: '100vh', background: '#0b0e12' }}>
+      <div style={{ padding: '10px 16px', borderBottom: '1px solid #1c222b', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button onClick={back} style={{ background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1', padding: '6px 14px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, borderRadius: 6 }}>← Back to Upload</button>
+        <span style={{ fontSize: 13, color: '#7d8795' }}>Live mode · no mission loaded</span>
       </div>
       <LiveErrorBoundary>
         <LiveTerminal />

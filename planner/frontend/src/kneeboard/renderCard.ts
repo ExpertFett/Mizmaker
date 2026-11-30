@@ -59,6 +59,8 @@ export async function renderCardToBlob(
   container.style.width = `${CARD_W}px`;
   container.style.height = `${CARD_H}px`;
   container.style.overflow = 'hidden';
+  // Opts the card out of the app's rounded-corner / font styling (global.css).
+  container.className = 'kb-surface';
   // Set the theme's CSS variables on the captured container so the card's
   // var(--kb-*) colors resolve to the chosen palette. html2canvas reads
   // computed styles, which resolve these. (v0.9.74)

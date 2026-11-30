@@ -34,12 +34,12 @@ const STEPS: { n: string; title: string; body: string }[] = [
   { n: '3', title: 'Export', body: 'Modified .miz, kneeboards, brief, and DTC.' },
 ];
 
-const PAGE_BG = '#141414';
-const CARD_BG = '#1e1e1e';
-const BORDER = '#2e2e2e';
-const TEXT = '#e6e6e6';
-const MUTED = '#9a9a9a';
-const ACCENT = '#e8833a';        // DCS:OPT orange
+const PAGE_BG = '#0b0e12';
+const CARD_BG = '#12161c';
+const BORDER = '#232a35';
+const TEXT = '#e9ecf0';
+const MUTED = '#8f99a6';
+const ACCENT = '#f08a3c';        // DCS:OPT orange
 const DISCORD = '#5865F2';
 
 export function LandingPage({ authError, authDetail }: LandingPageProps) {
@@ -85,7 +85,7 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
       height: '100vh', width: '100%', overflowY: 'auto',
       WebkitOverflowScrolling: 'touch',
       background: PAGE_BG, color: TEXT,
-      fontFamily: "'B612', system-ui, sans-serif",
+      fontFamily: 'inherit',
     }}>
       {/* Hero */}
       <div style={{
@@ -105,14 +105,15 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
           <span style={{
-            fontSize: 12, fontWeight: 800, letterSpacing: 3, color: '#141414',
-            background: ACCENT, padding: '4px 14px',
+            fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: ACCENT,
+            background: 'rgba(240, 138, 60, 0.12)', border: '1px solid rgba(240, 138, 60, 0.45)',
+            padding: '3px 12px', borderRadius: 999,
           }}>BETA</span>
         </div>
-        <p style={{ fontSize: 20, color: TEXT, margin: '0 0 6px', fontWeight: 600 }}>
+        <p style={{ fontSize: 22, color: TEXT, margin: '0 0 8px', fontWeight: 600, letterSpacing: '-0.01em' }}>
           Operational planning for DCS World, built by aircrew.
         </p>
-        <p style={{ fontSize: 16, color: MUTED, margin: '0 auto 28px', maxWidth: 620, lineHeight: 1.5 }}>
+        <p style={{ fontSize: 16, color: MUTED, margin: '0 auto 28px', maxWidth: 620, lineHeight: 1.55 }}>
           Upload your <code style={{ color: ACCENT }}>.miz</code>, plan the whole mission, and export
           everything your flight needs — modified mission, kneeboards, briefings, and DTC.
         </p>
@@ -122,15 +123,15 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
           <a href="/api/auth/discord/login" style={{
             display: 'inline-flex', alignItems: 'center', gap: 10,
             background: DISCORD, color: '#fff', textDecoration: 'none',
-            fontSize: 16, fontWeight: 700, padding: '13px 26px',
-            border: `1px solid ${DISCORD}`,
+            fontSize: 15, fontWeight: 600, padding: '12px 24px',
+            border: `1px solid ${DISCORD}`, borderRadius: 10,
           }}>
             <DiscordMark /> Log in with Discord
           </a>
           <button onClick={enterGuest} style={{
-            background: 'transparent', color: TEXT,
-            fontSize: 16, fontWeight: 600, padding: '13px 26px',
-            border: `1px solid ${BORDER}`, cursor: 'pointer',
+            background: CARD_BG, color: TEXT,
+            fontSize: 15, fontWeight: 600, padding: '12px 24px',
+            border: '1px solid #37414f', borderRadius: 10, cursor: 'pointer',
             fontFamily: 'inherit',
           }}>
             Continue as guest
@@ -153,10 +154,13 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
           {FEATURES.map((f) => (
             <div key={f.title} style={{
               background: CARD_BG, border: `1px solid ${BORDER}`,
-              borderLeft: `3px solid ${ACCENT}`, padding: '16px 18px',
+              borderRadius: 12, padding: '16px 18px',
             }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: TEXT, marginBottom: 6 }}>{f.title}</div>
-              <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.5 }}>{f.body}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 15, fontWeight: 600, color: TEXT, marginBottom: 6 }}>
+                <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: ACCENT, flexShrink: 0 }} />
+                {f.title}
+              </div>
+              <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.55 }}>{f.body}</div>
             </div>
           ))}
         </div>
@@ -164,21 +168,22 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
 
       {/* How it works */}
       <div style={{ maxWidth: 1040, margin: '0 auto', padding: '36px 24px 8px' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, color: TEXT, textAlign: 'center', margin: '0 0 20px', letterSpacing: 1 }}>
-          HOW IT WORKS
+        <h2 style={{ fontSize: 20, fontWeight: 600, color: TEXT, textAlign: 'center', margin: '0 0 20px', letterSpacing: '-0.01em' }}>
+          How it works
         </h2>
         <div style={{ display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap' }}>
           {STEPS.map((s) => (
             <div key={s.n} style={{
               flex: '1 1 240px', maxWidth: 300, background: CARD_BG,
-              border: `1px solid ${BORDER}`, padding: '18px 20px', textAlign: 'center',
+              border: `1px solid ${BORDER}`, borderRadius: 12, padding: '20px 20px', textAlign: 'center',
             }}>
               <div style={{
-                width: 38, height: 38, lineHeight: '38px', margin: '0 auto 10px',
-                borderRadius: '50%', background: ACCENT, color: '#141414',
-                fontWeight: 800, fontSize: 18,
+                width: 34, height: 34, lineHeight: '34px', margin: '0 auto 12px',
+                borderRadius: '50%', background: 'rgba(240, 138, 60, 0.14)', color: ACCENT,
+                border: '1px solid rgba(240, 138, 60, 0.5)',
+                fontWeight: 700, fontSize: 15,
               }}>{s.n}</div>
-              <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{s.title}</div>
+              <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>{s.title}</div>
               <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.5 }}>{s.body}</div>
             </div>
           ))}
@@ -188,10 +193,10 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
       {/* DCS:OPT Suite — sibling products */}
       <div style={{ maxWidth: 1040, margin: '24px auto 0', padding: '20px 24px 4px' }}>
         <div style={{
-          fontSize: 12, fontWeight: 700, color: MUTED, textAlign: 'center',
-          letterSpacing: 2, marginBottom: 14,
+          fontSize: 13, fontWeight: 500, color: MUTED, textAlign: 'center',
+          marginBottom: 14,
         }}>
-          PART OF THE DCS:OPT SUITE
+          Part of the DCS:OPT suite
         </div>
         <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
           {[
@@ -201,13 +206,13 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
             <a key={p.name} href={p.href} target="_blank" rel="noreferrer"
                style={{
                  flex: '1 1 280px', maxWidth: 360, background: CARD_BG,
-                 border: `1px solid ${BORDER}`, padding: '14px 18px', textDecoration: 'none',
+                 border: `1px solid ${BORDER}`, borderRadius: 12, padding: '14px 18px', textDecoration: 'none',
                  display: 'block', color: TEXT, transition: 'border-color 0.15s',
                }}
                onMouseEnter={(e) => (e.currentTarget.style.borderColor = ACCENT)}
                onMouseLeave={(e) => (e.currentTarget.style.borderColor = BORDER)}
             >
-              <div style={{ fontSize: 14, fontWeight: 700, color: ACCENT, marginBottom: 4 }}>
+              <div style={{ fontSize: 14, fontWeight: 600, color: ACCENT, marginBottom: 4 }}>
                 DCS:OPT {p.name} <span style={{ color: MUTED, fontSize: 11, fontWeight: 400 }}>↗</span>
               </div>
               <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.5 }}>{p.desc}</div>
@@ -224,13 +229,13 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
       }}>
         DCS:OPT — VMFA-224(AW) Skunkworks
         <span style={{
-          marginLeft: 10, padding: '2px 6px', border: `1px solid ${BORDER}`,
+          marginLeft: 10, padding: '2px 7px', border: `1px solid ${BORDER}`, borderRadius: 6,
           fontFamily: "'B612 Mono', monospace", fontSize: 11, letterSpacing: 0.5,
         }}>{VERSION}</span>
         {missionsEdited != null && missionsEdited > 0 && (
           <span style={{
             marginLeft: 10, padding: '2px 8px', border: `1px solid ${BORDER}`,
-            borderRadius: 3, fontSize: 11.5, color: ACCENT, letterSpacing: 0.3,
+            borderRadius: 4, fontSize: 11.5, color: ACCENT, letterSpacing: 0.3,
           }}>{missionsEdited.toLocaleString()} missions edited</span>
         )}
         {/* v1.19.74 — live "planning right now" chip. Hidden at zero
@@ -239,7 +244,7 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
         {liveNow != null && liveNow > 0 && (
           <span style={{
             marginLeft: 10, padding: '2px 8px', border: '1px solid #2a5a3a',
-            borderRadius: 3, fontSize: 11.5, color: '#3fb950', letterSpacing: 0.3,
+            borderRadius: 4, fontSize: 11.5, color: '#3fb950', letterSpacing: 0.3,
             display: 'inline-flex', alignItems: 'center', gap: 6,
           }}>
             <span style={{

@@ -32,8 +32,8 @@ const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
   short:     { label: 'Short',      color: '#d29922' },
   shorad:    { label: 'SHORAD',     color: '#3fb950' },
   manpad:    { label: 'MANPAD',     color: '#3fb950' },
-  aaa:       { label: 'AAA',        color: '#cccccc' },
-  ew:        { label: 'EW Radar',   color: '#4a8fd4' },
+  aaa:       { label: 'AAA',        color: '#c1c8d1' },
+  ew:        { label: 'EW Radar',   color: '#4a9eff' },
 };
 
 /* ------------------------------------------------------------------ */
@@ -312,15 +312,15 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
 
   return (
     <div style={{ maxWidth: 800 }}>
-      <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+      <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
         Threat Library
       </h2>
-      <p style={{ margin: '0 0 16px', fontSize: 13, color: '#aaaaaa' }}>
+      <p style={{ margin: '0 0 16px', fontSize: 13, color: '#9ba5b2' }}>
         SAM/AAA systems detected in the mission and route exposure analysis.
       </p>
 
       {threats.length === 0 ? (
-        <div style={{ color: '#aaaaaa', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
+        <div style={{ color: '#9ba5b2', fontSize: 14, padding: '24px 0', textAlign: 'center' }}>
           No SAM/AAA threats detected in this mission.
         </div>
       ) : (
@@ -330,7 +330,7 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
             display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap',
           }}>
             <StatBadge label="Red Threats" value={redCount} color="#f85149" />
-            <StatBadge label="Blue SAMs" value={blueCount} color="#4a8fd4" />
+            <StatBadge label="Blue SAMs" value={blueCount} color="#4a9eff" />
             <StatBadge label="System Types" value={threatGroups.length} color="#d29922" />
             <StatBadge label="Players Exposed" value={`${exposedPlayers}/${totalPlayers}`} color={exposedPlayers > 0 ? '#f85149' : '#3fb950'} />
           </div>
@@ -350,8 +350,8 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               style={{
-                background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-                color: '#e0e0e0', fontSize: 12, padding: '4px 10px', width: 240,
+                background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+                color: '#e4e8ed', fontSize: 12, padding: '4px 10px', width: 240,
                 fontFamily: 'inherit',
               }}
             />
@@ -359,8 +359,8 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
               value={coalFilter}
               onChange={(e) => setCoalFilter(e.target.value as CoalFilter)}
               style={{
-                background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-                color: '#e0e0e0', fontSize: 12, padding: '4px 8px',
+                background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+                color: '#e4e8ed', fontSize: 12, padding: '4px 8px',
               }}
             >
               <option value="all">All Coalitions</option>
@@ -373,12 +373,12 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
           {viewTab === 'threats' && (
             <div>
               {threatGroups.map((tg) => {
-                const catInfo = CATEGORY_LABELS[tg.category] || { label: tg.category, color: '#cccccc' };
+                const catInfo = CATEGORY_LABELS[tg.category] || { label: tg.category, color: '#c1c8d1' };
                 const isExpanded = expandedSystems.has(tg.nato);
                 return (
                   <div key={tg.nato} style={{
-                    marginBottom: 6, background: '#0a1218', borderRadius: 6,
-                    border: '1px solid #222222', overflow: 'hidden',
+                    marginBottom: 6, background: '#0b0e12', borderRadius: 8,
+                    border: '1px solid #14181f', overflow: 'hidden',
                   }}>
                     {/* System header */}
                     <div
@@ -388,35 +388,35 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                         padding: '10px 14px', cursor: 'pointer',
                       }}
                     >
-                      <span style={{ color: '#aaaaaa', fontSize: 12, width: 14 }}>
+                      <span style={{ color: '#9ba5b2', fontSize: 12, width: 14 }}>
                         {isExpanded ? '▼' : '▶'}
                       </span>
                       <span style={{
                         background: `${catInfo.color}20`, color: catInfo.color,
                         fontSize: 10, fontWeight: 700, padding: '2px 7px',
-                        borderRadius: 3, border: `1px solid ${catInfo.color}40`,
+                        borderRadius: 4, border: `1px solid ${catInfo.color}40`,
                       }}>
                         {catInfo.label}
                       </span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ color: '#e0e0e0', fontSize: 13, fontWeight: 600 }}>
+                        <div style={{ color: '#e4e8ed', fontSize: 13, fontWeight: 600 }}>
                           {tg.nato}
                         </div>
-                        <div style={{ color: '#aaaaaa', fontSize: 11 }}>
+                        <div style={{ color: '#9ba5b2', fontSize: 11 }}>
                           {tg.system} — {tg.guidance}
                         </div>
                       </div>
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <div style={{ color: '#e0e0e0', fontSize: 13, fontFamily: "'B612 Mono', monospace" }}>
+                        <div style={{ color: '#e4e8ed', fontSize: 13, fontFamily: "'B612 Mono', monospace" }}>
                           {tg.rangeKm} km
                         </div>
-                        <div style={{ color: '#aaaaaa', fontSize: 11 }}>
+                        <div style={{ color: '#9ba5b2', fontSize: 11 }}>
                           {tg.altMaxFt > 0 ? `${(tg.altMaxFt / 1000).toFixed(0)}k ft` : ''}
                         </div>
                       </div>
                       <span style={{
                         color: catInfo.color, fontSize: 11, fontWeight: 600, background: `${catInfo.color}15`,
-                        border: `1px solid ${catInfo.color}30`, borderRadius: 10, padding: '1px 8px',
+                        border: `1px solid ${catInfo.color}30`, borderRadius: 12, padding: '1px 8px',
                       }}>
                         {tg.threats.length}
                       </span>
@@ -424,11 +424,11 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
 
                     {/* Expanded — individual units */}
                     {isExpanded && (
-                      <div style={{ borderTop: '1px solid #222222', padding: '6px 14px 10px' }}>
+                      <div style={{ borderTop: '1px solid #14181f', padding: '6px 14px 10px' }}>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto auto', gap: '2px 16px', fontSize: 12 }}>
-                          <div style={{ color: '#aaaaaa', fontWeight: 600, fontSize: 11, paddingBottom: 4 }}>Unit</div>
-                          <div style={{ color: '#aaaaaa', fontWeight: 600, fontSize: 11, paddingBottom: 4 }}>Coalition</div>
-                          <div style={{ color: '#aaaaaa', fontWeight: 600, fontSize: 11, paddingBottom: 4 }}>Range</div>
+                          <div style={{ color: '#9ba5b2', fontWeight: 600, fontSize: 11, paddingBottom: 4 }}>Unit</div>
+                          <div style={{ color: '#9ba5b2', fontWeight: 600, fontSize: 11, paddingBottom: 4 }}>Coalition</div>
+                          <div style={{ color: '#9ba5b2', fontWeight: 600, fontSize: 11, paddingBottom: 4 }}>Range</div>
                           {tg.threats.map((t, i) => (
                             <ThreatUnitRow key={i} threat={t} />
                           ))}
@@ -445,21 +445,21 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
           {viewTab === 'exposure' && (
             <div>
               {exposureResults.length === 0 ? (
-                <div style={{ color: '#aaaaaa', fontSize: 13, padding: '20px 0', textAlign: 'center' }}>
+                <div style={{ color: '#9ba5b2', fontSize: 13, padding: '20px 0', textAlign: 'center' }}>
                   No air groups with waypoints found for analysis.
                 </div>
               ) : (
                 exposureResults.map((result) => {
                   const isExpanded = expandedFlights.has(result.groupId);
                   const catInfo = result.maxThreatCategory
-                    ? (CATEGORY_LABELS[result.maxThreatCategory] || { label: '', color: '#cccccc' })
+                    ? (CATEGORY_LABELS[result.maxThreatCategory] || { label: '', color: '#c1c8d1' })
                     : null;
                   const safe = result.legs.length === 0;
 
                   return (
                     <div key={result.groupId} style={{
-                      marginBottom: 6, background: '#0a1218', borderRadius: 6,
-                      border: `1px solid ${safe ? '#222222' : '#f8514930'}`, overflow: 'hidden',
+                      marginBottom: 6, background: '#0b0e12', borderRadius: 8,
+                      border: `1px solid ${safe ? '#14181f' : '#f8514930'}`, overflow: 'hidden',
                     }}>
                       <div
                         onClick={() => toggleFlight(result.groupId)}
@@ -468,13 +468,13 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                           padding: '10px 14px', cursor: 'pointer',
                         }}
                       >
-                        <span style={{ color: '#aaaaaa', fontSize: 12, width: 14 }}>
+                        <span style={{ color: '#9ba5b2', fontSize: 12, width: 14 }}>
                           {result.legs.length > 0 ? (isExpanded ? '▼' : '▶') : ''}
                         </span>
                         {result.isPlayer && (
                           <span style={{
-                            background: '#4a8fd420', color: '#4a8fd4', fontSize: 10,
-                            fontWeight: 700, padding: '2px 6px', borderRadius: 3,
+                            background: '#4a8fd420', color: '#4a9eff', fontSize: 10,
+                            fontWeight: 700, padding: '2px 6px', borderRadius: 4,
                             border: '1px solid #4a8fd440',
                           }}>
                             PLAYER
@@ -482,7 +482,7 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                         )}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{
-                            color: '#e0e0e0', fontSize: 13, fontWeight: 500,
+                            color: '#e4e8ed', fontSize: 13, fontWeight: 500,
                             whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                           }}>
                             {result.groupName}
@@ -498,7 +498,7 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                               <span style={{
                                 background: `${catInfo.color}20`, color: catInfo.color,
                                 fontSize: 10, fontWeight: 700, padding: '2px 7px',
-                                borderRadius: 3, border: `1px solid ${catInfo.color}40`,
+                                borderRadius: 4, border: `1px solid ${catInfo.color}40`,
                               }}>
                                 {catInfo.label}
                               </span>
@@ -519,8 +519,8 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                             style={{
                               marginLeft: 4, padding: '4px 8px', fontSize: 11,
                               fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
-                              background: '#4a8fd420', color: '#4a8fd4',
-                              border: '1px solid #4a8fd440', borderRadius: 3,
+                              background: '#4a8fd420', color: '#4a9eff',
+                              border: '1px solid #4a8fd440', borderRadius: 4,
                             }}
                           >
                             🗺 Go to map
@@ -530,10 +530,10 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
 
                       {/* Expanded — leg details */}
                       {isExpanded && result.legs.length > 0 && (
-                        <div style={{ borderTop: '1px solid #222222', padding: '8px 14px 10px' }}>
+                        <div style={{ borderTop: '1px solid #14181f', padding: '8px 14px 10px' }}>
                           {result.legs.map((leg, li) => (
                             <div key={li} style={{ marginBottom: li < result.legs.length - 1 ? 10 : 0 }}>
-                              <div style={{ color: '#aaaaaa', fontSize: 11, fontWeight: 600, marginBottom: 4 }}>
+                              <div style={{ color: '#9ba5b2', fontSize: 11, fontWeight: 600, marginBottom: 4 }}>
                                 WP{leg.fromWp} → WP{leg.toWp}
                                 <span style={{ fontWeight: 400, marginLeft: 6 }}>
                                   ({leg.fromName} → {leg.toName})
@@ -543,13 +543,13 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                                 const inside = lt.marginM < 0;
                                 const distNm = Math.abs(lt.closestApproachM * M_TO_NM).toFixed(1);
                                 const marginNm = Math.abs(lt.marginM * M_TO_NM).toFixed(1);
-                                const ltCat = CATEGORY_LABELS[lt.category] || { label: lt.category, color: '#cccccc' };
+                                const ltCat = CATEGORY_LABELS[lt.category] || { label: lt.category, color: '#c1c8d1' };
                                 return (
                                   <div key={ti} style={{
                                     display: 'flex', alignItems: 'center', gap: 8,
                                     padding: '4px 8px', marginLeft: 14,
                                     background: inside ? 'rgba(248, 81, 73, 0.06)' : 'transparent',
-                                    borderRadius: 3, fontSize: 12,
+                                    borderRadius: 4, fontSize: 12,
                                   }}>
                                     <span style={{
                                       color: inside ? '#f85149' : '#d29922',
@@ -560,10 +560,10 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                                     <span style={{ color: ltCat.color, fontSize: 10, fontWeight: 600 }}>
                                       {ltCat.label}
                                     </span>
-                                    <span style={{ color: '#e0e0e0', flex: 1 }}>
+                                    <span style={{ color: '#e4e8ed', flex: 1 }}>
                                       {lt.nato}
                                     </span>
-                                    <span style={{ color: '#aaaaaa', fontFamily: "'B612 Mono', monospace", fontSize: 11 }}>
+                                    <span style={{ color: '#9ba5b2', fontFamily: "'B612 Mono', monospace", fontSize: 11 }}>
                                       {distNm} nm
                                     </span>
                                     <span style={{
@@ -598,11 +598,11 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
 function StatBadge({ label, value, color }: { label: string; value: string | number; color: string }) {
   return (
     <div style={{
-      background: `${color}10`, border: `1px solid ${color}30`, borderRadius: 6,
+      background: `${color}10`, border: `1px solid ${color}30`, borderRadius: 8,
       padding: '8px 14px', display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 80,
     }}>
       <div style={{ color, fontSize: 18, fontWeight: 700, fontFamily: "'B612 Mono', monospace" }}>{value}</div>
-      <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600, marginTop: 2 }}>{label}</div>
+      <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600, marginTop: 2 }}>{label}</div>
     </div>
   );
 }
@@ -612,9 +612,9 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
     <button
       onClick={onClick}
       style={{
-        background: active ? 'rgba(74, 143, 212, 0.12)' : 'transparent',
-        border: `1px solid ${active ? '#4a8fd4' : '#3a3a3a'}`,
-        borderRadius: 4, color: active ? '#4a8fd4' : '#aaaaaa',
+        background: active ? 'rgba(74, 158, 255, 0.12)' : 'transparent',
+        border: `1px solid ${active ? '#4a9eff' : '#28303b'}`,
+        borderRadius: 6, color: active ? '#4a9eff' : '#9ba5b2',
         cursor: 'pointer', fontSize: 13, fontWeight: active ? 600 : 400,
         padding: '6px 14px', fontFamily: 'inherit',
       }}
@@ -625,16 +625,16 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
 }
 
 function ThreatUnitRow({ threat }: { threat: ThreatRing }) {
-  const coalColor = threat.coalition === 'red' ? '#f85149' : threat.coalition === 'blue' ? '#4a8fd4' : '#cccccc';
+  const coalColor = threat.coalition === 'red' ? '#f85149' : threat.coalition === 'blue' ? '#4a9eff' : '#c1c8d1';
   return (
     <>
-      <div style={{ color: '#e0e0e0', padding: '2px 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <div style={{ color: '#e4e8ed', padding: '2px 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {threat.name}
       </div>
       <div style={{ color: coalColor, fontWeight: 600, textTransform: 'uppercase', fontSize: 11, padding: '2px 0' }}>
         {threat.coalition}
       </div>
-      <div style={{ color: '#aaaaaa', fontFamily: "'B612 Mono', monospace", padding: '2px 0', textAlign: 'right' }}>
+      <div style={{ color: '#9ba5b2', fontFamily: "'B612 Mono', monospace", padding: '2px 0', textAlign: 'right' }}>
         {(threat.range / 1000).toFixed(0)} km / {(threat.range * M_TO_NM).toFixed(1)} nm
       </div>
     </>

@@ -116,7 +116,7 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
   }, [ready, area, totalSites, supported, counts, spacing, coalition, group.id, profile.id]);
 
   return (
-    <div style={{ position: 'absolute', top: 56, left: 56, bottom: 44, width: 300, zIndex: 4, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', top: 56, left: 56, bottom: 44, width: 300, zIndex: 4, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderBottom: `1px solid ${C.border}`, background: 'rgba(255,255,255,0.03)' }}>
         <span style={{ fontSize: 13, fontWeight: 700, flex: 1 }}>IADS GENERATOR</span>
         <button onClick={onClose} title="Close" style={iconBtn}>×</button>
@@ -125,7 +125,7 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
       <div style={{ overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
         {/* Shape toggle */}
         <Row label="Area">
-          <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 5, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
             {(['circle', 'polygon', 'freehand'] as const).map((s) => (
               <button key={s} onClick={() => onShape(s)}
                       title={s === 'freehand' ? 'Drag on the map to draw a freeform area' : undefined}
@@ -138,7 +138,7 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
 
         {/* Area state / controls */}
         {!ready ? (
-          <div style={{ fontSize: 12, color: C.accent, lineHeight: 1.5, background: C.accentDim, border: `1px solid ${C.border}`, borderRadius: 6, padding: '8px 10px' }}>
+          <div style={{ fontSize: 12, color: C.accent, lineHeight: 1.5, background: C.accentDim, border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px' }}>
             {shape === 'circle'
               ? 'Click the map to drop the IADS centre, then set a radius.'
               : shape === 'polygon'
@@ -152,12 +152,12 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
             )}
           </div>
         ) : (
-          <div style={{ border: `1px solid ${C.border}`, borderRadius: 6, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ border: `1px solid ${C.border}`, borderRadius: 8, padding: '8px 10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
             {area && area.shape === 'circle' ? (
               <>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12 }}>
                   <span style={{ color: C.dim }}>Centre</span>
-                  <span style={{ fontFamily: 'monospace' }}>{area.lat.toFixed(3)}, {area.lng.toFixed(3)}</span>
+                  <span style={{ fontFamily: "'B612 Mono', monospace" }}>{area.lat.toFixed(3)}, {area.lng.toFixed(3)}</span>
                 </div>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
@@ -183,9 +183,9 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
 
         {/* Coalition + spacing */}
         <Row label="Side">
-          <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 5, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
             {(['blue', 'neutral', 'red'] as const).map((c) => {
-              const on = coalition === c; const col = c === 'red' ? C.red : c === 'blue' ? C.blue : '#bbbbbb';
+              const on = coalition === c; const col = c === 'red' ? C.red : c === 'blue' ? C.blue : '#aeb6c2';
               return (
                 <button key={c} onClick={() => setCoalition(c)}
                         style={{ background: on ? `${col}22` : 'transparent', color: on ? col : C.dim, border: 'none', padding: '4px 12px', cursor: 'pointer', fontSize: 12, fontWeight: on ? 700 : 400, fontFamily: 'inherit' }}>
@@ -276,7 +276,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 function Stepper({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: `1px solid ${C.border}`, borderRadius: 4, overflow: 'hidden' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'hidden' }}>
       <button onClick={() => onChange(value - 1)} style={stepBtn}>−</button>
       <span style={{ minWidth: 26, textAlign: 'center', fontSize: 13, color: value > 0 ? C.accent : C.dim }}>{value}</span>
       <button onClick={() => onChange(value + 1)} style={stepBtn}>+</button>
@@ -286,4 +286,4 @@ function Stepper({ value, onChange }: { value: number; onChange: (n: number) => 
 
 const iconBtn: React.CSSProperties = { background: 'none', border: 'none', color: C.dim, cursor: 'pointer', fontSize: 16, lineHeight: 1, fontFamily: 'inherit' };
 const stepBtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: 'none', color: C.text, cursor: 'pointer', fontSize: 14, width: 24, height: 22, fontFamily: 'inherit' };
-const mbtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}`, color: C.text, cursor: 'pointer', fontSize: 12, fontFamily: 'inherit', borderRadius: 5 };
+const mbtn: React.CSSProperties = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${C.border}`, color: C.text, cursor: 'pointer', fontSize: 12, fontFamily: 'inherit', borderRadius: 6 };

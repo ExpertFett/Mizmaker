@@ -49,29 +49,29 @@ type FilterCategory = 'all' | string;
 const severityColors: Record<string, { bg: string; border: string; text: string; icon: string }> = {
   error: { bg: 'rgba(217, 80, 80, 0.08)', border: '#d9505040', text: '#d95050', icon: '\u26D4' },
   warning: { bg: 'rgba(210, 153, 34, 0.08)', border: '#d2992240', text: '#d29922', icon: '\u26A0' },
-  info: { bg: 'rgba(74, 143, 212, 0.06)', border: '#4a8fd430', text: '#4a8fd4', icon: '\u2139' },
+  info: { bg: 'rgba(74, 158, 255, 0.06)', border: '#4a8fd430', text: '#4a9eff', icon: '\u2139' },
 };
 
 const cardStyle: React.CSSProperties = {
-  borderRadius: 5, padding: '10px 14px', marginBottom: 6,
+  borderRadius: 6, padding: '10px 14px', marginBottom: 6,
   fontSize: 12, display: 'flex', alignItems: 'flex-start', gap: 10,
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#3a3a3a', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#4a8fd4', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
+  color: '#4a9eff', cursor: 'pointer', fontSize: 12, fontWeight: 600,
   padding: '5px 12px', fontFamily: 'inherit',
 };
 
 const btnActive: React.CSSProperties = {
   ...btnStyle,
-  background: 'rgba(74, 143, 212, 0.15)', border: '1px solid rgba(74, 143, 212, 0.3)',
-  color: '#e0e0e0',
+  background: 'rgba(74, 158, 255, 0.15)', border: '1px solid rgba(74, 158, 255, 0.3)', borderRadius: 6,
+  color: '#e4e8ed',
 };
 
 const runBtnStyle: React.CSSProperties = {
   background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 4, color: '#3fb950', fontSize: 14, padding: '10px 24px',
+  borderRadius: 6, color: '#3fb950', fontSize: 14, padding: '10px 24px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 
@@ -104,20 +104,20 @@ function FixSideTable({ label, data, accent }: {
         {label}
       </div>
       <div style={{
-        background: '#0a1218',
+        background: '#0b0e12',
         border: `1px solid ${accent}30`,
-        borderRadius: 3,
+        borderRadius: 4,
         padding: '6px 10px',
         fontSize: 11,
         fontFamily: "'B612 Mono', monospace",
-        color: '#cccccc',
+        color: '#c1c8d1',
       }}>
         {rows.length === 0 ? (
-          <span style={{ color: '#555' }}>(empty)</span>
+          <span style={{ color: '#434e5c' }}>(empty)</span>
         ) : rows.map(([k, v]) => (
           <div key={k} style={{ padding: '1px 0', display: 'flex', gap: 8 }}>
-            <span style={{ color: '#888', flexShrink: 0 }}>{k}:</span>
-            <span style={{ color: '#e0e0e0', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <span style={{ color: '#7d8795', flexShrink: 0 }}>{k}:</span>
+            <span style={{ color: '#e4e8ed', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {v}
             </span>
           </div>
@@ -239,11 +239,11 @@ export function MissionDebugTab() {
   return (
     <div style={{ maxWidth: 850 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
           Mission Debug
         </h2>
       </div>
-      <p style={{ margin: '0 0 14px', fontSize: 12, color: '#aaaaaa' }}>
+      <p style={{ margin: '0 0 14px', fontSize: 12, color: '#9ba5b2' }}>
         Analyze the loaded mission for frequency conflicts, TACAN/ICLS duplicates, carrier/tanker/AWACS issues,
         client flight problems, and other common misconfigurations.
       </p>
@@ -268,7 +268,7 @@ export function MissionDebugTab() {
       {error && (
         <div style={{
           padding: '10px 14px', background: 'rgba(217, 80, 80, 0.1)',
-          border: '1px solid rgba(217, 80, 80, 0.3)', borderRadius: 4,
+          border: '1px solid rgba(217, 80, 80, 0.3)', borderRadius: 6,
           color: '#d95050', fontSize: 13, marginBottom: 12,
         }}>
           {error}
@@ -280,14 +280,14 @@ export function MissionDebugTab() {
           {/* Summary bar */}
           <div style={{
             display: 'flex', gap: 12, marginBottom: 14, padding: '10px 14px',
-            background: '#222222', borderRadius: 6, border: '1px solid #3a3a3a',
+            background: '#14181f', borderRadius: 8, border: '1px solid #28303b',
             alignItems: 'center', flexWrap: 'wrap',
           }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#e0e0e0', marginRight: 8 }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#e4e8ed', marginRight: 8 }}>
               Results: {issues.length} findings
             </span>
             <div style={{
-              display: 'flex', gap: 4, padding: '3px 8px', borderRadius: 3,
+              display: 'flex', gap: 4, padding: '3px 8px', borderRadius: 4,
               background: counts.error > 0 ? 'rgba(217, 80, 80, 0.15)' : 'rgba(63, 185, 80, 0.1)',
               color: counts.error > 0 ? '#d95050' : '#3fb950',
               fontSize: 12, fontWeight: 600,
@@ -295,16 +295,16 @@ export function MissionDebugTab() {
               {counts.error} error{counts.error !== 1 ? 's' : ''}
             </div>
             <div style={{
-              display: 'flex', gap: 4, padding: '3px 8px', borderRadius: 3,
-              background: counts.warning > 0 ? 'rgba(210, 153, 34, 0.1)' : 'rgba(90, 122, 138, 0.1)',
-              color: counts.warning > 0 ? '#d29922' : '#aaaaaa',
+              display: 'flex', gap: 4, padding: '3px 8px', borderRadius: 4,
+              background: counts.warning > 0 ? 'rgba(210, 153, 34, 0.1)' : 'rgba(102, 113, 127, 0.1)',
+              color: counts.warning > 0 ? '#d29922' : '#9ba5b2',
               fontSize: 12, fontWeight: 600,
             }}>
               {counts.warning} warning{counts.warning !== 1 ? 's' : ''}
             </div>
             <div style={{
-              padding: '3px 8px', borderRadius: 3,
-              background: 'rgba(74, 143, 212, 0.08)', color: '#4a8fd4',
+              padding: '3px 8px', borderRadius: 4,
+              background: 'rgba(74, 158, 255, 0.08)', color: '#4a9eff',
               fontSize: 12, fontWeight: 600,
             }}>
               {counts.info} info
@@ -328,7 +328,7 @@ export function MissionDebugTab() {
                 style={{
                   background: 'rgba(63, 185, 80, 0.15)',
                   border: '1px solid rgba(63, 185, 80, 0.3)',
-                  borderRadius: 4,
+                  borderRadius: 6,
                   color: '#3fb950',
                   fontSize: 11,
                   fontWeight: 600,
@@ -347,7 +347,7 @@ export function MissionDebugTab() {
 
           {/* Filters */}
           <div style={{ display: 'flex', gap: 6, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span style={{ fontSize: 11, color: '#aaaaaa', marginRight: 4 }}>Severity:</span>
+            <span style={{ fontSize: 11, color: '#9ba5b2', marginRight: 4 }}>Severity:</span>
             {(['all', 'error', 'warning', 'info'] as const).map((s) => (
               <button
                 key={s}
@@ -358,7 +358,7 @@ export function MissionDebugTab() {
               </button>
             ))}
 
-            <span style={{ fontSize: 11, color: '#aaaaaa', marginLeft: 12, marginRight: 4 }}>Category:</span>
+            <span style={{ fontSize: 11, color: '#9ba5b2', marginLeft: 12, marginRight: 4 }}>Category:</span>
             <button
               onClick={() => setCategoryFilter('all')}
               style={categoryFilter === 'all' ? btnActive : btnStyle}
@@ -381,7 +381,7 @@ export function MissionDebugTab() {
             {filtered.length === 0 ? (
               <div style={{
                 padding: '20px', textAlign: 'center', color: '#3fb950', fontSize: 14,
-                background: 'rgba(63, 185, 80, 0.06)', borderRadius: 6,
+                background: 'rgba(63, 185, 80, 0.06)', borderRadius: 8,
                 border: '1px solid rgba(63, 185, 80, 0.2)',
               }}>
                 {severityFilter === 'all' && categoryFilter === 'all'
@@ -403,7 +403,7 @@ export function MissionDebugTab() {
                   <div key={idx} style={{
                     ...cardStyle,
                     background: style.bg,
-                    border: `1px solid ${style.border}`,
+                    border: `1px solid ${style.border}`, borderRadius: 6,
                     flexDirection: 'column',
                     alignItems: 'stretch',
                   }}>
@@ -417,14 +417,14 @@ export function MissionDebugTab() {
                             {issue.title}
                           </span>
                           <span style={{
-                            fontSize: 10, padding: '1px 6px', borderRadius: 3,
-                            background: 'rgba(90, 122, 138, 0.15)', color: '#aaaaaa',
+                            fontSize: 10, padding: '1px 6px', borderRadius: 4,
+                            background: 'rgba(102, 113, 127, 0.15)', color: '#9ba5b2',
                           }}>
                             {issue.category}
                           </span>
                           {isApplied && (
                             <span style={{
-                              fontSize: 10, padding: '1px 6px', borderRadius: 3,
+                              fontSize: 10, padding: '1px 6px', borderRadius: 4,
                               background: 'rgba(63, 185, 80, 0.18)',
                               border: '1px solid rgba(63, 185, 80, 0.3)',
                               color: '#3fb950', fontWeight: 700, letterSpacing: 0.5,
@@ -439,7 +439,7 @@ export function MissionDebugTab() {
                                 marginLeft: 'auto',
                                 background: 'rgba(63, 185, 80, 0.10)',
                                 border: '1px solid rgba(63, 185, 80, 0.3)',
-                                borderRadius: 3,
+                                borderRadius: 4,
                                 color: '#3fb950',
                                 fontSize: 11, fontWeight: 600,
                                 padding: '2px 10px',
@@ -450,11 +450,11 @@ export function MissionDebugTab() {
                             </button>
                           )}
                         </div>
-                        <div style={{ color: '#bbbbbb', fontSize: 12, lineHeight: 1.4 }}>
+                        <div style={{ color: '#aeb6c2', fontSize: 12, lineHeight: 1.4 }}>
                           {issue.detail}
                         </div>
                         {(issue.groupName || issue.unitName) && (
-                          <div style={{ marginTop: 3, fontSize: 11, color: '#4a4a4a' }}>
+                          <div style={{ marginTop: 3, fontSize: 11, color: '#37414f' }}>
                             {issue.groupName && <span>Group: {issue.groupName}</span>}
                             {issue.groupName && issue.unitName && <span> | </span>}
                             {issue.unitName && <span>Unit: {issue.unitName}</span>}
@@ -473,7 +473,7 @@ export function MissionDebugTab() {
                         padding: '10px 12px',
                         background: 'rgba(0, 0, 0, 0.25)',
                         border: '1px solid rgba(63, 185, 80, 0.25)',
-                        borderRadius: 4,
+                        borderRadius: 6,
                       }}>
                         <div style={{ fontSize: 12, fontWeight: 600, color: '#3fb950', marginBottom: 8 }}>
                           AUTO-FIX: {fix.description}
@@ -481,7 +481,7 @@ export function MissionDebugTab() {
                         <div style={{ display: 'flex', gap: 12, marginBottom: 10 }}>
                           <FixSideTable label="BEFORE" data={fix.before} accent="#d95050" />
                           <div style={{
-                            color: '#666', fontSize: 16, alignSelf: 'center',
+                            color: '#56616f', fontSize: 16, alignSelf: 'center',
                             padding: '0 4px',
                           }}>→</div>
                           <FixSideTable label="AFTER" data={fix.after} accent="#3fb950" />
@@ -491,9 +491,9 @@ export function MissionDebugTab() {
                             onClick={() => toggleFixExpanded(idx)}
                             style={{
                               background: 'transparent',
-                              border: '1px solid #3a3a3a',
-                              borderRadius: 3,
-                              color: '#aaaaaa',
+                              border: '1px solid #28303b',
+                              borderRadius: 4,
+                              color: '#9ba5b2',
                               fontSize: 11,
                               padding: '4px 12px',
                               cursor: 'pointer',
@@ -507,7 +507,7 @@ export function MissionDebugTab() {
                             style={{
                               background: 'rgba(63, 185, 80, 0.18)',
                               border: '1px solid rgba(63, 185, 80, 0.4)',
-                              borderRadius: 3,
+                              borderRadius: 4,
                               color: '#3fb950',
                               fontSize: 11, fontWeight: 600,
                               padding: '4px 14px',

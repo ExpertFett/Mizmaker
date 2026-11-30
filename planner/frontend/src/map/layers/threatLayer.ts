@@ -13,12 +13,12 @@ const THREAT_STYLES: Record<string, Style> = {
     stroke: new Stroke({ color: 'rgba(217, 80, 80, 0.45)', width: 1 }),
   }),
   blue: new Style({
-    fill: new Fill({ color: 'rgba(74, 143, 212, 0.06)' }),
-    stroke: new Stroke({ color: 'rgba(74, 143, 212, 0.45)', width: 1 }),
+    fill: new Fill({ color: 'rgba(74, 158, 255, 0.06)' }),
+    stroke: new Stroke({ color: 'rgba(74, 158, 255, 0.45)', width: 1 }),
   }),
   neutrals: new Style({
-    fill: new Fill({ color: 'rgba(143, 168, 192, 0.06)' }),
-    stroke: new Stroke({ color: 'rgba(143, 168, 192, 0.4)', width: 1 }),
+    fill: new Fill({ color: 'rgba(150, 160, 173, 0.06)' }),
+    stroke: new Stroke({ color: 'rgba(150, 160, 173, 0.4)', width: 1 }),
   }),
 };
 
@@ -27,8 +27,8 @@ const THREAT_STYLES: Record<string, Style> = {
  *  read as a solid weapon ring. */
 const EW_STYLES: Record<string, Style> = {
   red: new Style({ stroke: new Stroke({ color: 'rgba(217, 80, 80, 0.35)', width: 1, lineDash: [8, 6] }) }),
-  blue: new Style({ stroke: new Stroke({ color: 'rgba(74, 143, 212, 0.35)', width: 1, lineDash: [8, 6] }) }),
-  neutrals: new Style({ stroke: new Stroke({ color: 'rgba(143, 168, 192, 0.3)', width: 1, lineDash: [8, 6] }) }),
+  blue: new Style({ stroke: new Stroke({ color: 'rgba(74, 158, 255, 0.35)', width: 1, lineDash: [8, 6] }) }),
+  neutrals: new Style({ stroke: new Stroke({ color: 'rgba(150, 160, 173, 0.3)', width: 1, lineDash: [8, 6] }) }),
 };
 
 export function createThreatLayer(): VectorLayer {

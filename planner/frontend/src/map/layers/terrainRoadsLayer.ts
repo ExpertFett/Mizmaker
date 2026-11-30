@@ -41,8 +41,8 @@ const STYLES: Record<Kind, Style[]> = {
     stroke: new Stroke({ color: 'rgba(150, 135, 100, 0.55)', width: 1, lineDash: [4, 4] }),
   })],
   rail: [
-    new Style({ stroke: new Stroke({ color: 'rgba(230, 230, 235, 0.5)', width: 2.4 }) }),
-    new Style({ stroke: new Stroke({ color: 'rgba(60, 60, 65, 0.9)', width: 1.4, lineDash: [7, 7] }) }),
+    new Style({ stroke: new Stroke({ color: 'rgba(234, 237, 241, 0.5)', width: 2.4 }) }),
+    new Style({ stroke: new Stroke({ color: 'rgba(42, 51, 62, 0.9)', width: 1.4, lineDash: [7, 7] }) }),
   ],
 };
 

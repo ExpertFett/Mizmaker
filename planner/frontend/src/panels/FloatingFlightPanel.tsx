@@ -300,9 +300,9 @@ export function FloatingFlightPanel() {
         minWidth: MIN_W,
         maxWidth: 'calc(100vw - 24px)',
         maxHeight: panelH ? 'none' : '88vh',
-        background: 'rgba(8, 15, 28, 0.97)',
-        border: '1px solid #4a4a4a',
-        borderRadius: 8,
+        background: 'rgba(20, 24, 31, 0.97)',
+        border: '1px solid #37414f',
+        borderRadius: 10,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -318,8 +318,8 @@ export function FloatingFlightPanel() {
         onPointerUp={onDragEnd}
         style={{
           padding: '12px 18px',
-          background: '#1a1a1a',
-          borderBottom: '1px solid #3a3a3a',
+          background: '#0e1116',
+          borderBottom: '1px solid #28303b',
           cursor: 'grab',
           display: 'flex',
           justifyContent: 'space-between',
@@ -328,10 +328,10 @@ export function FloatingFlightPanel() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {locked && !isOwnGroup && <span style={{ color: '#aaaaaa', fontSize: 11 }} title="View only — not your assigned flight">VIEW</span>}
+          {locked && !isOwnGroup && <span style={{ color: '#9ba5b2', fontSize: 11 }} title="View only — not your assigned flight">VIEW</span>}
           {locked && isOwnGroup && <span style={{ color: '#d29922', fontSize: 14 }} title="Admin locked">&#128274;</span>}
-          <span style={{ fontWeight: 600, color: isOwnGroup ? '#e0e0e0' : '#aaaaaa', fontSize: 16 }}>{group.groupName}</span>
-          <span style={{ color: '#aaaaaa', fontSize: 13 }}>{airframe}</span>
+          <span style={{ fontWeight: 600, color: isOwnGroup ? '#e4e8ed' : '#9ba5b2', fontSize: 16 }}>{group.groupName}</span>
+          <span style={{ color: '#9ba5b2', fontSize: 13 }}>{airframe}</span>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           <button
@@ -349,14 +349,14 @@ export function FloatingFlightPanel() {
       {!minimized.current && (
         <>
           {/* Group info */}
-          <div style={{ padding: '10px 18px', borderBottom: '1px solid #3a3a3a', fontSize: 13, color: '#aaaaaa' }}>
+          <div style={{ padding: '10px 18px', borderBottom: '1px solid #28303b', fontSize: 13, color: '#9ba5b2' }}>
             {group.task} &middot; {group.frequency ? `${group.frequency.toFixed(1)} MHz` : 'No freq'}
             &middot; {group.coalition} &middot; {group.units.length} units
             {player && <span style={{ color: '#3fb950', marginLeft: 8, fontWeight: 600 }}>FLYABLE</span>}
           </div>
 
           {/* Tab bar */}
-          <div style={{ display: 'flex', borderBottom: '1px solid #3a3a3a', background: '#222222' }}>
+          <div style={{ display: 'flex', borderBottom: '1px solid #28303b', background: '#14181f' }}>
             {(['route', 'datalink', 'loadout'] as const).map((tab) => (
               <button
                 key={tab}
@@ -364,8 +364,8 @@ export function FloatingFlightPanel() {
                 style={{
                   flex: 1, padding: '10px 0', fontSize: 13, fontWeight: panelTab === tab ? 600 : 400,
                   background: 'transparent', border: 'none', cursor: 'pointer',
-                  color: panelTab === tab ? '#e0e0e0' : '#aaaaaa',
-                  borderBottom: panelTab === tab ? '2px solid #4a8fd4' : '2px solid transparent',
+                  color: panelTab === tab ? '#e4e8ed' : '#9ba5b2',
+                  borderBottom: panelTab === tab ? '2px solid #4a9eff' : '2px solid transparent',
                 }}
               >
                 {tab === 'route' ? 'Route' : tab === 'datalink' ? 'Datalink' : 'Loadout'}
@@ -386,9 +386,9 @@ export function FloatingFlightPanel() {
 
           {panelTab === 'route' && (
           <div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, color: '#e0e0e0' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, color: '#e4e8ed' }}>
               <thead>
-                <tr style={{ color: '#bbbbbb', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a', position: 'sticky', top: 0 }}>
+                <tr style={{ color: '#aeb6c2', borderBottom: '1px solid #28303b', background: '#0e1116', position: 'sticky', top: 0 }}>
                   {!locked && <th style={{ ...thStyle, width: 36 }}></th>}
                   <th style={thStyle}>WP</th>
                   <th style={thStyle}>Name</th>
@@ -397,7 +397,7 @@ export function FloatingFlightPanel() {
                   <th style={{ ...thStyle, textAlign: 'right' }}>Dist</th>
                   <th style={{ ...thStyle, textAlign: 'right' }}>Brg</th>
                   <th style={{ ...thStyle, textAlign: 'right' }}>ETE</th>
-                  {!locked && <th style={{ ...thStyle, width: 36, textAlign: 'center', color: '#666666', fontSize: 10, fontWeight: 600, letterSpacing: 1 }}>DEL</th>}
+                  {!locked && <th style={{ ...thStyle, width: 36, textAlign: 'center', color: '#56616f', fontSize: 10, fontWeight: 600, letterSpacing: 1 }}>DEL</th>}
                 </tr>
               </thead>
               <tbody>
@@ -421,13 +421,13 @@ export function FloatingFlightPanel() {
                 ))}
               </tbody>
               <tfoot>
-                <tr style={{ borderTop: '1px solid #3a3a3a', color: '#aaaaaa' }}>
+                <tr style={{ borderTop: '1px solid #28303b', color: '#9ba5b2' }}>
                   <td colSpan={locked ? 4 : 5} style={{ padding: '8px 14px', fontSize: 13, fontWeight: 600 }}>Total</td>
                   <td style={{ padding: '8px 14px', textAlign: 'right', fontFamily: "'B612 Mono', monospace", fontSize: 13 }}>
                     {group.waypoints.reduce((s, w) => s + (w.leg_distance_nm || 0), 0).toFixed(1)} nm
                   </td>
                   <td></td>
-                  <td style={{ padding: '8px 14px', textAlign: 'right', fontFamily: "'B612 Mono', monospace", fontSize: 13, color: '#aaaaaa' }}>
+                  <td style={{ padding: '8px 14px', textAlign: 'right', fontFamily: "'B612 Mono', monospace", fontSize: 13, color: '#9ba5b2' }}>
                     {(() => {
                       const totalEte = group.waypoints.reduce((s, w) => s + ((w.leg_distance_nm || 0) * 1852 / (w.speed_ms || 1)), 0);
                       return formatEte(totalEte);
@@ -458,21 +458,21 @@ export function FloatingFlightPanel() {
 
           {/* Footer */}
           {!locked && (
-            <div style={{ padding: '10px 18px', borderTop: '1px solid #3a3a3a', display: 'flex', gap: 10 }}>
+            <div style={{ padding: '10px 18px', borderTop: '1px solid #28303b', display: 'flex', gap: 10 }}>
               <button
                 onClick={() => setAddWaypointMode(!addWaypointMode)}
                 style={{
                   flex: 1, padding: '9px 14px', fontSize: 13, fontWeight: 500,
-                  background: addWaypointMode ? '#1a4a2a' : '#333333',
-                  border: `1px solid ${addWaypointMode ? '#3fb950' : '#4a4a4a'}`,
-                  borderRadius: 4,
-                  color: addWaypointMode ? '#3fb950' : '#e0e0e0',
+                  background: addWaypointMode ? '#1a4a2a' : '#232a35',
+                  border: `1px solid ${addWaypointMode ? '#3fb950' : '#37414f'}`,
+                  borderRadius: 6,
+                  color: addWaypointMode ? '#3fb950' : '#e4e8ed',
                   cursor: 'pointer',
                 }}
               >
                 {addWaypointMode ? 'Click map to place...' : '+ Add Waypoint'}
               </button>
-              <span style={{ color: '#aaaaaa', fontSize: 12, alignSelf: 'center' }}>
+              <span style={{ color: '#9ba5b2', fontSize: 12, alignSelf: 'center' }}>
                 or right-click map
               </span>
             </div>
@@ -494,7 +494,7 @@ export function FloatingFlightPanel() {
           }}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" style={{ display: 'block' }}>
-            <path d="M15 6 L6 15 M15 11 L11 15" stroke="#6a7a8a" strokeWidth="1.5" fill="none" />
+            <path d="M15 6 L6 15 M15 11 L11 15" stroke="#6a7583" strokeWidth="1.5" fill="none" />
           </svg>
         </div>
       )}
@@ -526,12 +526,12 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
   const isWp0 = wp.waypoint_number === 0;
 
   const inputStyle: React.CSSProperties = {
-    background: 'transparent', border: 'none', color: '#e0e0e0',
+    background: 'transparent', border: 'none', color: '#e4e8ed',
     fontSize: 14, fontFamily: "'B612 Mono', monospace", padding: '2px 0',
   };
 
   const arrowBtn: React.CSSProperties = {
-    background: 'transparent', border: 'none', color: '#aaaaaa',
+    background: 'transparent', border: 'none', color: '#9ba5b2',
     cursor: 'pointer', fontSize: 12, padding: '1px 2px', lineHeight: 1,
   };
 
@@ -539,10 +539,10 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
     <tr
       onClick={onSelect}
       style={{
-        borderBottom: '1px solid #262626',
+        borderBottom: '1px solid #191e26',
         opacity: isWp0 ? 0.45 : 1,
-        background: selected ? 'rgba(74, 143, 212, 0.12)' : 'transparent',
-        borderLeft: selected ? '2px solid #4a8fd4' : '2px solid transparent',
+        background: selected ? 'rgba(74, 158, 255, 0.12)' : 'transparent',
+        borderLeft: selected ? '2px solid #4a9eff' : '2px solid transparent',
         cursor: 'pointer',
       }}
     >
@@ -560,20 +560,20 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
           )}
         </td>
       )}
-      <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#aaaaaa', fontSize: 13 }}>{wp.waypoint_number}</td>
+      <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#9ba5b2', fontSize: 13 }}>{wp.waypoint_number}</td>
       <td style={tdStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           {locked ? (
-            <span style={{ color: '#cccccc', fontSize: 14 }}>{wp.waypoint_name}</span>
+            <span style={{ color: '#c1c8d1', fontSize: 14 }}>{wp.waypoint_name}</span>
           ) : (
             <input defaultValue={wp.waypoint_name} onBlur={(e) => onPropChange(wp.waypoint_number, 'name', e.target.value)}
-              style={{ ...inputStyle, width: 100, color: '#e0e0e0' }} />
+              style={{ ...inputStyle, width: 100, color: '#e4e8ed' }} />
           )}
           {abbreviate(wp.waypoint_name) && (
             <span style={{
               fontSize: 10, fontWeight: 700, fontFamily: "'B612 Mono', monospace",
               color: '#d29922', background: '#d2992215',
-              padding: '1px 4px', borderRadius: 3,
+              padding: '1px 4px', borderRadius: 4,
               border: '1px solid #d2992230',
               letterSpacing: 1, whiteSpace: 'nowrap',
             }}>
@@ -584,14 +584,14 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
       </td>
       <td style={{ ...tdStyle, textAlign: 'right' }}>
         {locked ? (
-          <span style={{ fontFamily: "'B612 Mono', monospace", color: '#cccccc', fontSize: 14 }}>{altFt}</span>
+          <span style={{ fontFamily: "'B612 Mono', monospace", color: '#c1c8d1', fontSize: 14 }}>{altFt}</span>
         ) : (
           <input type="number" defaultValue={altFt}
             onBlur={(e) => onPropChange(wp.waypoint_number, 'alt', feetToMeters(parseFloat(e.target.value)))}
             style={{ ...inputStyle, width: 65, textAlign: 'right' }} />
         )}
         {locked ? (
-          <span style={{ fontSize: 11, color: '#aaaaaa', marginLeft: 3 }}>
+          <span style={{ fontSize: 11, color: '#9ba5b2', marginLeft: 3 }}>
             {wp.altitude_type === 'RADIO' ? 'AGL' : ''}
           </span>
         ) : (
@@ -600,7 +600,7 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
             title={wp.altitude_type === 'BARO' ? 'MSL — click for AGL' : 'AGL — click for MSL'}
             style={{
               background: 'transparent', border: 'none', cursor: 'pointer',
-              fontSize: 10, color: wp.altitude_type === 'RADIO' ? '#d29922' : '#aaaaaa',
+              fontSize: 10, color: wp.altitude_type === 'RADIO' ? '#d29922' : '#9ba5b2',
               marginLeft: 2, padding: '1px 3px', fontWeight: 600,
             }}
           >
@@ -610,16 +610,16 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
       </td>
       <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", lineHeight: 1.4 }}>
         {isWp0 ? (
-          <span style={{ color: '#aaaaaa' }}>-</span>
+          <span style={{ color: '#9ba5b2' }}>-</span>
         ) : locked ? (
           <SpeedBlock gs_ms={wp.speed_ms} alt_m={wp.altitude_m} heading={heading} weather={weather} />
         ) : (
           <SpeedEditor wp={wp} heading={heading} weather={weather} onPropChange={onPropChange} />
         )}
       </td>
-      <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", color: '#aaaaaa', fontSize: 13 }}>{distNm}</td>
-      <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", color: '#aaaaaa', fontSize: 13 }}>{brg}</td>
-      <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", color: '#aaaaaa', fontSize: 13 }}>{eteStr}</td>
+      <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", color: '#9ba5b2', fontSize: 13 }}>{distNm}</td>
+      <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", color: '#9ba5b2', fontSize: 13 }}>{brg}</td>
+      <td style={{ ...tdStyle, textAlign: 'right', fontFamily: "'B612 Mono', monospace", color: '#9ba5b2', fontSize: 13 }}>{eteStr}</td>
       {showControls && (
         <td style={{ ...tdStyle, textAlign: 'center', padding: '2px 4px' }}>
           {canDelete && (
@@ -634,7 +634,7 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
                 background: 'rgba(217, 80, 80, 0.08)',
                 border: '1px solid rgba(217, 80, 80, 0.45)',
                 color: '#d95050', cursor: 'pointer',
-                fontSize: 13, lineHeight: 1, padding: '3px 7px', borderRadius: 4,
+                fontSize: 13, lineHeight: 1, padding: '3px 7px', borderRadius: 6,
                 fontWeight: 600,
               }}
               onMouseEnter={(e) => {
@@ -659,8 +659,8 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
 const thStyle: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', fontWeight: 600, fontSize: 13 };
 const tdStyle: React.CSSProperties = { padding: '8px 12px' };
 const titleBtnStyle: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#aaaaaa', cursor: 'pointer', fontSize: 13, padding: '4px 10px',
+  background: 'transparent', border: '1px solid #28303b', borderRadius: 6,
+  color: '#9ba5b2', cursor: 'pointer', fontSize: 13, padding: '4px 10px',
 };
 
 function SpeedEditor({ wp, heading, weather, onPropChange }: {
@@ -693,11 +693,11 @@ function SpeedEditor({ wp, heading, weather, onPropChange }: {
   };
 
   const selectStyle: React.CSSProperties = {
-    background: '#262626', border: '1px solid #3a3a3a', color: '#4a8fd4',
-    fontSize: 12, borderRadius: 3, padding: '3px 5px', cursor: 'pointer',
+    background: '#191e26', border: '1px solid #28303b', color: '#4a9eff',
+    fontSize: 12, borderRadius: 4, padding: '3px 5px', cursor: 'pointer',
   };
   const inputStyle: React.CSSProperties = {
-    background: 'transparent', border: 'none', color: '#e0e0e0',
+    background: 'transparent', border: 'none', color: '#e4e8ed',
     fontSize: 14, fontFamily: "'B612 Mono', monospace", padding: '2px 0', width: 56, textAlign: 'right' as const,
   };
 
@@ -734,10 +734,10 @@ function SpeedBlock({ gs_ms, alt_m, heading, weather, excludeRef }: {
   if (excludeRef !== 'mach') items.push({ label: 'M', value: convertSpeed(gs_ms, alt_m, heading, weather, 'mach').toFixed(2), ref: 'mach' });
 
   return (
-    <div style={{ display: 'flex', gap: 8, fontSize: 12, color: '#aaaaaa' }}>
+    <div style={{ display: 'flex', gap: 8, fontSize: 12, color: '#9ba5b2' }}>
       {items.map((it) => (
         <span key={it.ref} style={{ fontFamily: "'B612 Mono', monospace" }}>
-          {it.value}<span style={{ fontSize: 10, color: '#555555', marginLeft: 1 }}>{it.label}</span>
+          {it.value}<span style={{ fontSize: 10, color: '#434e5c', marginLeft: 1 }}>{it.label}</span>
         </span>
       ))}
     </div>
@@ -754,7 +754,7 @@ function FlightDatalinkContent({ groupName, locked }: { groupName: string; locke
   const units = clientUnits.filter((u) => u.groupName === groupName);
   const [resetKey, setResetKey] = useState(0);
 
-  if (units.length === 0) return <div style={{ padding: 12, color: '#aaaaaa', fontSize: 12 }}>No client units in this group</div>;
+  if (units.length === 0) return <div style={{ padding: 12, color: '#9ba5b2', fontSize: 12 }}>No client units in this group</div>;
 
   // Derive a default STN L16 from voice callsign number (e.g. "11" → "00011")
   const defaultStn = (u: typeof units[0]) => {
@@ -813,8 +813,8 @@ function FlightDatalinkContent({ groupName, locked }: { groupName: string; locke
   };
 
   const inputSt: React.CSSProperties = {
-    background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-    color: '#e0e0e0', fontSize: 14, fontFamily: "'B612 Mono', monospace", padding: '6px 8px', width: '100%',
+    background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+    color: '#e4e8ed', fontSize: 14, fontFamily: "'B612 Mono', monospace", padding: '6px 8px', width: '100%',
     textAlign: 'center',
   };
 
@@ -825,16 +825,16 @@ function FlightDatalinkContent({ groupName, locked }: { groupName: string; locke
           <button
             onClick={handleAutoAssign}
             style={{
-              background: '#4a4a4a', border: '1px solid #2a5a8a', borderRadius: 4,
+              background: '#37414f', border: '1px solid #2a5a8a', borderRadius: 6,
               color: '#6ab4f0', padding: '4px 12px', fontSize: 12, cursor: 'pointer',
               fontWeight: 500,
             }}
           >Auto Assign</button>
         </div>
       )}
-      <table key={resetKey} style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, color: '#e0e0e0' }}>
+      <table key={resetKey} style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, color: '#e4e8ed' }}>
         <thead>
-          <tr style={{ color: '#bbbbbb', borderBottom: '1px solid #3a3a3a' }}>
+          <tr style={{ color: '#aeb6c2', borderBottom: '1px solid #28303b' }}>
             <th style={{ ...thStyle, textAlign: 'left' }}>Unit</th>
             <th style={{ ...thStyle, width: 90 }}>Callsign</th>
             <th style={{ ...thStyle, width: 60 }}>#</th>
@@ -843,10 +843,10 @@ function FlightDatalinkContent({ groupName, locked }: { groupName: string; locke
         </thead>
         <tbody>
           {units.map((u) => (
-            <tr key={u.unitId} style={{ borderBottom: '1px solid #262626' }}>
+            <tr key={u.unitId} style={{ borderBottom: '1px solid #191e26' }}>
               <td style={tdStyle}>
-                <div style={{ fontSize: 14, color: '#cccccc', fontWeight: 500 }}>{u.name}</div>
-                <div style={{ fontSize: 11, color: '#aaaaaa' }}>{u.type}</div>
+                <div style={{ fontSize: 14, color: '#c1c8d1', fontWeight: 500 }}>{u.name}</div>
+                <div style={{ fontSize: 11, color: '#9ba5b2' }}>{u.type}</div>
               </td>
               <td style={tdStyle}>
                 {locked ? <span style={{ fontFamily: "'B612 Mono', monospace", fontSize: 14 }}>{u.voiceCallsignLabel}</span> : (
@@ -885,7 +885,7 @@ function FlightLoadoutContent({ groupName, locked }: { groupName: string; locked
   const [expandedPylon, setExpandedPylon] = useState<string | null>(null);
   const [pylonSettings, setPylonSettings] = useState<Record<string, Record<string, any>>>({});
 
-  if (units.length === 0) return <div style={{ padding: 12, color: '#aaaaaa', fontSize: 12 }}>No client units in this group</div>;
+  if (units.length === 0) return <div style={{ padding: 12, color: '#9ba5b2', fontSize: 12 }}>No client units in this group</div>;
 
   const handlePylonChange = (unitId: number, pylonNum: number, clsid: string) => {
     const unit = units.find((u) => u.unitId === unitId);
@@ -934,8 +934,8 @@ function FlightLoadoutContent({ groupName, locked }: { groupName: string; locked
   };
 
   const selSt: React.CSSProperties = {
-    background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-    color: '#e0e0e0', fontSize: 13, padding: '5px 8px', flex: 1,
+    background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+    color: '#e4e8ed', fontSize: 13, padding: '5px 8px', flex: 1,
   };
 
   return (
@@ -944,9 +944,9 @@ function FlightLoadoutContent({ groupName, locked }: { groupName: string; locked
         const typeOpts = pylonOptions[unit.type] as Record<string, PylonInfo[]> | undefined;
         return (
           <div key={unit.unitId} style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#cccccc', marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: '#c1c8d1', marginBottom: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>{unit.name}</span>
-              <span style={{ fontSize: 11, color: '#aaaaaa', fontFamily: "'B612 Mono', monospace" }}>
+              <span style={{ fontSize: 11, color: '#9ba5b2', fontFamily: "'B612 Mono', monospace" }}>
                 Fuel:{Math.round(unit.fuel)}lbs FL:{unit.flare} CH:{unit.chaff}
               </span>
             </div>
@@ -967,9 +967,9 @@ function FlightLoadoutContent({ groupName, locked }: { groupName: string; locked
                 return (
                   <div key={stationNum} style={{ marginBottom: 3 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span style={{ color: '#aaaaaa', fontSize: 12, fontFamily: "'B612 Mono', monospace", minWidth: 32 }}>S{stationNum}</span>
+                      <span style={{ color: '#9ba5b2', fontSize: 12, fontFamily: "'B612 Mono', monospace", minWidth: 32 }}>S{stationNum}</span>
                       {locked ? (
-                        <span style={{ fontSize: 13, color: '#cccccc' }}>{pylon.shortName}</span>
+                        <span style={{ fontSize: 13, color: '#c1c8d1' }}>{pylon.shortName}</span>
                       ) : (
                         <select value={pylon.clsid} onChange={(e) => handlePylonChange(unit.unitId, stationNum, e.target.value)} style={selSt}>
                           <option value="">&lt;Empty&gt;</option>
@@ -982,7 +982,7 @@ function FlightLoadoutContent({ groupName, locked }: { groupName: string; locked
                       )}
                       {pylon.clsid && !locked && (
                         <button onClick={() => setExpandedPylon(isExp ? null : key)}
-                          style={{ background: 'transparent', border: 'none', color: isExp ? '#4a8fd4' : '#4a4a4a', cursor: 'pointer', fontSize: 10 }}>
+                          style={{ background: 'transparent', border: 'none', color: isExp ? '#4a9eff' : '#37414f', cursor: 'pointer', fontSize: 10 }}>
                           {isExp ? '\u25B2' : '\u2699'}
                         </button>
                       )}
@@ -1046,16 +1046,16 @@ function LoiterControl({ wp, wpIndex, locked, onLoiter }: {
   const push = (en: boolean, pat: string, dm: string) =>
     onLoiter(wpIndex, { enabled: en, pattern: pat, durationMin: parseFloat(dm) || 0 });
 
-  const lblStyle: React.CSSProperties = { display: 'block', color: '#555555', fontSize: 10, marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.5 };
+  const lblStyle: React.CSSProperties = { display: 'block', color: '#434e5c', fontSize: 10, marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.5 };
   const inStyle: React.CSSProperties = {
-    background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-    color: '#e0e0e0', padding: '5px 6px', fontSize: 12, width: '100%',
+    background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+    color: '#e4e8ed', padding: '5px 6px', fontSize: 12, width: '100%',
     fontFamily: "'B612 Mono', monospace", boxSizing: 'border-box',
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6, borderTop: '1px solid #262626' }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#cccccc', cursor: locked ? 'default' : 'pointer' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6, borderTop: '1px solid #191e26' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#c1c8d1', cursor: locked ? 'default' : 'pointer' }}>
         <input type="checkbox" checked={enabled} disabled={locked}
           onChange={(e) => { setEnabled(e.target.checked); push(e.target.checked, pattern, durMin); }} />
         Loiter / orbit (CAP hold)
@@ -1160,32 +1160,32 @@ function WaypointDetail({
   const etaMin = wp.eta_seconds ? Math.round(wp.eta_seconds / 60) : null;
 
   const detailInputStyle: React.CSSProperties = {
-    background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
-    color: '#e0e0e0', fontSize: 13, padding: '5px 8px', width: '100%',
+    background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
+    color: '#e4e8ed', fontSize: 13, padding: '5px 8px', width: '100%',
     fontFamily: "'B612 Mono', monospace", boxSizing: 'border-box' as const,
   };
 
   const detailLabel: React.CSSProperties = {
-    display: 'block', color: '#555555', fontSize: 10, marginBottom: 3,
+    display: 'block', color: '#434e5c', fontSize: 10, marginBottom: 3,
     fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase' as const,
   };
 
   return (
     <div style={{
-      borderTop: '1px solid #4a4a4a',
-      background: 'rgba(10, 20, 35, 0.6)',
+      borderTop: '1px solid #37414f',
+      background: 'rgba(20, 24, 31, 0.6)',
     }}>
       {/* Nav header */}
       <div style={{
         display: 'flex', alignItems: 'center', padding: '8px 14px',
-        borderBottom: '1px solid #3a3a3a',
+        borderBottom: '1px solid #28303b',
       }}>
         <button
           onClick={() => hasPrev && onNavigate(wpNumbers[currentIdx - 1])}
           disabled={!hasPrev}
           style={{
-            background: 'none', border: '1px solid #3a3a3a', borderRadius: 4,
-            color: hasPrev ? '#4a8fd4' : '#3a3a3a',
+            background: 'none', border: '1px solid #28303b', borderRadius: 6,
+            color: hasPrev ? '#4a9eff' : '#28303b',
             cursor: hasPrev ? 'pointer' : 'default',
             fontSize: 14, padding: '2px 8px', lineHeight: 1,
           }}
@@ -1194,11 +1194,11 @@ function WaypointDetail({
 
         <div style={{ flex: 1, textAlign: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-            <span style={{ fontWeight: 700, fontSize: 14, color: '#e0e0e0' }}>
+            <span style={{ fontWeight: 700, fontSize: 14, color: '#e4e8ed' }}>
               WP{wpIndex}
             </span>
             {wp.waypoint_name && (
-              <span style={{ color: '#aaaaaa', fontSize: 12 }}>
+              <span style={{ color: '#9ba5b2', fontSize: 12 }}>
                 {wp.waypoint_name}
               </span>
             )}
@@ -1206,7 +1206,7 @@ function WaypointDetail({
               <span style={{
                 fontSize: 10, fontWeight: 700, fontFamily: "'B612 Mono', monospace",
                 color: '#d29922', background: '#d2992215',
-                padding: '1px 5px', borderRadius: 3,
+                padding: '1px 5px', borderRadius: 4,
                 border: '1px solid #d2992230',
                 letterSpacing: 1,
               }} title="4-char abbreviation">
@@ -1214,7 +1214,7 @@ function WaypointDetail({
               </span>
             )}
           </div>
-          <div style={{ fontSize: 10, color: '#555555', marginTop: 1 }}>
+          <div style={{ fontSize: 10, color: '#434e5c', marginTop: 1 }}>
             {currentIdx + 1} of {wpNumbers.length}
           </div>
         </div>
@@ -1223,8 +1223,8 @@ function WaypointDetail({
           onClick={() => hasNext && onNavigate(wpNumbers[currentIdx + 1])}
           disabled={!hasNext}
           style={{
-            background: 'none', border: '1px solid #3a3a3a', borderRadius: 4,
-            color: hasNext ? '#4a8fd4' : '#3a3a3a',
+            background: 'none', border: '1px solid #28303b', borderRadius: 6,
+            color: hasNext ? '#4a9eff' : '#28303b',
             cursor: hasNext ? 'pointer' : 'default',
             fontSize: 14, padding: '2px 8px', lineHeight: 1,
           }}
@@ -1234,7 +1234,7 @@ function WaypointDetail({
         <button
           onClick={onClose}
           style={{
-            background: 'none', border: 'none', color: '#aaaaaa',
+            background: 'none', border: 'none', color: '#9ba5b2',
             cursor: 'pointer', fontSize: 13, marginLeft: 8, padding: '2px 4px',
           }}
           title="Close detail"
@@ -1243,8 +1243,8 @@ function WaypointDetail({
 
       {/* Info strip */}
       <div style={{
-        display: 'flex', gap: 0, borderBottom: '1px solid #3a3a3a',
-        background: 'rgba(10, 18, 30, 0.5)',
+        display: 'flex', gap: 0, borderBottom: '1px solid #28303b',
+        background: 'rgba(20, 24, 31, 0.5)',
       }}>
         <DetailInfoCell label="ALT" value={`${altFt.toLocaleString()} ft`} sub={wp.altitude_type === 'BARO' ? 'MSL' : 'AGL'} />
         <DetailInfoCell label="SPD" value={`${spdKts} kts`} sub="GS" border />
@@ -1256,9 +1256,9 @@ function WaypointDetail({
       {/* Coordinates */}
       {pos && (
         <div style={{
-          padding: '4px 14px', borderBottom: '1px solid #3a3a3a',
-          fontFamily: "'B612 Mono', monospace", fontSize: 11, color: '#aaaaaa',
-          background: 'rgba(10, 18, 30, 0.3)',
+          padding: '4px 14px', borderBottom: '1px solid #28303b',
+          fontFamily: "'B612 Mono', monospace", fontSize: 11, color: '#9ba5b2',
+          background: 'rgba(20, 24, 31, 0.3)',
         }}>
           {pos}
         </div>
@@ -1281,9 +1281,9 @@ function WaypointDetail({
           <div style={{ width: 52, textAlign: 'center', paddingBottom: 1 }}>
             <span style={detailLabel}>ABBR</span>
             <div style={{
-              background: '#262626', border: '1px solid #3a3a3a', borderRadius: 4,
+              background: '#191e26', border: '1px solid #28303b', borderRadius: 6,
               padding: '5px 4px', fontSize: 13, fontFamily: "'B612 Mono', monospace",
-              color: abbr ? '#d29922' : '#3a3a3a', fontWeight: 700,
+              color: abbr ? '#d29922' : '#28303b', fontWeight: 700,
               letterSpacing: 1, textAlign: 'center',
             }}>
               {abbr || '----'}
@@ -1336,14 +1336,14 @@ function WaypointDetail({
         {wp && <LoiterControl key={`loiter-${groupId}-${wpIndex}`} wp={wp} wpIndex={wpIndex} locked={locked} onLoiter={onLoiter} />}
 
         {locked && (
-          <div style={{ fontSize: 10, color: '#666666', textAlign: 'center', fontStyle: 'italic' }}>
+          <div style={{ fontSize: 10, color: '#56616f', textAlign: 'center', fontStyle: 'italic' }}>
             Read-only
           </div>
         )}
       </div>
 
       {/* Notes */}
-      <div style={{ padding: '6px 14px 10px', borderTop: '1px solid #3a3a3a' }}>
+      <div style={{ padding: '6px 14px 10px', borderTop: '1px solid #28303b' }}>
         <label>
           <span style={detailLabel}>Notes</span>
           <textarea
@@ -1370,16 +1370,16 @@ function DetailInfoCell({ label, value, sub, border }: { label: string; value: s
   return (
     <div style={{
       flex: 1, padding: '6px 8px', textAlign: 'center',
-      borderLeft: border ? '1px solid #3a3a3a' : 'none',
+      borderLeft: border ? '1px solid #28303b' : 'none',
     }}>
-      <div style={{ fontSize: 9, color: '#555555', fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase' as const }}>
+      <div style={{ fontSize: 9, color: '#434e5c', fontWeight: 600, letterSpacing: 1, textTransform: 'uppercase' as const }}>
         {label}
       </div>
-      <div style={{ fontSize: 13, fontWeight: 600, color: '#e0e0e0', fontFamily: "'B612 Mono', monospace" }}>
+      <div style={{ fontSize: 13, fontWeight: 600, color: '#e4e8ed', fontFamily: "'B612 Mono', monospace" }}>
         {value}
       </div>
       {sub && (
-        <div style={{ fontSize: 9, color: '#aaaaaa' }}>{sub}</div>
+        <div style={{ fontSize: 9, color: '#9ba5b2' }}>{sub}</div>
       )}
     </div>
   );

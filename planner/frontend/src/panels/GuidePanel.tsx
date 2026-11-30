@@ -22,8 +22,8 @@ import { LIVE } from '../theme/colors';
 
 const C = {
   ...LIVE,
-  bg: '#0d131d',
-  bgPanel: '#141b27',
+  bg: '#0c0f13',
+  bgPanel: '#11141a',
   bgHover: 'rgba(74,158,255,0.08)',
 };
 
@@ -530,16 +530,16 @@ function SubHead({ children }: { children: ReactNode }) {
 }
 
 function Chip({ children }: { children: ReactNode }) {
-  return <span style={{ display: 'inline-block', padding: '1px 6px', background: C.accentDim, border: `1px solid ${C.borderHi}`, borderRadius: 3, fontSize: 12, color: C.text, fontWeight: 600 }}>{children}</span>;
+  return <span style={{ display: 'inline-block', padding: '1px 6px', background: C.accentDim, border: `1px solid ${C.borderHi}`, borderRadius: 4, fontSize: 12, color: C.text, fontWeight: 600 }}>{children}</span>;
 }
 
 function Mono({ children }: { children: ReactNode }) {
-  return <code style={{ background: 'rgba(255,255,255,0.05)', padding: '1px 5px', borderRadius: 2, fontSize: 12, color: C.amber, fontFamily: 'ui-monospace, monospace' }}>{children}</code>;
+  return <code style={{ background: 'rgba(255,255,255,0.05)', padding: '1px 5px', borderRadius: 3, fontSize: 12, color: C.amber, fontFamily: "'B612 Mono', monospace" }}>{children}</code>;
 }
 
 function Callout({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <div style={{ margin: '12px 0', padding: '8px 12px', background: 'rgba(74,158,255,0.06)', border: `1px solid ${C.borderHi}`, borderLeftWidth: 3, borderRadius: 3 }}>
+    <div style={{ margin: '12px 0', padding: '8px 12px', background: 'rgba(74,158,255,0.06)', border: `1px solid ${C.borderHi}`, borderLeftWidth: 3, borderRadius: 4 }}>
       {title && <div style={{ color: C.accent, fontWeight: 700, fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 }}>{title}</div>}
       <div style={{ fontSize: 13, color: C.text, lineHeight: 1.55 }}>{children}</div>
     </div>
@@ -556,7 +556,7 @@ function Steps({ items }: { items: ReactNode[] }) {
 
 function Table({ headers, rows }: { headers: string[]; rows: (string | ReactNode)[][] }) {
   return (
-    <div style={{ margin: '10px 0', border: `1px solid ${C.border}`, borderRadius: 4, overflow: 'auto' }}>
+    <div style={{ margin: '10px 0', border: `1px solid ${C.border}`, borderRadius: 6, overflow: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <thead>
           <tr style={{ background: 'rgba(74,158,255,0.10)' }}>
@@ -656,7 +656,7 @@ export function GuidePanel({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 100, background: C.bg, color: C.text, fontFamily: 'system-ui, sans-serif', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 20000, background: C.bg, color: C.text, fontFamily: 'inherit', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
       <div style={{ height: 48, padding: '0 16px', borderBottom: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', gap: 16, background: C.bgPanel }}>
         <div style={{ fontWeight: 800, letterSpacing: 1, fontSize: 14, color: C.accent }}>DCS:OPT</div>
@@ -723,7 +723,7 @@ function PrevNext({ sections, activeId, onPick }: { sections: Section[]; activeI
 function btnStyle(): React.CSSProperties {
   return {
     background: 'transparent', border: `1px solid ${C.border}`, color: C.text,
-    padding: '5px 11px', fontSize: 11, borderRadius: 3, cursor: 'pointer',
+    padding: '5px 11px', fontSize: 11, borderRadius: 4, cursor: 'pointer',
     fontFamily: 'inherit', letterSpacing: 0.5,
   };
 }

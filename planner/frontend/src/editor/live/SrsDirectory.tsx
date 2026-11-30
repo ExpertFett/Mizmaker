@@ -215,7 +215,7 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
   };
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
           📻 SRS DIRECTORY
@@ -239,26 +239,26 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
         <div style={{ display: 'flex', gap: 4 }}>
           {(['blue', 'red', 'all'] as const).map((c) => (
             <button key={c} onClick={() => setCoalitionFilter(c)}
-                    style={{ flex: 1, padding: '4px 6px', fontSize: 10, letterSpacing: 1, fontWeight: 700, border: `1px solid ${coalitionFilter === c ? C.borderHi : C.border}`, borderRadius: 3, cursor: 'pointer', background: coalitionFilter === c ? C.accentDim : 'transparent', color: coalitionFilter === c ? C.text : C.textDim }}>
+                    style={{ flex: 1, padding: '4px 6px', fontSize: 10, letterSpacing: 1, fontWeight: 700, border: `1px solid ${coalitionFilter === c ? C.borderHi : C.border}`, borderRadius: 4, cursor: 'pointer', background: coalitionFilter === c ? C.accentDim : 'transparent', color: coalitionFilter === c ? C.text : C.textDim }}>
               {c.toUpperCase()}
             </button>
           ))}
         </div>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search callsign / freq / role…"
-               style={{ background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '4px 7px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }} />
+               style={{ background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '4px 7px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
       </div>
 
       {rows.length === 0 ? (
         <div style={{ padding: 12, color: C.textDim, fontSize: 11, lineHeight: 1.55 }}>
           No mission loaded — the SRS directory pulls from <span style={{ color: C.text }}>MissionGroup.frequency</span> and per-client preset 1 ch 1.
-          Load a <code style={{ background: 'rgba(255,255,255,0.05)', padding: '1px 4px', borderRadius: 2 }}>.miz</code> in the Editor and the table populates here.
+          Load a <code style={{ background: 'rgba(255,255,255,0.05)', padding: '1px 4px', borderRadius: 3 }}>.miz</code> in the Editor and the table populates here.
         </div>
       ) : (
         <>
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', maxHeight: 340 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11, color: C.text }}>
               <thead>
-                <tr style={{ position: 'sticky', top: 0, background: 'rgba(9,13,20,0.98)', zIndex: 1 }}>
+                <tr style={{ position: 'sticky', top: 0, background: 'rgba(9, 11, 15,0.98)', zIndex: 1 }}>
                   <th style={th}>Callsign</th>
                   <th style={th}>Freq</th>
                   <th style={th}>Role</th>
@@ -275,14 +275,14 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
                         {r.tacan && <span style={{ color: C.amber, marginLeft: 6 }}>TCN {r.tacan}</span>}
                       </div>
                     </td>
-                    <td style={{ ...td, fontFamily: 'ui-monospace, monospace', color: C.amber, fontWeight: 600 }}>
+                    <td style={{ ...td, fontFamily: "'B612 Mono', monospace", color: C.amber, fontWeight: 600 }}>
                       {r.freqMhz.toFixed(3)} <span style={{ color: C.textDim, fontSize: 10 }}>{r.modulation === 0 ? 'AM' : 'FM'}</span>
                       {(() => {
                         const n = liveCounts.get(`${r.freqMhz.toFixed(3)}|${r.modulation}`) ?? 0;
                         if (n === 0) return null;
                         return (
                           <span title={`${n} client(s) currently tuned to this frequency in SRS`}
-                                style={{ display: 'inline-block', marginLeft: 6, padding: '0 4px', fontSize: 9, fontWeight: 700, color: C.green, border: `1px solid ${C.green}`, borderRadius: 2, verticalAlign: 'middle' }}>
+                                style={{ display: 'inline-block', marginLeft: 6, padding: '0 4px', fontSize: 9, fontWeight: 700, color: C.green, border: `1px solid ${C.green}`, borderRadius: 3, verticalAlign: 'middle' }}>
                             ● {n} on
                           </span>
                         );
@@ -292,12 +292,12 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
                     <td style={{ ...td, textAlign: 'right', whiteSpace: 'nowrap' }}>
                       {onTune && (
                         <button onClick={() => onTune(r.freqMhz, r.modulation)} title="Tune the SRS voice panel to this frequency"
-                                style={{ background: 'transparent', border: `1px solid ${C.borderHi}`, color: C.accent, padding: '2px 5px', fontSize: 10, borderRadius: 3, cursor: 'pointer', marginRight: 4 }}>
+                                style={{ background: 'transparent', border: `1px solid ${C.borderHi}`, color: C.accent, padding: '2px 5px', fontSize: 10, borderRadius: 4, cursor: 'pointer', marginRight: 4 }}>
                           🎙
                         </button>
                       )}
                       <button onClick={() => copy(r.freqMhz.toFixed(3))} title="Copy frequency to clipboard"
-                              style={{ background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim, padding: '2px 5px', fontSize: 10, borderRadius: 3, cursor: 'pointer' }}>
+                              style={{ background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim, padding: '2px 5px', fontSize: 10, borderRadius: 4, cursor: 'pointer' }}>
                         copy
                       </button>
                     </td>
@@ -312,7 +312,7 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
           <div style={{ padding: '6px 10px', borderTop: `1px solid ${C.border}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 10, color: C.textDim }}>
             <span>{visible.length} / {rows.length} entries</span>
             <button onClick={copyAll} title="Copy entire directory as tab-separated text"
-                    style={{ background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim, padding: '3px 7px', fontSize: 10, borderRadius: 3, cursor: 'pointer' }}>
+                    style={{ background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim, padding: '3px 7px', fontSize: 10, borderRadius: 4, cursor: 'pointer' }}>
               copy all
             </button>
           </div>

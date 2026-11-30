@@ -46,8 +46,8 @@ export function JoinSession({ sessionId, token }: { sessionId: string; token: st
     return (
       <div style={containerStyle}>
         <div style={cardStyle}>
-          <h2 style={{ color: '#4a8fd4', margin: '0 0 12px' }}>Joining Session...</h2>
-          <p style={{ color: '#aaaaaa', fontSize: 14 }}>Loading mission data</p>
+          <h2 style={{ color: '#4a9eff', margin: '0 0 12px' }}>Joining Session...</h2>
+          <p style={{ color: '#9ba5b2', fontSize: 14 }}>Loading mission data</p>
         </div>
       </div>
     );
@@ -58,8 +58,8 @@ export function JoinSession({ sessionId, token }: { sessionId: string; token: st
       <div style={containerStyle}>
         <div style={cardStyle}>
           <h2 style={{ color: '#d95050', margin: '0 0 12px' }}>Failed to Join</h2>
-          <p style={{ color: '#cccccc', fontSize: 14 }}>{error}</p>
-          <p style={{ color: '#aaaaaa', fontSize: 13, marginTop: 12 }}>
+          <p style={{ color: '#c1c8d1', fontSize: 14 }}>{error}</p>
+          <p style={{ color: '#9ba5b2', fontSize: 13, marginTop: 12 }}>
             The session may have expired or the invite link is invalid.
           </p>
         </div>
@@ -72,10 +72,10 @@ export function JoinSession({ sessionId, token }: { sessionId: string; token: st
 
 const containerStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', justifyContent: 'center',
-  height: '100vh', background: '#1a1a1a', fontFamily: 'system-ui, sans-serif',
+  height: '100vh', background: '#0e1116', fontFamily: 'inherit',
 };
 
 const cardStyle: React.CSSProperties = {
-  background: '#222222', border: '1px solid #4a4a4a', borderRadius: 8,
+  background: '#14181f', border: '1px solid #37414f', borderRadius: 10,
   padding: '30px 40px', textAlign: 'center', maxWidth: 400,
 };

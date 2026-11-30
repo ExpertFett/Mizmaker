@@ -41,10 +41,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 // the editor tabs. If we ever theme the planner, these are the tokens
 // to swap.
 const VARIANT: Record<ButtonVariant, { bg: string; border: string; fg: string }> = {
-  default: { bg: '#262626', border: '#4a8fd4', fg: '#4a8fd4' },
+  default: { bg: '#191e26', border: '#4a9eff', fg: '#4a9eff' },
   success: { bg: 'rgba(63, 185, 80, 0.15)', border: 'rgba(63, 185, 80, 0.4)', fg: '#3fb950' },
   danger:  { bg: '#3a1a1a', border: '#5a2a2a', fg: '#d95050' },
-  subtle:  { bg: '#262626', border: '#3a3a3a', fg: '#aaaaaa' },
+  subtle:  { bg: '#191e26', border: '#28303b', fg: '#9ba5b2' },
 };
 
 const SIZE: Record<ButtonSize, { padding: string; fontSize: number }> = {
@@ -59,7 +59,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const merged: CSSProperties = {
       background: v.bg,
       border: `1px solid ${v.border}`,
-      borderRadius: 4,
+      borderRadius: 6,
       color: v.fg,
       cursor: disabled ? 'not-allowed' : 'pointer',
       fontSize: s.fontSize,

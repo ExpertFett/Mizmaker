@@ -27,7 +27,7 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
 
   if (rows.length === 0) {
     return (
-      <div style={{ fontSize: 11, color: '#888888' }}>
+      <div style={{ fontSize: 11, color: '#7d8795' }}>
         No ladder rungs yet — pick a flight with a departure field or load an SOP.
       </div>
     );
@@ -51,7 +51,7 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
 
   return (
     <div>
-      <div style={{ fontSize: 11, color: '#888888', marginBottom: 5 }}>
+      <div style={{ fontSize: 11, color: '#7d8795', marginBottom: 5 }}>
         Drag to reorder. Copy puts the same net at two points in the flow.
         {order.length > 0 && (
           <button
@@ -60,7 +60,7 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
             style={{
               marginLeft: 8, fontSize: 10, cursor: 'pointer', padding: '1px 6px',
               background: 'transparent', color: '#7aa7ff',
-              border: '1px solid #3a3a3a', borderRadius: 2,
+              border: '1px solid #28303b', borderRadius: 3,
             }}
           >
             reset
@@ -84,19 +84,19 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
               padding: '3px 6px',
               fontSize: 11,
               cursor: 'grab',
-              background: dragId === r.id ? '#2b3a52' : '#1e1e1e',
-              border: '1px solid #333333',
-              borderRadius: 2,
+              background: dragId === r.id ? '#2c3440' : '#11141a',
+              border: '1px solid #232a35',
+              borderRadius: 3,
               opacity: dragId && dragId !== r.id ? 0.75 : 1,
             }}
           >
             <span style={{ color: '#7aa7ff', fontWeight: 600 }}>{i + 1}</span>
-            <span style={{ color: '#888888' }}>{r.phase}</span>
-            <span style={{ color: '#dddddd', overflow: 'hidden',
+            <span style={{ color: '#7d8795' }}>{r.phase}</span>
+            <span style={{ color: '#dfe3e9', overflow: 'hidden',
                            textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {r.agency}
             </span>
-            <span style={{ color: '#7aa7ff', fontFamily: 'monospace' }}>
+            <span style={{ color: '#7aa7ff', fontFamily: "'B612 Mono', monospace" }}>
               {r.freqMhz > 0 ? r.freqMhz.toFixed(3) : '—'}
             </span>
             {/* Copy duplicates the rung; a duplicate can be removed again.
@@ -110,7 +110,7 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
                 style={{
                   fontSize: 10, cursor: 'pointer', padding: '0 5px',
                   background: 'transparent', color: '#7aa7ff',
-                  border: '1px solid #3a3a3a', borderRadius: 2,
+                  border: '1px solid #28303b', borderRadius: 3,
                 }}
               >
                 copy
@@ -124,7 +124,7 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
                   style={{
                     fontSize: 10, cursor: 'pointer', padding: '0 5px',
                     background: 'transparent', color: '#e06666',
-                    border: '1px solid #3a3a3a', borderRadius: 2,
+                    border: '1px solid #28303b', borderRadius: 3,
                   }}
                 >
                   ×

@@ -209,7 +209,7 @@ export function EditsTab() {
       out.push({
         label: 'Mission options',
         detail: `${missionOptionsCount} option${missionOptionsCount !== 1 ? 's' : ''} customized — forcedOptions block written`,
-        accent: '#4a8fd4',
+        accent: '#4a9eff',
       });
     }
     if (validGoals.length > 0) {
@@ -250,10 +250,10 @@ export function EditsTab() {
 
   return (
     <div style={{ maxWidth: 1100, padding: '0 4px' }}>
-      <h2 style={{ color: '#e0e0e0', fontSize: 18, margin: '0 0 8px', fontWeight: 600 }}>
+      <h2 style={{ color: '#e4e8ed', fontSize: 18, margin: '0 0 8px', fontWeight: 600 }}>
         Pending Edits
       </h2>
-      <p style={{ color: '#888', fontSize: 12, margin: '0 0 14px', maxWidth: 720 }}>
+      <p style={{ color: '#7d8795', fontSize: 12, margin: '0 0 14px', maxWidth: 720 }}>
         Read-only preview of every edit currently queued for the next download.
         Edits accumulate as you click around in the other tabs and ship in one
         batch when you press Download. Use this view to confirm what's about
@@ -267,20 +267,20 @@ export function EditsTab() {
           gap: 16,
           marginBottom: 16,
           padding: '10px 14px',
-          background: '#0a1218',
-          border: '1px solid #222',
-          borderRadius: 6,
+          background: '#0b0e12',
+          border: '1px solid #14181f',
+          borderRadius: 8,
           fontSize: 13,
           alignItems: 'center',
         }}
       >
-        <span style={{ color: '#e0e0e0', fontWeight: 600 }}>
+        <span style={{ color: '#e4e8ed', fontWeight: 600 }}>
           {rows.length} queued
         </span>
         {(['Mission', 'Group', 'Unit', 'Waypoint'] as const).map((cat) => (
           totalsByCategory[cat] ? (
-            <span key={cat} style={{ color: '#aaa' }}>
-              {cat}: <strong style={{ color: '#e0e0e0' }}>{totalsByCategory[cat]}</strong>
+            <span key={cat} style={{ color: '#9ba5b2' }}>
+              {cat}: <strong style={{ color: '#e4e8ed' }}>{totalsByCategory[cat]}</strong>
             </span>
           ) : null
         ))}
@@ -311,15 +311,15 @@ export function EditsTab() {
           style={{
             marginBottom: 16,
             padding: '10px 14px',
-            background: '#0a1218',
-            border: '1px solid #1a2a3a',
-            borderRadius: 6,
+            background: '#0b0e12',
+            border: '1px solid #1e242e',
+            borderRadius: 8,
           }}
         >
           <div
             style={{
               fontSize: 11,
-              color: '#888',
+              color: '#7d8795',
               textTransform: 'uppercase',
               letterSpacing: 1,
               fontWeight: 600,
@@ -349,10 +349,10 @@ export function EditsTab() {
                   alignSelf: 'center',
                 }}
               />
-              <span style={{ color: '#e0e0e0', fontWeight: 600, minWidth: 200 }}>
+              <span style={{ color: '#e4e8ed', fontWeight: 600, minWidth: 200 }}>
                 {row.label}
               </span>
-              <span style={{ color: '#aaa' }}>{row.detail}</span>
+              <span style={{ color: '#9ba5b2' }}>{row.detail}</span>
             </div>
           ))}
         </div>
@@ -369,9 +369,9 @@ export function EditsTab() {
             padding: 28,
             textAlign: 'center',
             color: '#3fb950',
-            background: '#0a1218',
+            background: '#0b0e12',
             border: '1px dashed #1a3a1a',
-            borderRadius: 6,
+            borderRadius: 8,
             fontSize: 14,
           }}
         >
@@ -383,7 +383,7 @@ export function EditsTab() {
           style={{
             padding: 16,
             textAlign: 'center',
-            color: '#888',
+            color: '#7d8795',
             fontSize: 12,
             fontStyle: 'italic',
           }}
@@ -397,14 +397,14 @@ export function EditsTab() {
             width: '100%',
             borderCollapse: 'collapse',
             fontSize: 13,
-            color: '#e0e0e0',
-            background: '#1a1a1a',
-            border: '1px solid #3a3a3a',
-            borderRadius: 4,
+            color: '#e4e8ed',
+            background: '#0e1116',
+            border: '1px solid #28303b',
+            borderRadius: 6,
           }}
         >
           <thead>
-            <tr style={{ background: '#222', color: '#aaaaaa' }}>
+            <tr style={{ background: '#14181f', color: '#9ba5b2' }}>
               <th style={{ ...thStyle, width: 40 }}>#</th>
               <th style={{ ...thStyle, width: 90 }}>Category</th>
               <th style={thStyle}>Field</th>
@@ -415,15 +415,15 @@ export function EditsTab() {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.index} style={{ borderTop: '1px solid #2a2a2a' }}>
-                <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#666' }}>
+              <tr key={r.index} style={{ borderTop: '1px solid #1c222b' }}>
+                <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#56616f' }}>
                   {r.index + 1}
                 </td>
                 <td style={tdStyle}>
                   <span style={categoryChip(r.category)}>{r.category}</span>
                 </td>
-                <td style={{ ...tdStyle, fontWeight: 600, color: '#cccccc' }}>{r.fieldLabel}</td>
-                <td style={{ ...tdStyle, color: '#cccccc' }}>{r.target}</td>
+                <td style={{ ...tdStyle, fontWeight: 600, color: '#c1c8d1' }}>{r.fieldLabel}</td>
+                <td style={{ ...tdStyle, color: '#c1c8d1' }}>{r.target}</td>
                 <td
                   style={{
                     ...tdStyle,
@@ -472,16 +472,16 @@ const tdStyle: React.CSSProperties = {
 
 function categoryChip(cat: string): React.CSSProperties {
   const palette: Record<string, { bg: string; border: string; fg: string }> = {
-    Mission: { bg: '#1a2a3a', border: '#2a4a6a', fg: '#6ab4f0' },
+    Mission: { bg: '#1e242e', border: '#2a4a6a', fg: '#6ab4f0' },
     Group: { bg: '#2a2a1a', border: '#4a4a2a', fg: '#d29922' },
     Unit: { bg: '#1a3a1a', border: '#2a5a2a', fg: '#3fb950' },
     Waypoint: { bg: '#3a1a3a', border: '#5a2a5a', fg: '#a371f7' },
   };
-  const c = palette[cat] ?? { bg: '#222', border: '#3a3a3a', fg: '#aaa' };
+  const c = palette[cat] ?? { bg: '#14181f', border: '#28303b', fg: '#9ba5b2' };
   return {
     display: 'inline-block',
     padding: '2px 8px',
-    borderRadius: 4,
+    borderRadius: 6,
     background: c.bg,
     border: `1px solid ${c.border}`,
     color: c.fg,

@@ -65,10 +65,10 @@ export function SessionToasts() {
             onClick={isError ? () => dismiss(n.id) : undefined}
             title={isError ? 'Click to dismiss' : undefined}
             style={{
-              background: isError ? 'rgba(40, 14, 14, 0.95)' : 'rgba(10, 18, 24, 0.92)',
-              border: `1px solid ${isError ? '#5c2626' : '#1f2c3d'}`,
-              borderLeft: `3px solid ${isError ? '#f85149' : '#4a8fd4'}`,
-              color: isError ? '#ffd7d5' : '#cfd7e3',
+              background: isError ? 'rgba(40, 14, 14, 0.95)' : 'rgba(11, 14, 18, 0.92)',
+              border: `1px solid ${isError ? '#5c2626' : '#202731'}`, borderRadius: 6,
+              borderLeft: `3px solid ${isError ? '#f85149' : '#4a9eff'}`,
+              color: isError ? '#ffd7d5' : '#d3d8df',
               fontFamily: MONO,
               fontSize: 12,
               padding: '6px 12px',

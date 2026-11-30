@@ -278,7 +278,7 @@ export function DtcTab() {
 
   if (dtcFlights.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 15, padding: 20 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 15, padding: 20 }}>
         No F/A-18C flights found in this mission for DTC generation.
       </div>
     );
@@ -292,7 +292,7 @@ export function DtcTab() {
       {/* Header */}
       <div style={{ marginBottom: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
             F/A-18C DTC Builder
           </h2>
           {activeSop && (
@@ -300,7 +300,7 @@ export function DtcTab() {
               title={`Active SOP: ${activeSop.name}. Use "Apply SOP" on the COMM tab to fill both radios.`}
               style={{
                 padding: '2px 8px',
-                borderRadius: 4,
+                borderRadius: 6,
                 background: '#1a3a1a',
                 border: '1px solid #2a5a2a',
                 color: '#3fb950',
@@ -313,14 +313,14 @@ export function DtcTab() {
             </span>
           )}
         </div>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#aaaaaa' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>
           Load, edit, and export Data Transfer Cartridge files for Hornet flights.
         </p>
       </div>
 
       {/* Flight selector + Load */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-        <label style={{ color: '#cccccc', fontSize: 14 }}>Flight:</label>
+        <label style={{ color: '#c1c8d1', fontSize: 14 }}>Flight:</label>
         <select
           value={selectedFlight}
           onChange={(e) => { setSelectedFlight(e.target.value); setDtcData(null); }}
@@ -359,7 +359,7 @@ export function DtcTab() {
               setClipboardMsg(`Copied DTC from ${selectedFlight}`);
               setTimeout(() => setClipboardMsg(null), 3000);
             }}
-            style={{ ...btnStyle, background: '#262626', borderColor: '#4a8fd4', color: '#4a8fd4' }}
+            style={{ ...btnStyle, background: '#191e26', borderColor: '#4a9eff', color: '#4a9eff' }}
             title="Copy this flight's full DTC (COMM, CMDS, waypoints, NAV) to the clipboard"
           >
             📋 Copy DTC
@@ -376,7 +376,7 @@ export function DtcTab() {
               setClipboardMsg(`Pasted DTC from ${dtcClipboard.sourceFlight} → ${selectedFlight}`);
               setTimeout(() => setClipboardMsg(null), 3000);
             }}
-            style={{ ...btnStyle, background: '#262626', borderColor: '#3fb950', color: '#3fb950' }}
+            style={{ ...btnStyle, background: '#191e26', borderColor: '#3fb950', color: '#3fb950' }}
             title={`Paste the DTC copied from "${dtcClipboard.sourceFlight}"`}
           >
             📥 Paste DTC
@@ -399,8 +399,8 @@ export function DtcTab() {
             color: '#3fb950',
             fontSize: 12,
             padding: '6px 12px',
-            background: '#0a1218',
-            borderRadius: 6,
+            background: '#0b0e12',
+            borderRadius: 8,
             border: '1px solid #1a3a1a',
             marginBottom: 12,
           }}
@@ -410,7 +410,7 @@ export function DtcTab() {
       )}
 
       {!dtcData && !loading && (
-        <div style={{ color: '#aaaaaa', fontSize: 14, padding: 20 }}>
+        <div style={{ color: '#9ba5b2', fontSize: 14, padding: 20 }}>
           Select a flight and click "Load DTC" to begin editing.
         </div>
       )}
@@ -422,19 +422,19 @@ export function DtcTab() {
               existing values; never wipes edits. (v0.9.78) */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12,
-            padding: '8px 12px', background: '#2a2418',
-            border: '1px solid #4a3f1a', borderRadius: 6,
+            padding: '8px 12px', background: 'rgba(74, 158, 255, 0.06)',
+            border: '1px solid rgba(74, 158, 255, 0.28)', borderRadius: 8,
           }}>
             <button
               onClick={handleAutoSetup}
-              style={{ ...btnStyle, background: '#3a3018', borderColor: '#fbb941', color: '#fbb941', fontWeight: 600 }}
+              style={{ ...btnStyle, background: '#4a9eff', borderColor: '#4a9eff', color: '#06121f', fontWeight: 600 }}
               title="Fill COMM (from the active SOP, or a default pack), a balanced CMDS program, and switch on TACAN/ICLS — in one click. Merges over existing values; doesn't wipe your edits."
             >
               ⚡ Auto-Setup DTC
             </button>
-            <span style={{ fontSize: 12, color: '#cccccc', flex: 1 }}>
+            <span style={{ fontSize: 12, color: '#c1c8d1', flex: 1 }}>
               Fills COMM + CMDS and enables nav from{' '}
-              <strong style={{ color: '#fbb941' }}>
+              <strong style={{ color: '#e4e8ed' }}>
                 {activeSop ? `SOP "${activeSop.name}"` : 'sensible defaults'}
               </strong>{' '}
               in one click. Merges — won't overwrite channels/programs you've already set.
@@ -442,7 +442,7 @@ export function DtcTab() {
           </div>
 
           {/* Sub-tab navigation */}
-          <div style={{ display: 'flex', gap: 0, marginBottom: 16, borderBottom: '1px solid #3a3a3a', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 0, marginBottom: 16, borderBottom: '1px solid #28303b', flexWrap: 'wrap' }}>
             {([
               { key: 'comm', label: 'COMM' },
               { key: 'cmds', label: 'CMDS' },
@@ -459,10 +459,10 @@ export function DtcTab() {
                 key={t.key}
                 onClick={() => setSubTab(t.key)}
                 style={{
-                  background: subTab === t.key ? '#262626' : 'transparent',
+                  background: subTab === t.key ? '#191e26' : 'transparent',
                   border: 'none',
-                  borderBottom: subTab === t.key ? '2px solid #4a8fd4' : '2px solid transparent',
-                  color: subTab === t.key ? '#e0e0e0' : '#aaaaaa',
+                  borderBottom: subTab === t.key ? '2px solid #4a9eff' : '2px solid transparent',
+                  color: subTab === t.key ? '#e4e8ed' : '#9ba5b2',
                   cursor: 'pointer',
                   fontSize: 14,
                   fontFamily: 'inherit',
@@ -549,15 +549,15 @@ function CommSubTab({ data, onUpdate, activeSop, onApplySop }: {
             gap: 10,
             padding: '8px 12px',
             marginBottom: 12,
-            background: '#0a1218',
+            background: '#0b0e12',
             border: '1px solid #1a3a1a',
-            borderRadius: 6,
+            borderRadius: 8,
           }}
         >
           <span
             style={{
               padding: '2px 8px',
-              borderRadius: 4,
+              borderRadius: 6,
               background: '#1a3a1a',
               border: '1px solid #2a5a2a',
               color: '#3fb950',
@@ -568,15 +568,15 @@ function CommSubTab({ data, onUpdate, activeSop, onApplySop }: {
           >
             SOP
           </span>
-          <span style={{ color: '#cccccc', fontSize: 12, flex: 1 }}>
-            Apply <strong style={{ color: '#e0e0e0' }}>{activeSop.name}</strong> — COMM1 = squadron flights + tanker, COMM2 = mission services. GUARD anchored on Ch 20 of both.
+          <span style={{ color: '#c1c8d1', fontSize: 12, flex: 1 }}>
+            Apply <strong style={{ color: '#e4e8ed' }}>{activeSop.name}</strong> — COMM1 = squadron flights + tanker, COMM2 = mission services. GUARD anchored on Ch 20 of both.
           </span>
           <button
             onClick={() => onApplySop('both')}
             style={{
               background: '#1a3a1a',
               border: '1px solid #2a5a2a',
-              borderRadius: 4,
+              borderRadius: 6,
               color: '#3fb950',
               cursor: 'pointer',
               fontSize: 12,
@@ -589,10 +589,10 @@ function CommSubTab({ data, onUpdate, activeSop, onApplySop }: {
           <button
             onClick={() => onApplySop('COMM1')}
             style={{
-              background: '#262626',
-              border: '1px solid #3a3a3a',
-              borderRadius: 4,
-              color: '#aaaaaa',
+              background: '#191e26',
+              border: '1px solid #28303b',
+              borderRadius: 6,
+              color: '#9ba5b2',
               cursor: 'pointer',
               fontSize: 11,
               padding: '5px 10px',
@@ -603,10 +603,10 @@ function CommSubTab({ data, onUpdate, activeSop, onApplySop }: {
           <button
             onClick={() => onApplySop('COMM2')}
             style={{
-              background: '#262626',
-              border: '1px solid #3a3a3a',
-              borderRadius: 4,
-              color: '#aaaaaa',
+              background: '#191e26',
+              border: '1px solid #28303b',
+              borderRadius: 6,
+              color: '#9ba5b2',
               cursor: 'pointer',
               fontSize: 11,
               padding: '5px 10px',
@@ -621,10 +621,10 @@ function CommSubTab({ data, onUpdate, activeSop, onApplySop }: {
       <div style={{ display: 'flex', gap: 24 }}>
         {(['COMM1', 'COMM2'] as const).map((radio) => (
           <div key={radio} style={{ flex: 1 }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 600, color: '#cccccc' }}>{radio}</h3>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: 15, fontWeight: 600, color: '#c1c8d1' }}>{radio}</h3>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed' }}>
               <thead>
-                <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a' }}>
+                <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116' }}>
                   <th style={thStyle}>Ch</th>
                   <th style={thStyle}>Name</th>
                   <th style={thStyle}>Freq (MHz)</th>
@@ -635,8 +635,8 @@ function CommSubTab({ data, onUpdate, activeSop, onApplySop }: {
                 {COMM_CHANNELS.map((chKey) => {
                   const ch = data[radio]?.[chKey] ?? { frequency: '', modulation: 'AM', name: '' };
                   return (
-                    <tr key={chKey} style={{ borderBottom: '1px solid #262626' }}>
-                      <td style={{ ...tdStyle, color: '#aaaaaa', fontFamily: "'B612 Mono', monospace", width: 40 }}>
+                    <tr key={chKey} style={{ borderBottom: '1px solid #191e26' }}>
+                      <td style={{ ...tdStyle, color: '#9ba5b2', fontFamily: "'B612 Mono', monospace", width: 40 }}>
                         {channelLabel(chKey)}
                       </td>
                       <td style={tdStyle}>
@@ -709,16 +709,16 @@ function CmdsSubTab({ data, onUpdate }: {
     <>
     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
       <button onClick={handleAutoFill} style={{
-        background: '#4a4a4a', border: '1px solid #2a5a8a', borderRadius: 4,
+        background: '#37414f', border: '1px solid #2a5a8a', borderRadius: 6,
         color: '#6ab4f0', padding: '5px 14px', fontSize: 12, cursor: 'pointer',
         fontWeight: 600,
       }}>
         Auto Fill
       </button>
     </div>
-    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0', maxWidth: 760 }}>
+    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed', maxWidth: 760 }}>
       <thead>
-        <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a' }}>
+        <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116' }}>
           <th style={thStyle}>Program</th>
           <th style={thStyle}>Chaff Qty</th>
           <th style={thStyle}>Chaff Interval</th>
@@ -735,8 +735,8 @@ function CmdsSubTab({ data, onUpdate }: {
           const p = data[prog] ?? { chaffQty: 0, chaffInterval: 0, flareQty: 0, flareInterval: 0 };
           const rowTotal = (p.chaffQty || 0) + (p.flareQty || 0);
           return (
-            <tr key={prog} style={{ borderBottom: '1px solid #262626' }}>
-              <td style={{ ...tdStyle, color: '#cccccc', fontWeight: 600 }}>{programLabel(prog)}</td>
+            <tr key={prog} style={{ borderBottom: '1px solid #191e26' }}>
+              <td style={{ ...tdStyle, color: '#c1c8d1', fontWeight: 600 }}>{programLabel(prog)}</td>
               <td style={tdStyle}>
                 <input
                   type="number"
@@ -772,7 +772,7 @@ function CmdsSubTab({ data, onUpdate }: {
                 />
               </td>
               <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace",
-                color: rowTotal === 0 ? '#666' : '#e0e0e0', fontWeight: 600 }}>
+                color: rowTotal === 0 ? '#56616f' : '#e4e8ed', fontWeight: 600 }}>
                 {rowTotal}
               </td>
             </tr>
@@ -781,8 +781,8 @@ function CmdsSubTab({ data, onUpdate }: {
         {/* Column totals row — sum across every program. Useful for
             "if I burn through every program once, here's the ammo
             cost" quick math. Right-aligned faded for visual weight. */}
-        <tr style={{ borderTop: '2px solid #3a3a3a', background: '#0a1218' }}>
-          <td style={{ ...tdStyle, color: '#888', fontWeight: 600,
+        <tr style={{ borderTop: '2px solid #28303b', background: '#0b0e12' }}>
+          <td style={{ ...tdStyle, color: '#7d8795', fontWeight: 600,
             textTransform: 'uppercase', fontSize: 11, letterSpacing: 0.5 }}>
             Total
           </td>
@@ -794,10 +794,10 @@ function CmdsSubTab({ data, onUpdate }: {
             return (
               <>
                 <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace",
-                  color: '#e0e0e0', fontWeight: 600 }}>{sumChaff}</td>
+                  color: '#e4e8ed', fontWeight: 600 }}>{sumChaff}</td>
                 <td style={tdStyle} />
                 <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace",
-                  color: '#e0e0e0', fontWeight: 600 }}>{sumFlare}</td>
+                  color: '#e4e8ed', fontWeight: 600 }}>{sumFlare}</td>
                 <td style={tdStyle} />
                 <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace",
                   color: '#fbb941', fontWeight: 700 }}>{sumChaff + sumFlare}</td>
@@ -840,7 +840,7 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
   }, [data]);
 
   if (data.length === 0) {
-    return <div style={{ color: '#aaaaaa', fontSize: 14 }}>No waypoints in DTC data.</div>;
+    return <div style={{ color: '#9ba5b2', fontSize: 14 }}>No waypoints in DTC data.</div>;
   }
 
   const totalDist = distances.reduce((s, d) => s + d, 0);
@@ -865,14 +865,14 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
   return (
     <div>
       <div style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
-        <span style={{ color: '#aaaaaa', fontSize: 12 }}>
-          {data.length} waypoints · Total: <strong style={{ color: '#e0e0e0' }}>{totalDist.toFixed(1)} nm</strong>
+        <span style={{ color: '#9ba5b2', fontSize: 12 }}>
+          {data.length} waypoints · Total: <strong style={{ color: '#e4e8ed' }}>{totalDist.toFixed(1)} nm</strong>
           {' '}· click <strong style={{ color: '#d29922' }}>OA</strong> to set an offset aimpoint / sensor slave
         </span>
       </div>
-      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0' }}>
+      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed' }}>
         <thead>
-          <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a' }}>
+          <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116' }}>
             <th style={{ ...thStyle, width: 36 }}>#</th>
             <th style={thStyle}>Name</th>
             <th style={thStyle}>Alt (ft)</th>
@@ -888,8 +888,8 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
             const oaActive = !!wp.isOA || !!wp.R1 || !!wp.R2 || !!wp.R3;
             return (
               <Fragment key={wpNum}>
-                <tr style={{ borderBottom: isOpen ? 'none' : '1px solid #262626' }}>
-                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#aaaaaa' }}>{wpNum}</td>
+                <tr style={{ borderBottom: isOpen ? 'none' : '1px solid #191e26' }}>
+                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#9ba5b2' }}>{wpNum}</td>
                   <td style={tdStyle}>
                     <input
                       value={wpNameOf(wp)}
@@ -898,7 +898,7 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
                     />
                   </td>
                   <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace" }}>{wp.alt}</td>
-                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: distances[i] > 0 ? '#d29922' : '#3a3a3a', fontSize: 12 }}>
+                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: distances[i] > 0 ? '#d29922' : '#28303b', fontSize: 12 }}>
                     {distances[i] > 0 ? distances[i].toFixed(1) : '—'}
                   </td>
                   <td style={tdStyle}>
@@ -906,9 +906,9 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
                       onClick={() => toggle(wpNum)}
                       title="Offset aimpoint + sensor-slave (R1/R2/R3)"
                       style={{
-                        background: oaActive ? '#3a3018' : '#262626',
-                        border: `1px solid ${oaActive ? '#fbb941' : '#3a3a3a'}`,
-                        borderRadius: 4, color: oaActive ? '#fbb941' : '#aaaaaa',
+                        background: oaActive ? '#3a3018' : '#191e26',
+                        border: `1px solid ${oaActive ? '#fbb941' : '#28303b'}`,
+                        borderRadius: 6, color: oaActive ? '#fbb941' : '#9ba5b2',
                         cursor: 'pointer', fontSize: 11, padding: '3px 8px', fontWeight: 600,
                       }}
                     >
@@ -920,12 +920,12 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
                       value={steerNotes[wpNum] ?? ''}
                       onChange={(e) => setSteerNotes((prev) => ({ ...prev, [wpNum]: e.target.value }))}
                       placeholder="IP, push, fence in..."
-                      style={{ ...monoInputStyle, width: '100%', fontSize: 11, fontFamily: 'inherit', color: '#cccccc' }}
+                      style={{ ...monoInputStyle, width: '100%', fontSize: 11, fontFamily: 'inherit', color: '#c1c8d1' }}
                     />
                   </td>
                 </tr>
                 {isOpen && (
-                  <tr style={{ borderBottom: '1px solid #262626', background: '#141414' }}>
+                  <tr style={{ borderBottom: '1px solid #191e26', background: '#0b0e12' }}>
                     <td />
                     <td colSpan={5} style={{ padding: '8px 6px' }}>
                       <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -951,7 +951,7 @@ function WaypointsSubTab({ data, steerNotes, setSteerNotes, setDtcData }: {
                             onChange={(e) => patchWp(wpNum, { OA_Alt: Number(e.target.value) })}
                             style={{ ...monoInputStyle, width: 70 }} />
                         </label>
-                        <span style={{ color: '#666', fontSize: 11, borderLeft: '1px solid #3a3a3a', paddingLeft: 12 }}>Slave</span>
+                        <span style={{ color: '#56616f', fontSize: 11, borderLeft: '1px solid #28303b', paddingLeft: 12 }}>Slave</span>
                         {(['R1', 'R2', 'R3'] as const).map((r) => (
                           <label key={r} style={{ ...fieldLabelStyle, cursor: 'pointer', flexDirection: 'row', gap: 4 }}>
                             <input type="checkbox" checked={!!wp[r]} onChange={(e) => patchWp(wpNum, { [r]: e.target.checked })} />
@@ -1178,16 +1178,16 @@ function NavSubTab({ data, onUpdate, onUpdateExtra, selectedFlight }: {
     {/* Mission Nav Reference */}
     {navRefs.length > 0 && (
       <div style={{
-        flex: '1 1 300px', maxWidth: 420, background: '#1a1a1a',
-        border: '1px solid #3a3a3a', borderRadius: 6, padding: 12,
+        flex: '1 1 300px', maxWidth: 420, background: '#0e1116',
+        border: '1px solid #28303b', borderRadius: 8, padding: 12,
         maxHeight: 400, overflowY: 'auto', alignSelf: 'flex-start',
       }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#aaaaaa', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
+        <div style={{ fontSize: 12, fontWeight: 600, color: '#9ba5b2', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
           Mission Nav Data
         </div>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
           <thead>
-            <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a' }}>
+            <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b' }}>
               <th style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 600 }}>Unit</th>
               <th style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 600 }}>Freq</th>
               <th style={{ textAlign: 'left', padding: '4px 6px', fontWeight: 600 }}>TACAN</th>
@@ -1197,13 +1197,13 @@ function NavSubTab({ data, onUpdate, onUpdateExtra, selectedFlight }: {
           <tbody>
             {navRefs.map((r) => (
               <tr key={r.name} style={{
-                borderBottom: '1px solid #262626',
-                background: r.isSelected ? 'rgba(74, 143, 212, 0.08)' : 'transparent',
+                borderBottom: '1px solid #191e26',
+                background: r.isSelected ? 'rgba(74, 158, 255, 0.08)' : 'transparent',
               }}>
-                <td style={{ padding: '4px 6px', color: r.isSelected ? '#6ab4f0' : '#cccccc', fontWeight: r.isSelected ? 600 : 400 }}>
+                <td style={{ padding: '4px 6px', color: r.isSelected ? '#6ab4f0' : '#c1c8d1', fontWeight: r.isSelected ? 600 : 400 }}>
                   {r.name}
                 </td>
-                <td style={{ padding: '4px 6px', color: '#e0e0e0', fontFamily: "'B612 Mono', monospace" }}>{r.freq || '-'}</td>
+                <td style={{ padding: '4px 6px', color: '#e4e8ed', fontFamily: "'B612 Mono', monospace" }}>{r.freq || '-'}</td>
                 <td style={{ padding: '4px 6px', color: '#d29922', fontFamily: "'B612 Mono', monospace" }}>{r.tacan || '-'}</td>
                 <td style={{ padding: '4px 6px', color: '#3fb950', fontFamily: "'B612 Mono', monospace" }}>{r.icls || '-'}</td>
               </tr>
@@ -1275,25 +1275,25 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
       {/* Settings row */}
       <div style={{
         display: 'flex', gap: 16, marginBottom: 14, padding: '10px 12px',
-        background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+        background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
         flexWrap: 'wrap', alignItems: 'center',
       }}>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           Start Fuel (lbs)
           <input type="number" value={startFuel} onChange={(e) => setStartFuel(Number(e.target.value))}
             style={{ ...monoInputStyle, width: 80 }} />
         </label>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           Bingo (lbs)
           <input type="number" value={bingo} onChange={(e) => setBingo(Number(e.target.value))}
             style={{ ...monoInputStyle, width: 70 }} />
         </label>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           GS (kts)
           <input type="number" value={groundSpeed} onChange={(e) => setGroundSpeed(Number(e.target.value))}
             style={{ ...monoInputStyle, width: 60 }} />
         </label>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           Burn (lbs/hr)
           <input type="number" value={burnRate} onChange={(e) => setBurnRate(Number(e.target.value))}
             style={{ ...monoInputStyle, width: 70 }} />
@@ -1302,9 +1302,9 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
           {BURN_PRESETS.map((p) => (
             <button key={p.label} onClick={() => setBurnRate(p.rate)}
               style={{
-                background: burnRate === p.rate ? '#4a4a4a' : '#262626',
-                border: `1px solid ${burnRate === p.rate ? '#2a5a8a' : '#3a3a3a'}`,
-                borderRadius: 3, color: burnRate === p.rate ? '#6ab4f0' : '#aaaaaa',
+                background: burnRate === p.rate ? '#37414f' : '#191e26',
+                border: `1px solid ${burnRate === p.rate ? '#2a5a8a' : '#28303b'}`,
+                borderRadius: 4, color: burnRate === p.rate ? '#6ab4f0' : '#9ba5b2',
                 fontSize: 10, padding: '3px 7px', cursor: 'pointer', fontWeight: 600,
               }}>
               {p.label}
@@ -1316,7 +1316,7 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
       {/* Summary bar */}
       <div style={{
         display: 'flex', gap: 20, marginBottom: 14, padding: '8px 12px',
-        background: '#262626', borderRadius: 4, border: '1px solid #3a3a3a',
+        background: '#191e26', borderRadius: 6, border: '1px solid #28303b',
       }}>
         <FuelStat label="Total Dist" value={`${totalDist.toFixed(1)} nm`} />
         <FuelStat label="Total Time" value={`${totalTime.toFixed(0)} min`} />
@@ -1327,11 +1327,11 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
 
       {/* Fuel plan table */}
       {waypoints.length === 0 ? (
-        <div style={{ color: '#aaaaaa', fontSize: 14 }}>No waypoints — load DTC with waypoints first.</div>
+        <div style={{ color: '#9ba5b2', fontSize: 14 }}>No waypoints — load DTC with waypoints first.</div>
       ) : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0', maxWidth: 800 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed', maxWidth: 800 }}>
           <thead>
-            <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a' }}>
+            <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116' }}>
               <th style={{ ...thStyle, width: 36 }}>#</th>
               <th style={thStyle}>Name</th>
               <th style={thStyle}>Leg (nm)</th>
@@ -1345,8 +1345,8 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
               const belowBingo = leg.fuelRemaining < bingo;
               const nearBingo = leg.fuelRemaining < bingo * 1.3;
               return (
-                <tr key={leg.wpNum} style={{ borderBottom: '1px solid #262626' }}>
-                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#aaaaaa' }}>{leg.wpNum}</td>
+                <tr key={leg.wpNum} style={{ borderBottom: '1px solid #191e26' }}>
+                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#9ba5b2' }}>{leg.wpNum}</td>
                   <td style={tdStyle}>{leg.name}</td>
                   <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace" }}>{leg.legNm > 0 ? leg.legNm.toFixed(1) : '—'}</td>
                   <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace" }}>{leg.legMin > 0 ? leg.legMin.toFixed(1) : '—'}</td>
@@ -1367,10 +1367,10 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
 
       {/* Visual fuel gauge */}
       <div style={{ marginTop: 16 }}>
-        <div style={{ color: '#aaaaaa', fontSize: 12, marginBottom: 6 }}>Fuel Gauge</div>
+        <div style={{ color: '#9ba5b2', fontSize: 12, marginBottom: 6 }}>Fuel Gauge</div>
         <div style={{
-          height: 24, background: '#0a1218', borderRadius: 4,
-          border: '1px solid #3a3a3a', position: 'relative', overflow: 'hidden',
+          height: 24, background: '#0b0e12', borderRadius: 6,
+          border: '1px solid #28303b', position: 'relative', overflow: 'hidden',
         }}>
           {/* Bingo line */}
           <div style={{
@@ -1391,7 +1391,7 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
                 : fuelPlan[fuelPlan.length - 1].fuelRemaining < bingo * 1.3
                 ? 'linear-gradient(90deg, #d29922, #d29922aa)'
                 : 'linear-gradient(90deg, #3fb950, #3fb950aa)',
-              borderRadius: 3,
+              borderRadius: 4,
               transition: 'width 0.3s',
             }} />
           )}
@@ -1401,23 +1401,23 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
       {/* Tanker reference */}
       {tankers.length > 0 && (
         <div style={{
-          marginTop: 16, padding: 12, background: '#1a1a1a',
-          border: '1px solid #3a3a3a', borderRadius: 6,
+          marginTop: 16, padding: 12, background: '#0e1116',
+          border: '1px solid #28303b', borderRadius: 8,
         }}>
-          <div style={{ fontSize: 12, fontWeight: 600, color: '#aaaaaa', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
+          <div style={{ fontSize: 12, fontWeight: 600, color: '#9ba5b2', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
             Tankers in Mission
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {tankers.map((t) => (
               <div key={t.name} style={{
-                padding: '8px 12px', background: '#262626', borderRadius: 4,
-                border: '1px solid #3a3a3a', fontSize: 12,
+                padding: '8px 12px', background: '#191e26', borderRadius: 6,
+                border: '1px solid #28303b', fontSize: 12,
               }}>
-                <div style={{ color: '#e0e0e0', fontWeight: 600, marginBottom: 4 }}>{t.name}</div>
+                <div style={{ color: '#e4e8ed', fontWeight: 600, marginBottom: 4 }}>{t.name}</div>
                 <div style={{ display: 'flex', gap: 12 }}>
-                  {t.freq && <span style={{ color: '#cccccc', fontFamily: "'B612 Mono', monospace" }}>{t.freq}</span>}
+                  {t.freq && <span style={{ color: '#c1c8d1', fontFamily: "'B612 Mono', monospace" }}>{t.freq}</span>}
                   {t.tacan && <span style={{ color: '#d29922', fontFamily: "'B612 Mono', monospace" }}>TCN {t.tacan}</span>}
-                  {!t.freq && !t.tacan && <span style={{ color: '#4a4a4a' }}>No freq/TACAN set</span>}
+                  {!t.freq && !t.tacan && <span style={{ color: '#37414f' }}>No freq/TACAN set</span>}
                 </div>
               </div>
             ))}
@@ -1431,8 +1431,8 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
 function FuelStat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <div>
-      <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600, textTransform: 'uppercase' as const }}>{label}</div>
-      <div style={{ color: color || '#e0e0e0', fontSize: 14, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{value}</div>
+      <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600, textTransform: 'uppercase' as const }}>{label}</div>
+      <div style={{ color: color || '#e4e8ed', fontSize: 14, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{value}</div>
     </div>
   );
 }
@@ -1452,7 +1452,7 @@ function SaSubTab({ data, navPts, setDtcData }: {
   setDtcData: React.Dispatch<React.SetStateAction<DtcData | null>>;
 }) {
   if (!data || !data.SETTINGS) {
-    return <div style={{ color: '#aaaaaa', fontSize: 13, padding: 12 }}>Load a flight's DTC to set up its SA page.</div>;
+    return <div style={{ color: '#9ba5b2', fontSize: 13, padding: 12 }}>Load a flight's DTC to set up its SA page.</div>;
   }
   const mutate = (fn: (sa: SaData) => SaData) =>
     setDtcData((prev) => (prev && prev.SA ? { ...prev, SA: fn(prev.SA) } : prev));
@@ -1482,10 +1482,10 @@ function SaSubTab({ data, navPts, setDtcData }: {
     mutateCaps((arr) => arr.map((c, idx) => (idx === i ? ({ ...c, [k]: v } as CapPoint) : c)));
   const removeCap = (i: number) => mutateCaps((arr) => arr.filter((_, idx) => idx !== i));
 
-  const card: React.CSSProperties = { background: '#222', border: '1px solid #3a3a3a', borderRadius: 4, padding: 12, marginBottom: 14 };
-  const head: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#e0e0e0', marginBottom: 8 };
-  const chk = (on: boolean): React.CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: on ? '#cfe6ff' : '#888', cursor: 'pointer', padding: '3px 0' });
-  const numIn: React.CSSProperties = { width: 64, background: '#262626', border: '1px solid #3a3a3a', borderRadius: 3, color: '#e0e0e0', fontSize: 12, padding: '3px 5px', fontFamily: 'inherit' };
+  const card: React.CSSProperties = { background: '#14181f', border: '1px solid #28303b', borderRadius: 6, padding: 12, marginBottom: 14 };
+  const head: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#e4e8ed', marginBottom: 8 };
+  const chk = (on: boolean): React.CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: on ? '#cfe6ff' : '#7d8795', cursor: 'pointer', padding: '3px 0' });
+  const numIn: React.CSSProperties = { width: 64, background: '#191e26', border: '1px solid #28303b', borderRadius: 4, color: '#e4e8ed', fontSize: 12, padding: '3px 5px', fontFamily: 'inherit' };
   const txtIn: React.CSSProperties = { ...numIn, width: 130 };
 
   const trackToggles: [SensorKey, string][] = [
@@ -1495,7 +1495,7 @@ function SaSubTab({ data, navPts, setDtcData }: {
 
   return (
     <div>
-      <p style={{ fontSize: 12, color: '#aaaaaa', marginTop: 0, marginBottom: 14, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: '#9ba5b2', marginTop: 0, marginBottom: 14, lineHeight: 1.5 }}>
         SA-page setup written onto the cartridge (2026 radar/SA DTC). Threat rings auto-fill from the mission's enemy SAMs — rename, retune, or add your own markers below.
       </p>
 
@@ -1510,9 +1510,9 @@ function SaSubTab({ data, navPts, setDtcData }: {
           ))}
         </div>
         <div style={{ display: 'flex', gap: 18, marginTop: 8 }}>
-          <label style={{ fontSize: 12, color: '#aaa', display: 'flex', flexDirection: 'column', gap: 3 }}>Friend symbols
+          <label style={{ fontSize: 12, color: '#9ba5b2', display: 'flex', flexDirection: 'column', gap: 3 }}>Friend symbols
             <input type="number" min={0} max={5} style={numIn} value={sensors.FRIEND_Symbols} onChange={(e) => setSensor('FRIEND_Symbols', Number(e.target.value))} /></label>
-          <label style={{ fontSize: 12, color: '#aaa', display: 'flex', flexDirection: 'column', gap: 3 }}>RWR symbols
+          <label style={{ fontSize: 12, color: '#9ba5b2', display: 'flex', flexDirection: 'column', gap: 3 }}>RWR symbols
             <input type="number" min={0} max={5} style={numIn} value={sensors.RWR_Symbols} onChange={(e) => setSensor('RWR_Symbols', Number(e.target.value))} /></label>
         </div>
       </div>
@@ -1522,7 +1522,7 @@ function SaSubTab({ data, navPts, setDtcData }: {
         <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
           {(['MREJ1', 'MREJ2'] as const).map((mrej) => (
             <div key={mrej} style={{ flex: '1 1 220px', minWidth: 0 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#4a8fd4', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>{mrej === 'MREJ1' ? 'Reject 1' : 'Reject 2'}</div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#4a9eff', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 }}>{mrej === 'MREJ1' ? 'Reject 1' : 'Reject 2'}</div>
               {DCLTR_ORDER.map((k) => (
                 <label key={k} style={chk(!!data.SETTINGS.DCLTR_SETTINGS[mrej][k])}>
                   <input type="checkbox" checked={!!data.SETTINGS.DCLTR_SETTINGS[mrej][k]} onChange={() => toggleDcltr(mrej, k)} />
@@ -1537,30 +1537,30 @@ function SaSubTab({ data, navPts, setDtcData }: {
       <div style={card}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <div style={head}>Threat rings / markers ({data.MEZ_THRTS.length})</div>
-          <button onClick={addMez} style={{ background: '#1a2a1a', border: '1px solid #3fb950', color: '#3fb950', borderRadius: 3, fontSize: 12, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit' }}>+ Add marker</button>
+          <button onClick={addMez} style={{ background: '#1a2a1a', border: '1px solid #3fb950', color: '#3fb950', borderRadius: 4, fontSize: 12, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit' }}>+ Add marker</button>
         </div>
         {data.MEZ_THRTS.length === 0 ? (
-          <div style={{ fontSize: 12, color: '#888' }}>No enemy SAMs in this mission — add markers by hand, or they'll auto-fill when the mission has threats.</div>
+          <div style={{ fontSize: 12, color: '#7d8795' }}>No enemy SAMs in this mission — add markers by hand, or they'll auto-fill when the mission has threats.</div>
         ) : (
           <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 12 }}>
-            <thead><tr style={{ textAlign: 'left', color: '#888' }}>
+            <thead><tr style={{ textAlign: 'left', color: '#7d8795' }}>
               <th style={{ padding: '4px 6px' }}>#</th><th style={{ padding: '4px 6px' }}>Name</th><th style={{ padding: '4px 6px' }}>Level</th><th style={{ padding: '4px 6px' }}>Radius</th><th style={{ padding: '4px 6px' }}>Position</th><th />
             </tr></thead>
             <tbody>
               {data.MEZ_THRTS.map((m, i) => (
-                <tr key={i} style={{ borderTop: '1px solid #2f2f2f' }}>
-                  <td style={{ padding: '4px 6px', color: '#888' }}>{i + 1}</td>
+                <tr key={i} style={{ borderTop: '1px solid #202731' }}>
+                  <td style={{ padding: '4px 6px', color: '#7d8795' }}>{i + 1}</td>
                   <td style={{ padding: '4px 6px' }}><input style={txtIn} value={m.text} onChange={(e) => setMez(i, 'text', e.target.value)} /></td>
                   <td style={{ padding: '4px 6px' }}><input type="number" style={numIn} value={m.threat_level} onChange={(e) => setMez(i, 'threat_level', Number(e.target.value))} /></td>
                   <td style={{ padding: '4px 6px' }}><input type="number" style={numIn} value={m.threat_ring_radius} onChange={(e) => setMez(i, 'threat_ring_radius', Number(e.target.value))} /></td>
-                  <td style={{ padding: '4px 6px', color: '#888', fontFamily: "'B612 Mono', monospace", fontSize: 11 }}>{Math.round(m.x)}, {Math.round(m.y)}</td>
+                  <td style={{ padding: '4px 6px', color: '#7d8795', fontFamily: "'B612 Mono', monospace", fontSize: 11 }}>{Math.round(m.x)}, {Math.round(m.y)}</td>
                   <td style={{ padding: '4px 6px' }}><button onClick={() => removeMez(i)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14 }}>×</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-        <div style={{ fontSize: 11, color: '#777', marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 11, color: '#6a7482', marginTop: 8, lineHeight: 1.5 }}>
           Level/radius mirror a hand-built DTC (Custom type). Confirm the radius unit in-jet and we'll size rings to real SAM ranges automatically.
         </div>
       </div>
@@ -1585,29 +1585,29 @@ function SaSubTab({ data, navPts, setDtcData }: {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
           <div style={head}>CAP points ({caps.length})</div>
           <select value="" onChange={(e) => { if (e.target.value === '') return; const wi = Number(e.target.value); if (navPts[wi]) addCapAt(navPts[wi]); }}
-                  style={{ background: '#1a2330', border: '1px solid #4a8fd4', color: '#cfe6ff', borderRadius: 3, fontSize: 12, padding: '4px 8px', fontFamily: 'inherit' }}>
+                  style={{ background: '#191e26', border: '1px solid #4a9eff', color: '#cfe6ff', borderRadius: 4, fontSize: 12, padding: '4px 8px', fontFamily: 'inherit' }}>
             <option value="">+ CAP at waypoint…</option>
             {navPts.map((w, wi) => (w.x != null && w.y != null ? <option key={wi} value={wi}>{wpLabel(w, wi)}</option> : null))}
           </select>
         </div>
         {caps.length === 0 ? (
-          <div style={{ fontSize: 12, color: '#888' }}>No CAP points. Add one anchored at a waypoint, then set the orbit course / length / diameter.</div>
+          <div style={{ fontSize: 12, color: '#7d8795' }}>No CAP points. Add one anchored at a waypoint, then set the orbit course / length / diameter.</div>
         ) : (
           caps.map((c, i) => (
-            <div key={i} style={{ borderTop: i ? '1px solid #2f2f2f' : 'none', padding: '8px 0', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+            <div key={i} style={{ borderTop: i ? '1px solid #202731' : 'none', padding: '8px 0', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
               <input style={{ ...txtIn, width: 110 }} value={c.note} onChange={(e) => setCap(i, 'note', e.target.value)} placeholder="Name" />
-              <label style={{ fontSize: 11, color: '#aaa' }}>Crs° <input type="number" style={{ ...numIn, width: 54 }} value={c.course} onChange={(e) => setCap(i, 'course', Number(e.target.value))} /></label>
-              <label style={{ fontSize: 11, color: '#aaa' }}>Len(m) <input type="number" style={{ ...numIn, width: 72 }} value={c.length} onChange={(e) => setCap(i, 'length', Number(e.target.value))} /></label>
-              <label style={{ fontSize: 11, color: '#aaa' }}>Dia(m) <input type="number" style={{ ...numIn, width: 64 }} value={c.diameter} onChange={(e) => setCap(i, 'diameter', Number(e.target.value))} /></label>
+              <label style={{ fontSize: 11, color: '#9ba5b2' }}>Crs° <input type="number" style={{ ...numIn, width: 54 }} value={c.course} onChange={(e) => setCap(i, 'course', Number(e.target.value))} /></label>
+              <label style={{ fontSize: 11, color: '#9ba5b2' }}>Len(m) <input type="number" style={{ ...numIn, width: 72 }} value={c.length} onChange={(e) => setCap(i, 'length', Number(e.target.value))} /></label>
+              <label style={{ fontSize: 11, color: '#9ba5b2' }}>Dia(m) <input type="number" style={{ ...numIn, width: 64 }} value={c.diameter} onChange={(e) => setCap(i, 'diameter', Number(e.target.value))} /></label>
               <select value={c.turn_direction} onChange={(e) => setCap(i, 'turn_direction', e.target.value)} style={{ ...numIn, width: 68 }}>
                 <option value="Left">Left</option><option value="Right">Right</option>
               </select>
-              <span style={{ fontSize: 11, color: '#888', fontFamily: "'B612 Mono', monospace" }}>@ {Math.round(c.x)}, {Math.round(c.y)}</span>
+              <span style={{ fontSize: 11, color: '#7d8795', fontFamily: "'B612 Mono', monospace" }}>@ {Math.round(c.x)}, {Math.round(c.y)}</span>
               <button onClick={() => removeCap(i)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14, marginLeft: 'auto' }}>×</button>
             </div>
           ))
         )}
-        <div style={{ fontSize: 11, color: '#777', marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 11, color: '#6a7482', marginTop: 8, lineHeight: 1.5 }}>
           Anchored at the picked waypoint; length/diameter in metres (9260 m ≈ 5 nm). Auto-fill from Mission-Editor orbit tasks lands once we map an orbit sample.
         </div>
       </div>
@@ -1646,29 +1646,29 @@ function SaLineEditor({ title, addLabel, lines, idPrefix, navPts, onChange, empt
     return w ? wpLabel(w, 0) : `${Math.round(p.x)}, ${Math.round(p.y)}`;
   };
 
-  const card: React.CSSProperties = { background: '#222', border: '1px solid #3a3a3a', borderRadius: 4, padding: 12, marginBottom: 14 };
-  const head: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#e0e0e0' };
-  const txtIn: React.CSSProperties = { background: '#262626', border: '1px solid #3a3a3a', borderRadius: 3, color: '#e0e0e0', fontSize: 12, padding: '3px 5px', fontFamily: 'inherit' };
+  const card: React.CSSProperties = { background: '#14181f', border: '1px solid #28303b', borderRadius: 6, padding: 12, marginBottom: 14 };
+  const head: React.CSSProperties = { fontSize: 13, fontWeight: 600, color: '#e4e8ed' };
+  const txtIn: React.CSSProperties = { background: '#191e26', border: '1px solid #28303b', borderRadius: 4, color: '#e4e8ed', fontSize: 12, padding: '3px 5px', fontFamily: 'inherit' };
 
   return (
     <div style={card}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
         <div style={head}>{title} ({lines.length})</div>
-        <button onClick={addLine} style={{ background: '#1a2330', border: '1px solid #4a8fd4', color: '#cfe6ff', borderRadius: 3, fontSize: 12, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit' }}>{addLabel}</button>
+        <button onClick={addLine} style={{ background: '#191e26', border: '1px solid #4a9eff', color: '#cfe6ff', borderRadius: 4, fontSize: 12, padding: '4px 10px', cursor: 'pointer', fontFamily: 'inherit' }}>{addLabel}</button>
       </div>
       {lines.length === 0 ? (
-        <div style={{ fontSize: 12, color: '#888' }}>{emptyHint}</div>
+        <div style={{ fontSize: 12, color: '#7d8795' }}>{emptyHint}</div>
       ) : (
         lines.map((c, ci) => (
-          <div key={ci} style={{ borderTop: ci ? '1px solid #2f2f2f' : 'none', padding: '8px 0' }}>
+          <div key={ci} style={{ borderTop: ci ? '1px solid #202731' : 'none', padding: '8px 0' }}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
               <input style={{ ...txtIn, flex: 1 }} value={c.note} onChange={(e) => setNote(ci, e.target.value)} placeholder="Name" />
-              <span style={{ fontSize: 11, color: '#888' }}>{c.points.length} pt{c.points.length === 1 ? '' : 's'}</span>
+              <span style={{ fontSize: 11, color: '#7d8795' }}>{c.points.length} pt{c.points.length === 1 ? '' : 's'}</span>
               <button onClick={() => removeLine(ci)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14 }}>×</button>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               {c.points.map((p, pi) => (
-                <span key={pi} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#262626', border: '1px solid #3a3a3a', borderRadius: 3, padding: '2px 6px', fontSize: 11, color: '#cccccc' }}>
+                <span key={pi} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#191e26', border: '1px solid #28303b', borderRadius: 4, padding: '2px 6px', fontSize: 11, color: '#c1c8d1' }}>
                   {pi + 1}. {pointLabel(p)}
                   <button onClick={() => removePt(ci, pi)} style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 12, padding: 0, lineHeight: 1 }}>×</button>
                 </span>
@@ -1684,7 +1684,7 @@ function SaLineEditor({ title, addLabel, lines, idPrefix, navPts, onChange, empt
           </div>
         ))
       )}
-      <div style={{ fontSize: 11, color: '#777', marginTop: 8, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 11, color: '#6a7482', marginTop: 8, lineHeight: 1.5 }}>
         {navPts.length === 0
           ? 'No waypoints on this flight yet — points are picked from the route.'
           : 'Points come from this flight’s waypoints (DCS coords). Add them in order; fine-tune the exact path in the DCS DTC Manager if needed.'}
@@ -1715,8 +1715,8 @@ function ToolsSubTab({ waypoints, dtcData, setDtcData, selectedFlight }: {
             onClick={() => setToolSection(t.key)}
             style={{
               background: toolSection === t.key ? '#4a4a4a20' : 'transparent',
-              border: `1px solid ${toolSection === t.key ? '#4a8fd4' : '#3a3a3a'}`,
-              borderRadius: 14, color: toolSection === t.key ? '#4a8fd4' : '#aaaaaa',
+              border: `1px solid ${toolSection === t.key ? '#4a9eff' : '#28303b'}`,
+              borderRadius: 999, color: toolSection === t.key ? '#4a9eff' : '#9ba5b2',
               cursor: 'pointer', fontSize: 12, padding: '5px 14px',
               fontWeight: toolSection === t.key ? 600 : 400,
             }}
@@ -1758,19 +1758,19 @@ function BullseyeRef({ waypoints }: { waypoints: NavPoint[] }) {
 
   return (
     <div>
-      <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, color: '#cccccc' }}>
+      <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, color: '#c1c8d1' }}>
         Bullseye Reference
       </h4>
-      <p style={{ color: '#aaaaaa', fontSize: 12, margin: '0 0 12px' }}>
+      <p style={{ color: '#9ba5b2', fontSize: 12, margin: '0 0 12px' }}>
         Enter bullseye coordinates to see bearing/range from each waypoint.
       </p>
       <div style={{ display: 'flex', gap: 12, marginBottom: 14, alignItems: 'center' }}>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           BE Lat
           <input value={beLat} onChange={(e) => setBeLat(e.target.value)} placeholder="N41°15'30&quot;"
             style={{ ...monoInputStyle, width: 130 }} />
         </label>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           BE Lon
           <input value={beLon} onChange={(e) => setBeLon(e.target.value)} placeholder="E044°30'00&quot;"
             style={{ ...monoInputStyle, width: 130 }} />
@@ -1778,9 +1778,9 @@ function BullseyeRef({ waypoints }: { waypoints: NavPoint[] }) {
       </div>
 
       {results.length > 0 && beLatNum !== null && (
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0', maxWidth: 500 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed', maxWidth: 500 }}>
           <thead>
-            <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a' }}>
+            <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116' }}>
               <th style={{ ...thStyle, width: 36 }}>#</th>
               <th style={thStyle}>Name</th>
               <th style={thStyle}>Bearing</th>
@@ -1790,8 +1790,8 @@ function BullseyeRef({ waypoints }: { waypoints: NavPoint[] }) {
           </thead>
           <tbody>
             {results.map((r) => (
-              <tr key={r.wpNum} style={{ borderBottom: '1px solid #262626' }}>
-                <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#aaaaaa' }}>{r.wpNum}</td>
+              <tr key={r.wpNum} style={{ borderBottom: '1px solid #191e26' }}>
+                <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#9ba5b2' }}>{r.wpNum}</td>
                 <td style={tdStyle}>{r.name || '-'}</td>
                 <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace" }}>{r.valid ? `${r.bearing.toFixed(0)}°` : '—'}</td>
                 <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace" }}>{r.valid ? r.range.toFixed(1) : '—'}</td>
@@ -1874,10 +1874,10 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
 
   return (
     <div>
-      <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, color: '#cccccc' }}>
+      <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, color: '#c1c8d1' }}>
         Speed / Time Calculator
       </h4>
-      <p style={{ color: '#aaaaaa', fontSize: 12, margin: '0 0 12px' }}>
+      <p style={{ color: '#9ba5b2', fontSize: 12, margin: '0 0 12px' }}>
         Compute required ground speed or arrival time for a waypoint.
       </p>
 
@@ -1885,9 +1885,9 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
       <div style={{ display: 'flex', gap: 3, marginBottom: 14 }}>
         {(['zulu_tot', 'zulu_speed', 'minutes'] as const).map((m) => (
           <button key={m} onClick={() => setMode(m)} style={{
-            background: mode === m ? '#4a4a4a' : '#262626',
-            border: `1px solid ${mode === m ? '#2a5a8a' : '#3a3a3a'}`,
-            borderRadius: 3, color: mode === m ? '#6ab4f0' : '#aaaaaa',
+            background: mode === m ? '#37414f' : '#191e26',
+            border: `1px solid ${mode === m ? '#2a5a8a' : '#28303b'}`,
+            borderRadius: 4, color: mode === m ? '#6ab4f0' : '#9ba5b2',
             fontSize: 11, padding: '4px 10px', cursor: 'pointer', fontWeight: 600,
           }}>
             {modeLabel[m]}
@@ -1896,7 +1896,7 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           Target WP
           <select value={targetWp} onChange={(e) => setTargetWp(Number(e.target.value))}
             style={{ ...selectStyle, fontSize: 13, padding: '3px 6px' }}>
@@ -1909,7 +1909,7 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
         </label>
 
         {mode === 'minutes' && (
-          <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
             Enroute (min)
             <input type="number" value={tosMinutes} onChange={(e) => setTosMinutes(Number(e.target.value))}
               min={1} max={300} style={{ ...monoInputStyle, width: 60 }} />
@@ -1917,7 +1917,7 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
         )}
 
         {(mode === 'zulu_tot' || mode === 'zulu_speed') && (
-          <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
             Depart (Zulu)
             <input value={departZulu} onChange={(e) => setDepartZulu(e.target.value)}
               placeholder="08:00" style={{ ...monoInputStyle, width: 70 }} />
@@ -1925,7 +1925,7 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
         )}
 
         {mode === 'zulu_tot' && (
-          <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
             TOT (Zulu)
             <input value={totZulu} onChange={(e) => setTotZulu(e.target.value)}
               placeholder="08:45" style={{ ...monoInputStyle, width: 70 }} />
@@ -1933,7 +1933,7 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
         )}
 
         {mode === 'zulu_speed' && (
-          <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+          <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
             GS (kts)
             <input type="number" value={inputSpeed} onChange={(e) => setInputSpeed(Number(e.target.value))}
               min={50} max={1200} style={{ ...monoInputStyle, width: 70 }} />
@@ -1942,41 +1942,41 @@ function SpeedTimeCalc({ waypoints }: { waypoints: NavPoint[] }) {
       </div>
 
       {totalNm > 0 && (
-        <div style={{ color: '#aaaaaa', fontSize: 12, marginBottom: 8 }}>
-          Distance to target: <span style={{ color: '#e0e0e0', fontFamily: "'B612 Mono', monospace" }}>{totalNm.toFixed(1)} nm</span>
+        <div style={{ color: '#9ba5b2', fontSize: 12, marginBottom: 8 }}>
+          Distance to target: <span style={{ color: '#e4e8ed', fontFamily: "'B612 Mono', monospace" }}>{totalNm.toFixed(1)} nm</span>
         </div>
       )}
 
       {result && (
         <div style={{
           display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 12,
-          padding: '12px', background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+          padding: '12px', background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
         }}>
           <div>
-            <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600 }}>DISTANCE</div>
-            <div style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{totalNm.toFixed(1)} nm</div>
+            <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600 }}>DISTANCE</div>
+            <div style={{ color: '#e4e8ed', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{totalNm.toFixed(1)} nm</div>
           </div>
           <div>
-            <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600 }}>{mode === 'zulu_speed' ? 'GS' : 'REQ GS'}</div>
-            <div style={{ color: '#4a8fd4', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.gs.toFixed(0)} kts</div>
+            <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600 }}>{mode === 'zulu_speed' ? 'GS' : 'REQ GS'}</div>
+            <div style={{ color: '#4a9eff', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.gs.toFixed(0)} kts</div>
           </div>
           <div>
-            <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600 }}>~MACH</div>
+            <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600 }}>~MACH</div>
             <div style={{ color: '#d29922', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.mach.toFixed(2)}</div>
           </div>
           <div>
-            <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600 }}>ENROUTE</div>
-            <div style={{ color: '#e0e0e0', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.enrouteMin.toFixed(0)} min</div>
+            <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600 }}>ENROUTE</div>
+            <div style={{ color: '#e4e8ed', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.enrouteMin.toFixed(0)} min</div>
           </div>
           {result.departureZulu && (
             <div>
-              <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600 }}>DEPART</div>
+              <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600 }}>DEPART</div>
               <div style={{ color: '#3fb950', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.departureZulu}</div>
             </div>
           )}
           {result.arrivalZulu && (
             <div>
-              <div style={{ color: '#aaaaaa', fontSize: 10, fontWeight: 600 }}>{mode === 'zulu_speed' ? 'ETA' : 'TOT'}</div>
+              <div style={{ color: '#9ba5b2', fontSize: 10, fontWeight: 600 }}>{mode === 'zulu_speed' ? 'ETA' : 'TOT'}</div>
               <div style={{ color: '#3fb950', fontSize: 16, fontWeight: 600, fontFamily: "'B612 Mono', monospace" }}>{result.arrivalZulu}</div>
             </div>
           )}
@@ -2031,22 +2031,22 @@ function CopyToWingman({ dtcData, setDtcData, selectedFlight: _selectedFlight }:
 
   return (
     <div>
-      <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, color: '#cccccc' }}>
+      <h4 style={{ margin: '0 0 8px', fontSize: 14, fontWeight: 600, color: '#c1c8d1' }}>
         Copy DTC to Wingman
       </h4>
-      <p style={{ color: '#aaaaaa', fontSize: 12, margin: '0 0 12px' }}>
+      <p style={{ color: '#9ba5b2', fontSize: 12, margin: '0 0 12px' }}>
         Offset COMM1 frequencies for wingman DTC. Waypoints and CMDS are copied as-is.
       </p>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 14, alignItems: 'center' }}>
-        <label style={{ color: '#aaaaaa', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <label style={{ color: '#9ba5b2', fontSize: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
           Freq Offset (MHz)
           <input type="number" value={freqOffset} step={0.025} min={-5} max={5}
             onChange={(e) => setFreqOffset(Number(e.target.value))}
             style={{ ...monoInputStyle, width: 80 }} />
         </label>
         <button onClick={applyWingmanOffset} style={{
-          ...btnStyle, background: '#4a4a4a', color: '#4a8fd4',
+          ...btnStyle, background: '#37414f', color: '#4a9eff',
         }}>
           Apply Offset to COMM1
         </button>
@@ -2055,10 +2055,10 @@ function CopyToWingman({ dtcData, setDtcData, selectedFlight: _selectedFlight }:
 
       {wingmanPreview.length > 0 && (
         <div style={{ maxWidth: 500 }}>
-          <div style={{ color: '#aaaaaa', fontSize: 11, marginBottom: 6 }}>Preview (COMM1 offset +{freqOffset} MHz):</div>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, color: '#e0e0e0' }}>
+          <div style={{ color: '#9ba5b2', fontSize: 11, marginBottom: 6 }}>Preview (COMM1 offset +{freqOffset} MHz):</div>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, color: '#e4e8ed' }}>
             <thead>
-              <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a' }}>
+              <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116' }}>
                 <th style={{ ...thStyle, fontSize: 11 }}>Ch</th>
                 <th style={{ ...thStyle, fontSize: 11 }}>Name</th>
                 <th style={{ ...thStyle, fontSize: 11 }}>Original</th>
@@ -2067,8 +2067,8 @@ function CopyToWingman({ dtcData, setDtcData, selectedFlight: _selectedFlight }:
             </thead>
             <tbody>
               {wingmanPreview.map((p) => (
-                <tr key={p.ch} style={{ borderBottom: '1px solid #262626' }}>
-                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#aaaaaa' }}>{p.ch}</td>
+                <tr key={p.ch} style={{ borderBottom: '1px solid #191e26' }}>
+                  <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#9ba5b2' }}>{p.ch}</td>
                   <td style={tdStyle}>{p.name}</td>
                   <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace" }}>{p.origFreq}</td>
                   <td style={{ ...tdStyle, fontFamily: "'B612 Mono', monospace", color: '#d29922' }}>{p.newFreq}</td>
@@ -2104,7 +2104,7 @@ function RwrSubTab({ data, setDtcData }: {
   }, [active, filter]);
 
   if (!data || tableKeys.length === 0) {
-    return <div style={{ color: '#aaaaaa', fontSize: 14 }}>No RWR table in this DTC.</div>;
+    return <div style={{ color: '#9ba5b2', fontSize: 14 }}>No RWR table in this DTC.</div>;
   }
 
   const patch = (emitter: string, field: keyof RwrEntry, value: boolean | number) =>
@@ -2127,16 +2127,16 @@ function RwrSubTab({ data, setDtcData }: {
 
   return (
     <div>
-      <p style={{ margin: '0 0 10px', fontSize: 12, color: '#aaaaaa' }}>
+      <p style={{ margin: '0 0 10px', fontSize: 12, color: '#9ba5b2' }}>
         ALR-67 threat library — toggle which emitters show on the RWR, set priority (lower = higher),
         and flag ASPJ jam-assignment. Pick the threat page below.
       </p>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: 0, border: '1px solid #3a3a3a', borderRadius: 4, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', gap: 0, border: '1px solid #28303b', borderRadius: 6, overflow: 'hidden' }}>
           {tableKeys.map((k) => (
             <button key={k} onClick={() => setTable(k)} style={{
-              background: k === activeKey ? '#2a3a4a' : '#1a1a1a',
-              color: k === activeKey ? '#6ab4f0' : '#aaaaaa',
+              background: k === activeKey ? '#2b333f' : '#0e1116',
+              color: k === activeKey ? '#6ab4f0' : '#9ba5b2',
               border: 'none', cursor: 'pointer', fontSize: 13, padding: '5px 14px', fontWeight: 600,
             }}>{k}</button>
           ))}
@@ -2147,10 +2147,10 @@ function RwrSubTab({ data, setDtcData }: {
         <button onClick={() => bulkDisplay(true)} style={{ ...btnStyle, fontSize: 12, padding: '4px 10px' }}>Show all</button>
         <button onClick={() => bulkDisplay(false)} style={{ ...btnStyle, fontSize: 12, padding: '4px 10px' }}>Hide all</button>
       </div>
-      <div style={{ maxHeight: 460, overflowY: 'auto', border: '1px solid #262626', borderRadius: 6 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0' }}>
+      <div style={{ maxHeight: 460, overflowY: 'auto', border: '1px solid #191e26', borderRadius: 8 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed' }}>
           <thead>
-            <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a', position: 'sticky', top: 0 }}>
+            <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116', position: 'sticky', top: 0 }}>
               <th style={{ ...thStyle, textAlign: 'left' }}>Emitter</th>
               <th style={{ ...thStyle, width: 70 }}>Display</th>
               <th style={{ ...thStyle, width: 70 }}>PRI</th>
@@ -2159,7 +2159,7 @@ function RwrSubTab({ data, setDtcData }: {
           </thead>
           <tbody>
             {rows.map(([name, e]) => (
-              <tr key={name} style={{ borderBottom: '1px solid #1f1f1f', opacity: e.display ? 1 : 0.5 }}>
+              <tr key={name} style={{ borderBottom: '1px solid #12151c', opacity: e.display ? 1 : 0.5 }}>
                 <td style={{ ...tdStyle, textAlign: 'left' }}>{name}</td>
                 <td style={tdStyle}>
                   <input type="checkbox" checked={!!e.display} onChange={(ev) => patch(name, 'display', ev.target.checked)} />
@@ -2205,7 +2205,7 @@ function AutoCmSubTab({ data, setDtcData }: {
   }, [entries, filter]);
 
   if (!data || cats.length === 0) {
-    return <div style={{ color: '#aaaaaa', fontSize: 14 }}>No CMDS threat table in this DTC.</div>;
+    return <div style={{ color: '#9ba5b2', fontSize: 14 }}>No CMDS threat table in this DTC.</div>;
   }
 
   const setEntry = (emitter: string, patch: Partial<CmThreatEntry>) =>
@@ -2221,17 +2221,17 @@ function AutoCmSubTab({ data, setDtcData }: {
 
   return (
     <div>
-      <p style={{ margin: '0 0 10px', fontSize: 12, color: '#aaaaaa' }}>
+      <p style={{ margin: '0 0 10px', fontSize: 12, color: '#9ba5b2' }}>
         Auto countermeasures — for each threat, which CMDS program dispenses and at which RWR state it
-        triggers. <strong style={{ color: '#cccccc' }}>Program 0 = off</strong> (no auto-dispense). Program
+        triggers. <strong style={{ color: '#c1c8d1' }}>Program 0 = off</strong> (no auto-dispense). Program
         number matches the CMDS program slot.
       </p>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 12, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: 0, border: '1px solid #3a3a3a', borderRadius: 4, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', gap: 0, border: '1px solid #28303b', borderRadius: 6, overflow: 'hidden' }}>
           {cats.map((c) => (
             <button key={c} onClick={() => setCat(c)} style={{
-              background: c === activeCat ? '#2a3a4a' : '#1a1a1a',
-              color: c === activeCat ? '#6ab4f0' : '#aaaaaa',
+              background: c === activeCat ? '#2b333f' : '#0e1116',
+              color: c === activeCat ? '#6ab4f0' : '#9ba5b2',
               border: 'none', cursor: 'pointer', fontSize: 13, padding: '5px 14px', fontWeight: 600,
             }}>{c}</button>
           ))}
@@ -2239,10 +2239,10 @@ function AutoCmSubTab({ data, setDtcData }: {
         <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter threats…"
           style={{ ...monoInputStyle, width: 180, fontFamily: 'inherit' }} />
       </div>
-      <div style={{ maxHeight: 460, overflowY: 'auto', border: '1px solid #262626', borderRadius: 6 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e0e0e0' }}>
+      <div style={{ maxHeight: 460, overflowY: 'auto', border: '1px solid #191e26', borderRadius: 8 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, color: '#e4e8ed' }}>
           <thead>
-            <tr style={{ color: '#aaaaaa', borderBottom: '1px solid #3a3a3a', background: '#1a1a1a', position: 'sticky', top: 0 }}>
+            <tr style={{ color: '#9ba5b2', borderBottom: '1px solid #28303b', background: '#0e1116', position: 'sticky', top: 0 }}>
               <th style={{ ...thStyle, textAlign: 'left' }}>Threat</th>
               <th style={{ ...thStyle, width: 90 }}>Program</th>
               <th style={{ ...thStyle, width: 130 }}>Trigger at</th>
@@ -2253,7 +2253,7 @@ function AutoCmSubTab({ data, setDtcData }: {
               const levels = e.thresholds ?? [];
               const curIdx = e.default_threshold?.index ?? 0;
               return (
-                <tr key={name} style={{ borderBottom: '1px solid #1f1f1f', opacity: e.program ? 1 : 0.55 }}>
+                <tr key={name} style={{ borderBottom: '1px solid #12151c', opacity: e.program ? 1 : 0.55 }}>
                   <td style={{ ...tdStyle, textAlign: 'left' }}>{name}</td>
                   <td style={tdStyle}>
                     <input type="number" min={0} value={e.program ?? 0}
@@ -2270,7 +2270,7 @@ function AutoCmSubTab({ data, setDtcData }: {
                         style={{ ...selectStyle, fontSize: 12, padding: '3px 4px' }}>
                         {levels.map((l) => <option key={l.index} value={l.index}>{l.label}</option>)}
                       </select>
-                    ) : <span style={{ color: '#666' }}>—</span>}
+                    ) : <span style={{ color: '#56616f' }}>—</span>}
                   </td>
                 </tr>
               );
@@ -2345,10 +2345,10 @@ const tdStyle: React.CSSProperties = {
 };
 
 const monoInputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontFamily: "'B612 Mono', monospace",
   fontSize: 14,
   padding: '4px 6px',
@@ -2356,20 +2356,20 @@ const monoInputStyle: React.CSSProperties = {
 };
 
 const selectStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontSize: 14,
   padding: '4px 8px',
   fontFamily: 'inherit',
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #4a4a4a',
-  borderRadius: 4,
-  color: '#4a8fd4',
+  background: '#191e26',
+  border: '1px solid #37414f',
+  borderRadius: 6,
+  color: '#4a9eff',
   cursor: 'pointer',
   fontSize: 14,
   padding: '6px 14px',
@@ -2377,14 +2377,14 @@ const btnStyle: React.CSSProperties = {
 };
 
 const fieldsetStyle: React.CSSProperties = {
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
+  border: '1px solid #28303b',
+  borderRadius: 6,
   padding: '12px 16px',
   margin: 0,
 };
 
 const legendStyle: React.CSSProperties = {
-  color: '#cccccc',
+  color: '#c1c8d1',
   fontSize: 14,
   fontWeight: 600,
   padding: '0 6px',
@@ -2394,7 +2394,7 @@ const fieldLabelStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   gap: 6,
-  color: '#cccccc',
+  color: '#c1c8d1',
   fontSize: 13,
 };
 
@@ -2437,18 +2437,18 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      {templateMsg && <div style={{ color: '#3fb950', fontSize: 12, padding: '6px 12px', background: '#0a1218', borderRadius: 6, border: '1px solid #222222' }}>✓ {templateMsg}</div>}
+      {templateMsg && <div style={{ color: '#3fb950', fontSize: 12, padding: '6px 12px', background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f' }}>✓ {templateMsg}</div>}
 
       {/* Active SOP — synthesized COMM pack. Same wiring as the COMM tab's
           inline button, mirrored here so pilots can find it next to the
           other preset packs. */}
       {activeSop && (
-        <div style={{ padding: '12px 14px', background: '#0a1218', borderRadius: 6, border: '1px solid #1a3a1a' }}>
+        <div style={{ padding: '12px 14px', background: '#0b0e12', borderRadius: 8, border: '1px solid #1a3a1a' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span
               style={{
                 padding: '2px 8px',
-                borderRadius: 4,
+                borderRadius: 6,
                 background: '#1a3a1a',
                 border: '1px solid #2a5a2a',
                 color: '#3fb950',
@@ -2459,23 +2459,23 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
             >
               SOP
             </span>
-            <div style={{ fontSize: 12, color: '#aaaaaa', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1 }}>
+            <div style={{ fontSize: 12, color: '#9ba5b2', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1 }}>
               Active SOP — {activeSop.name}
             </div>
           </div>
           <div style={{
             display: 'flex', alignItems: 'center', gap: 8,
-            background: '#262626', border: '1px solid #4a4a4a', borderRadius: 6,
+            background: '#191e26', border: '1px solid #37414f', borderRadius: 8,
             padding: '8px 12px',
           }}>
-            <span style={{ flex: 1, color: '#e0e0e0', fontSize: 13, fontWeight: 600 }}>{activeSop.name}</span>
-            <span style={{ color: '#aaaaaa', fontSize: 11, flex: 2 }}>
+            <span style={{ flex: 1, color: '#e4e8ed', fontSize: 13, fontWeight: 600 }}>{activeSop.name}</span>
+            <span style={{ color: '#9ba5b2', fontSize: 11, flex: 2 }}>
               COMM1: {activeSop.flights?.length ?? 0} flight callsigns + tanker · COMM2: {activeSop.comms?.length ?? 0} comms + {activeSop.supportAssets?.length ?? 0} support
             </span>
             <button
               onClick={() => onApplySop('both')}
               style={{
-                background: '#1a3a1a', border: '1px solid #2a5a2a', borderRadius: 4,
+                background: '#1a3a1a', border: '1px solid #2a5a2a', borderRadius: 6,
                 color: '#3fb950', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
                 fontWeight: 600,
               }}
@@ -2485,7 +2485,7 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
             <button
               onClick={() => onApplySop('COMM1')}
               style={{
-                background: '#4a4a4a', border: '1px solid #2a5a8a', borderRadius: 4,
+                background: '#37414f', border: '1px solid #2a5a8a', borderRadius: 6,
                 color: '#6ab4f0', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
               }}
             >
@@ -2494,8 +2494,8 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
             <button
               onClick={() => onApplySop('COMM2')}
               style={{
-                background: '#3a3a3a', border: '1px solid #3a3a3a', borderRadius: 4,
-                color: '#cccccc', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
+                background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
+                color: '#c1c8d1', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
               }}
             >
               → COMM2
@@ -2505,8 +2505,8 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
       )}
 
       {/* DTC Templates */}
-      <div style={{ padding: '12px 14px', background: '#0a1218', borderRadius: 6, border: '1px solid #222222' }}>
-        <div style={{ fontSize: 12, color: '#aaaaaa', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>
+      <div style={{ padding: '12px 14px', background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f' }}>
+        <div style={{ fontSize: 12, color: '#9ba5b2', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>
           DTC Templates
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -2516,36 +2516,36 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
               onClick={() => applyTemplate(tpl)}
               style={{
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                background: '#262626', border: '1px solid #4a4a4a', borderRadius: 6,
-                color: '#e0e0e0', cursor: 'pointer', fontSize: 13, padding: '8px 12px',
+                background: '#191e26', border: '1px solid #37414f', borderRadius: 8,
+                color: '#e4e8ed', cursor: 'pointer', fontSize: 13, padding: '8px 12px',
                 textAlign: 'left',
               }}
             >
               <span style={{ fontWeight: 600 }}>{tpl.name}</span>
-              <span style={{ color: '#aaaaaa', fontSize: 11 }}>{tpl.description}</span>
+              <span style={{ color: '#9ba5b2', fontSize: 11 }}>{tpl.description}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* COMM Frequency Preset Packs */}
-      <div style={{ padding: '12px 14px', background: '#0a1218', borderRadius: 6, border: '1px solid #222222' }}>
-        <div style={{ fontSize: 12, color: '#aaaaaa', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>
+      <div style={{ padding: '12px 14px', background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f' }}>
+        <div style={{ fontSize: 12, color: '#9ba5b2', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>
           COMM Frequency Packs
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {FREQ_PRESET_PACKS.map((pack) => (
             <div key={pack.name} style={{
               display: 'flex', alignItems: 'center', gap: 8,
-              background: '#262626', border: '1px solid #4a4a4a', borderRadius: 6,
+              background: '#191e26', border: '1px solid #37414f', borderRadius: 8,
               padding: '8px 12px',
             }}>
-              <span style={{ flex: 1, color: '#e0e0e0', fontSize: 13, fontWeight: 600 }}>{pack.name}</span>
-              <span style={{ color: '#aaaaaa', fontSize: 11, flex: 2 }}>{pack.description}</span>
+              <span style={{ flex: 1, color: '#e4e8ed', fontSize: 13, fontWeight: 600 }}>{pack.name}</span>
+              <span style={{ color: '#9ba5b2', fontSize: 11, flex: 2 }}>{pack.description}</span>
               <button
                 onClick={() => applyPresetPack(pack, 'COMM1')}
                 style={{
-                  background: '#4a4a4a', border: '1px solid #2a5a8a', borderRadius: 4,
+                  background: '#37414f', border: '1px solid #2a5a8a', borderRadius: 6,
                   color: '#6ab4f0', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
                 }}
               >
@@ -2554,8 +2554,8 @@ function PresetsSubTab({ setDtcData, templateMsg, setTemplateMsg, activeSop, onA
               <button
                 onClick={() => applyPresetPack(pack, 'COMM2')}
                 style={{
-                  background: '#3a3a3a', border: '1px solid #3a3a3a', borderRadius: 4,
-                  color: '#cccccc', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
+                  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
+                  color: '#c1c8d1', cursor: 'pointer', fontSize: 11, padding: '3px 10px',
                 }}
               >
                 → COMM2

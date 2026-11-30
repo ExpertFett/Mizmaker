@@ -73,9 +73,9 @@ export function ResumeBanner() {
 
   return (
     <div style={strip}>
-      <span style={{ color: '#cccccc' }}>
+      <span style={{ color: '#c1c8d1' }}>
         <b style={{ color: '#ffffff' }}>{point.filename}</b>
-        <span style={{ color: '#888888' }}>
+        <span style={{ color: '#7d8795' }}>
           {' '}— {point.theater || 'session'} uploaded {resumeAge(point)}
         </span>
       </span>
@@ -107,16 +107,16 @@ const strip: React.CSSProperties = {
   width: '100%',
   margin: '0 auto 18px',
   padding: '10px 14px',
-  background: '#22282e',
-  border: '1px solid #3a4a5a',
-  borderRadius: 4,
+  background: '#1d242d',
+  border: '1px solid #3b4654',
+  borderRadius: 6,
   fontSize: 14,
 };
 
 const btn: React.CSSProperties = {
   background: 'transparent',
-  border: '1px solid #4a4a4a',
-  color: '#aaaaaa',
+  border: '1px solid #37414f', borderRadius: 6,
+  color: '#9ba5b2',
   fontSize: 12,
   padding: '4px 12px',
   cursor: 'pointer',

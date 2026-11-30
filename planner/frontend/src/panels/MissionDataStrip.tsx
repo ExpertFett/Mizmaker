@@ -1,7 +1,7 @@
 /**
  * Mission Data Strip — preview pass, not yet committed.
  *
- * Fixed 28px bar pinned to the top of the editor, visible on every
+ * Fixed bar (TOP_BAR_H) pinned to the top of the editor, visible on every
  * tab and mode. Shows what the floating Weather panel does today
  * (mission date, time, theater, QNH, surface wind) but as fixed
  * cockpit-instrument-cluster chrome instead of a map-overlay panel.
@@ -22,12 +22,9 @@ import { useMissionStore } from '../store/missionStore';
 import { msToKnots } from '../utils/conversions';
 import { GuidePanel } from './GuidePanel';
 
-const BG = '#0a1218';
-const BORDER = '#1f2c3d';
-// Was #5a6f88 at 9px — too dim to read on the dark strip.
-const LABEL = '#8a9bb0';
-const VALUE = '#cfd7e3';
-const ACCENT = '#4a8fd4';
+/** Height of the top bar — the edit-queue drawer hangs below it. */
+export const TOP_BAR_H = 40;
+
 const MONO = "'B612 Mono', 'Consolas', monospace";
 
 function fmtZulu(secondsSinceMidnight: number): string {
@@ -104,41 +101,18 @@ function ModeSegmented({ mode, onChange }: ModeSegmentedProps) {
     { id: 'aar', label: 'AAR',         title: 'After-Action Review — post-mission debrief' },
   ];
   return (
-    <div style={{
-      display: 'flex',
-      borderLeft: `1px solid ${BORDER}`,
-      borderRight: `1px solid ${BORDER}`,
-      height: 30,
-      paddingLeft: 6,
-      flexShrink: 0,
-    }}>
-      {modes.map((m) => {
-        const active = mode === m.id;
-        return (
-          <button
-            key={m.id}
-            onClick={() => onChange(m.id)}
-            title={m.title}
-            style={{
-              background: active ? 'rgba(74,143,212,0.18)' : 'transparent',
-              border: 'none',
-              borderBottom: active ? '2px solid #4a8fd4' : '2px solid transparent',
-              color: active ? '#cfd7e3' : LABEL,
-              padding: '0 12px',
-              fontSize: 11,
-              fontFamily: MONO,
-              fontWeight: 700,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-              height: 30,
-              minWidth: 56,
-            }}
-          >
-            {m.label}
-          </button>
-        );
-      })}
+    <div className="seg" role="group" aria-label="App mode" style={{ flexShrink: 0 }}>
+      {modes.map((m) => (
+        <button
+          key={m.id}
+          onClick={() => onChange(m.id)}
+          title={m.title}
+          aria-pressed={mode === m.id}
+          style={{ minWidth: 58 }}
+        >
+          {m.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -147,22 +121,13 @@ function Cell({ label, value, sub, className }: CellProps) {
   if (!value) return null;
   return (
     <div className={className} style={{
-      display: 'flex', alignItems: 'baseline', gap: 7,
-      paddingRight: 16, borderRight: `1px solid ${BORDER}`,
-      paddingLeft: 16, whiteSpace: 'nowrap', flexShrink: 0,
+      display: 'flex', alignItems: 'baseline', gap: 6,
+      whiteSpace: 'nowrap', flexShrink: 0,
     }}>
-      <span style={{
-        fontSize: 10, color: LABEL, fontWeight: 600,
-        letterSpacing: 1, textTransform: 'uppercase',
-      }}>{label}</span>
-      <span style={{
-        fontFamily: MONO, fontSize: 13, color: VALUE, fontWeight: 500,
-        letterSpacing: 0.3,
-      }}>{value}</span>
+      <span style={{ fontSize: 11, color: 'var(--text-3)', fontWeight: 500 }}>{label}</span>
+      <span style={{ fontFamily: MONO, fontSize: 12.5, color: 'var(--text)' }}>{value}</span>
       {sub && (
-        <span className="mds-sub" style={{
-          fontFamily: MONO, fontSize: 11, color: LABEL,
-        }}>{sub}</span>
+        <span className="mds-sub" style={{ fontFamily: MONO, fontSize: 11, color: 'var(--text-3)' }}>{sub}</span>
       )}
     </div>
   );
@@ -182,43 +147,26 @@ export function MissionDataStrip({ mode, onModeChange }: MissionDataStripProps =
   // individually skip when their value is absent.
 
   const w = overview?.weather?.wind?.atGround;
-  const linkStyle: React.CSSProperties = {
-    fontSize: 11, fontFamily: MONO, color: LABEL,
-    background: 'transparent', border: 'none', cursor: 'pointer',
-    padding: '0 12px', height: 30, display: 'inline-flex',
-    alignItems: 'center', textDecoration: 'none',
-    borderLeft: `1px solid ${BORDER}`,
-    letterSpacing: 0.5, textTransform: 'uppercase',
-    whiteSpace: 'nowrap', flexShrink: 0,
-  };
   return (
     <div style={{
-      background: BG,
-      borderBottom: `1px solid ${BORDER}`,
-      height: 30,
+      background: 'var(--panel)',
+      borderBottom: '1px solid var(--border)',
+      height: TOP_BAR_H,
       display: 'flex',
       alignItems: 'center',
-      paddingLeft: 8,
+      gap: 10,
+      padding: '0 10px 0 14px',
       flexShrink: 0,
-      fontFamily: "'Arial', sans-serif",
     }}>
       <style>{RESPONSIVE_CSS}</style>
       <div style={{
-        fontFamily: MONO,
-        fontSize: 10,
-        color: ACCENT,
-        fontWeight: 700,
-        letterSpacing: 2,
-        paddingRight: 14,
-        borderRight: `1px solid ${BORDER}`,
-        paddingLeft: 6,
-        whiteSpace: 'nowrap',
-        flexShrink: 0,
+        fontSize: 14, fontWeight: 700, letterSpacing: '0.03em',
+        whiteSpace: 'nowrap', flexShrink: 0, marginRight: 8,
       }}>
-        DCS:OPT
+        DCS<span style={{ color: 'var(--brand)' }}>:OPT</span>
       </div>
       {overview && (
-        <div style={{ display: 'flex', alignItems: 'center', minWidth: 0, overflow: 'hidden' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20, minWidth: 0, overflow: 'hidden' }}>
           <Cell label="Theater" value={fmtTheater(overview.theater)} />
           <Cell label="Date"    value={fmtDate(overview.date)} />
           <Cell label="Time"    value={fmtZulu(overview.start_time)}
@@ -234,24 +182,18 @@ export function MissionDataStrip({ mode, onModeChange }: MissionDataStripProps =
       )}
       <div style={{ flex: 1 }} />
       {mode && onModeChange && <ModeSegmented mode={mode} onChange={onModeChange} />}
-      {/* Help + Discord rolled into the strip as text links instead of
-          floating "chat-widget" circles that read as Intercom (the
-          single most un-cockpit element on screen, per Fable review). */}
-      <button
-        onClick={() => setGuideOpen(true)}
-        onMouseEnter={(e) => { e.currentTarget.style.color = VALUE; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = LABEL; }}
-        style={linkStyle}
-      >
+      {/* Help + Discord live in the bar as quiet text buttons rather than
+          floating chat-widget circles. */}
+      <button className="btn btn-ghost" style={{ padding: '5px 10px', fontSize: 12, flexShrink: 0 }}
+        onClick={() => setGuideOpen(true)}>
         Help
       </button>
       <a
+        className="btn btn-ghost"
         href="https://discord.gg/4UQDxBkc4S"
         target="_blank"
         rel="noopener noreferrer"
-        onMouseEnter={(e) => { e.currentTarget.style.color = VALUE; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = LABEL; }}
-        style={linkStyle}
+        style={{ padding: '5px 10px', fontSize: 12, textDecoration: 'none', flexShrink: 0 }}
       >
         Discord
       </a>

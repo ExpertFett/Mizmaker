@@ -243,7 +243,7 @@ export function RenamerTab() {
 
   if (allGroupsRenamer.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 15, padding: 20 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 15, padding: 20 }}>
         No groups available for renaming.
       </div>
     );
@@ -252,10 +252,10 @@ export function RenamerTab() {
   return (
     <div>
       <div style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
           Group &amp; Unit Renamer
         </h2>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#aaaaaa' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>
           Rename groups and units. Use find &amp; replace for bulk operations.
         </p>
       </div>
@@ -270,7 +270,7 @@ export function RenamerTab() {
           marginBottom: 16,
           border: '1px solid rgba(63, 185, 80, 0.4)',
           background: 'rgba(63, 185, 80, 0.06)',
-          borderRadius: 4,
+          borderRadius: 6,
           padding: '12px 14px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
@@ -278,12 +278,12 @@ export function RenamerTab() {
               fontSize: 11, fontWeight: 700, letterSpacing: 0.5,
               color: '#3fb950',
               border: '1px solid rgba(63, 185, 80, 0.5)',
-              borderRadius: 3, padding: '2px 8px',
+              borderRadius: 4, padding: '2px 8px',
             }}>SOP CALLSIGNS</span>
-            <span style={{ fontSize: 13, color: '#e0e0e0', fontWeight: 600 }}>
+            <span style={{ fontSize: 13, color: '#e4e8ed', fontWeight: 600 }}>
               {activeSop.name}
             </span>
-            <span style={{ fontSize: 12, color: '#aaaaaa' }}>
+            <span style={{ fontSize: 12, color: '#9ba5b2' }}>
               {sopFlightsSorted.length} callsign{sopFlightsSorted.length !== 1 ? 's' : ''} available
               {' · '}
               {playerFlightCount} player flight{playerFlightCount !== 1 ? 's' : ''} in mission
@@ -295,7 +295,7 @@ export function RenamerTab() {
               style={{
                 background: 'rgba(63, 185, 80, 0.15)',
                 border: '1px solid #3fb950',
-                borderRadius: 4,
+                borderRadius: 6,
                 color: '#3fb950',
                 cursor: 'pointer',
                 fontSize: 13,
@@ -306,7 +306,7 @@ export function RenamerTab() {
             >
               Apply SOP Callsigns to Player Flights
             </button>
-            <span style={{ fontSize: 11, color: '#888' }}>
+            <span style={{ fontSize: 11, color: '#7d8795' }}>
               First {Math.min(sopFlightsSorted.length, playerFlightCount)}: {sopFlightsSorted.slice(0, Math.min(sopFlightsSorted.length, playerFlightCount)).map((f) => f.callsign).join(', ')}
             </span>
           </div>
@@ -316,12 +316,12 @@ export function RenamerTab() {
       {/* Find & Replace */}
       <div style={{
         marginBottom: 16,
-        border: '1px solid #3a3a3a',
-        borderRadius: 4,
-        background: '#222222',
+        border: '1px solid #28303b',
+        borderRadius: 6,
+        background: '#14181f',
         padding: '12px 14px',
       }}>
-        <div style={{ fontSize: 13, color: '#cccccc', fontWeight: 600, marginBottom: 8 }}>Find &amp; Replace</div>
+        <div style={{ fontSize: 13, color: '#c1c8d1', fontWeight: 600, marginBottom: 8 }}>Find &amp; Replace</div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <input
             placeholder="Find..."
@@ -335,7 +335,7 @@ export function RenamerTab() {
             onChange={(e) => setReplaceText(e.target.value)}
             style={textInputStyle}
           />
-          <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: '#aaaaaa', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: '#9ba5b2', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={useRegex}
@@ -347,7 +347,7 @@ export function RenamerTab() {
             Replace All
           </button>
           {findText && (
-            <span style={{ fontSize: 13, color: '#aaaaaa' }}>
+            <span style={{ fontSize: 13, color: '#9ba5b2' }}>
               {matchCount} match{matchCount !== 1 ? 'es' : ''}
             </span>
           )}
@@ -384,7 +384,7 @@ export function RenamerTab() {
           <option value="red">Red</option>
           <option value="neutrals">Neutral</option>
         </select>
-        <span style={{ fontSize: 13, color: '#aaaaaa' }}>
+        <span style={{ fontSize: 13, color: '#9ba5b2' }}>
           {filtered.length} group{filtered.length !== 1 ? 's' : ''}
         </span>
       </div>
@@ -426,15 +426,15 @@ function GroupCard({
   group, groupName, unitNames, isExpanded, onToggle,
   onGroupRename, onUnitRename, onAutoName, originalGroupName,
 }: GroupCardProps) {
-  const coalitionColor = group.coalition === 'blue' ? '#4a8fd4' : group.coalition === 'red' ? '#d95050' : '#8a8a5a';
+  const coalitionColor = group.coalition === 'blue' ? '#4a9eff' : group.coalition === 'red' ? '#d95050' : '#8a8a5a';
   const groupChanged = groupName !== originalGroupName;
 
   return (
     <div style={{
       marginBottom: 8,
-      border: '1px solid #3a3a3a',
-      borderRadius: 4,
-      background: '#222222',
+      border: '1px solid #28303b',
+      borderRadius: 6,
+      background: '#14181f',
     }}>
       {/* Group header */}
       <div style={{
@@ -447,16 +447,16 @@ function GroupCard({
       }}
         onClick={onToggle}
       >
-        <span style={{ color: '#aaaaaa', fontSize: 13, userSelect: 'none' }}>
+        <span style={{ color: '#9ba5b2', fontSize: 13, userSelect: 'none' }}>
           {isExpanded ? '\u25BC' : '\u25B6'}
         </span>
         <span style={{
           background: coalitionColor,
-          color: '#1a1a1a',
+          color: '#0e1116',
           fontSize: 11,
           fontWeight: 700,
           padding: '1px 6px',
-          borderRadius: 3,
+          borderRadius: 4,
           textTransform: 'uppercase',
         }}>
           {group.coalition}
@@ -467,13 +467,13 @@ function GroupCard({
           onClick={(e) => e.stopPropagation()}
           style={{
             ...groupInputStyle,
-            borderLeft: groupChanged ? '3px solid #3fb950' : '1px solid #3a3a3a',
+            borderLeft: groupChanged ? '3px solid #3fb950' : '1px solid #28303b',
           }}
         />
-        <span style={{ color: '#aaaaaa', fontSize: 13 }}>
+        <span style={{ color: '#9ba5b2', fontSize: 13 }}>
           {group.unitCount} unit{group.unitCount !== 1 ? 's' : ''}
         </span>
-        <span style={{ color: '#4a4a4a', fontSize: 12 }}>
+        <span style={{ color: '#37414f', fontSize: 12 }}>
           {group.category}
         </span>
         <button
@@ -487,7 +487,7 @@ function GroupCard({
 
       {/* Expanded unit list */}
       {isExpanded && (
-        <div style={{ borderTop: '1px solid #3a3a3a', padding: '8px 14px 8px 30px' }}>
+        <div style={{ borderTop: '1px solid #28303b', padding: '8px 14px 8px 30px' }}>
           {group.units.map((unit, i) => {
             const currentName = unitNames.get(unit.unitId) ?? unit.name;
             const changed = currentName !== unit.name;
@@ -497,9 +497,9 @@ function GroupCard({
                 alignItems: 'center',
                 gap: 10,
                 padding: '4px 0',
-                borderBottom: i < group.units.length - 1 ? '1px solid #262626' : 'none',
+                borderBottom: i < group.units.length - 1 ? '1px solid #191e26' : 'none',
               }}>
-                <span style={{ color: '#4a4a4a', fontSize: 12, width: 20, textAlign: 'right' }}>
+                <span style={{ color: '#37414f', fontSize: 12, width: 20, textAlign: 'right' }}>
                   #{i + 1}
                 </span>
                 <input
@@ -507,10 +507,10 @@ function GroupCard({
                   onChange={(e) => onUnitRename(unit.unitId, e.target.value)}
                   style={{
                     ...unitInputStyle,
-                    borderLeft: changed ? '3px solid #3fb950' : '1px solid #3a3a3a',
+                    borderLeft: changed ? '3px solid #3fb950' : '1px solid #28303b',
                   }}
                 />
-                <span style={{ color: '#aaaaaa', fontSize: 12 }}>{unit.type}</span>
+                <span style={{ color: '#9ba5b2', fontSize: 12 }}>{unit.type}</span>
               </div>
             );
           })}
@@ -532,10 +532,10 @@ function GroupCard({
 /* ------------------------------------------------------------------ */
 
 const textInputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#e4e8ed',
   fontSize: 14,
   padding: '6px 10px',
   outline: 'none',
@@ -544,10 +544,10 @@ const textInputStyle: React.CSSProperties = {
 };
 
 const selectStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#e4e8ed',
   fontSize: 13,
   padding: '6px 8px',
   outline: 'none',
@@ -555,10 +555,10 @@ const selectStyle: React.CSSProperties = {
 };
 
 const actionBtnStyle: React.CSSProperties = {
-  background: '#3a3a3a',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#4a8fd4',
+  background: '#28303b',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#4a9eff',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',
@@ -566,10 +566,10 @@ const actionBtnStyle: React.CSSProperties = {
 };
 
 const groupInputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontSize: 14,
   fontWeight: 600,
   padding: '4px 8px',
@@ -579,10 +579,10 @@ const groupInputStyle: React.CSSProperties = {
 };
 
 const unitInputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontSize: 13,
   padding: '3px 6px',
   outline: 'none',
@@ -592,9 +592,9 @@ const unitInputStyle: React.CSSProperties = {
 
 const autoNameBtnStyle: React.CSSProperties = {
   background: 'transparent',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#aaaaaa',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#9ba5b2',
   cursor: 'pointer',
   fontSize: 12,
   padding: '3px 8px',

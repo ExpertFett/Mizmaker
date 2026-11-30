@@ -84,14 +84,14 @@ const STEPS = [
 // Cosmetic accent per theme id for the picker swatches only — the real deck
 // uses the backend palette. Falls back to amber for unknown ids.
 const THEME_ACCENT: Record<string, string> = {
-  vanguard: '#e8a13a', classic: '#4a8fd4', blueprint: '#5b9bd5', dossier: '#8a1220',
-  sentinel: '#3fb950', nighthawk: '#8f6ad6', carbon: '#c8c8c8', topographic: '#c9822f',
+  vanguard: '#e8a13a', classic: '#4a9eff', blueprint: '#5b9bd5', dossier: '#8a1220',
+  sentinel: '#3fb950', nighthawk: '#8f6ad6', carbon: '#bdc4cd', topographic: '#c9822f',
   aggressor: '#e5b800', coyote: '#c8a165', editorial: '#d0402a', chartroom: '#2f7fb5',
   terminal: '#33ff66', swiss: '#e2231a', whiteout: '#3a7fb0',
 };
 
-const AMBER = '#fbb941';
-const BORDER = '#3a3a3a';
+const ACCENT = '#4a9eff';
+const BORDER = '#28303b';
 
 export function BriefWizard(p: BriefWizardProps) {
   const [step, setStep] = useState(0);
@@ -131,18 +131,18 @@ export function BriefWizard(p: BriefWizardProps) {
   const aiErr = p.error && p.error.startsWith('AI ') ? p.error : null;
 
   return (
-    <div style={{ padding: 20, color: '#e0e0e0', overflow: 'auto', height: '100%' }}>
+    <div style={{ padding: 20, color: '#e4e8ed', overflow: 'auto', height: '100%' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 4 }}>
         <h2 style={{ fontSize: 18, margin: 0 }}>Brief Generator</h2>
-        <span style={{ fontSize: 12, color: '#777' }}>Guided</span>
+        <span style={{ fontSize: 12, color: '#6a7482' }}>Guided</span>
         <span style={{ flex: 1 }} />
         <button onClick={p.onAdvanced} style={linkBtn}
           title="Show every option at once (the full editor)">
           Advanced editor →
         </button>
       </div>
-      <p style={{ fontSize: 13, color: '#aaa', margin: '0 0 18px' }}>
+      <p style={{ fontSize: 13, color: '#9ba5b2', margin: '0 0 18px' }}>
         A guided tour from raw mission to finished briefing. Every step is
         optional past the first — skip ahead any time, or jump into the
         advanced editor to fine-tune.
@@ -161,10 +161,10 @@ export function BriefWizard(p: BriefWizardProps) {
               disabled={!reachable}
               style={{
                 display: 'flex', alignItems: 'center', gap: 8,
-                background: cur ? '#2a2a2a' : 'transparent',
-                border: `1px solid ${cur ? AMBER : BORDER}`,
-                color: cur ? AMBER : done ? '#ccc' : reachable ? '#999' : '#555',
-                padding: '6px 12px', borderRadius: 20, fontSize: 12,
+                background: cur ? '#1c222b' : 'transparent',
+                border: `1px solid ${cur ? ACCENT : BORDER}`,
+                color: cur ? ACCENT : done ? '#c1c8d1' : reachable ? '#8c96a4' : '#434e5c',
+                padding: '6px 12px', borderRadius: 999, fontSize: 12,
                 cursor: reachable ? 'pointer' : 'not-allowed', fontFamily: 'inherit',
               }}
             >
@@ -172,8 +172,8 @@ export function BriefWizard(p: BriefWizardProps) {
                 width: 18, height: 18, borderRadius: '50%',
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 fontSize: 11, fontWeight: 700,
-                background: cur ? AMBER : done ? '#3fb950' : '#333',
-                color: cur ? '#1a1a1a' : done ? '#0f0f0f' : '#999',
+                background: cur ? ACCENT : done ? '#3fb950' : '#232a35',
+                color: cur ? '#0e1116' : done ? '#090b0e' : '#8c96a4',
               }}>{done ? '✓' : i + 1}</span>
               {s.label}
             </button>
@@ -184,7 +184,7 @@ export function BriefWizard(p: BriefWizardProps) {
       {p.error && !aiErr && (
         <div style={{
           border: '1px solid #5a3a3a', background: '#2a1c1c', color: '#e88',
-          padding: '10px 14px', borderRadius: 4, marginBottom: 16, fontSize: 13,
+          padding: '10px 14px', borderRadius: 6, marginBottom: 16, fontSize: 13,
         }}>{p.error}</div>
       )}
 
@@ -198,7 +198,7 @@ export function BriefWizard(p: BriefWizardProps) {
                   ? 'Read the loaded mission and pull out flights, threats, comms, and the theatre.'
                   : 'Load a mission first, then start here.'}
               </div>
-              <div style={{ fontSize: 12, color: '#888', marginBottom: 18 }}>
+              <div style={{ fontSize: 12, color: '#7d8795', marginBottom: 18 }}>
                 Nothing is downloaded yet — this just gathers the raw material for your brief.
               </div>
               <button
@@ -218,7 +218,7 @@ export function BriefWizard(p: BriefWizardProps) {
                   <div style={{ fontSize: 15, fontWeight: 600 }}>
                     {p.brief?.mission_name || 'Mission'} is ready to brief.
                   </div>
-                  <div style={{ fontSize: 12, color: '#888' }}>
+                  <div style={{ fontSize: 12, color: '#7d8795' }}>
                     Here's what we found. Continue to choose a design.
                   </div>
                 </div>
@@ -249,28 +249,28 @@ export function BriefWizard(p: BriefWizardProps) {
             {(p.themes.length ? p.themes : [{ id: 'vanguard', name: 'Vanguard', description: 'Satellite imagery', dark: true }])
               .map((t) => {
                 const sel = p.theme === t.id;
-                const accent = THEME_ACCENT[t.id] || AMBER;
+                const accent = THEME_ACCENT[t.id] || ACCENT;
                 return (
                   <button
                     key={t.id}
                     onClick={() => p.setTheme(t.id)}
                     style={{
                       textAlign: 'left', padding: 0, cursor: 'pointer', fontFamily: 'inherit',
-                      background: '#1e1e1e', overflow: 'hidden',
-                      border: `2px solid ${sel ? AMBER : BORDER}`, borderRadius: 6,
-                      boxShadow: sel ? `0 0 0 1px ${AMBER}` : 'none',
+                      background: '#11141a', overflow: 'hidden',
+                      border: `2px solid ${sel ? ACCENT : BORDER}`, borderRadius: 8,
+                      boxShadow: sel ? `0 0 0 1px ${ACCENT}` : 'none',
                     }}
                   >
                     <ThemeSwatch dark={t.dark} accent={accent} />
                     <div style={{ padding: '8px 10px 10px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <span style={{ fontSize: 13, fontWeight: 600, color: sel ? AMBER : '#e0e0e0' }}>{t.name}</span>
+                        <span style={{ fontSize: 13, fontWeight: 600, color: sel ? ACCENT : '#e4e8ed' }}>{t.name}</span>
                         {t.id === 'vanguard' && (
                           <span style={badge}>Default</span>
                         )}
-                        {sel && <span style={{ marginLeft: 'auto', color: AMBER, fontSize: 13 }}>✓</span>}
+                        {sel && <span style={{ marginLeft: 'auto', color: ACCENT, fontSize: 13 }}>✓</span>}
                       </div>
-                      <div style={{ fontSize: 11, color: '#888', marginTop: 3, lineHeight: 1.35, minHeight: 30 }}>
+                      <div style={{ fontSize: 11, color: '#7d8795', marginTop: 3, lineHeight: 1.35, minHeight: 30 }}>
                         {t.description || (t.dark ? 'Dark theme' : 'Light theme')}
                       </div>
                     </div>
@@ -304,22 +304,22 @@ export function BriefWizard(p: BriefWizardProps) {
               {p.aiFullBusy ? 'Writing brief…' : p.aiKey ? '✨ Write the brief from this' : '✨ Set up AI'}
             </button>
             {p.aiKey && (
-              <span style={{ fontSize: 11, color: '#888' }}>
+              <span style={{ fontSize: 11, color: '#7d8795' }}>
                 Fills Scenario · Intent · Mission Flow · Notes. Tables stay as pulled from the .miz.
               </span>
             )}
           </div>
-          {p.aiFullNote && <Note color={AMBER}>{p.aiFullNote}</Note>}
+          {p.aiFullNote && <Note color={ACCENT}>{p.aiFullNote}</Note>}
           {aiErr && <AiError>{aiErr}</AiError>}
           {!p.aiKey && (
-            <div style={{ fontSize: 11, color: '#888', marginTop: 8 }}>
+            <div style={{ fontSize: 11, color: '#7d8795', marginTop: 8 }}>
               Bring your own Anthropic or Gemini key (AI Settings) to auto-write the brief. Without one you can still fill each section by hand in the next steps.
             </div>
           )}
 
           <div style={{ marginTop: 20, borderTop: `1px solid ${BORDER}`, paddingTop: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <span style={{ fontSize: 12.5, fontWeight: 600, color: '#ddd' }}>Scenario (appears on the brief)</span>
+              <span style={{ fontSize: 12.5, fontWeight: 600, color: '#dfe3e9' }}>Scenario (appears on the brief)</span>
               {p.missionStory.trim() && (
                 <button onClick={() => p.onSetScenario(p.missionStory)} style={miniBtn}
                   title="Copy the mission story above into the Scenario text that renders on the slide">
@@ -341,7 +341,7 @@ export function BriefWizard(p: BriefWizardProps) {
           {p.aiKey && !p.missionStory.trim() && (
             <div style={{
               marginBottom: 12, padding: '8px 10px', background: '#3a2a18',
-              border: '1px solid #d9a050', color: '#d9a050', fontSize: 11.5, lineHeight: 1.5,
+              border: '1px solid #d9a050', borderRadius: 8, color: '#d9a050', fontSize: 11.5, lineHeight: 1.5,
             }}>
               <strong>Heads up:</strong> the mission story (Story step) is empty, so the AI will fall back to
               role + threat inference and tends to produce generic text. Fill the story for a tailored intent.
@@ -349,7 +349,7 @@ export function BriefWizard(p: BriefWizardProps) {
           )}
           {p.aiKey && (
             <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 10, color: '#888', marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+              <div style={{ fontSize: 10, color: '#7d8795', marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.5 }}>
                 Optional steer (passed to the AI)
               </div>
               <input style={inputStyle} value={p.aiSteer} onChange={(e) => p.setAiSteer(e.target.value)}
@@ -362,11 +362,11 @@ export function BriefWizard(p: BriefWizardProps) {
               {p.aiIntentBusy ? 'Thinking…' : p.aiKey ? '✨ Generate with AI' : '✨ Set up AI'}
             </button>
           </div>
-          {p.aiIntentNote && <Note color={AMBER}>{p.aiIntentNote}</Note>}
+          {p.aiIntentNote && <Note color={ACCENT}>{p.aiIntentNote}</Note>}
           {aiErr && <AiError>{aiErr}</AiError>}
           <CommandersIntentEditor value={p.commandersIntent} onChange={p.onSetIntent} />
           {!p.aiKey && (
-            <div style={{ fontSize: 11, color: '#888', marginTop: 8 }}>
+            <div style={{ fontSize: 11, color: '#7d8795', marginTop: 8 }}>
               Without an AI key the templated starter above stays — fully editable.
             </div>
           )}
@@ -388,12 +388,12 @@ export function BriefWizard(p: BriefWizardProps) {
               {p.aiThreatBusy ? 'Writing…' : p.aiKey ? '✨ Draft threat brief' : '✨ Set up AI'}
             </button>
           </div>
-          {p.aiThreatNote && <Note color={AMBER}>{p.aiThreatNote}</Note>}
+          {p.aiThreatNote && <Note color={ACCENT}>{p.aiThreatNote}</Note>}
           {aiErr && <AiError>{aiErr}</AiError>}
-          <div style={{ fontSize: 12.5, fontWeight: 600, color: '#ddd', margin: '6px 0' }}>Threat brief (appears on the brief)</div>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: '#dfe3e9', margin: '6px 0' }}>Threat brief (appears on the brief)</div>
           <textarea style={taStyle} rows={5} value={p.threatNarrative} onChange={(e) => p.onSetThreatNarrative(e.target.value)}
             placeholder="A short paragraph on the threat environment and how it shapes the plan." />
-          <div style={{ fontSize: 11, color: '#888', marginTop: 8 }}>
+          <div style={{ fontSize: 11, color: '#7d8795', marginTop: 8 }}>
             Need to add or correct individual SAM / air rows? Do it in the <button onClick={p.onAdvanced} style={{ ...linkBtn, fontSize: 11 }}>advanced editor</button>.
           </div>
         </Panel>
@@ -413,17 +413,17 @@ export function BriefWizard(p: BriefWizardProps) {
                   onClick={() => toggleSection(s.id)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 7,
-                    background: on ? '#243024' : '#232323',
+                    background: on ? '#243024' : '#151a21',
                     border: `1px solid ${on ? '#3f7d4a' : BORDER}`,
-                    color: on ? '#dfe' : '#888',
-                    padding: '7px 12px', borderRadius: 4, fontSize: 12.5,
+                    color: on ? '#dfe' : '#7d8795',
+                    padding: '7px 12px', borderRadius: 6, fontSize: 12.5,
                     cursor: 'pointer', fontFamily: 'inherit',
                   }}
                 >
                   <span style={{
-                    width: 15, height: 15, borderRadius: 3, fontSize: 11,
+                    width: 15, height: 15, borderRadius: 4, fontSize: 11,
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                    background: on ? '#3fb950' : '#333', color: on ? '#0f0f0f' : '#666',
+                    background: on ? '#3fb950' : '#232a35', color: on ? '#090b0e' : '#56616f',
                   }}>{on ? '✓' : ''}</span>
                   {s.label}
                 </button>
@@ -457,8 +457,8 @@ export function BriefWizard(p: BriefWizardProps) {
 
           {needsFormat ? (
             <div style={{ marginTop: 18 }}>
-              <div style={{ fontSize: 12, color: '#aaa', marginBottom: 8 }}>
-                File format {packageSel && <span style={{ color: '#888' }}>· applies to the brief &amp; package</span>}
+              <div style={{ fontSize: 12, color: '#9ba5b2', marginBottom: 8 }}>
+                File format {packageSel && <span style={{ color: '#7d8795' }}>· applies to the brief &amp; package</span>}
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {['pptx', 'pdf', 'png', 'jpg'].map((f) => {
@@ -473,10 +473,10 @@ export function BriefWizard(p: BriefWizardProps) {
                       disabled={disabled}
                       title={!avail ? 'Requires LibreOffice on the server' : pkgBlock ? 'Package export is PowerPoint or PDF only' : ''}
                       style={{
-                        background: sel ? '#2a2a2a' : 'transparent',
-                        border: `1px solid ${sel ? AMBER : BORDER}`,
-                        color: disabled ? '#555' : sel ? AMBER : '#ccc',
-                        padding: '7px 14px', borderRadius: 4, fontSize: 12.5,
+                        background: sel ? '#1c222b' : 'transparent',
+                        border: `1px solid ${sel ? ACCENT : BORDER}`,
+                        color: disabled ? '#434e5c' : sel ? ACCENT : '#c1c8d1',
+                        padding: '7px 14px', borderRadius: 6, fontSize: 12.5,
                         cursor: disabled ? 'not-allowed' : 'pointer', fontFamily: 'inherit',
                       }}
                     >
@@ -486,18 +486,18 @@ export function BriefWizard(p: BriefWizardProps) {
                 })}
               </div>
               {packageSel && !pkgFormatOk && (
-                <div style={{ fontSize: 11, color: AMBER, marginTop: 8 }}>
+                <div style={{ fontSize: 11, color: ACCENT, marginTop: 8 }}>
                   Package export is PowerPoint or PDF only — switch format above.
                 </div>
               )}
               {picks.has('pkt') && (
-                <div style={{ fontSize: 11, color: '#888', marginTop: 8 }}>
+                <div style={{ fontSize: 11, color: '#7d8795', marginTop: 8 }}>
                   The intel packet always exports as PowerPoint (.pptx), regardless of the format above.
                 </div>
               )}
             </div>
           ) : (
-            <div style={{ fontSize: 11, color: '#888', marginTop: 14 }}>
+            <div style={{ fontSize: 11, color: '#7d8795', marginTop: 14 }}>
               The intel packet always exports as PowerPoint (.pptx).
             </div>
           )}
@@ -510,22 +510,22 @@ export function BriefWizard(p: BriefWizardProps) {
           <StepTitle title="Generate & download"
             hint="Here's your brief. Preview it, then download — or step back to change anything." />
           <div style={{
-            display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12, color: '#aaa',
-            padding: '10px 14px', background: '#1d1d1d', border: `1px solid ${BORDER}`,
-            borderRadius: 4, marginBottom: 16,
+            display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12, color: '#9ba5b2',
+            padding: '10px 14px', background: '#101419', border: `1px solid ${BORDER}`,
+            borderRadius: 6, marginBottom: 16,
           }}>
-            <span>Design: <b style={{ color: '#ccc' }}>{p.themes.find((t) => t.id === p.theme)?.name || p.theme}</b></span>
-            <span>Sections: <b style={{ color: '#ccc' }}>{onCount}/{p.slideSections.length}</b></span>
-            <span>Deliverables: <b style={{ color: '#ccc' }}>{
+            <span>Design: <b style={{ color: '#c1c8d1' }}>{p.themes.find((t) => t.id === p.theme)?.name || p.theme}</b></span>
+            <span>Sections: <b style={{ color: '#c1c8d1' }}>{onCount}/{p.slideSections.length}</b></span>
+            <span>Deliverables: <b style={{ color: '#c1c8d1' }}>{
               (['wing', 'package', 'pkt'] as Deliverable[]).filter((d) => picks.has(d)).map((d) => DELIVER_LABEL[d]).join(', ')
             }</b></span>
-            {needsFormat && <span>Format: <b style={{ color: '#ccc' }}>{(p.format || 'pptx').toUpperCase()}</b></span>}
+            {needsFormat && <span>Format: <b style={{ color: '#c1c8d1' }}>{(p.format || 'pptx').toUpperCase()}</b></span>}
           </div>
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             {picks.has('wing') && (
               <button onClick={p.onPreview} disabled={p.previewLoading}
-                style={{ ...secondaryBtn, borderColor: p.previewOpen ? AMBER : '#4a4a4a', color: p.previewOpen ? AMBER : '#ccc' }}>
+                style={{ ...secondaryBtn, borderColor: p.previewOpen ? ACCENT : '#37414f', color: p.previewOpen ? ACCENT : '#c1c8d1' }}>
                 {p.previewLoading ? 'Rendering…' : p.previewOpen ? '↻ Refresh preview' : '👁 Preview wing'}
               </button>
             )}
@@ -549,7 +549,7 @@ export function BriefWizard(p: BriefWizardProps) {
               </button>
             )}
           </div>
-          <div style={{ fontSize: 11, color: '#777', marginTop: 8 }}>
+          <div style={{ fontSize: 11, color: '#6a7482', marginTop: 8 }}>
             {picks.size > 1
               ? 'Download each file with its button above — nothing is uploaded.'
               : 'Downloads to your browser — nothing is uploaded.'}
@@ -558,14 +558,14 @@ export function BriefWizard(p: BriefWizardProps) {
           {/* Optional: AI speaker notes embedded in the PPTX notes pane */}
           {picks.has('wing') && (
             <div style={{ marginTop: 16, borderTop: `1px solid ${BORDER}`, paddingTop: 12 }}>
-              <div style={{ fontSize: 12, color: '#aaa', marginBottom: 6 }}>Presenter aid (optional)</div>
+              <div style={{ fontSize: 12, color: '#9ba5b2', marginBottom: 6 }}>Presenter aid (optional)</div>
               <button onClick={p.onAiSpeakerNotes} disabled={p.aiSpeakerBusy}
-                style={{ ...aiBtn(p.aiKey, p.aiSpeakerBusy), borderColor: p.aiKey ? '#7cc66f' : '#4a4a4a', color: p.aiKey ? '#7cc66f' : '#ccc', background: p.aiKey ? '#1f2a18' : '#2a2a2a' }}
+                style={{ ...aiBtn(p.aiKey, p.aiSpeakerBusy), borderColor: p.aiKey ? '#7cc66f' : '#37414f', color: p.aiKey ? '#7cc66f' : '#c1c8d1', background: p.aiKey ? '#1f2a18' : '#1c222b' }}
                 title={p.aiKey ? `Write 1–4 sentences of speaker notes per slide into the PPTX notes pane via ${p.aiProvider} (${p.aiModel})` : 'No AI key configured — click to set one up.'}>
                 {p.aiSpeakerBusy ? 'Writing notes…' : p.aiKey ? '🎤 Add AI speaker notes' : '🎤 Set up AI for speaker notes'}
               </button>
               {p.aiSpeakerNote && <Note color="#7cc66f">{p.aiSpeakerNote}</Note>}
-              <div style={{ fontSize: 11, color: '#777', marginTop: 6 }}>
+              <div style={{ fontSize: 11, color: '#6a7482', marginTop: 6 }}>
                 Notes ride inside the PowerPoint's notes pane. Generate them before you download.
               </div>
             </div>
@@ -573,12 +573,12 @@ export function BriefWizard(p: BriefWizardProps) {
 
           {/* Inline preview (wing only) */}
           {picks.has('wing') && p.previewOpen && (
-            <div style={{ marginTop: 16, border: `1px solid ${BORDER}`, borderRadius: 4, overflow: 'hidden' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#222' }}>
-                <span style={{ fontSize: 12, color: '#ccc' }}>
+            <div style={{ marginTop: 16, border: `1px solid ${BORDER}`, borderRadius: 6, overflow: 'hidden' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#14181f' }}>
+                <span style={{ fontSize: 12, color: '#c1c8d1' }}>
                   Preview {p.previewSlides.length ? `${p.previewIdx + 1} / ${p.previewSlides.length}` : ''}
                 </span>
-                {p.previewLoading && <span style={{ fontSize: 11, color: AMBER }}>● updating…</span>}
+                {p.previewLoading && <span style={{ fontSize: 11, color: ACCENT }}>● updating…</span>}
                 <span style={{ flex: 1 }} />
                 <button onClick={() => p.setPreviewIdx((i) => Math.max(0, i - 1))}
                   disabled={p.previewIdx === 0 || p.previewLoading} style={{ ...miniBtn, opacity: p.previewIdx === 0 ? 0.4 : 1 }}>‹ Prev</button>
@@ -587,18 +587,18 @@ export function BriefWizard(p: BriefWizardProps) {
                   style={{ ...miniBtn, opacity: p.previewIdx >= p.previewSlides.length - 1 ? 0.4 : 1 }}>Next ›</button>
                 <button onClick={() => p.setPreviewOpen(false)} style={miniBtn}>Close</button>
               </div>
-              <div style={{ padding: 12, display: 'flex', justifyContent: 'center', background: '#0f0f0f', minHeight: 360 }}>
+              <div style={{ padding: 12, display: 'flex', justifyContent: 'center', background: '#090b0e', minHeight: 360 }}>
                 {p.previewLoading && p.previewSlides.length === 0 ? (
-                  <div style={{ color: '#aaa', fontSize: 14, padding: 60 }}>Rendering brief… (~5s)</div>
+                  <div style={{ color: '#9ba5b2', fontSize: 14, padding: 60 }}>Rendering brief… (~5s)</div>
                 ) : p.previewSlides[p.previewIdx] ? (
                   <img
                     src={`data:image/png;base64,${p.previewSlides[p.previewIdx]}`}
                     alt={`slide ${p.previewIdx + 1}`}
                     onClick={() => p.setPreviewIdx((i) => (i + 1 < p.previewSlides.length ? i + 1 : 0))}
-                    style={{ maxWidth: '100%', maxHeight: 600, objectFit: 'contain', boxShadow: '0 0 0 1px #3a3a3a', display: 'block', cursor: 'pointer' }}
+                    style={{ maxWidth: '100%', maxHeight: 600, objectFit: 'contain', boxShadow: '0 0 0 1px #28303b', display: 'block', cursor: 'pointer' }}
                   />
                 ) : (
-                  <div style={{ color: '#888', fontSize: 13, padding: 60 }}>No preview yet.</div>
+                  <div style={{ color: '#7d8795', fontSize: 13, padding: 60 }}>No preview yet.</div>
                 )}
               </div>
             </div>
@@ -622,7 +622,7 @@ export function BriefWizard(p: BriefWizardProps) {
             Next ›
           </button>
         ) : (
-          <span style={{ fontSize: 11, color: '#777' }}>Change anything with Back, or open the Advanced editor.</span>
+          <span style={{ fontSize: 11, color: '#6a7482' }}>Change anything with Back, or open the Advanced editor.</span>
         )}
       </div>
     </div>
@@ -633,7 +633,7 @@ export function BriefWizard(p: BriefWizardProps) {
 
 function Panel({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ border: `1px solid ${BORDER}`, background: '#202020', borderRadius: 6, padding: '18px 20px' }}>
+    <div style={{ border: `1px solid ${BORDER}`, background: '#12161d', borderRadius: 8, padding: '18px 20px' }}>
       {children}
     </div>
   );
@@ -642,17 +642,17 @@ function Panel({ children }: { children: React.ReactNode }) {
 function StepTitle({ title, hint }: { title: string; hint: string }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <div style={{ fontSize: 15, fontWeight: 600, color: '#e8e8e8' }}>{title}</div>
-      <div style={{ fontSize: 12, color: '#888', marginTop: 3 }}>{hint}</div>
+      <div style={{ fontSize: 15, fontWeight: 600, color: '#ebeef2' }}>{title}</div>
+      <div style={{ fontSize: 12, color: '#7d8795', marginTop: 3 }}>{hint}</div>
     </div>
   );
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div style={{ background: '#1a1a1a', border: `1px solid ${BORDER}`, borderRadius: 4, padding: '8px 14px', minWidth: 90 }}>
-      <div style={{ fontSize: 10, color: '#777', textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
-      <div style={{ fontSize: 16, fontWeight: 600, color: '#e0e0e0', marginTop: 2 }}>{value}</div>
+    <div style={{ background: '#0e1116', border: `1px solid ${BORDER}`, borderRadius: 6, padding: '8px 14px', minWidth: 90 }}>
+      <div style={{ fontSize: 10, color: '#6a7482', textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
+      <div style={{ fontSize: 16, fontWeight: 600, color: '#e4e8ed', marginTop: 2 }}>{value}</div>
     </div>
   );
 }
@@ -663,7 +663,7 @@ function Note({ color, children }: { color: string; children: React.ReactNode })
 
 function AiError({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ marginTop: 8, padding: '6px 8px', fontSize: 11, color: '#d95050', border: '1px solid #d95050', borderRadius: 3, lineHeight: 1.4 }}>
+    <div style={{ marginTop: 8, padding: '6px 8px', fontSize: 11, color: '#d95050', border: '1px solid #d95050', borderRadius: 4, lineHeight: 1.4 }}>
       {children}
     </div>
   );
@@ -673,74 +673,74 @@ function DeliverCard({ sel, onClick, title, icon, desc }: { sel: boolean; onClic
   return (
     <button onClick={onClick} style={{
       textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
-      background: sel ? '#2a2a2a' : '#1c1c1c',
-      border: `2px solid ${sel ? AMBER : BORDER}`, borderRadius: 6, padding: '14px 16px',
+      background: sel ? '#1c222b' : '#0f1318',
+      border: `2px solid ${sel ? ACCENT : BORDER}`, borderRadius: 8, padding: '14px 16px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
         <span style={{ fontSize: 18 }}>{icon}</span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: sel ? AMBER : '#e0e0e0' }}>{title}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: sel ? ACCENT : '#e4e8ed' }}>{title}</span>
         <span style={{
-          marginLeft: 'auto', width: 18, height: 18, borderRadius: 3,
-          border: `1.5px solid ${sel ? AMBER : '#555'}`, background: sel ? AMBER : 'transparent',
-          color: '#1a1a1a', fontSize: 12, fontWeight: 700,
+          marginLeft: 'auto', width: 18, height: 18, borderRadius: 4,
+          border: `1.5px solid ${sel ? ACCENT : '#434e5c'}`, background: sel ? ACCENT : 'transparent',
+          color: '#0e1116', fontSize: 12, fontWeight: 700,
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         }}>{sel ? '✓' : ''}</span>
       </div>
-      <div style={{ fontSize: 11.5, color: '#999', lineHeight: 1.4 }}>{desc}</div>
+      <div style={{ fontSize: 11.5, color: '#8c96a4', lineHeight: 1.4 }}>{desc}</div>
     </button>
   );
 }
 
 /** Tiny faux-slide swatch so the theme gallery reads at a glance. Cosmetic. */
 function ThemeSwatch({ dark, accent }: { dark: boolean; accent: string }) {
-  const bg = dark ? '#181818' : '#ece9e2';
-  const line = dark ? '#3a3a3a' : '#cfcabd';
+  const bg = dark ? '#0d1015' : '#ece9e2';
+  const line = dark ? '#28303b' : '#cfcabd';
   return (
     <div style={{ height: 70, background: bg, padding: 10, position: 'relative' }}>
-      <div style={{ width: '55%', height: 8, background: accent, borderRadius: 2 }} />
-      <div style={{ width: '80%', height: 5, background: line, borderRadius: 2, marginTop: 7 }} />
-      <div style={{ width: '70%', height: 5, background: line, borderRadius: 2, marginTop: 5 }} />
-      <div style={{ width: '40%', height: 5, background: line, borderRadius: 2, marginTop: 5 }} />
-      <div style={{ position: 'absolute', right: 10, bottom: 8, width: 18, height: 18, borderRadius: 2, border: `1.5px solid ${accent}` }} />
+      <div style={{ width: '55%', height: 8, background: accent, borderRadius: 3 }} />
+      <div style={{ width: '80%', height: 5, background: line, borderRadius: 3, marginTop: 7 }} />
+      <div style={{ width: '70%', height: 5, background: line, borderRadius: 3, marginTop: 5 }} />
+      <div style={{ width: '40%', height: 5, background: line, borderRadius: 3, marginTop: 5 }} />
+      <div style={{ position: 'absolute', right: 10, bottom: 8, width: 18, height: 18, borderRadius: 3, border: `1.5px solid ${accent}` }} />
     </div>
   );
 }
 
 /* ── styles ───────────────────────────────────────────────────────────── */
 const bigPrimary: React.CSSProperties = {
-  background: '#2a2a2a', border: `1px solid ${AMBER}`, color: AMBER,
-  padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 4,
+  background: '#1c222b', border: `1px solid ${ACCENT}`, color: ACCENT,
+  padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 6,
 };
 const secondaryBtn: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #4a4a4a', color: '#ccc',
-  padding: '9px 16px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 4,
+  background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1',
+  padding: '9px 16px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 6,
 };
 const miniBtn: React.CSSProperties = {
-  background: '#2a2a2a', border: '1px solid #4a4a4a', color: '#ccc',
-  padding: '4px 11px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 3,
+  background: '#1c222b', border: '1px solid #37414f', color: '#c1c8d1',
+  padding: '4px 11px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 4,
 };
 const linkBtn: React.CSSProperties = {
-  background: 'none', border: 'none', color: '#4a8fd4', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: 0,
+  background: 'none', border: 'none', color: '#4a9eff', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: 0,
 };
 const badge: React.CSSProperties = {
-  fontSize: 9, color: '#1a1a1a', background: AMBER, borderRadius: 3, padding: '1px 5px', fontWeight: 700, letterSpacing: 0.5,
+  fontSize: 9, color: '#0e1116', background: ACCENT, borderRadius: 4, padding: '1px 5px', fontWeight: 700, letterSpacing: 0.5,
 };
 const taStyle: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: '#161616', color: '#e0e0e0',
-  border: `1px solid ${BORDER}`, borderRadius: 4, padding: '8px 10px', fontSize: 13,
+  width: '100%', boxSizing: 'border-box', background: '#0c0f13', color: '#e4e8ed',
+  border: `1px solid ${BORDER}`, borderRadius: 6, padding: '8px 10px', fontSize: 13,
   fontFamily: 'inherit', lineHeight: 1.5, resize: 'vertical',
 };
 const inputStyle: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: '#161616', color: '#e0e0e0',
-  border: `1px solid ${BORDER}`, borderRadius: 4, padding: '6px 10px', fontSize: 12, fontFamily: 'inherit',
+  width: '100%', boxSizing: 'border-box', background: '#0c0f13', color: '#e4e8ed',
+  border: `1px solid ${BORDER}`, borderRadius: 6, padding: '6px 10px', fontSize: 12, fontFamily: 'inherit',
 };
 /** AI action button — amber when a key is present, neutral "set up" when not. */
 function aiBtn(hasKey: boolean, busy: boolean): React.CSSProperties {
   return {
-    background: hasKey ? '#2a2418' : '#2a2a2a',
-    border: `1px solid ${hasKey ? AMBER : '#4a4a4a'}`,
-    color: hasKey ? AMBER : '#ccc',
+    background: hasKey ? '#2a2418' : '#1c222b',
+    border: `1px solid ${hasKey ? ACCENT : '#37414f'}`,
+    color: hasKey ? ACCENT : '#c1c8d1',
     padding: '8px 15px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
-    fontFamily: 'inherit', borderRadius: 4, opacity: busy ? 0.6 : 1,
+    fontFamily: 'inherit', borderRadius: 6, opacity: busy ? 0.6 : 1,
   };
 }

@@ -100,14 +100,14 @@ export function BrevityCard({ onClose }: { onClose?: () => void }) {
   }, [search]);
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span>📖 BREVITY</span>
         {onClose && <span onClick={onClose} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>}
       </div>
       <div style={{ padding: '7px 10px', borderBottom: `1px solid ${C.border}` }}>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search word or definition…"
-               style={{ width: '100%', background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '4px 7px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }} />
+               style={{ width: '100%', background: 'rgba(0,0,0,0.35)', border: `1px solid ${C.border}`, color: C.text, padding: '4px 7px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
       </div>
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '4px 0', maxHeight: 380 }}>
         {filtered.map((s) => {
@@ -121,7 +121,7 @@ export function BrevityCard({ onClose }: { onClose?: () => void }) {
               </div>
               {!isCollapsed && s.entries.map((e) => (
                 <div key={e.word} style={{ padding: '3px 10px', display: 'flex', alignItems: 'baseline', gap: 8, fontSize: 11, color: C.text }}>
-                  <span style={{ minWidth: 84, fontWeight: 700, color: C.amber, fontFamily: 'ui-monospace, monospace' }}>{e.word}</span>
+                  <span style={{ minWidth: 84, fontWeight: 700, color: C.amber, fontFamily: "'B612 Mono', monospace" }}>{e.word}</span>
                   <span style={{ flex: 1, color: C.textDim, lineHeight: 1.4 }}>{e.def}</span>
                 </div>
               ))}

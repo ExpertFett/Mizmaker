@@ -17,7 +17,7 @@ function fmtDelta(s: number | null): string {
 }
 
 function deltaColor(s: number | null): string {
-  if (s == null) return '#888';
+  if (s == null) return '#7d8795';
   const a = Math.abs(s);
   return a < 60 ? '#3fb950' : a < 180 ? '#d29922' : '#d95050';
 }
@@ -38,25 +38,25 @@ export function PlanVsActual({ tracks }: { tracks: AcmiTrack[] }) {
   const rows = showMissing ? results : flown;
 
   return (
-    <div style={{ border: '1px solid #3a3a3a', borderRadius: 6, background: '#222222', overflow: 'hidden', marginBottom: 14 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px', borderBottom: '1px solid #3a3a3a', flexWrap: 'wrap' }}>
+    <div style={{ border: '1px solid #28303b', borderRadius: 8, background: '#14181f', overflow: 'hidden', marginBottom: 14 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 14px', borderBottom: '1px solid #28303b', flexWrap: 'wrap' }}>
         <span style={{ fontSize: 13, fontWeight: 600 }}>Plan vs Actual</span>
-        <span style={{ fontSize: 12, color: '#888' }}>
+        <span style={{ fontSize: 12, color: '#7d8795' }}>
           {flown.length} of {results.length} planned flights in the recording · waypoint = passed within 3 nm
         </span>
         <div style={{ flex: 1 }} />
-        <label style={{ fontSize: 12, color: '#aaaaaa', display: 'flex', alignItems: 'center', gap: 6 }}
+        <label style={{ fontSize: 12, color: '#9ba5b2', display: 'flex', alignItems: 'center', gap: 6 }}
           title="Mission time when the recording started. 0 when Tacview started with the mission (the DCS default).">
           Recording started at T+
           <input
             type="number" value={offsetMin} step={1}
             onChange={(e) => setOffsetMin(Number(e.target.value) || 0)}
-            style={{ width: 56, background: '#1a1a1a', border: '1px solid #3a3a3a', color: '#e0e0e0', padding: '2px 6px' }}
+            style={{ width: 56, background: '#0e1116', border: '1px solid #28303b', borderRadius: 6, color: '#e4e8ed', padding: '2px 6px' }}
           />
           min
         </label>
         {missing.length > 0 && (
-          <label style={{ fontSize: 12, color: '#aaaaaa', display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
+          <label style={{ fontSize: 12, color: '#9ba5b2', display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
             <input type="checkbox" checked={showMissing} onChange={(e) => setShowMissing(e.target.checked)} />
             Show {missing.length} not in recording
           </label>
@@ -64,13 +64,13 @@ export function PlanVsActual({ tracks }: { tracks: AcmiTrack[] }) {
       </div>
 
       {rows.length === 0 ? (
-        <div style={{ padding: 16, fontSize: 13, color: '#888', fontStyle: 'italic' }}>
+        <div style={{ padding: 16, fontSize: 13, color: '#7d8795', fontStyle: 'italic' }}>
           No planned flight appears in this recording. Tacview matches flights by DCS group name — is this the recording of this mission?
         </div>
       ) : (
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
-            <tr style={{ color: '#888', textAlign: 'left' }}>
+            <tr style={{ color: '#7d8795', textAlign: 'left' }}>
               <th style={th}>Flight</th>
               <th style={{ ...th, width: 70 }}>Aircraft</th>
               <th style={{ ...th, width: 110 }}>Waypoints hit</th>
@@ -98,11 +98,11 @@ function FlightRows({ r, open, onToggle, missionStart }: {
   return (
     <>
       <tr onClick={absent ? undefined : onToggle}
-        style={{ borderTop: '1px solid #2e2e2e', cursor: absent ? 'default' : 'pointer', opacity: absent ? 0.5 : 1 }}>
+        style={{ borderTop: '1px solid #1f2630', cursor: absent ? 'default' : 'pointer', opacity: absent ? 0.5 : 1 }}>
         <td style={td}>
-          {!absent && <span style={{ color: '#888', marginRight: 6 }}>{open ? '▾' : '▸'}</span>}
+          {!absent && <span style={{ color: '#7d8795', marginRight: 6 }}>{open ? '▾' : '▸'}</span>}
           <b>{r.groupName}</b>
-          {r.lead && <span style={{ color: '#888', marginLeft: 8, fontSize: 12 }}>{r.lead}</span>}
+          {r.lead && <span style={{ color: '#7d8795', marginLeft: 8, fontSize: 12 }}>{r.lead}</span>}
         </td>
         <td style={td}>{r.aircraft || '—'}</td>
         <td style={td}>
@@ -118,10 +118,10 @@ function FlightRows({ r, open, onToggle, missionStart }: {
       </tr>
       {open && (
         <tr>
-          <td colSpan={6} style={{ padding: '0 14px 10px 34px', background: '#1c1c1c' }}>
+          <td colSpan={6} style={{ padding: '0 14px 10px 34px', background: '#0f1318' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
               <thead>
-                <tr style={{ color: '#888', textAlign: 'left' }}>
+                <tr style={{ color: '#7d8795', textAlign: 'left' }}>
                   <th style={th2}>Waypoint</th>
                   <th style={th2}>Planned</th>
                   <th style={th2}>Actual</th>
@@ -131,12 +131,12 @@ function FlightRows({ r, open, onToggle, missionStart }: {
               </thead>
               <tbody>
                 {r.waypoints.map((w, i) => (
-                  <tr key={i} style={{ borderTop: '1px solid #2a2a2a' }}>
+                  <tr key={i} style={{ borderTop: '1px solid #1c222b' }}>
                     <td style={td2}>{w.name}</td>
                     <td style={{ ...td2, fontFamily: mono }}>{zulu(missionStart, w.plannedT)}</td>
                     <td style={{ ...td2, fontFamily: mono }}>{w.actualT == null ? <span style={{ color: '#d95050' }}>missed</span> : zulu(missionStart, w.actualT)}</td>
                     <td style={{ ...td2, fontFamily: mono, color: deltaColor(w.deltaS) }}>{fmtDelta(w.deltaS)}</td>
-                    <td style={{ ...td2, fontFamily: mono, color: w.actualT == null ? '#d95050' : '#aaaaaa' }}>{w.missNm.toFixed(1)} nm</td>
+                    <td style={{ ...td2, fontFamily: mono, color: w.actualT == null ? '#d95050' : '#9ba5b2' }}>{w.missNm.toFixed(1)} nm</td>
                   </tr>
                 ))}
               </tbody>
@@ -150,6 +150,6 @@ function FlightRows({ r, open, onToggle, missionStart }: {
 
 const mono = "'B612 Mono', monospace";
 const th: React.CSSProperties = { padding: '6px 14px', fontWeight: 600 };
-const td: React.CSSProperties = { padding: '6px 14px', color: '#d8d8d8' };
+const td: React.CSSProperties = { padding: '6px 14px', color: '#d6dbe2' };
 const th2: React.CSSProperties = { padding: '4px 8px', fontWeight: 600 };
-const td2: React.CSSProperties = { padding: '3px 8px', color: '#d0d0d0' };
+const td2: React.CSSProperties = { padding: '3px 8px', color: '#c8ced7' };

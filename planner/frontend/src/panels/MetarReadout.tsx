@@ -56,17 +56,17 @@ export function MetarReadout() {
   const wx = overview?.weather;
 
   return (
-    <div style={{ padding: 24, maxWidth: 720, color: '#e0e0e0' }}>
+    <div style={{ padding: 24, maxWidth: 720, color: '#e4e8ed' }}>
       <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600 }}>Current Weather</h2>
-      <p style={{ margin: '0 0 14px', fontSize: 13, color: '#aaaaaa', lineHeight: 1.5 }}>
+      <p style={{ margin: '0 0 14px', fontSize: 13, color: '#9ba5b2', lineHeight: 1.5 }}>
         Mission weather snapshot — METAR, wind layers, atmosphere, signature.
         Read-only here; full editing lives on the editor's Weather tab.
       </p>
 
       {!wx ? (
         <div style={{
-          padding: '18px 16px', background: '#1c1c1c', border: '1px dashed #3a3a3a',
-          borderRadius: 6, fontSize: 13, color: '#999999', textAlign: 'center',
+          padding: '18px 16px', background: '#0f1318', border: '1px dashed #28303b',
+          borderRadius: 8, fontSize: 13, color: '#8c96a4', textAlign: 'center',
         }}>
           No weather data in this mission.
         </div>
@@ -132,7 +132,7 @@ function Readout({ metar, wx, date, startSec }: {
     : contrailRounded >= 36000 ? '36,000+ ft (above tropopause)'
     : `${contrailRounded.toLocaleString()} ft (FL${Math.round(contrailRounded / 100)})`;
   const contrailColor =
-    contrailRounded == null ? '#cccccc'
+    contrailRounded == null ? '#c1c8d1'
     : contrailRounded === 0 ? '#d95050'
     : contrailRounded < 20000 ? '#d95050'
     : contrailRounded < 28000 ? '#d29922'
@@ -165,13 +165,13 @@ function Readout({ metar, wx, date, startSec }: {
   const turbActive = wx.turbulence > 0;
 
   return (
-    <div style={{ background: '#222222', border: '1px solid #3a3a3a', borderRadius: 6, overflow: 'hidden' }}>
+    <div style={{ background: '#14181f', border: '1px solid #28303b', borderRadius: 8, overflow: 'hidden' }}>
       {/* METAR string */}
       <div style={{
         padding: '12px 16px',
         fontFamily: "'B612 Mono', 'Consolas', monospace",
         fontSize: 15, letterSpacing: 0.5, color: '#9cd0ff',
-        background: '#1a1a1a', borderBottom: '1px solid #3a3a3a',
+        background: '#0e1116', borderBottom: '1px solid #28303b',
         wordBreak: 'break-word',
       }}>
         {metar}
@@ -183,7 +183,7 @@ function Readout({ metar, wx, date, startSec }: {
         padding: '8px 16px', borderBottom: `2px solid ${catColor}`, background: `${catColor}14`,
       }}>
         <span style={{ fontSize: 16, fontWeight: 700, color: catColor }}>{cat}</span>
-        <span style={{ fontSize: 12, color: '#aaaaaa' }}>
+        <span style={{ fontSize: 12, color: '#9ba5b2' }}>
           Ceiling {ceilForCat < Infinity ? `${ceilFt.toLocaleString()} ft` : 'Unlimited'} · Vis {visSM > 6 ? '10+' : visSM.toFixed(1)} SM
         </span>
       </div>
@@ -248,8 +248,8 @@ function SectionHead({ children }: { children: React.ReactNode }) {
     <div style={{
       padding: '8px 16px 4px',
       fontSize: 10, letterSpacing: 1.5, fontWeight: 700,
-      color: '#8aa0ba', textTransform: 'uppercase',
-      background: '#1a1f28', borderTop: '1px solid #2e2e2e',
+      color: '#909aa7', textTransform: 'uppercase',
+      background: '#151920', borderTop: '1px solid #1f2630',
     }}>
       {children}
     </div>
@@ -266,11 +266,11 @@ function Row({ label, value, last, valueColor, hint }: {
   return (
     <div title={hint} style={{
       display: 'flex', padding: '8px 16px', fontSize: 14,
-      borderBottom: last ? 'none' : '1px solid #2e2e2e',
+      borderBottom: last ? 'none' : '1px solid #1f2630',
       cursor: hint ? 'help' : 'default',
     }}>
-      <span style={{ width: 150, flexShrink: 0, color: '#888888' }}>{label}</span>
-      <span style={{ color: valueColor || '#e0e0e0', fontWeight: 500 }}>{value}</span>
+      <span style={{ width: 150, flexShrink: 0, color: '#7d8795' }}>{label}</span>
+      <span style={{ color: valueColor || '#e4e8ed', fontWeight: 500 }}>{value}</span>
     </div>
   );
 }

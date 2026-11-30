@@ -30,11 +30,11 @@ export function PopupAttackEditor({ profiles, onChange, limits }: Props) {
   ]);
 
   return (
-    <div style={{ margin: '10px 0', padding: '10px 14px', background: '#222', border: '1px solid #3a3a3a', borderRadius: 6 }}>
+    <div style={{ margin: '10px 0', padding: '10px 14px', background: '#14181f', border: '1px solid #28303b', borderRadius: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: '#e0e0e0' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: '#e4e8ed' }}>
           Popup Attack Profiles
-          <span style={{ color: '#888', fontWeight: 400, marginLeft: 6 }}>— {profiles.length} defined (one card each)</span>
+          <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 6 }}>— {profiles.length} defined (one card each)</span>
         </span>
         <button onClick={add} style={btn}>+ Add profile</button>
         {profiles.length > 0 && (
@@ -46,7 +46,7 @@ export function PopupAttackEditor({ profiles, onChange, limits }: Props) {
           </button>
         )}
       </div>
-      <div style={{ fontSize: 10, color: '#666', marginBottom: 8, fontStyle: 'italic' }}>
+      <div style={{ fontSize: 10, color: '#56616f', marginBottom: 8, fontStyle: 'italic' }}>
         Profiles persist across page reloads + mission re-uploads (stored in your browser only).
       </div>
       {profiles.length === 0 && (
@@ -66,7 +66,7 @@ function ProfileRow({ idx, profile, onPatch, onRemove, limits }: { idx: number; 
   // as they edit the params — without having to flip to the preview.
   const prof = computePopupAttack(profile);
   return (
-    <div style={{ border: '1px solid #3a3a3a', borderRadius: 4, padding: 8, background: '#1d1d1d' }}>
+    <div style={{ border: '1px solid #28303b', borderRadius: 6, padding: 8, background: '#101419' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
         <span style={{ color: '#e8833a', fontSize: 11, fontWeight: 700 }}>#{idx + 1}</span>
         <input
@@ -115,12 +115,12 @@ function ProfileRow({ idx, profile, onPatch, onRemove, limits }: { idx: number; 
             ? `Reset altitudes/angles/speeds to ${AIRCRAFT_PRESET_LABEL[profile.aircraft as AircraftPreset] || profile.aircraft} ${ATTACK_TYPE_LABEL[profile.attackType]} defaults`
             : `Reset altitudes/angles to generic defaults for ${ATTACK_TYPE_LABEL[profile.attackType]}`}
           style={{ ...btn, padding: '4px 7px', fontSize: 11 }}>↺</button>
-        <span style={{ flex: 1, fontSize: 11, color: '#888', textAlign: 'right', minWidth: 200 }}>
+        <span style={{ flex: 1, fontSize: 11, color: '#7d8795', textAlign: 'right', minWidth: 200 }}>
           TTT ~{Math.round(prof.totals.timeToTargetSec)}s · popup {prof.totals.popupDistanceNm.toFixed(1)} NM · dive {prof.totals.diveDistanceNm.toFixed(1)} NM
         </span>
         <button onClick={onRemove} style={btnDel} title="Remove profile">×</button>
       </div>
-      <div style={{ fontSize: 10, color: '#888', marginBottom: 6, paddingLeft: 2 }}>{ATTACK_TYPE_DESC[profile.attackType]}</div>
+      <div style={{ fontSize: 10, color: '#7d8795', marginBottom: 6, paddingLeft: 2 }}>{ATTACK_TYPE_DESC[profile.attackType]}</div>
       {profile.aircraft && AIRCRAFT_NOTES[profile.aircraft as AircraftPreset] && (
         <div style={{ fontSize: 10, color: '#7ab87a', marginBottom: 6, paddingLeft: 2, fontStyle: 'italic' }}>
           ✈ {AIRCRAFT_PRESET_LABEL[profile.aircraft as AircraftPreset]}: {AIRCRAFT_NOTES[profile.aircraft as AircraftPreset]}
@@ -138,14 +138,14 @@ function ProfileRow({ idx, profile, onPatch, onRemove, limits }: { idx: number; 
         <Field label="Popup ° " v={profile.popupAngleDeg} onChange={(n) => onPatch({ popupAngleDeg: n })} />
         <Field label="Offset °" v={profile.angleOffsetDeg} onChange={(n) => onPatch({ angleOffsetDeg: n })} />
         <label style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span style={{ fontSize: 10, color: '#888', textTransform: 'uppercase', letterSpacing: 0.4 }}>Run-in</span>
-          <div style={{ display: 'flex', border: '1px solid #3a3a3a', borderRadius: 4, overflow: 'hidden', height: 27 }}
+          <span style={{ fontSize: 10, color: '#7d8795', textTransform: 'uppercase', letterSpacing: 0.4 }}>Run-in</span>
+          <div style={{ display: 'flex', border: '1px solid #28303b', borderRadius: 6, overflow: 'hidden', height: 27 }}
                title="Which side of the target axis the run-in is flown. Left = offset left, pull down turning right onto target (and vice-versa).">
             {(['left', 'right'] as const).map((s) => {
               const active = (profile.runInSide ?? 'left') === s;
               return (
                 <button key={s} type="button" onClick={() => onPatch({ runInSide: s })}
-                        style={{ flex: 1, background: active ? '#2a68b8' : '#1a1a1a', color: active ? '#fff' : '#888',
+                        style={{ flex: 1, background: active ? '#2a68b8' : '#0e1116', color: active ? '#fff' : '#7d8795',
                                  border: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, fontFamily: 'inherit' }}>
                   {s === 'left' ? 'L' : 'R'}
                 </button>
@@ -166,7 +166,7 @@ function ProfileRow({ idx, profile, onPatch, onRemove, limits }: { idx: number; 
 function Field({ label, v, onChange, step = 1 }: { label: string; v: number; onChange: (n: number) => void; step?: number }) {
   return (
     <label style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-      <span style={{ fontSize: 10, color: '#888', textTransform: 'uppercase', letterSpacing: 0.4 }}>{label}</span>
+      <span style={{ fontSize: 10, color: '#7d8795', textTransform: 'uppercase', letterSpacing: 0.4 }}>{label}</span>
       <input type="number" value={v} step={step}
              onChange={(e) => onChange(Number(e.target.value))}
              style={inp} />
@@ -175,14 +175,14 @@ function Field({ label, v, onChange, step = 1 }: { label: string; v: number; onC
 }
 
 const inp: React.CSSProperties = {
-  background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#e0e0e0', fontSize: 12, padding: '5px 7px', fontFamily: 'inherit', outline: 'none',
+  background: '#0e1116', border: '1px solid #28303b', borderRadius: 6,
+  color: '#e4e8ed', fontSize: 12, padding: '5px 7px', fontFamily: 'inherit', outline: 'none',
 };
 const btn: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #4a4a4a', color: '#cccccc',
-  padding: '4px 10px', borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11,
+  background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1',
+  padding: '4px 10px', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11,
 };
 const btnDel: React.CSSProperties = {
   background: 'transparent', border: '1px solid #5a3a3a', color: '#d95050',
-  width: 24, height: 22, borderRadius: 4, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, lineHeight: 1,
+  width: 24, height: 22, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, lineHeight: 1,
 };

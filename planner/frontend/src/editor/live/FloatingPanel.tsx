@@ -171,22 +171,22 @@ export function FloatingPanel({ id, defaultRect, zIndex = 5, children }: Floatin
     // The wrapped panel uses overflow internally; we hide ours so a
     // resize handle that pokes outside doesn't leak shadows.
     overflow: 'hidden',
-    borderRadius: 4,
+    borderRadius: 6,
     boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
   };
 
   const dragBarStyle: CSSProperties = {
     height: 18,
     cursor: 'move',
-    background: 'rgba(20,28,40,0.95)',
-    borderBottom: '1px solid #1a2434',
+    background: 'rgba(18, 21, 27,0.95)',
+    borderBottom: '1px solid #1a1f27',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
     fontSize: 9,
     letterSpacing: 2,
-    color: '#566275',
+    color: '#505b69',
     userSelect: 'none',
     touchAction: 'none',
   };
@@ -199,7 +199,7 @@ export function FloatingPanel({ id, defaultRect, zIndex = 5, children }: Floatin
     height: 14,
     cursor: 'nwse-resize',
     // SVG-ish diagonal lines using border tricks.
-    background: 'linear-gradient(135deg, transparent 50%, rgba(140,160,186,0.4) 50%, rgba(140,160,186,0.4) 60%, transparent 60%, transparent 70%, rgba(140,160,186,0.4) 70%, rgba(140,160,186,0.4) 80%, transparent 80%)',
+    background: 'linear-gradient(135deg, transparent 50%, rgba(144, 154, 167,0.4) 50%, rgba(144, 154, 167,0.4) 60%, transparent 60%, transparent 70%, rgba(144, 154, 167,0.4) 70%, rgba(144, 154, 167,0.4) 80%, transparent 80%)',
     zIndex: 1,
     touchAction: 'none',
   };

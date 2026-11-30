@@ -121,7 +121,7 @@ export function LaserTab() {
 
   if (laserUnits.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 15, padding: 20 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 15, padding: 20 }}>
         No units with laser-guided weapons or laser codes found in this mission.
       </div>
     );
@@ -131,17 +131,17 @@ export function LaserTab() {
     <div>
       <div style={{ marginBottom: 16, display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
         <div style={{ flex: 1 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
             Laser Code Editor
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#aaaaaa' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>
             Edit laser codes for units with laser-guided weapons. Changing the lead unit auto-increments wingmen codes.
           </p>
         </div>
 
         {/* Auto Assign controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          <label style={{ fontSize: 12, color: '#aaaaaa' }}>Start:</label>
+          <label style={{ fontSize: 12, color: '#9ba5b2' }}>Start:</label>
           <input
             type="number"
             min={1111}
@@ -168,10 +168,10 @@ export function LaserTab() {
               ? `Assigns sequential laser codes (digits 1-7) across all groups, leads first. Using SOP "${activeSop.name}" base ${activeSop.laserCodeBase}.`
               : 'Assigns sequential laser codes (digits 1-7) across all groups, leads first'}
             style={{
-              background: '#4a4a4a',
-              border: '1px solid #4a8fd4',
-              borderRadius: 4,
-              color: '#4a8fd4',
+              background: '#37414f',
+              border: '1px solid #4a9eff',
+              borderRadius: 6,
+              color: '#4a9eff',
               cursor: 'pointer',
               fontSize: 13,
               fontWeight: 600,
@@ -189,7 +189,7 @@ export function LaserTab() {
           padding: '8px 12px',
           background: 'rgba(63, 185, 80, 0.08)',
           border: '1px solid rgba(63, 185, 80, 0.3)',
-          borderRadius: 4,
+          borderRadius: 6,
           color: '#3fb950',
           fontSize: 13,
           marginBottom: 12,
@@ -199,7 +199,7 @@ export function LaserTab() {
       )}
 
       {Array.from(grouped.entries()).map(([groupName, { coalition, isClient, units }]) => {
-        const coalitionColor = coalition === 'blue' ? '#4a8fd4' : '#d95050';
+        const coalitionColor = coalition === 'blue' ? '#4a9eff' : '#d95050';
         return (
           <div key={groupName} style={{ marginBottom: 20 }}>
             {/* Group header */}
@@ -207,34 +207,34 @@ export function LaserTab() {
               padding: '8px 10px',
               fontSize: 13,
               fontWeight: 600,
-              borderBottom: '1px solid #3a3a3a',
+              borderBottom: '1px solid #28303b',
               borderLeft: `3px solid ${coalitionColor}`,
-              background: '#222222',
+              background: '#14181f',
             }}>
               <span style={{ color: coalitionColor, marginRight: 8 }}>{coalition.toUpperCase()}</span>
-              <span style={{ color: '#cccccc' }}>{groupName}</span>
+              <span style={{ color: '#c1c8d1' }}>{groupName}</span>
               <span style={{
                 marginLeft: 8,
                 fontSize: 11,
                 fontWeight: 600,
                 color: isClient ? '#3fb950' : '#8a8a6a',
                 border: `1px solid ${isClient ? 'rgba(63, 185, 80, 0.4)' : 'rgba(138, 138, 106, 0.4)'}`,
-                borderRadius: 3,
+                borderRadius: 4,
                 padding: '0 5px',
               }}>
                 {isClient ? 'CLIENT' : 'AI'}
               </span>
-              <span style={{ color: '#aaaaaa', marginLeft: 8, fontWeight: 400 }}>
+              <span style={{ color: '#9ba5b2', marginLeft: 8, fontWeight: 400 }}>
                 ({units.length} unit{units.length !== 1 ? 's' : ''})
               </span>
             </div>
 
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, color: '#e0e0e0' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, color: '#e4e8ed' }}>
               <thead>
                 <tr style={{
-                  color: '#aaaaaa',
-                  borderBottom: '1px solid #3a3a3a',
-                  background: '#1a1a1a',
+                  color: '#9ba5b2',
+                  borderBottom: '1px solid #28303b',
+                  background: '#0e1116',
                 }}>
                   <th style={thStyle}>Unit</th>
                   <th style={thStyle}>Laser Weapons</th>
@@ -248,22 +248,22 @@ export function LaserTab() {
                   const isLead = idx === 0;
 
                   return (
-                    <tr key={unit.unitId} style={{ borderBottom: '1px solid #262626' }}>
+                    <tr key={unit.unitId} style={{ borderBottom: '1px solid #191e26' }}>
                       <td style={tdStyle}>
-                        <span style={{ color: '#cccccc' }}>{unit.name}</span>
+                        <span style={{ color: '#c1c8d1' }}>{unit.name}</span>
                         {isLead && (
                           <span style={{
                             marginLeft: 6,
                             fontSize: 11,
-                            color: '#4a8fd4',
-                            border: '1px solid #4a4a4a',
-                            borderRadius: 3,
+                            color: '#4a9eff',
+                            border: '1px solid #37414f',
+                            borderRadius: 4,
                             padding: '0 4px',
                           }}>
                             LEAD
                           </span>
                         )}
-                        <div style={{ color: '#aaaaaa', fontSize: 12 }}>{unit.type}</div>
+                        <div style={{ color: '#9ba5b2', fontSize: 12 }}>{unit.type}</div>
                       </td>
                       <td style={tdStyle}>
                         {weapons.length > 0 ? (
@@ -273,7 +273,7 @@ export function LaserTab() {
                             ))}
                           </div>
                         ) : (
-                          <span style={{ color: '#4a4a4a', fontSize: 12 }}>None loaded</span>
+                          <span style={{ color: '#37414f', fontSize: 12 }}>None loaded</span>
                         )}
                       </td>
                       <td style={tdStyle}>
@@ -291,7 +291,7 @@ export function LaserTab() {
                           style={{
                             ...monoInputStyle,
                             width: 70,
-                            borderLeft: changed ? '3px solid #3fb950' : '1px solid #3a3a3a',
+                            borderLeft: changed ? '3px solid #3fb950' : '1px solid #28303b',
                           }}
                         />
                       </td>
@@ -325,10 +325,10 @@ const tdStyle: React.CSSProperties = {
 };
 
 const monoInputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontFamily: "'B612 Mono', monospace",
   fontSize: 14,
   padding: '4px 6px',
@@ -337,7 +337,7 @@ const monoInputStyle: React.CSSProperties = {
 const sopChipStyle: React.CSSProperties = {
   background: 'rgba(210, 153, 34, 0.08)',
   border: '1px solid rgba(210, 153, 34, 0.4)',
-  borderRadius: 3,
+  borderRadius: 4,
   color: '#d29922',
   cursor: 'pointer',
   fontSize: 10,
@@ -349,11 +349,11 @@ const sopChipStyle: React.CSSProperties = {
 };
 
 const weaponTagStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
   padding: '1px 6px',
   fontSize: 12,
-  color: '#cccccc',
+  color: '#c1c8d1',
   fontFamily: "'B612 Mono', monospace",
 };

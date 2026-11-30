@@ -54,7 +54,7 @@ function roleSortPriority(role: string): number {
 const ROLE_COLORS: Record<string, string> = {
   TANKER: '#d29922',
   AWACS: '#a371f7',
-  PLAYER: '#4a8fd4',
+  PLAYER: '#4a9eff',
   CAP: '#58a6ff',
   CAS: '#3fb950',
   SEAD: '#f78166',
@@ -62,7 +62,7 @@ const ROLE_COLORS: Record<string, string> = {
 };
 
 function roleColor(role: string): string {
-  return ROLE_COLORS[role] || '#aaaaaa';
+  return ROLE_COLORS[role] || '#9ba5b2';
 }
 
 function freqKey(freq: number, mod: number): string {
@@ -339,7 +339,7 @@ export function CommCardTab() {
 
   if (allRows.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 14, padding: 16 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 14, padding: 16 }}>
         No air groups with radio frequencies found in this mission.
       </div>
     );
@@ -357,10 +357,10 @@ export function CommCardTab() {
           are filtered out (they're handled by RadioPresetsSection below). */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <div>
-          <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+          <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
             Tanker / AWACS / AI Frequencies
           </h2>
-          <p style={{ margin: 0, fontSize: 13, color: '#aaaaaa' }}>
+          <p style={{ margin: 0, fontSize: 13, color: '#9ba5b2' }}>
             Single-freq groups (tankers, AWACS, AI flights). For player flights, use the preset cards above.
           </p>
         </div>
@@ -385,7 +385,7 @@ export function CommCardTab() {
           </button>
           {overrides.size > 0 && (
             <>
-              <button onClick={handleReset} style={{ ...btnStyle, color: '#aaaaaa', borderColor: '#3a3a3a' }}>
+              <button onClick={handleReset} style={{ ...btnStyle, color: '#9ba5b2', borderColor: '#28303b' }}>
                 Reset
               </button>
               <button onClick={handleApply} style={applyBtnStyle}>
@@ -399,7 +399,7 @@ export function CommCardTab() {
       {/* Conflict detail — which groups share each conflicting frequency */}
       {conflictCount > 0 && (
         <div style={{
-          padding: '10px 14px', marginBottom: 12, borderRadius: 4,
+          padding: '10px 14px', marginBottom: 12, borderRadius: 6,
           background: 'rgba(217, 80, 80, 0.08)', border: '1px solid rgba(217, 80, 80, 0.4)',
           fontSize: 12,
         }}>
@@ -417,7 +417,7 @@ export function CommCardTab() {
                 }}>
                   {d.freq.toFixed(3)} {d.mod === 0 ? 'AM' : 'FM'}
                 </span>
-                <span style={{ color: '#aaaaaa', fontSize: 11 }}>
+                <span style={{ color: '#9ba5b2', fontSize: 11 }}>
                   {d.members.length} groups:
                 </span>
                 <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -426,19 +426,19 @@ export function CommCardTab() {
                       <span style={{
                         fontSize: 9, fontWeight: 700, color: roleColor(m.roleLabel),
                         border: `1px solid ${roleColor(m.roleLabel)}55`,
-                        padding: '1px 4px', borderRadius: 2,
+                        padding: '1px 4px', borderRadius: 3,
                       }}>
                         {m.roleLabel}
                       </span>
-                      <span style={{ color: '#e0e0e0' }}>{m.groupName}</span>
+                      <span style={{ color: '#e4e8ed' }}>{m.groupName}</span>
                       <span style={{
                         fontSize: 9, fontWeight: 600,
-                        color: m.coalition === 'blue' ? '#4a8fd4' : m.coalition === 'red' ? '#d95050' : '#aaaaaa',
+                        color: m.coalition === 'blue' ? '#4a9eff' : m.coalition === 'red' ? '#d95050' : '#9ba5b2',
                       }}>
                         ({m.coalition.toUpperCase()})
                       </span>
                       {idx < d.members.length - 1 && (
-                        <span style={{ color: '#4a4a4a', marginLeft: 4 }}>|</span>
+                        <span style={{ color: '#37414f', marginLeft: 4 }}>|</span>
                       )}
                     </span>
                   ))}
@@ -452,10 +452,10 @@ export function CommCardTab() {
       {/* Result message */}
       {result && (
         <div style={{
-          padding: '8px 14px', marginBottom: 12, borderRadius: 4,
-          background: result.includes('Applied') ? 'rgba(63, 185, 80, 0.1)' : 'rgba(74, 143, 212, 0.1)',
-          border: `1px solid ${result.includes('Applied') ? '#3fb950' : '#4a8fd4'}`,
-          color: result.includes('Applied') ? '#3fb950' : '#4a8fd4',
+          padding: '8px 14px', marginBottom: 12, borderRadius: 6,
+          background: result.includes('Applied') ? 'rgba(63, 185, 80, 0.1)' : 'rgba(74, 158, 255, 0.1)',
+          border: `1px solid ${result.includes('Applied') ? '#3fb950' : '#4a9eff'}`,
+          color: result.includes('Applied') ? '#3fb950' : '#4a9eff',
           fontSize: 13,
         }}>
           {result}
@@ -473,7 +473,7 @@ export function CommCardTab() {
       {/* Player flights */}
       {playerRows.length > 0 && (
         <>
-          <SectionHeader label="PLAYER FLIGHTS" count={playerRows.length} color="#4a8fd4" />
+          <SectionHeader label="PLAYER FLIGHTS" count={playerRows.length} color="#4a9eff" />
           <FreqTable rows={playerRows} getEffective={getEffective} isConflict={isConflict} updateFreq={updateFreq} updateMod={updateMod} overrides={overrides} />
         </>
       )}
@@ -481,7 +481,7 @@ export function CommCardTab() {
       {/* AI flights */}
       {aiRows.length > 0 && (
         <>
-          <SectionHeader label="AI FLIGHTS" count={aiRows.length} color="#aaaaaa" />
+          <SectionHeader label="AI FLIGHTS" count={aiRows.length} color="#9ba5b2" />
           <FreqTable rows={aiRows} getEffective={getEffective} isConflict={isConflict} updateFreq={updateFreq} updateMod={updateMod} overrides={overrides} />
         </>
       )}
@@ -490,7 +490,7 @@ export function CommCardTab() {
           20-channel preset table (own primary, AWACS, tankers, sister
           flights, GUARD). Copy/paste between cards mirrors a setup once
           the lead flight is configured. */}
-      <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid #3a3a3a' }}>
+      <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid #28303b' }}>
         <RadioPresetsSection />
       </div>
     </div>
@@ -509,7 +509,7 @@ function SectionHeader({ label, count, color }: { label: string; count: number; 
       display: 'flex', gap: 8, alignItems: 'center',
     }}>
       {label}
-      <span style={{ fontSize: 10, color: '#aaaaaa', fontWeight: 400 }}>({count})</span>
+      <span style={{ fontSize: 10, color: '#9ba5b2', fontWeight: 400 }}>({count})</span>
     </div>
   );
 }
@@ -547,23 +547,23 @@ function FreqTable({ rows, getEffective, isConflict, updateFreq, updateMod, over
                 ? 'rgba(217, 80, 80, 0.12)'
                 : freqChanged
                   ? 'rgba(210, 153, 34, 0.08)'
-                  : i % 2 === 0 ? 'transparent' : 'rgba(74, 143, 212, 0.03)',
+                  : i % 2 === 0 ? 'transparent' : 'rgba(74, 158, 255, 0.03)',
               borderLeft: conflict ? '3px solid #d95050' : freqChanged ? '3px solid #d29922' : '3px solid transparent',
             }}>
-              <td style={{ ...cellStyle, textAlign: 'center', color: '#aaaaaa', width: 30 }}>{i + 1}</td>
+              <td style={{ ...cellStyle, textAlign: 'center', color: '#9ba5b2', width: 30 }}>{i + 1}</td>
               <td style={{ ...cellStyle, fontWeight: 600 }}>{row.groupName}</td>
               <td style={{ ...cellStyle, textAlign: 'center' }}>
                 <span style={{
                   fontSize: 10, fontWeight: 600, color: roleColor(row.roleLabel),
                   border: `1px solid ${roleColor(row.roleLabel)}44`,
-                  padding: '1px 6px', borderRadius: 3,
+                  padding: '1px 6px', borderRadius: 4,
                 }}>
                   {row.roleLabel}
                 </span>
               </td>
               <td style={{
                 ...cellStyle, textAlign: 'center', fontSize: 10, fontWeight: 600,
-                color: row.coalition === 'blue' ? '#4a8fd4' : row.coalition === 'red' ? '#d95050' : '#aaaaaa',
+                color: row.coalition === 'blue' ? '#4a9eff' : row.coalition === 'red' ? '#d95050' : '#9ba5b2',
               }}>
                 {row.coalition.toUpperCase()}
               </td>
@@ -571,7 +571,7 @@ function FreqTable({ rows, getEffective, isConflict, updateFreq, updateMod, over
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                   {freqChanged && (
                     <span style={{
-                      fontSize: 11, color: '#aaaaaa', fontFamily: "'B612 Mono', monospace",
+                      fontSize: 11, color: '#9ba5b2', fontFamily: "'B612 Mono', monospace",
                       textDecoration: 'line-through', opacity: 0.7,
                     }}>
                       {row.frequency.toFixed(3)}
@@ -588,8 +588,8 @@ function FreqTable({ rows, getEffective, isConflict, updateFreq, updateMod, over
                     style={{
                       ...inputStyle,
                       width: freqChanged ? 90 : 100,
-                      borderColor: conflict ? '#d95050' : freqChanged ? '#d29922' : '#3a3a3a',
-                      color: freqChanged ? '#d29922' : '#e0e0e0',
+                      borderColor: conflict ? '#d95050' : freqChanged ? '#d29922' : '#28303b',
+                      color: freqChanged ? '#d29922' : '#e4e8ed',
                     }}
                   />
                 </div>
@@ -635,25 +635,25 @@ const thStyle: React.CSSProperties = {
   padding: '6px 8px',
   fontSize: 10,
   fontWeight: 600,
-  color: '#aaaaaa',
+  color: '#9ba5b2',
   textTransform: 'uppercase',
   letterSpacing: 0.5,
   textAlign: 'center',
-  borderBottom: '2px solid #3a3a3a',
+  borderBottom: '2px solid #28303b',
 };
 
 const cellStyle: React.CSSProperties = {
   padding: '6px 8px',
   fontSize: 13,
-  color: '#e0e0e0',
-  borderBottom: '1px solid #222222',
+  color: '#e4e8ed',
+  borderBottom: '1px solid #14181f',
 };
 
 const inputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#e4e8ed',
   fontSize: 13,
   fontFamily: "'B612 Mono', monospace",
   padding: '4px 6px',
@@ -662,10 +662,10 @@ const inputStyle: React.CSSProperties = {
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#4a4a4a',
-  border: '1px solid #4a8fd4',
-  borderRadius: 4,
-  color: '#4a8fd4',
+  background: '#37414f',
+  border: '1px solid #4a9eff',
+  borderRadius: 6,
+  color: '#4a9eff',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',
@@ -675,8 +675,8 @@ const btnStyle: React.CSSProperties = {
 const applyBtnStyle: React.CSSProperties = {
   background: '#d29922',
   border: '1px solid #d29922',
-  borderRadius: 4,
-  color: '#1a1a1a',
+  borderRadius: 6,
+  color: '#0e1116',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 14px',
@@ -685,10 +685,10 @@ const applyBtnStyle: React.CSSProperties = {
 };
 
 const selectStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#e4e8ed',
   fontSize: 13,
   padding: '6px 8px',
   outline: 'none',

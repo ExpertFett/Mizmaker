@@ -59,7 +59,7 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
 
   return (
     <>
-      <button onClick={open} title="Read-only kneeboard for this flight on a phone or tablet" style={btn}>
+      <button onClick={open} title="Read-only kneeboard for this flight on a phone or tablet" className="btn btn-block">
         📱 Phone kneeboard (QR)
       </button>
       {err && <div style={{ color: '#e06060', fontSize: 11 }}>{err}</div>}
@@ -67,12 +67,12 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
         <div role="dialog" aria-modal="true" aria-label={`Phone kneeboard for ${groupName}`}
           onClick={() => setUrl(null)}
           style={{
-            position: 'fixed', inset: 0, zIndex: 1000, background: 'rgba(0,0,0,0.65)',
+            position: 'fixed', inset: 0, zIndex: 20000, background: 'rgba(0,0,0,0.65)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
           <div onClick={(e) => e.stopPropagation()} style={{
-            background: '#1e242b', border: '1px solid #4a5a6a', padding: 20, width: 320,
-            color: '#e0e0e0', fontSize: 13, boxShadow: '0 8px 30px rgba(0,0,0,0.6)',
+            background: '#1a1f28', border: '1px solid #4e5967', borderRadius: 8, padding: 20, width: 320,
+            color: '#e4e8ed', fontSize: 13, boxShadow: '0 8px 30px rgba(0,0,0,0.6)',
           }}>
             <div style={{ display: 'flex', alignItems: 'baseline', marginBottom: 12 }}>
               <strong style={{ fontSize: 15, flex: 1 }}>{groupName} — phone kneeboard</strong>
@@ -81,7 +81,7 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
               <QrSvg text={url} />
             </div>
-            <p style={{ color: '#aaaaaa', margin: '0 0 10px', lineHeight: 1.5 }}>
+            <p style={{ color: '#9ba5b2', margin: '0 0 10px', lineHeight: 1.5 }}>
               Scan with a phone or tablet. Opens this flight&apos;s kneeboard cards, read-only,
               and follows route changes live. Anyone with the code can view this flight.
             </p>
@@ -93,7 +93,7 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
             )}
             <div style={{ display: 'flex', gap: 6 }}>
               <input readOnly value={url} onFocus={(e) => e.target.select()}
-                style={{ flex: 1, background: '#262626', border: '1px solid #3a3a3a', color: '#aaaaaa', fontSize: 11, padding: '4px 6px' }} />
+                style={{ flex: 1, background: '#191e26', border: '1px solid #28303b', borderRadius: 6, color: '#9ba5b2', fontSize: 11, padding: '4px 6px' }} />
               <button
                 onClick={() => {
                   navigator.clipboard.writeText(url).then(() => {
@@ -101,7 +101,7 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
                     setTimeout(() => setCopied(false), 2000);
                   }).catch(() => { /* clipboard blocked — the field is selectable */ });
                 }}
-                style={{ ...btn, width: 'auto', color: copied ? '#3fb950' : '#cccccc' }}>
+                style={{ ...btn, width: 'auto', color: copied ? '#3fb950' : '#c1c8d1' }}>
                 {copied ? '✓' : 'Copy'}
               </button>
             </div>
@@ -113,6 +113,6 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
 }
 
 const btn: React.CSSProperties = {
-  background: '#3a3a3a', border: '1px solid #4a4a4a', borderRadius: 4, color: '#cccccc',
+  background: '#28303b', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
   cursor: 'pointer', fontSize: 12, padding: '6px 10px', fontFamily: 'inherit', width: '100%',
 };

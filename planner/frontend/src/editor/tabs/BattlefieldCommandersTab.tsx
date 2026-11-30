@@ -28,7 +28,7 @@ const JTAC_CAPABLE_TYPES = new Set([
 /* ------------------------------------------------------------------ */
 
 const cardStyle: React.CSSProperties = {
-  background: '#1a1a1a', border: '1px solid #4a4a4a', borderRadius: 6,
+  background: '#0e1116', border: '1px solid #37414f', borderRadius: 8,
   padding: 14, marginBottom: 12,
 };
 
@@ -38,37 +38,37 @@ const sectionLabel: React.CSSProperties = {
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 10,
-  padding: '7px 10px', borderRadius: 4, marginBottom: 3,
-  fontSize: 12, background: 'rgba(74, 143, 212, 0.04)',
-  border: '1px solid #222222',
+  padding: '7px 10px', borderRadius: 6, marginBottom: 3,
+  fontSize: 12, background: 'rgba(74, 158, 255, 0.04)',
+  border: '1px solid #14181f',
 };
 
 const badgeStyle: React.CSSProperties = {
-  fontSize: 10, padding: '2px 6px', borderRadius: 3,
+  fontSize: 10, padding: '2px 6px', borderRadius: 4,
   fontWeight: 600, flexShrink: 0,
 };
 
 const btnSmall: React.CSSProperties = {
-  background: '#3a3a3a', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#4a8fd4', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
+  color: '#4a9eff', cursor: 'pointer', fontSize: 11, fontWeight: 600,
   padding: '4px 10px', fontFamily: 'inherit',
 };
 
 const btnActive: React.CSSProperties = {
   ...btnSmall,
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
+  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)', borderRadius: 6,
   color: '#3fb950',
 };
 
 const inputSmall: React.CSSProperties = {
-  width: 70, background: '#0a1218', border: '1px solid #3a3a3a',
-  borderRadius: 3, color: '#e0e0e0', fontSize: 11, padding: '3px 6px',
+  width: 70, background: '#0b0e12', border: '1px solid #28303b',
+  borderRadius: 4, color: '#e4e8ed', fontSize: 11, padding: '3px 6px',
   fontFamily: 'inherit', textAlign: 'center',
 };
 
 const btnApply: React.CSSProperties = {
   background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 4, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 
@@ -184,37 +184,37 @@ export function BattlefieldCommandersTab() {
   }, []);
 
   const coalColors: Record<string, string> = {
-    blue: '#4a8fd4', red: '#d95050', neutrals: '#8a8a6a',
+    blue: '#4a9eff', red: '#d95050', neutrals: '#8a8a6a',
   };
 
   return (
     <div style={{ maxWidth: 850 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
           Battlefield Commanders
         </h2>
         {hasChanges && !applied && (
           <button onClick={handleReset} style={{
-            background: 'transparent', border: '1px solid #3a3a3a', borderRadius: 4,
-            color: '#aaaaaa', cursor: 'pointer', fontSize: 12,
+            background: 'transparent', border: '1px solid #28303b', borderRadius: 6,
+            color: '#9ba5b2', cursor: 'pointer', fontSize: 12,
             padding: '5px 12px', fontFamily: 'inherit',
           }}>
             Reset
           </button>
         )}
       </div>
-      <p style={{ margin: '0 0 6px', fontSize: 12, color: '#aaaaaa' }}>
+      <p style={{ margin: '0 0 6px', fontSize: 12, color: '#9ba5b2' }}>
         Set up Combined Arms player slots and JTAC designations for ground and naval units.
       </p>
-      <p style={{ margin: '0 0 14px', fontSize: 11, color: '#4a4a4a' }}>
+      <p style={{ margin: '0 0 14px', fontSize: 11, color: '#37414f' }}>
         Combined Arms slots let players control ground units in-game. JTAC units provide laser designation and close air support coordination.
       </p>
 
       {groundGroups.length === 0 ? (
         <div style={{
-          padding: '24px 16px', background: 'rgba(74, 143, 212, 0.04)',
-          borderRadius: 6, border: '1px solid #4a4a4a', textAlign: 'center',
-          color: '#aaaaaa', fontSize: 13,
+          padding: '24px 16px', background: 'rgba(74, 158, 255, 0.04)',
+          borderRadius: 8, border: '1px solid #37414f', textAlign: 'center',
+          color: '#9ba5b2', fontSize: 13,
         }}>
           No ground or naval groups found. Upload a mission with vehicle or ship units.
         </div>
@@ -228,9 +228,9 @@ export function BattlefieldCommandersTab() {
             return (
               <div key={coal} style={cardStyle}>
                 <div style={{ ...sectionLabel, color, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div style={{ width: 10, height: 10, borderRadius: 2, background: color }} />
+                  <div style={{ width: 10, height: 10, borderRadius: 3, background: color }} />
                   {coal === 'neutrals' ? 'NEUTRAL' : coal.toUpperCase()} FORCES
-                  <span style={{ fontSize: 11, fontWeight: 400, color: '#aaaaaa', marginLeft: 4 }}>
+                  <span style={{ fontSize: 11, fontWeight: 400, color: '#9ba5b2', marginLeft: 4 }}>
                     {coalGroups.length} group{coalGroups.length !== 1 ? 's' : ''} / {coalGroups.reduce((s, g) => s + g.units.length, 0)} units
                   </span>
                 </div>
@@ -239,20 +239,20 @@ export function BattlefieldCommandersTab() {
                   <div key={group.groupId} style={{ marginBottom: 8 }}>
                     {/* Group header */}
                     <div style={{
-                      fontSize: 12, fontWeight: 600, color: '#bbbbbb',
+                      fontSize: 12, fontWeight: 600, color: '#aeb6c2',
                       padding: '4px 10px', marginBottom: 2,
                       display: 'flex', alignItems: 'center', gap: 8,
                     }}>
                       <span>{group.groupName}</span>
                       <span style={{
                         ...badgeStyle,
-                        background: group.category === 'ship' ? 'rgba(74, 143, 212, 0.15)' : 'rgba(138, 138, 106, 0.15)',
-                        color: group.category === 'ship' ? '#4a8fd4' : '#8a8a6a',
+                        background: group.category === 'ship' ? 'rgba(74, 158, 255, 0.15)' : 'rgba(138, 138, 106, 0.15)',
+                        color: group.category === 'ship' ? '#4a9eff' : '#8a8a6a',
                       }}>
                         {group.category === 'ship' ? 'NAVAL' : 'GROUND'}
                       </span>
                       {group.task && (
-                        <span style={{ fontSize: 10, color: '#4a4a4a' }}>
+                        <span style={{ fontSize: 10, color: '#37414f' }}>
                           Task: {group.task}
                         </span>
                       )}
@@ -271,22 +271,22 @@ export function BattlefieldCommandersTab() {
                       return (
                         <div key={unit.unitId} style={{
                           ...rowStyle,
-                          borderColor: caChanged || jtacConfig ? '#4a8fd430' : '#222222',
-                          background: caChanged || jtacConfig ? 'rgba(74, 143, 212, 0.06)' : 'rgba(74, 143, 212, 0.04)',
+                          borderColor: caChanged || jtacConfig ? '#4a8fd430' : '#14181f',
+                          background: caChanged || jtacConfig ? 'rgba(74, 158, 255, 0.06)' : 'rgba(74, 158, 255, 0.04)',
                         }}>
                           {/* Unit info */}
-                          <span style={{ color: '#e0e0e0', minWidth: 140, fontWeight: 500 }}>
+                          <span style={{ color: '#e4e8ed', minWidth: 140, fontWeight: 500 }}>
                             {unit.name}
                           </span>
-                          <span style={{ color: '#aaaaaa', minWidth: 120, fontSize: 11 }}>
+                          <span style={{ color: '#9ba5b2', minWidth: 120, fontSize: 11 }}>
                             {unit.type}
                           </span>
 
                           {/* Current skill badge */}
                           <span style={{
                             ...badgeStyle,
-                            background: willBePlayer ? 'rgba(63, 185, 80, 0.15)' : 'rgba(90, 122, 138, 0.15)',
-                            color: willBePlayer ? '#3fb950' : '#aaaaaa',
+                            background: willBePlayer ? 'rgba(63, 185, 80, 0.15)' : 'rgba(102, 113, 127, 0.15)',
+                            color: willBePlayer ? '#3fb950' : '#9ba5b2',
                           }}>
                             {willBePlayer ? 'PLAYER' : unit.skill}
                           </span>
@@ -313,7 +313,7 @@ export function BattlefieldCommandersTab() {
 
                               {jtacConfig && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                                  <span style={{ fontSize: 10, color: '#aaaaaa' }}>Laser:</span>
+                                  <span style={{ fontSize: 10, color: '#9ba5b2' }}>Laser:</span>
                                   <input
                                     type="number"
                                     value={jtacConfig.laserCode}
@@ -322,7 +322,7 @@ export function BattlefieldCommandersTab() {
                                     min={1111}
                                     max={1788}
                                   />
-                                  <span style={{ fontSize: 10, color: '#aaaaaa', marginLeft: 4 }}>Freq:</span>
+                                  <span style={{ fontSize: 10, color: '#9ba5b2', marginLeft: 4 }}>Freq:</span>
                                   <input
                                     type="number"
                                     value={jtacConfig.frequency / 1e6}
@@ -330,7 +330,7 @@ export function BattlefieldCommandersTab() {
                                     style={{ ...inputSmall, width: 65 }}
                                     step={0.025}
                                   />
-                                  <span style={{ fontSize: 10, color: '#4a4a4a' }}>MHz</span>
+                                  <span style={{ fontSize: 10, color: '#37414f' }}>MHz</span>
                                 </div>
                               )}
                             </>
@@ -347,7 +347,7 @@ export function BattlefieldCommandersTab() {
           {/* Apply bar */}
           <div style={{
             display: 'flex', alignItems: 'center', gap: 12, marginTop: 14,
-            padding: '10px 0', borderTop: '1px solid #3a3a3a',
+            padding: '10px 0', borderTop: '1px solid #28303b',
           }}>
             <button
               onClick={handleApply}

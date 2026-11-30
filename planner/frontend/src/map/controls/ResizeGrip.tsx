@@ -36,7 +36,7 @@ export function ResizeGrip({
       }}
     >
       <svg width="16" height="16" viewBox="0 0 16 16" style={{ display: 'block' }}>
-        <path d="M15 6 L6 15 M15 11 L11 15" stroke="#6a7a8a" strokeWidth="1.5" fill="none" />
+        <path d="M15 6 L6 15 M15 11 L11 15" stroke="#6a7583" strokeWidth="1.5" fill="none" />
       </svg>
     </div>
   );

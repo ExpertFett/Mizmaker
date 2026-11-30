@@ -169,6 +169,15 @@ commits.
    instance (`new Set(prev).add(x)`) or React won't detect the change.
 6. **MissionDateLine** lives in `kneeboard/cardStyles.ts`. New cards
    should use it for consistency.
+7. **Look and feel (v1.19.168 "Modern ops console")**: tokens, hover /
+   focus states and shared classes (`.btn`, `.seg`, `.subtabs`,
+   `.nav-item`) live in `theme/global.css`; TS mirrors in
+   `theme/colors.ts`. Use them instead of new hex literals. Blue is the
+   interactive accent; amber means warning only. Kneeboard cards are a
+   separate surface: mount them inside `className="kb-surface"` and keep
+   app styling out of `src/kneeboard/`. `scripts/restyle_sweep.py` is a
+   record, NOT idempotent — never re-run it. Details:
+   `planner/frontend/src/theme/modern-ops-sweep.md`.
 
 ## Test mission fixtures
 

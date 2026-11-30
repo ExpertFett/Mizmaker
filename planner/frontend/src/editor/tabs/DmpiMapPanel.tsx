@@ -114,7 +114,7 @@ function dmpiStyle(label: string, isPickTarget: boolean): Style[] {
     ? new Style({
         image: new CircleStyle({
           radius: 16,
-          stroke: new Stroke({ color: '#4a8fd4', width: 2 }),
+          stroke: new Stroke({ color: '#4a9eff', width: 2 }),
         }),
       })
     : null;
@@ -170,7 +170,7 @@ function airbaseStyle(name: string): Style {
       text: name,
       offsetY: -10,
       font: '500 9px B612, system-ui, sans-serif',
-      fill: new Fill({ color: '#cccccc' }),
+      fill: new Fill({ color: '#c1c8d1' }),
       stroke: new Stroke({ color: '#000', width: 2 }),
     }),
   });
@@ -357,9 +357,9 @@ export function DmpiMapPanel({ height = 380 }: { height?: number }) {
         style={{
           width: '100%',
           height,
-          background: '#0d131d',
-          border: `1px solid ${pickingForId ? '#4a8fd4' : '#3a3a3a'}`,
-          borderRadius: 6,
+          background: '#0c0f13',
+          border: `1px solid ${pickingForId ? '#4a9eff' : '#28303b'}`,
+          borderRadius: 8,
         }}
       />
       {/* v1.19.58 — basemap toggle + reset view. Floating top-right
@@ -368,9 +368,9 @@ export function DmpiMapPanel({ height = 380 }: { height?: number }) {
       <div style={{
         position: 'absolute', top: 8, right: 8, zIndex: 3,
         display: 'flex', gap: 4, padding: 3,
-        background: 'rgba(13,19,29,0.92)',
-        border: '1px solid #2a3340',
-        borderRadius: 4,
+        background: 'rgba(12, 15, 19,0.92)',
+        border: '1px solid #262e38',
+        borderRadius: 6,
         fontFamily: 'inherit',
       }}>
         {BASEMAPS.map((b) => (
@@ -382,15 +382,15 @@ export function DmpiMapPanel({ height = 380 }: { height?: number }) {
                     fontSize: 11, fontWeight: 600,
                     background: basemap === b.id ? 'rgba(74,158,255,0.15)' : 'transparent',
                     border: `1px solid ${basemap === b.id ? '#4a9eff66' : 'transparent'}`,
-                    borderRadius: 3,
-                    color: basemap === b.id ? '#9cd0ff' : '#aaa',
+                    borderRadius: 4,
+                    color: basemap === b.id ? '#9cd0ff' : '#9ba5b2',
                     cursor: 'pointer',
                     fontFamily: 'inherit',
                   }}>
             {b.label}
           </button>
         ))}
-        <span style={{ width: 1, background: '#2a3340', margin: '2px 1px' }} />
+        <span style={{ width: 1, background: '#262e38', margin: '2px 1px' }} />
         <button onClick={resetView}
                 title="Recenter on the active theater + reset zoom"
                 style={{
@@ -398,8 +398,8 @@ export function DmpiMapPanel({ height = 380 }: { height?: number }) {
                   fontSize: 11, fontWeight: 600,
                   background: 'transparent',
                   border: '1px solid transparent',
-                  borderRadius: 3,
-                  color: '#aaa',
+                  borderRadius: 4,
+                  color: '#9ba5b2',
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}>

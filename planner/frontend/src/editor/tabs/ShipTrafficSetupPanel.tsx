@@ -39,23 +39,23 @@ export function ShipTrafficSetupPanel() {
   }, [script, sessionId]);
 
   const card: React.CSSProperties = {
-    background: '#222222', border: '1px solid #3a3a3a', borderRadius: 6,
-    padding: '12px 14px', marginBottom: 14, fontSize: 13, color: '#d8d8d8', lineHeight: 1.55,
+    background: '#14181f', border: '1px solid #28303b', borderRadius: 8,
+    padding: '12px 14px', marginBottom: 14, fontSize: 13, color: '#d6dbe2', lineHeight: 1.55,
   };
 
   return (
     <div>
       <div style={{ marginBottom: 12 }}>
-        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#e0e0e0' }}>
+        <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: '#e4e8ed' }}>
           Civilian Ship Traffic — curated shipping lanes
         </h3>
-        <p style={{ margin: '4px 0 0', fontSize: 12, color: '#aaaaaa' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 12, color: '#9ba5b2' }}>
           Real-world shipping lanes (TSS-style one-way pairs), anchorage queues at the ports, fishing fleets inshore. Lanes <b>pre-seed at mission start</b> — ships are slow, so the sea starts populated instead of filling over hours. Every hull is placed on water at runtime (no beached ships). Tuned busy — the Hormuz Strait runs ~30+ vessels — while staying inside a shared air+ship budget so servers cope. <b>Fire-and-forget</b> — no in-game menu; players can't touch it. Runs happily alongside Civ Traffic.
         </p>
       </div>
 
       {/* One requirement (vs Civ Traffic's two — stock ships need no mod) */}
-      <div style={{ ...card, background: 'rgba(210,153,34,0.06)', border: '1px solid rgba(210,153,34,0.3)' }}>
+      <div style={{ ...card, background: 'rgba(210,153,34,0.06)', border: '1px solid rgba(210,153,34,0.3)' , borderRadius: 6,}}>
         <div style={{ color: '#e0b24a', fontWeight: 600, marginBottom: 6 }}>⚠ One setup requirement</div>
         <div>
           Country <b>EGYPT</b> placed in the <b>NEUTRALS</b> coalition — dynamic spawns join whatever coalition owns their spawn country. Set this in the Mission Editor's coalition setup. <b>No mods needed</b> — all vessels are stock DCS (bulkers, cargo ships, tankers incl. the Seawise Giant, Zvezdny boats).
@@ -63,7 +63,7 @@ export function ShipTrafficSetupPanel() {
       </div>
 
       {!script ? (
-        <div style={{ ...card, background: 'rgba(217,80,80,0.06)', border: '1px solid rgba(217,80,80,0.3)', color: '#e8b4b4' }}>
+        <div style={{ ...card, background: 'rgba(217,80,80,0.06)', border: '1px solid rgba(217,80,80,0.3)', borderRadius: 6, color: '#e8b4b4' }}>
           {theater
             ? <>No shipping lanes for <b>{theater}</b> — landlocked or not covered yet.</>
             : <>Load a mission first so the theater can be detected.</>}
@@ -85,7 +85,7 @@ export function ShipTrafficSetupPanel() {
             style={{
               background: applied ? '#1e3a28' : '#1a3a2a',
               border: `1px solid ${applied ? '#3fb950' : '#2f5f43'}`,
-              borderRadius: 4, color: applied ? '#8fe0a6' : '#cfe6d6',
+              borderRadius: 6, color: applied ? '#8fe0a6' : '#cfe6d6',
               fontSize: 13, fontWeight: 600, padding: '8px 18px', cursor: 'pointer', fontFamily: 'inherit',
             }}
           >
@@ -93,7 +93,7 @@ export function ShipTrafficSetupPanel() {
           </button>
 
           {msg && (
-            <div style={{ marginTop: 10, fontSize: 12, color: '#9aa7b4' }}>{msg} Verify it on the <b>Triggers</b> tab.</div>
+            <div style={{ marginTop: 10, fontSize: 12, color: '#97a1ae' }}>{msg} Verify it on the <b>Triggers</b> tab.</div>
           )}
         </>
       )}

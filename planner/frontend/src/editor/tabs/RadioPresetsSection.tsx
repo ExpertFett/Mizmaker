@@ -426,8 +426,8 @@ export function RadioPresetsSection() {
     return (
       <div style={{
         padding: '16px 20px', marginBottom: 16,
-        background: '#222222', border: '1px solid #3a3a3a',
-        color: '#aaaaaa', fontSize: 13, fontStyle: 'italic',
+        background: '#14181f', border: '1px solid #28303b', borderRadius: 8,
+        color: '#9ba5b2', fontSize: 13, fontStyle: 'italic',
       }}>
         No player flights in this mission — radio preset cards will appear
         here when player flights are added.
@@ -455,7 +455,7 @@ export function RadioPresetsSection() {
                 color: '#3fb950',
                 border: '1px solid rgba(63, 185, 80, 0.5)',
                 background: 'rgba(63, 185, 80, 0.08)',
-                borderRadius: 3, padding: '2px 6px',
+                borderRadius: 4, padding: '2px 6px',
                 textTransform: 'uppercase',
               }}
             >
@@ -463,7 +463,7 @@ export function RadioPresetsSection() {
             </span>
           )}
         </div>
-        <span style={{ fontSize: 11, color: '#888888', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span style={{ fontSize: 11, color: '#7d8795', display: 'flex', alignItems: 'center', gap: 12 }}>
           Edits write to every radio of every unit in the flight on download
           {presetClipboard && copiedFromName && clipboardSummary && (
             <span style={{ color: '#d29922' }}>
@@ -495,7 +495,7 @@ export function RadioPresetsSection() {
               style={{
                 background: 'rgba(63, 185, 80, 0.10)',
                 border: '1px solid rgba(63, 185, 80, 0.5)',
-                color: '#3fb950', borderRadius: 3,
+                color: '#3fb950', borderRadius: 4,
                 fontSize: 11, fontWeight: 600, padding: '3px 10px',
                 cursor: 'pointer', fontFamily: 'inherit',
               }}
@@ -517,24 +517,24 @@ export function RadioPresetsSection() {
           const radioNums = Array.from(flightMap.keys()).sort((a, b) => a - b);
           return (
             <div key={flight.groupId} style={{
-              background: '#1a1a1a', border: '1px solid #3a3a3a',
+              background: '#0e1116', border: '1px solid #28303b', borderRadius: 6,
             }}>
               <div style={{
-                padding: '8px 12px', borderBottom: '1px solid #3a3a3a',
-                background: '#262626',
+                padding: '8px 12px', borderBottom: '1px solid #28303b',
+                background: '#191e26',
                 display: 'flex', alignItems: 'center', justifyContent: 'space-between',
               }}>
                 <div>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: '#e0e0e0' }}>
+                  <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>
                     {callsign}
                   </span>
-                  <span style={{ fontSize: 12, color: '#aaaaaa', marginLeft: 8 }}>
+                  <span style={{ fontSize: 12, color: '#9ba5b2', marginLeft: 8 }}>
                     {flight.units.length}× {aircraft}
                   </span>
                   {radioNums.length > 1 && (
                     <span style={{
                       fontSize: 10, color: '#d29922', marginLeft: 8,
-                      padding: '1px 6px', border: '1px solid #d2992233', borderRadius: 3,
+                      padding: '1px 6px', border: '1px solid #d2992233', borderRadius: 4,
                       letterSpacing: 0.5,
                     }}>
                       {radioNums.length} RADIOS
@@ -545,8 +545,8 @@ export function RadioPresetsSection() {
                   <button
                     onClick={() => copyFlight(flight)}
                     style={{
-                      background: 'transparent', border: '1px solid #4a4a4a',
-                      color: '#4a8fd4', padding: '3px 10px', fontSize: 11,
+                      background: 'transparent', border: '1px solid #37414f', borderRadius: 6,
+                      color: '#4a9eff', padding: '3px 10px', fontSize: 11,
                       cursor: 'pointer', fontFamily: 'inherit',
                     }}
                     title="Copy this flight's full preset table (all radios) to the clipboard so it can be pasted into other flights"
@@ -555,8 +555,8 @@ export function RadioPresetsSection() {
                     onClick={() => pasteFlight(flight)}
                     disabled={!presetClipboard}
                     style={{
-                      background: 'transparent', border: '1px solid #4a4a4a',
-                      color: presetClipboard ? '#3fb950' : '#555',
+                      background: 'transparent', border: '1px solid #37414f', borderRadius: 6,
+                      color: presetClipboard ? '#3fb950' : '#434e5c',
                       padding: '3px 10px', fontSize: 11,
                       cursor: presetClipboard ? 'pointer' : 'not-allowed',
                       fontFamily: 'inherit',
@@ -569,8 +569,8 @@ export function RadioPresetsSection() {
                   <button
                     onClick={() => resetFlight(flight)}
                     style={{
-                      background: 'transparent', border: '1px solid #4a4a4a',
-                      color: '#cccccc', padding: '3px 10px', fontSize: 11,
+                      background: 'transparent', border: '1px solid #37414f', borderRadius: 6,
+                      color: '#c1c8d1', padding: '3px 10px', fontSize: 11,
                       cursor: 'pointer', fontFamily: 'inherit',
                     }}
                     title="Re-read preset values from the .miz, dropping any unsaved edits"
@@ -581,24 +581,24 @@ export function RadioPresetsSection() {
                 const presets = flightMap.get(radioNum) || [];
                 return (
                   <div key={radioNum} style={{
-                    borderTop: idx === 0 ? 'none' : '1px solid #3a3a3a',
+                    borderTop: idx === 0 ? 'none' : '1px solid #28303b',
                   }}>
                     <div style={{
                       padding: '6px 12px',
-                      background: '#202833',
-                      borderBottom: '1px solid #3a3a3a',
+                      background: '#1d232d',
+                      borderBottom: '1px solid #28303b',
                       fontSize: 11, fontWeight: 700, color: '#6ab4f0',
                       letterSpacing: 1, textTransform: 'uppercase',
                       display: 'flex', alignItems: 'center', gap: 8,
                     }}>
                       <span>{radioLabel(aircraft, radioNum)}</span>
-                      <span style={{ color: '#666', fontSize: 10, fontWeight: 400 }}>
+                      <span style={{ color: '#56616f', fontSize: 10, fontWeight: 400 }}>
                         Radio[{radioNum}]
                       </span>
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                       <thead>
-                        <tr style={{ background: '#262626' }}>
+                        <tr style={{ background: '#191e26' }}>
                           <th style={th}>CH</th>
                           <th style={{ ...th, textAlign: 'left' }}>LABEL</th>
                           <th style={th}>FREQ (MHz)</th>
@@ -607,9 +607,9 @@ export function RadioPresetsSection() {
                       </thead>
                       <tbody>
                         {presets.map((p) => (
-                          <tr key={`${radioNum}-${p.ch}`} style={{ borderTop: '1px solid #2a2a2a' }}>
+                          <tr key={`${radioNum}-${p.ch}`} style={{ borderTop: '1px solid #1c222b' }}>
                             <td style={{ ...td, textAlign: 'center', fontFamily: "'B612 Mono', monospace",
-                                          color: p.ch === PRESET_COUNT ? '#d29922' : '#aaaaaa', fontWeight: 600 }}>
+                                          color: p.ch === PRESET_COUNT ? '#d29922' : '#9ba5b2', fontWeight: 600 }}>
                               {p.ch}
                             </td>
                             <td style={td}>
@@ -658,11 +658,11 @@ export function RadioPresetsSection() {
 
 const th: React.CSSProperties = {
   padding: '5px 8px', textAlign: 'center', fontSize: 11,
-  color: '#cccccc', borderBottom: '1px solid #4a4a4a',
+  color: '#c1c8d1', borderBottom: '1px solid #37414f',
   textTransform: 'uppercase', letterSpacing: 0.5,
 };
 const td: React.CSSProperties = { padding: '2px 4px', verticalAlign: 'middle' };
 const cellInput: React.CSSProperties = {
-  width: '100%', background: '#1a1a1a', border: '1px solid #3a3a3a',
-  color: '#e0e0e0', padding: '3px 6px', fontSize: 12, fontFamily: 'inherit',
+  width: '100%', background: '#0e1116', border: '1px solid #28303b', borderRadius: 6,
+  color: '#e4e8ed', padding: '3px 6px', fontSize: 12, fontFamily: 'inherit',
 };

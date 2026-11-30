@@ -103,7 +103,7 @@ export function SampleCoversGallery({ category, onPick, limit = 24 }: Props) {
 
   if (filtered.length === 0) {
     return (
-      <div style={{ ...pad, color: '#888', fontSize: 12 }}>
+      <div style={{ ...pad, color: '#7d8795', fontSize: 12 }}>
         No sample {category ? `${category} ` : ''}images yet — the
         manifest at <code style={mono}>data/sample_covers.json</code> is
         empty or pending verified entries. Upload your own image instead.
@@ -127,19 +127,19 @@ export function SampleCoversGallery({ category, onPick, limit = 24 }: Props) {
                     title={`${c.title}\n${c.attribution}`}
                     style={{
                       display: 'flex', flexDirection: 'column', alignItems: 'stretch',
-                      gap: 4, padding: 6, background: '#1a1a1a',
-                      border: `1px solid ${busy ? '#4a8fd4' : '#3a3a3a'}`, borderRadius: 4,
+                      gap: 4, padding: 6, background: '#0e1116',
+                      border: `1px solid ${busy ? '#4a9eff' : '#28303b'}`, borderRadius: 6,
                       cursor: busy ? 'wait' : 'pointer', textAlign: 'left',
-                      fontFamily: 'inherit', color: '#e0e0e0', overflow: 'hidden',
+                      fontFamily: 'inherit', color: '#e4e8ed', overflow: 'hidden',
                     }}>
               <img src={c.thumbnailUrl} alt={c.title}
                    loading="lazy"
                    onError={() => setBroken((prev) => new Set(prev).add(c.id))}
-                   style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 2, background: '#0d0d0d' }} />
+                   style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 3, background: '#080a0d' }} />
               <div style={{ fontSize: 11, fontWeight: 600, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {c.title}
               </div>
-              <div style={{ fontSize: 9, color: '#888', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <div style={{ fontSize: 9, color: '#7d8795', lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {c.attribution}
               </div>
             </button>

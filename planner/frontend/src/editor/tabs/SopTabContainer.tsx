@@ -17,13 +17,14 @@ import { useState } from 'react';
 import { SopTab } from './SopTab';
 import { SopCheckTab } from './SopCheckTab';
 import { CommPlanTab } from './CommPlanTab';
+import { SubTabBar } from '../components/SubTabBar';
 
 const SUB_TABS = [
-  { id: 'edit',  label: 'SOPs',      color: '#9cd0ff' },
+  { id: 'edit',  label: 'SOPs' },
   // v1.19.77 — wing comm plan: net catalog + per-airframe preset
   // button maps. The "one more SOP page" for radio architecture.
-  { id: 'comms', label: 'Comm Plan', color: '#d29922' },
-  { id: 'check', label: 'Check',     color: '#3fb950' },
+  { id: 'comms', label: 'Comm Plan' },
+  { id: 'check', label: 'Check' },
 ] as const;
 
 type SubTab = (typeof SUB_TABS)[number]['id'];
@@ -32,33 +33,7 @@ export function SopTabContainer() {
   const [sub, setSub] = useState<SubTab>('edit');
   return (
     <div>
-      <div style={{
-        display: 'flex', gap: 2, marginBottom: 14,
-        background: '#222222', borderRadius: 6, padding: 3,
-        maxWidth: 320,
-      }}>
-        {SUB_TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setSub(t.id)}
-            style={{
-              flex: 1,
-              padding: '7px 16px',
-              background: sub === t.id ? `${t.color}22` : 'transparent',
-              border: sub === t.id ? `1px solid ${t.color}55` : '1px solid transparent',
-              borderRadius: 4,
-              color: sub === t.id ? t.color : '#aaaaaa',
-              fontWeight: sub === t.id ? 700 : 400,
-              fontSize: 13,
-              cursor: 'pointer',
-              fontFamily: 'inherit',
-              letterSpacing: 0.5,
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <SubTabBar tabs={SUB_TABS} active={sub} onChange={setSub} />
 
       {/* visitedTabs-style render so sub-tab edits survive switching.
           Both are mounted; just toggle visibility. SopTab in particular

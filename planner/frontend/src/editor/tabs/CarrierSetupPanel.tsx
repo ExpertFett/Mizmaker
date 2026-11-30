@@ -934,7 +934,7 @@ export function CarrierSetupPanel() {
 
   if (carrierGroups.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 14, padding: 16 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 14, padding: 16 }}>
         No carrier groups (CVN, LHA, LHD) found in this mission.
       </div>
     );
@@ -947,7 +947,7 @@ export function CarrierSetupPanel() {
         <div>
           <div style={{
             display: 'flex', alignItems: 'center', gap: 10,
-            fontSize: 15, fontWeight: 600, color: '#4a8fd4', marginBottom: 4,
+            fontSize: 15, fontWeight: 600, color: '#4a9eff', marginBottom: 4,
           }}>
             Carrier Control Setup
             {activeSop && (
@@ -958,13 +958,13 @@ export function CarrierSetupPanel() {
                   color: '#3fb950',
                   border: '1px solid rgba(63, 185, 80, 0.5)',
                   background: 'rgba(63, 185, 80, 0.08)',
-                  borderRadius: 3, padding: '2px 6px',
+                  borderRadius: 4, padding: '2px 6px',
                   textTransform: 'uppercase',
                 }}
               >SOP</span>
             )}
           </div>
-          <div style={{ fontSize: 13, color: '#aaaaaa' }}>
+          <div style={{ fontSize: 13, color: '#9ba5b2' }}>
             Configure carriers and generate a MOOSE carrier control script with F10 menus.
           </div>
         </div>
@@ -986,7 +986,7 @@ export function CarrierSetupPanel() {
 
       {/* Config cards */}
       {configs.length === 0 && (
-        <div style={{ color: '#aaaaaa', fontSize: 13, padding: '10px 0' }}>
+        <div style={{ color: '#9ba5b2', fontSize: 13, padding: '10px 0' }}>
           Click "Detect Carriers" to scan the mission for carrier groups.
         </div>
       )}
@@ -994,17 +994,17 @@ export function CarrierSetupPanel() {
       {configs.map((c) => (
         <div key={c.groupId} style={{
           marginBottom: 10, padding: '12px 14px',
-          background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+          background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
         }}>
           {/* Carrier header */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
             <span style={{
-              background: '#4a8fd4', color: '#1a1a1a', fontSize: 11, fontWeight: 700,
-              padding: '2px 8px', borderRadius: 3,
+              background: '#4a9eff', color: '#0e1116', fontSize: 11, fontWeight: 700,
+              padding: '2px 8px', borderRadius: 4,
             }}>
               {c.label}
             </span>
-            <span style={{ color: '#aaaaaa', fontSize: 12 }}>{c.unitType}</span>
+            <span style={{ color: '#9ba5b2', fontSize: 12 }}>{c.unitType}</span>
             {(() => {
               // v1.19.68 — "Sync to hull DB" affordance. Disabled when the
               // group can't be matched to a known hull row (custom carrier
@@ -1023,22 +1023,22 @@ export function CarrierSetupPanel() {
                     : `No canonical hull match for "${c.groupName}" / "${c.unitType}" — custom carrier groups can't sync.`}
                   style={{
                     marginLeft: 'auto',
-                    background: enabled ? 'rgba(74, 143, 212, 0.10)' : '#1a1a1a',
-                    border: enabled ? '1px solid rgba(74, 143, 212, 0.45)' : '1px solid #3a3a3a',
-                    color: enabled ? '#4a8fd4' : '#4a4a4a',
+                    background: enabled ? 'rgba(74, 158, 255, 0.10)' : '#0e1116',
+                    border: enabled ? '1px solid rgba(74, 158, 255, 0.45)' : '1px solid #28303b',
+                    color: enabled ? '#4a9eff' : '#37414f',
                     cursor: enabled ? 'pointer' : 'not-allowed',
                     fontSize: 11, fontWeight: 500,
-                    padding: '3px 9px', borderRadius: 4,
+                    padding: '3px 9px', borderRadius: 6,
                   }}
                   onMouseEnter={(e) => {
                     if (!enabled) return;
-                    e.currentTarget.style.background = 'rgba(74, 143, 212, 0.22)';
+                    e.currentTarget.style.background = 'rgba(74, 158, 255, 0.22)';
                     e.currentTarget.style.color = '#ffffff';
                   }}
                   onMouseLeave={(e) => {
                     if (!enabled) return;
-                    e.currentTarget.style.background = 'rgba(74, 143, 212, 0.10)';
-                    e.currentTarget.style.color = '#4a8fd4';
+                    e.currentTarget.style.background = 'rgba(74, 158, 255, 0.10)';
+                    e.currentTarget.style.color = '#4a9eff';
                   }}
                 >
                   ↺ Sync to hull DB
@@ -1050,9 +1050,9 @@ export function CarrierSetupPanel() {
           {/* Group name (read-only — use Renamer tab to change) */}
           <div style={{ marginBottom: 8 }}>
             <div style={fieldLabel}>Group Name</div>
-            <div style={{ fontSize: 13, color: '#e0e0e0', padding: '5px 0' }}>
+            <div style={{ fontSize: 13, color: '#e4e8ed', padding: '5px 0' }}>
               {c.groupName}
-              <span style={{ color: '#aaaaaa', fontSize: 11, marginLeft: 8 }}>
+              <span style={{ color: '#9ba5b2', fontSize: 11, marginLeft: 8 }}>
                 (use Renamer tab to edit)
               </span>
             </div>
@@ -1074,7 +1074,7 @@ export function CarrierSetupPanel() {
             ) : (
               <div>
                 <div style={fieldLabel}>ICLS</div>
-                <div style={{ fontSize: 12, color: '#aaaaaa', padding: '5px 0' }}>N/A ({c.label})</div>
+                <div style={{ fontSize: 12, color: '#9ba5b2', padding: '5px 0' }}>N/A ({c.label})</div>
               </div>
             )}
             {c.hasIcls && (
@@ -1083,8 +1083,8 @@ export function CarrierSetupPanel() {
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer', padding: '5px 0' }}>
                   <input type="checkbox" checked={c.aclsEnabled}
                     onChange={(e) => updateConfig(c.groupId, 'aclsEnabled', e.target.checked ? 1 : 0)}
-                    style={{ accentColor: '#4a8fd4' }} />
-                  <span style={{ fontSize: 13, color: c.aclsEnabled ? '#e0e0e0' : '#aaaaaa' }}>
+                    style={{ accentColor: '#4a9eff' }} />
+                  <span style={{ fontSize: 13, color: c.aclsEnabled ? '#e4e8ed' : '#9ba5b2' }}>
                     {c.aclsEnabled ? 'Enabled' : 'Disabled'}
                   </span>
                 </label>
@@ -1118,7 +1118,7 @@ export function CarrierSetupPanel() {
       {generated && (
         <div style={{
           marginTop: 12, padding: '12px 14px',
-          background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+          background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#3fb950' }}>
@@ -1128,7 +1128,7 @@ export function CarrierSetupPanel() {
               <button onClick={() => setScriptPreview(!scriptPreview)} style={smallBtnStyle}>
                 {scriptPreview ? 'Hide Preview' : 'Show Preview'}
               </button>
-              <button onClick={handleCopy} style={{ ...smallBtnStyle, color: copied ? '#3fb950' : '#4a8fd4' }}>
+              <button onClick={handleCopy} style={{ ...smallBtnStyle, color: copied ? '#3fb950' : '#4a9eff' }}>
                 {copied ? 'Copied!' : 'Copy to Clipboard'}
               </button>
               <button
@@ -1151,7 +1151,7 @@ export function CarrierSetupPanel() {
               confirm the flag-watcher rules actually went through. */}
           {addedToTriggers && lastSaveSummary && (
             <div style={{
-              background: '#0d2e1a', border: '1px solid #3fb950', borderRadius: 4,
+              background: '#0d2e1a', border: '1px solid #3fb950', borderRadius: 6,
               padding: '6px 10px', fontSize: 11, color: '#7ee787',
               marginBottom: 8,
               fontFamily: "'B612 Mono', 'Consolas', monospace",
@@ -1169,8 +1169,8 @@ export function CarrierSetupPanel() {
           )}
           {scriptPreview && (
             <pre style={{
-              background: '#060d14', border: '1px solid #3a3a3a', borderRadius: 4,
-              padding: '10px 12px', fontSize: 11, color: '#cccccc',
+              background: '#060d14', border: '1px solid #28303b', borderRadius: 6,
+              padding: '10px 12px', fontSize: 11, color: '#c1c8d1',
               fontFamily: "'B612 Mono', 'Consolas', monospace", maxHeight: 400, overflow: 'auto',
               whiteSpace: 'pre-wrap', lineHeight: 1.5,
             }}>
@@ -1247,14 +1247,14 @@ function NumField({ label, value, onChange, min, max }: {
 /* ------------------------------------------------------------------ */
 
 const fieldLabel: React.CSSProperties = {
-  fontSize: 11, color: '#aaaaaa', marginBottom: 3, fontWeight: 600,
+  fontSize: 11, color: '#9ba5b2', marginBottom: 3, fontWeight: 600,
 };
 
 const inputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#e4e8ed',
   fontSize: 13,
   padding: '5px 8px',
   outline: 'none',
@@ -1264,10 +1264,10 @@ const inputStyle: React.CSSProperties = {
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#3a3a3a',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#4a8fd4',
+  background: '#28303b',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#4a9eff',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',
@@ -1277,7 +1277,7 @@ const btnStyle: React.CSSProperties = {
 const generateBtnStyle: React.CSSProperties = {
   background: '#1a3a1a',
   border: '1px solid #3fb950',
-  borderRadius: 4,
+  borderRadius: 6,
   color: '#3fb950',
   cursor: 'pointer',
   fontSize: 13,
@@ -1288,9 +1288,9 @@ const generateBtnStyle: React.CSSProperties = {
 
 const smallBtnStyle: React.CSSProperties = {
   background: 'transparent',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#4a8fd4',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#4a9eff',
   cursor: 'pointer',
   fontSize: 11,
   padding: '3px 10px',

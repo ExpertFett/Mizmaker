@@ -239,7 +239,7 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
   );
 
   return (
-    <div style={{ background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 6, marginBottom: 12 }}>
+    <div style={{ background: '#0e1116', border: '1px solid #28303b', borderRadius: 8, marginBottom: 12 }}>
       <button
         onClick={() => setOpen((o) => !o)}
         style={{
@@ -248,12 +248,12 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
           color: '#cfe6ff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
         }}
       >
-        <span>📦 Trigger Presets <span style={{ color: '#888', fontWeight: 400, marginLeft: 6 }}>({presets.length} saved)</span></span>
-        <span style={{ color: '#888', fontSize: 11 }}>{open ? '▾ collapse' : '▸ expand'}</span>
+        <span>📦 Trigger Presets <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 6 }}>({presets.length} saved)</span></span>
+        <span style={{ color: '#7d8795', fontSize: 11 }}>{open ? '▾ collapse' : '▸ expand'}</span>
       </button>
 
       {open && (
-        <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #2a2a2a' }}>
+        <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #1c222b' }}>
           {/* Save current */}
           <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <input
@@ -284,7 +284,7 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
           </div>
 
           {presets.length === 0 ? (
-            <div style={{ padding: 12, color: '#888', fontSize: 12, fontStyle: 'italic', textAlign: 'center', border: '1px dashed #3a3a3a', borderRadius: 4 }}>
+            <div style={{ padding: 12, color: '#7d8795', fontSize: 12, fontStyle: 'italic', textAlign: 'center', border: '1px dashed #28303b', borderRadius: 6 }}>
               No saved presets yet. Build your triggers, name a preset above, and hit <b style={{ color: '#cfe6ff' }}>Save current</b>.
             </div>
           ) : (
@@ -295,17 +295,17 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
                 return (
                   <div key={p.id} style={presetRowStyle}>
                     <div style={{ flex: 1, minWidth: 200 }}>
-                      <div style={{ color: '#e0e0e0', fontWeight: 600, fontSize: 13 }}>
+                      <div style={{ color: '#e4e8ed', fontWeight: 600, fontSize: 13 }}>
                         {p.name}
-                        <span style={{ color: '#888', fontWeight: 400, marginLeft: 8, fontSize: 11 }}>
+                        <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 8, fontSize: 11 }}>
                           {p.rules.length} rule{p.rules.length === 1 ? '' : 's'}
                           {p.audioFiles?.length ? ` · ${p.audioFiles.length} audio ref${p.audioFiles.length === 1 ? '' : 's'}` : ''}
                         </span>
                       </div>
                       {p.description && (
-                        <div style={{ color: '#aaa', fontSize: 11, marginTop: 2 }}>{p.description}</div>
+                        <div style={{ color: '#9ba5b2', fontSize: 11, marginTop: 2 }}>{p.description}</div>
                       )}
-                      <div style={{ color: '#666', fontSize: 10, marginTop: 2, fontFamily: "'B612 Mono', monospace" }}>
+                      <div style={{ color: '#56616f', fontSize: 10, marginTop: 2, fontFamily: "'B612 Mono', monospace" }}>
                         Saved {new Date(p.createdAt).toLocaleString()}
                       </div>
                       {missingAudio.length > 0 && (
@@ -355,8 +355,8 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
             </div>
           )}
 
-          <div style={{ marginTop: 10, fontSize: 10, color: '#666', lineHeight: 1.5 }}>
-            Presets store in your browser (max {MAX_PRESETS}). They <b style={{ color: '#888' }}>don't</b> include trigger zones (those live on the .miz itself) or audio bytes (only references). For squadron sharing, use <b style={{ color: '#999' }}>Export .json</b> and pass the file around.
+          <div style={{ marginTop: 10, fontSize: 10, color: '#56616f', lineHeight: 1.5 }}>
+            Presets store in your browser (max {MAX_PRESETS}). They <b style={{ color: '#7d8795' }}>don't</b> include trigger zones (those live on the .miz itself) or audio bytes (only references). For squadron sharing, use <b style={{ color: '#8c96a4' }}>Export .json</b> and pass the file around.
           </div>
         </div>
       )}
@@ -366,30 +366,30 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
 
 const fieldStyle: React.CSSProperties = {
   flex: 1, minWidth: 180, padding: '5px 9px', fontSize: 12,
-  background: '#0a0a0a', border: '1px solid #3a3a3a', borderRadius: 3,
-  color: '#e0e0e0', fontFamily: 'inherit', outline: 'none',
+  background: '#06080a', border: '1px solid #28303b', borderRadius: 4,
+  color: '#e4e8ed', fontFamily: 'inherit', outline: 'none',
 };
 const btnPrimaryStyle: React.CSSProperties = {
   padding: '5px 12px', fontSize: 12, fontWeight: 600,
-  background: 'rgba(74,143,212,0.15)', border: '1px solid #4a8fd4',
-  borderRadius: 3, color: '#cfe6ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'rgba(74, 158, 255,0.15)', border: '1px solid #4a9eff',
+  borderRadius: 4, color: '#cfe6ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const btnSecondaryStyle: React.CSSProperties = {
   padding: '5px 10px', fontSize: 12, fontWeight: 500,
-  background: 'transparent', border: '1px solid #4a4a4a',
-  borderRadius: 3, color: '#aaa', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'transparent', border: '1px solid #37414f',
+  borderRadius: 4, color: '#9ba5b2', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const btnSubtleStyle: React.CSSProperties = {
   padding: '5px 8px', fontSize: 12, background: 'transparent',
-  border: '1px solid transparent', color: '#888', cursor: 'pointer', fontFamily: 'inherit',
+  border: '1px solid transparent', color: '#7d8795', cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnDangerStyle: React.CSSProperties = {
   padding: '5px 10px', fontSize: 12, fontWeight: 600,
   background: 'rgba(224,85,79,0.15)', border: '1px solid #e0554f',
-  borderRadius: 3, color: '#ffb0ad', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  borderRadius: 4, color: '#ffb0ad', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const presetRowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'flex-start', gap: 10,
-  padding: 10, background: '#0d0d0d', border: '1px solid #2a2a2a',
-  borderRadius: 4,
+  padding: 10, background: '#080a0d', border: '1px solid #1c222b',
+  borderRadius: 6,
 };

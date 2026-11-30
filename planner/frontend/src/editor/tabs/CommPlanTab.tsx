@@ -105,19 +105,19 @@ function FreqInput({ value, onCommit, style, placeholder }: {
 /* ── Shared styles (match SopTab / kneeboard-adjacent surfaces) ──────── */
 const MONO = "'B612 Mono', 'Consolas', monospace";
 const th: React.CSSProperties = {
-  textAlign: 'left', padding: '5px 8px', color: '#888888',
+  textAlign: 'left', padding: '5px 8px', color: '#7d8795',
   fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5,
-  borderBottom: '2px solid #3a3a3a',
+  borderBottom: '2px solid #28303b',
 };
 const td: React.CSSProperties = { padding: '3px 8px', verticalAlign: 'middle' };
 const cellInput: React.CSSProperties = {
-  background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 3,
-  color: '#e0e0e0', fontSize: 13, padding: '3px 6px', width: '100%', boxSizing: 'border-box',
+  background: '#0e1116', border: '1px solid #28303b', borderRadius: 4,
+  color: '#e4e8ed', fontSize: 13, padding: '3px 6px', width: '100%', boxSizing: 'border-box',
 };
 const monoInput: React.CSSProperties = { ...cellInput, fontFamily: MONO };
 const smallBtn: React.CSSProperties = {
-  background: '#2a2a2a', border: '1px solid #3a3a3a', borderRadius: 3,
-  color: '#cccccc', fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit',
+  background: '#1c222b', border: '1px solid #28303b', borderRadius: 4,
+  color: '#c1c8d1', fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit',
 };
 
 const KIND_LABEL: Record<CommNetKind, string> = {
@@ -146,7 +146,7 @@ export function CommPlanTab() {
 
   if (!activeSop) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 14, padding: 16, maxWidth: 640 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 14, padding: 16, maxWidth: 640 }}>
         No active SOP. Activate one on the SOP tab — the comm plan lives inside
         the SOP so the whole wing shares one net catalog and preset ladder.
       </div>
@@ -233,10 +233,10 @@ export function CommPlanTab() {
 
   return (
     <div style={{ maxWidth: 1100 }}>
-      <h2 style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 600, color: '#e0e0e0' }}>
+      <h2 style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 600, color: '#e4e8ed' }}>
         Comm Plan — {activeSop.name}
       </h2>
-      <p style={{ margin: '0 0 16px', color: '#aaaaaa', fontSize: 13, lineHeight: 1.5, maxWidth: 760 }}>
+      <p style={{ margin: '0 0 16px', color: '#9ba5b2', fontSize: 13, lineHeight: 1.5, maxWidth: 760 }}>
         Net catalog + per-airframe preset button maps. Preset ladders, DTC COMM pages,
         and the radio kneeboard card all derive from this when the SOP is active.
         Fixed buttons are the briefing contract — "push 3" means the same net in every cockpit.
@@ -244,17 +244,17 @@ export function CommPlanTab() {
 
       {/* ── NET CATALOG ─────────────────────────────────────────── */}
       <div style={{
-        background: '#0a1218', border: '1px solid #1a2a3a', borderRadius: 6,
+        background: '#0b0e12', border: '1px solid #1e242e', borderRadius: 8,
         padding: '12px 14px', marginBottom: 16,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#4a8fd4', letterSpacing: 0.5 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#4a9eff', letterSpacing: 0.5 }}>
             NET CATALOG ({plan.nets.length})
           </div>
           <button onClick={addNet} style={{ ...smallBtn, color: '#3fb950', borderColor: '#2a5a3a' }}>+ Net</button>
         </div>
         {plan.nets.length === 0 ? (
-          <div style={{ color: '#888', fontSize: 13, padding: '8px 0' }}>
+          <div style={{ color: '#7d8795', fontSize: 13, padding: '8px 0' }}>
             No nets defined. Add the wing's named nets — services (Tower, Marshal, ATIS),
             tankers (Texaco 1…), tactical (Vic 1…), and AI-variant services as their own
             entries (e.g. "AI Tower CVN" offset +.050 from "Tower CVN").
@@ -273,7 +273,7 @@ export function CommPlanTab() {
             </thead>
             <tbody>
               {plan.nets.map((n) => (
-                <tr key={n.id} style={{ borderBottom: '1px solid #1a2230' }}>
+                <tr key={n.id} style={{ borderBottom: '1px solid #181d25' }}>
                   <td style={td}>
                     <input style={cellInput} value={n.name} placeholder="e.g. Marshal CVN"
                       onChange={(e) => updateNet(n.id, { name: e.target.value })} />
@@ -310,7 +310,7 @@ export function CommPlanTab() {
                         <option value="AM">AM</option>
                         <option value="FM">FM</option>
                       </select>
-                    ) : <span style={{ color: '#555' }}>—</span>}
+                    ) : <span style={{ color: '#434e5c' }}>—</span>}
                   </td>
                   <td style={td}>
                     <input style={cellInput} value={n.notes ?? ''} placeholder=""
@@ -331,11 +331,11 @@ export function CommPlanTab() {
 
       {/* ── BUTTON MAPS ─────────────────────────────────────────── */}
       <div style={{
-        background: '#0a1218', border: '1px solid #1a2a3a', borderRadius: 6,
+        background: '#0b0e12', border: '1px solid #1e242e', borderRadius: 8,
         padding: '12px 14px',
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#4a8fd4', letterSpacing: 0.5, marginRight: 'auto' }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#4a9eff', letterSpacing: 0.5, marginRight: 'auto' }}>
             BUTTON MAPS ({plan.maps.length})
           </div>
           <input list="commplan-airframes" style={{ ...cellInput, width: 180 }}
@@ -355,7 +355,7 @@ export function CommPlanTab() {
         </div>
 
         {plan.maps.length === 0 ? (
-          <div style={{ color: '#888', fontSize: 13, padding: '8px 0' }}>
+          <div style={{ color: '#7d8795', fontSize: 13, padding: '8px 0' }}>
             No button maps yet. Add one per radio per airframe
             (e.g. FA-18C_hornet radio 1, FA-18C_hornet radio 2).
           </div>
@@ -363,11 +363,11 @@ export function CommPlanTab() {
           <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
             {plan.maps.map((m) => (
               <div key={`${m.aircraft}-${m.radio}`} style={{
-                border: '1px solid #1a2a3a', borderRadius: 6, padding: '8px 10px',
+                border: '1px solid #1e242e', borderRadius: 8, padding: '8px 10px',
                 minWidth: 330, flex: '0 1 360px', background: '#0d1622',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                  <div style={{ fontSize: 12, fontWeight: 600, color: '#e0e0e0' }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: '#e4e8ed' }}>
                     {m.aircraft} · <span style={{ color: '#9cd0ff' }}>{m.radioLabel || `Radio ${m.radio}`}</span>
                   </div>
                   <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
@@ -405,8 +405,8 @@ export function CommPlanTab() {
                       const net = netId ? netById.get(netId) : undefined;
                       const warn = bandWarning(m.aircraft, m.radio, net);
                       return (
-                        <tr key={pb} style={{ borderBottom: '1px solid #15202e' }}>
-                          <td style={{ ...td, fontFamily: MONO, color: '#888' }}>{pb}</td>
+                        <tr key={pb} style={{ borderBottom: '1px solid #151920' }}>
+                          <td style={{ ...td, fontFamily: MONO, color: '#7d8795' }}>{pb}</td>
                           <td style={td}>
                             <select
                               style={{
@@ -422,7 +422,7 @@ export function CommPlanTab() {
                               ))}
                             </select>
                           </td>
-                          <td style={{ ...td, fontFamily: MONO, color: warn ? '#d29922' : '#cccccc', whiteSpace: 'nowrap' }}>
+                          <td style={{ ...td, fontFamily: MONO, color: warn ? '#d29922' : '#c1c8d1', whiteSpace: 'nowrap' }}>
                             {net?.kind === 'radio' && net.frequency
                               ? `${net.frequency.toFixed(3)} ${net.modulation ?? 'AM'}`
                               : net?.kind && net.kind !== 'radio'

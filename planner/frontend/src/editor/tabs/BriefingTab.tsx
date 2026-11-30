@@ -177,24 +177,24 @@ function generateBriefing(store: ReturnType<typeof useMissionStore.getState>): {
 /* ------------------------------------------------------------------ */
 
 const cardStyle: React.CSSProperties = {
-  background: '#1a1a1a', border: '1px solid #4a4a4a', borderRadius: 6,
+  background: '#0e1116', border: '1px solid #37414f', borderRadius: 8,
   padding: 14, marginBottom: 12,
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: 12, fontWeight: 600, color: '#aaaaaa', marginBottom: 6, display: 'block',
+  fontSize: 12, fontWeight: 600, color: '#9ba5b2', marginBottom: 6, display: 'block',
 };
 
 const textareaStyle: React.CSSProperties = {
-  width: '100%', minHeight: 120, background: '#0a1218', border: '1px solid #3a3a3a',
-  borderRadius: 4, color: '#e0e0e0', fontSize: 12, padding: '8px 10px',
-  fontFamily: "'Consolas', 'Courier New', monospace", lineHeight: 1.5,
+  width: '100%', minHeight: 120, background: '#0b0e12', border: '1px solid #28303b',
+  borderRadius: 6, color: '#e4e8ed', fontSize: 12, padding: '8px 10px',
+  fontFamily: "'B612 Mono', monospace", lineHeight: 1.5,
   resize: 'vertical', boxSizing: 'border-box',
 };
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', background: '#0a1218', border: '1px solid #3a3a3a',
-  borderRadius: 4, color: '#e0e0e0', fontSize: 13, padding: '6px 10px',
+  width: '100%', background: '#0b0e12', border: '1px solid #28303b',
+  borderRadius: 6, color: '#e4e8ed', fontSize: 13, padding: '6px 10px',
   fontFamily: 'inherit', boxSizing: 'border-box',
 };
 
@@ -202,7 +202,7 @@ const inputStyle: React.CSSProperties = {
 
 const btnApply: React.CSSProperties = {
   background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 4, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 
@@ -434,10 +434,10 @@ export function BriefingTab() {
     <div style={{ maxWidth: 750 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
             Briefing & Situation
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: 12, color: '#aaaaaa' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 12, color: '#9ba5b2' }}>
             Edit mission briefing text or auto-fill empty fields from mission data.
           </p>
         </div>
@@ -453,7 +453,7 @@ export function BriefingTab() {
         <div style={{
           marginBottom: 12, padding: '8px 12px', fontSize: 12,
           color: '#9cd0ff', background: 'rgba(74,158,255,0.08)',
-          border: '1px solid rgba(74,158,255,0.3)', borderRadius: 4,
+          border: '1px solid rgba(74,158,255,0.3)', borderRadius: 6,
         }}>
           {autoFillNote}
         </div>
@@ -474,7 +474,7 @@ export function BriefingTab() {
       <div style={cardStyle}>
         <label style={labelStyle}>
           Situation / Description
-          <span style={{ fontWeight: 400, color: '#4a4a4a', marginLeft: 8 }}>
+          <span style={{ fontWeight: 400, color: '#37414f', marginLeft: 8 }}>
             (shown to all players in briefing screen)
           </span>
         </label>
@@ -490,9 +490,9 @@ export function BriefingTab() {
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           <div style={{
-            width: 10, height: 10, borderRadius: 2, background: '#4a8fd4',
+            width: 10, height: 10, borderRadius: 3, background: '#4a9eff',
           }} />
-          <label style={{ ...labelStyle, margin: 0, color: '#4a8fd4' }}>
+          <label style={{ ...labelStyle, margin: 0, color: '#4a9eff' }}>
             Blue Coalition Task
           </label>
         </div>
@@ -508,7 +508,7 @@ export function BriefingTab() {
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
           <div style={{
-            width: 10, height: 10, borderRadius: 2, background: '#d95050',
+            width: 10, height: 10, borderRadius: 3, background: '#d95050',
           }} />
           <label style={{ ...labelStyle, margin: 0, color: '#d95050' }}>
             Red Coalition Task
@@ -533,7 +533,7 @@ export function BriefingTab() {
         >
           {applied ? '✓ Staged' : 'Stage Now'}
         </button>
-        <span style={{ fontSize: 12, color: '#888' }}>
+        <span style={{ fontSize: 12, color: '#7d8795' }}>
           {applied
             ? 'Auto-saved. Will write to the .miz on download.'
             : hasChanges

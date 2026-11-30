@@ -1,5 +1,6 @@
 import { createElement, useState } from 'react';
 import { useMissionStore } from '../store/missionStore';
+import { TOP_BAR_H } from './MissionDataStrip';
 import { EditsTab } from '../editor/tabs/EditsTab';
 import { useEditStore } from '../store/editStore';
 import { closeSession } from '../api/client';
@@ -447,15 +448,15 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
   };
 
   return (
-    <div style={{ padding: '10px 12px', borderTop: '1px solid #3a3a3a' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <div style={{ padding: '10px 12px 12px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {/* Only Editing mode writes back to the .miz. Planning / Live are
             planning-only — the modified-.miz download is hidden; planning
             artefacts (kneeboards, brief, DTC, planning JSON) come from their
             own tabs. */}
         {mode === 'editing' && (
           <div style={{ display: 'flex', gap: 6 }}>
-            <button onClick={handleDownload} style={{ ...btnStyle, flex: 1 }}>
+            <button onClick={handleDownload} className="btn btn-primary" style={{ flex: 1 }}>
               {isDirty ? 'Download .miz *' : 'Download .miz'}
             </button>
             {/* v1.19.74 PREVIEW — Edits drawer chip beside Download.
@@ -463,14 +464,20 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
             <button
               onClick={() => setEditsOpen((v) => !v)}
               title="Review the edit queue before download"
+              className="btn"
               style={{
-                ...btnStyle,
-                flexBasis: 88,
-                color: edits.length > 0 ? '#ffa500' : '#aaaaaa',
-                borderColor: edits.length > 0 ? '#ffa500' : '#3a3a3a',
+                gap: 6,
+                ...(edits.length > 0 ? { borderColor: 'rgba(210, 153, 34, 0.6)' } : { color: 'var(--text-2)' }),
               }}
             >
-              Edits ({edits.length})
+              Edits
+              <span style={{
+                fontSize: 11, fontWeight: 600, borderRadius: 999, padding: '0 6px',
+                background: edits.length > 0 ? 'rgba(210, 153, 34, 0.2)' : 'var(--bg)',
+                color: edits.length > 0 ? '#f0b840' : 'var(--text-3)',
+              }}>
+                {edits.length}
+              </span>
             </button>
           </div>
         )}
@@ -478,12 +485,12 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
             (removed) Mission → Options sub-tab. It's a download-time option,
             so it belongs beside Download. */}
         {mode === 'editing' && (
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#aaaaaa', cursor: 'pointer', padding: '2px 0' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-2)', cursor: 'pointer', padding: '1px 2px' }}>
             <input
               type="checkbox"
               checked={stripRequiredModules}
               onChange={(e) => setStripRequiredModules(e.target.checked)}
-              style={{ accentColor: '#4a8fd4' }}
+              style={{ accentColor: '#4a9eff' }}
             />
             <span title="Empties the .miz requiredModules block so players missing a module (mod / map / DLC) can still load the mission.">
               Strip required modules
@@ -493,28 +500,25 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
         {editsOpen && (
           <div style={{
             position: 'fixed',
-            top: 30, right: 0, bottom: 0, width: 520,
-            background: '#1a1a1a', borderLeft: '1px solid #3a3a3a',
-            boxShadow: '-4px 0 24px rgba(0,0,0,0.4)',
+            top: TOP_BAR_H, right: 0, bottom: 0, width: 520,
+            background: 'var(--bg)', borderLeft: '1px solid var(--border)',
+            boxShadow: '-8px 0 28px rgba(0,0,0,0.45)',
             zIndex: 200, padding: '12px 16px', overflowY: 'auto',
           }}>
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              borderBottom: '1px solid #2a2a2a', paddingBottom: 8, marginBottom: 12,
+              borderBottom: '1px solid #1c222b', paddingBottom: 8, marginBottom: 12,
             }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#4a8fd4', letterSpacing: 1 }}>
-                EDIT QUEUE ({edits.length})
+              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>
+                Edit queue <span style={{ color: 'var(--text-3)', fontWeight: 500 }}>({edits.length})</span>
               </div>
-              <button onClick={() => setEditsOpen(false)} style={{
-                background: 'transparent', border: '1px solid #3a3a3a',
-                color: '#aaaaaa', fontSize: 12, padding: '4px 10px', cursor: 'pointer',
-              }}>Close</button>
+              <button onClick={() => setEditsOpen(false)} className="btn" style={{ fontSize: 12, padding: '4px 10px' }}>Close</button>
             </div>
             <EditsTab />
           </div>
         )}
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={handleNewFile} style={{ ...btnStyle, flex: 1, background: '#2a1a1a', color: '#d95050' }}>
+          <button onClick={handleNewFile} className="btn btn-danger" style={{ flex: 1 }}>
             New
           </button>
         </div>
@@ -522,14 +526,3 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
     </div>
   );
 }
-
-const btnStyle: React.CSSProperties = {
-  background: '#333333',
-  border: '1px solid #4a4a4a',
-  borderRadius: 4,
-  color: '#e0e0e0',
-  padding: '7px 10px',
-  cursor: 'pointer',
-  fontSize: 13,
-  fontWeight: 500,
-};

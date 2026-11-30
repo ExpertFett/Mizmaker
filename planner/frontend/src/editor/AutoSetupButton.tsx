@@ -57,31 +57,17 @@ export function AutoSetupButton({ onNavigate, collapsed }: Props) {
         onClick={handleClick}
         disabled={disabled}
         title={tooltip}
+        className="btn"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: collapsed ? 0 : 8,
-          width: collapsed ? '100%' : 'calc(100% - 16px)',
-          margin: collapsed ? '6px 0' : '8px 8px',
-          padding: collapsed ? '8px 0' : '10px 14px',
-          background: disabled ? '#1a1a1a' : '#0d2818',
-          border: `1px solid ${disabled ? '#3a3a3a' : '#2a5a2a'}`,
-          borderLeft: `3px solid ${disabled ? '#3a3a3a' : '#3fb950'}`,
-          borderRadius: 4,
-          color: disabled ? '#555' : '#3fb950',
-          cursor: disabled ? 'not-allowed' : 'pointer',
-          fontSize: 12,
-          fontWeight: 700,
-          letterSpacing: 0.5,
-          fontFamily: 'inherit',
-          textAlign: 'left',
-          opacity: disabled ? 0.6 : 1,
-          transition: 'background 0.1s',
+          gap: collapsed ? 0 : 7,
+          width: collapsed ? 'calc(100% - 12px)' : 'calc(100% - 24px)',
+          margin: collapsed ? '6px 6px' : '10px 12px 0',
+          padding: collapsed ? '7px 0' : '7px 12px',
+          ...(disabled ? {} : { color: '#7ee08a', borderColor: 'rgba(63, 185, 80, 0.4)', background: 'rgba(63, 185, 80, 0.08)' }),
         }}
       >
-        <span style={{ fontSize: 14 }}>⚡</span>
-        {!collapsed && <span>AUTO-SETUP</span>}
+        <span aria-hidden="true" style={{ fontSize: 13 }}>⚡</span>
+        {!collapsed && <span>Auto-setup</span>}
       </button>
 
       {report && (

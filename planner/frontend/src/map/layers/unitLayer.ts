@@ -9,9 +9,9 @@ import type { ViewMode, UnitCategoryFilter } from '../../store/mapStore';
 import { isPlayerGroup, isCarrierGroup } from '../../utils/groups';
 
 const COALITION_COLORS: Record<string, string> = {
-  blue: '#4a8fd4',
+  blue: '#4a9eff',
   red: '#d95050',
-  neutrals: '#cccccc',
+  neutrals: '#c1c8d1',
 };
 
 const AIR_CATEGORIES = new Set(['plane', 'helicopter']);
@@ -87,13 +87,13 @@ export function populateUnitLayer(
     if (!firstUnit) continue;
 
     const isHiddenFromFLs = hiddenFromParticipants.has(group.groupId);
-    const baseColor = COALITION_COLORS[group.coalition] || '#888';
+    const baseColor = COALITION_COLORS[group.coalition] || '#7d8795';
     // Muted appearance for hidden groups — translucent fill +
     // dashed gray stroke. Distinct enough to spot at a glance
     // but not so loud that it competes with the rest of the
     // tactical picture.
     const color = isHiddenFromFLs ? `${baseColor}66` : baseColor;
-    const strokeColor = isHiddenFromFLs ? '#888' : '#fff';
+    const strokeColor = isHiddenFromFLs ? '#7d8795' : '#fff';
     const strokeDash = isHiddenFromFLs ? [3, 3] : undefined;
     const player = isPlayerGroup(group);
     const isAir = AIR_CATEGORIES.has(group.category);
@@ -143,7 +143,7 @@ export function populateUnitLayer(
           font: `${player ? 'bold 13px' : '12px'} sans-serif`,
           fill: new Fill({
             color: isHiddenFromFLs
-              ? 'rgba(170, 170, 170, 0.85)'
+              ? 'rgba(155, 165, 178, 0.85)'
               : (player ? '#fff' : 'rgba(255,255,255,0.8)'),
           }),
           stroke: new Stroke({ color: '#000', width: 2.5 }),

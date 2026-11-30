@@ -80,7 +80,7 @@ export function NineLineBuilder({ onClose, onSubmit }: {
   };
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span>📋 9-LINE BUILDER</span>
         {onClose && <span onClick={onClose} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>}
@@ -122,7 +122,7 @@ export function NineLineBuilder({ onClose, onSubmit }: {
           <input value={n.restrictions} onChange={(e) => set('restrictions', e.target.value)} style={inp} placeholder="FAH 060–120 / no fly over road" />
         </Field>
 
-        <div style={{ marginTop: 6, padding: 6, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, borderRadius: 4, fontFamily: 'ui-monospace, monospace', fontSize: 10, color: C.amber, whiteSpace: 'pre-wrap' }}>
+        <div style={{ marginTop: 6, padding: 6, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, borderRadius: 6, fontFamily: "'B612 Mono', monospace", fontSize: 10, color: C.amber, whiteSpace: 'pre-wrap' }}>
           {format9Line(n)}
         </div>
 
@@ -131,7 +131,7 @@ export function NineLineBuilder({ onClose, onSubmit }: {
           <button onClick={() => setN(EMPTY)} style={btnDim}>Clear</button>
           {onSubmit && (
             <button onClick={submit}
-                    style={{ flex: 1, padding: '6px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#cfe6ff', background: C.accentDim, border: `1px solid ${C.accent}`, borderRadius: 3, cursor: 'pointer' }}>
+                    style={{ flex: 1, padding: '6px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#cfe6ff', background: C.accentDim, border: `1px solid ${C.accent}`, borderRadius: 4, cursor: 'pointer' }}>
               SEND TO COMMS
             </button>
           )}
@@ -153,9 +153,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const inp: React.CSSProperties = {
   flex: 1, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`,
   color: C.text, padding: '4px 7px', fontSize: 11, fontFamily: 'inherit',
-  borderRadius: 3, outline: 'none',
+  borderRadius: 4, outline: 'none',
 };
 const btnDim: React.CSSProperties = {
   background: 'transparent', border: `1px solid ${C.border}`, color: C.textDim,
-  padding: '5px 10px', fontSize: 11, borderRadius: 3, cursor: 'pointer',
+  padding: '5px 10px', fontSize: 11, borderRadius: 4, cursor: 'pointer',
 };

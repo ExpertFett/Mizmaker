@@ -2,7 +2,7 @@
  * Shared text input primitive.
  *
  * Consolidates the dark `inputStyle` object that ~30 tab files
- * reinvent (background #262626, border #3a3a3a, color #cccccc, etc.).
+ * reinvent (background #191e26, border #28303b, color #c1c8d1, etc.).
  * Same migration strategy as Button.tsx — incremental adoption,
  * existing inline-styled inputs continue working unchanged.
  *
@@ -43,10 +43,10 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
   function TextInput({ size = 'md', invalid, style, ...rest }, ref) {
     const s = SIZE[size];
     const merged: CSSProperties = {
-      background: '#262626',
-      border: `1px solid ${invalid ? '#d95050' : '#3a3a3a'}`,
-      borderRadius: 3,
-      color: '#cccccc',
+      background: '#191e26',
+      border: `1px solid ${invalid ? '#d95050' : '#28303b'}`,
+      borderRadius: 4,
+      color: '#c1c8d1',
       fontSize: s.fontSize,
       fontFamily: 'inherit',
       padding: s.padding,

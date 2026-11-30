@@ -511,9 +511,9 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       function updateCoordDisplay() {
         if (!coordRef.current) return;
         coordRef.current.innerHTML =
-          `<span style="color:#e0e0e0">${llStr}</span>` +
+          `<span style="color:#e4e8ed">${llStr}</span>` +
           `<br/><span style="color:#d29922">${mgrsStr}</span>` +
-          (dcsStr ? `<br/><span style="color:#aaaaaa">${dcsStr}</span>` : '') +
+          (dcsStr ? `<br/><span style="color:#9ba5b2">${dcsStr}</span>` : '') +
           (lastElevStr ? `<br/><span style="color:#3fb950">Elev: ${lastElevStr}</span>` : '');
       }
       updateCoordDisplay();
@@ -529,19 +529,19 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
         const wp = hit.get('waypoint');
 
         if (unit) {
-          const coalColor = unit.coalition === 'blue' ? '#4a8fd4' : unit.coalition === 'red' ? '#d95050' : '#cccccc';
+          const coalColor = unit.coalition === 'blue' ? '#4a9eff' : unit.coalition === 'red' ? '#d95050' : '#c1c8d1';
           const header = `<b style="color:${coalColor}">${unit.name}</b>`;
-          const meta = `<span style="color:#aaaaaa">${unit.coalition} &middot; ${unit.country}${unit.task ? ' &middot; ' + unit.task : ''}</span>`;
+          const meta = `<span style="color:#9ba5b2">${unit.coalition} &middot; ${unit.country}${unit.task ? ' &middot; ' + unit.task : ''}</span>`;
 
           let roster = '';
           if (unit.unitList && unit.unitList.length > 0) {
             const lines = unit.unitList.map((u: any) => {
               const skill = u.skill === 'Client' || u.skill === 'Player'
                 ? '<span style="color:#3fb950">Player</span>'
-                : `<span style="color:#aaaaaa">${u.skill || ''}</span>`;
-              return `<div style="padding:1px 0">${u.name} <span style="color:#aaaaaa">${u.type}</span> ${skill}</div>`;
+                : `<span style="color:#9ba5b2">${u.skill || ''}</span>`;
+              return `<div style="padding:1px 0">${u.name} <span style="color:#9ba5b2">${u.type}</span> ${skill}</div>`;
             });
-            roster = `<div style="margin-top:4px;border-top:1px solid #3a3a3a;padding-top:4px;max-height:200px;overflow:auto">${lines.join('')}</div>`;
+            roster = `<div style="margin-top:4px;border-top:1px solid #28303b;padding-top:4px;max-height:200px;overflow:auto">${lines.join('')}</div>`;
           }
 
           tooltip.innerHTML = header + '<br/>' + meta + roster;
@@ -970,11 +970,11 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       {groupChooser && (
         <div style={{
           position: 'fixed', left: groupChooser.x, top: groupChooser.y,
-          zIndex: 1000, background: '#1e242b', border: '1px solid #4a5a6a',
-          borderRadius: 4, padding: 4, minWidth: 160,
+          zIndex: 1000, background: '#1a1f28', border: '1px solid #4e5967',
+          borderRadius: 6, padding: 4, minWidth: 160,
           boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
         }}>
-          <div style={{ fontSize: 10, color: '#8a9aa8', padding: '2px 8px 4px',
+          <div style={{ fontSize: 10, color: '#8b95a2', padding: '2px 8px 4px',
                         textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             {groupChooser.options.length} groups here
           </div>
@@ -989,10 +989,10 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
               style={{
                 display: 'block', width: '100%', textAlign: 'left',
                 background: 'transparent', border: 'none', cursor: 'pointer',
-                color: '#dddddd', fontSize: 13, padding: '5px 8px',
+                color: '#dfe3e9', fontSize: 13, padding: '5px 8px',
                 fontFamily: 'inherit',
               }}
-              onMouseEnter={(ev) => { ev.currentTarget.style.background = '#2d3a48'; }}
+              onMouseEnter={(ev) => { ev.currentTarget.style.background = '#2b3440'; }}
               onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}
             >
               {o.name}
@@ -1013,7 +1013,7 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       {addWaypointMode && (
         <div style={{
           position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(63, 185, 80, 0.15)', border: '1px solid #3fb950', borderRadius: 6,
+          background: 'rgba(63, 185, 80, 0.15)', border: '1px solid #3fb950', borderRadius: 8,
           padding: '8px 20px', color: '#3fb950', fontSize: 13, fontWeight: 500, zIndex: 200,
           pointerEvents: 'none',
         }}>
@@ -1023,7 +1023,7 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
       {measureMode && (
         <div style={{
           position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(210, 153, 34, 0.15)', border: '1px solid #d29922', borderRadius: 6,
+          background: 'rgba(210, 153, 34, 0.15)', border: '1px solid #d29922', borderRadius: 8,
           padding: '8px 20px', color: '#d29922', fontSize: 13, fontWeight: 500, zIndex: 200,
           pointerEvents: 'none',
         }}>
@@ -1037,12 +1037,12 @@ export function MapContainer({ onDmpiPicked, onAirfieldPicked }: MapContainerPro
         style={{
           display: 'none',
           position: 'absolute',
-          background: 'rgba(10, 20, 35, 0.95)',
-          border: '1px solid #4a4a4a',
-          borderRadius: 5,
+          background: 'rgba(20, 24, 31, 0.95)',
+          border: '1px solid #37414f',
+          borderRadius: 6,
           padding: '8px 12px',
           fontSize: 12,
-          color: '#e0e0e0',
+          color: '#e4e8ed',
           pointerEvents: 'none',
           zIndex: 150,
           maxWidth: 380,
@@ -1067,16 +1067,16 @@ function DmpiPickBanner() {
   return (
     <div style={{
       position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(74, 143, 212, 0.15)', border: '1px solid #4a8fd4', borderRadius: 6,
-      padding: '8px 20px', color: '#4a8fd4', fontSize: 13, fontWeight: 500, zIndex: 200,
+      background: 'rgba(74, 158, 255, 0.15)', border: '1px solid #4a9eff', borderRadius: 8,
+      padding: '8px 20px', color: '#4a9eff', fontSize: 13, fontWeight: 500, zIndex: 200,
       display: 'flex', alignItems: 'center', gap: 14,
     }}>
       <span>📍 Click anywhere to set coordinates for <strong>{dmpi?.name ?? '—'}</strong></span>
       <button
         onClick={cancel}
         style={{
-          background: '#262626', border: '1px solid #3a3a3a', borderRadius: 3,
-          color: '#aaaaaa', cursor: 'pointer', fontSize: 12, padding: '3px 10px',
+          background: '#191e26', border: '1px solid #28303b', borderRadius: 4,
+          color: '#9ba5b2', cursor: 'pointer', fontSize: 12, padding: '3px 10px',
           fontFamily: 'inherit',
         }}
       >
@@ -1147,14 +1147,14 @@ function UnitContextMenu({ x, y, groupId, onClose }: UnitContextMenuProps) {
         left: clampedX,
         top: clampedY,
         width: menuWidth,
-        background: 'rgba(10, 20, 35, 0.97)',
-        border: '1px solid #4a4a4a',
-        borderRadius: 6,
+        background: 'rgba(20, 24, 31, 0.97)',
+        border: '1px solid #37414f',
+        borderRadius: 8,
         boxShadow: '0 4px 16px rgba(0, 0, 0, 0.5)',
         zIndex: 5000,
-        fontFamily: 'system-ui, sans-serif',
+        fontFamily: 'inherit',
         fontSize: 13,
-        color: '#e0e0e0',
+        color: '#e4e8ed',
         overflow: 'hidden',
       }}
     >
@@ -1165,13 +1165,13 @@ function UnitContextMenu({ x, y, groupId, onClose }: UnitContextMenuProps) {
         style={{
           padding: '6px 10px',
           background: 'rgba(20, 40, 70, 0.4)',
-          borderBottom: '1px solid #3a3a3a',
+          borderBottom: '1px solid #28303b',
           fontSize: 12,
           fontWeight: 600,
         }}
       >
-        <div style={{ color: '#cccccc' }}>{group.groupName}</div>
-        <div style={{ fontSize: 10, color: '#888', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+        <div style={{ color: '#c1c8d1' }}>{group.groupName}</div>
+        <div style={{ fontSize: 10, color: '#7d8795', textTransform: 'uppercase', letterSpacing: 0.5 }}>
           {group.coalition} · {group.category}
         </div>
       </div>

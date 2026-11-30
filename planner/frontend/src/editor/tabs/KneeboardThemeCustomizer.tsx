@@ -65,17 +65,17 @@ const FONT_OPTIONS = [
 // cardStyles.ts so the picker displays the actual current colour even
 // when the user is still on the 'night' (no-override) theme.
 const NIGHT_VARS: KbVarMap = {
-  '--kb-bg': '#1a1a1a',
-  '--kb-notes-bg': '#4a4a4a',
-  '--kb-border': '#444444',
-  '--kb-border-med': '#555555',
-  '--kb-border-light': '#666666',
-  '--kb-text': '#e0e0e0',
+  '--kb-bg': '#0e1116',
+  '--kb-notes-bg': '#37414f',
+  '--kb-border': '#313b48',
+  '--kb-border-med': '#434e5c',
+  '--kb-border-light': '#56616f',
+  '--kb-text': '#e4e8ed',
   '--kb-text-bright': '#ffffff',
-  '--kb-text-muted': '#cccccc',
-  '--kb-dim': '#aaaaaa',
+  '--kb-text-muted': '#c1c8d1',
+  '--kb-dim': '#9ba5b2',
   '--kb-row-alt': 'rgba(255, 165, 0, 0.04)',
-  '--kb-th-bg': '#333333',
+  '--kb-th-bg': '#232a35',
   '--kb-accent': '#ffa500',
   '--kb-warn': '#d9a050',
   '--kb-font': "'Arial', sans-serif",
@@ -234,7 +234,7 @@ export function KneeboardThemeCustomizer() {
   const visiblePickers = showAdvanced ? PICKERS : PICKERS.filter((p) => p.group === 'core');
 
   return (
-    <div style={{ background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 6, marginBottom: 12 }}>
+    <div style={{ background: '#0e1116', border: '1px solid #28303b', borderRadius: 8, marginBottom: 12 }}>
       <button onClick={() => setOpen((o) => !o)}
               style={{
                 width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -242,15 +242,15 @@ export function KneeboardThemeCustomizer() {
                 color: '#cfe6ff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
               }}>
         <span>🎨 Kneeboard theme customizer
-          <span style={{ color: '#888', fontWeight: 400, marginLeft: 6 }}>
+          <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 6 }}>
             ({kb.theme === 'custom' ? 'custom' : kb.theme} · {saved.length} saved)
           </span>
         </span>
-        <span style={{ color: '#888', fontSize: 11 }}>{open ? '▾ collapse' : '▸ expand'}</span>
+        <span style={{ color: '#7d8795', fontSize: 11 }}>{open ? '▾ collapse' : '▸ expand'}</span>
       </button>
 
       {open && (
-        <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #2a2a2a' }}>
+        <div style={{ padding: '4px 14px 14px', borderTop: '1px solid #1c222b' }}>
           {/* Quick presets row */}
           <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
             <button onClick={resetToNight}
@@ -293,7 +293,7 @@ export function KneeboardThemeCustomizer() {
           {/* Saved themes list */}
           {saved.length > 0 && (
             <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 5 }}>
-              <div style={{ fontSize: 10, color: '#888', letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600 }}>
+              <div style={{ fontSize: 10, color: '#7d8795', letterSpacing: 1, textTransform: 'uppercase', fontWeight: 600 }}>
                 Saved themes
               </div>
               {saved.map((t) => (
@@ -301,15 +301,15 @@ export function KneeboardThemeCustomizer() {
                   <div style={{ display: 'flex', gap: 4 }}>
                     {(['--kb-bg', '--kb-text', '--kb-accent', '--kb-border'] as const).map((k) => (
                       <div key={k} title={k}
-                           style={{ width: 14, height: 14, borderRadius: 2, border: '1px solid #555',
+                           style={{ width: 14, height: 14, borderRadius: 3, border: '1px solid #434e5c',
                                     background: t.vars[k] || NIGHT_VARS[k] }} />
                     ))}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ color: '#e0e0e0', fontSize: 12, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ color: '#e4e8ed', fontSize: 12, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {t.name}
                     </div>
-                    <div style={{ color: '#666', fontSize: 9, fontFamily: "'B612 Mono', monospace" }}>
+                    <div style={{ color: '#56616f', fontSize: 9, fontFamily: "'B612 Mono', monospace" }}>
                       {new Date(t.createdAt).toLocaleDateString()}
                     </div>
                   </div>
@@ -329,10 +329,10 @@ export function KneeboardThemeCustomizer() {
             </div>
           )}
 
-          <div style={{ marginTop: 10, fontSize: 10, color: '#666', lineHeight: 1.5 }}>
+          <div style={{ marginTop: 10, fontSize: 10, color: '#56616f', lineHeight: 1.5 }}>
             Changes apply to every kneeboard card preview + PNG export. Themes save to
             your browser (max {MAX_THEMES}); for squadron-wide use, hit
-            <b style={{ color: '#888' }}> ⬇ Export</b> and share the .json.
+            <b style={{ color: '#7d8795' }}> ⬇ Export</b> and share the .json.
           </div>
         </div>
       )}
@@ -366,7 +366,7 @@ function Picker({ def, value, onChange }: {
       <label style={pickerWrap}>
         <span style={pickerLabel}>{def.label}</span>
         <div style={{ display: 'flex', gap: 4 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 3, border: '1px solid #3a3a3a', background: value || 'transparent', flexShrink: 0 }} />
+          <div style={{ width: 28, height: 28, borderRadius: 4, border: '1px solid #28303b', background: value || 'transparent', flexShrink: 0 }} />
           <input value={value} onChange={(e) => onChange(e.target.value)}
                  placeholder="rgba(...) or #rrggbb"
                  style={{ ...inputField, flex: 1, padding: '5px 7px', fontFamily: "'B612 Mono', monospace" }} />
@@ -379,7 +379,7 @@ function Picker({ def, value, onChange }: {
       <span style={pickerLabel}>{def.label}</span>
       <div style={{ display: 'flex', gap: 4 }}>
         <input type="color" value={value.toLowerCase()} onChange={(e) => onChange(e.target.value)}
-               style={{ width: 36, height: 28, border: '1px solid #3a3a3a', borderRadius: 3, background: 'transparent', padding: 0 }} />
+               style={{ width: 36, height: 28, border: '1px solid #28303b', borderRadius: 4, background: 'transparent', padding: 0 }} />
         <input value={value} onChange={(e) => onChange(e.target.value)}
                style={{ ...inputField, flex: 1, padding: '5px 7px', fontFamily: "'B612 Mono', monospace" }} />
       </div>
@@ -391,34 +391,34 @@ function Picker({ def, value, onChange }: {
 
 const pickerWrap: React.CSSProperties = {
   display: 'flex', flexDirection: 'column', gap: 3,
-  padding: 6, background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: 4,
+  padding: 6, background: '#080a0d', border: '1px solid #1c222b', borderRadius: 6,
 };
 const pickerLabel: React.CSSProperties = {
-  fontSize: 10, color: '#888', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 600,
+  fontSize: 10, color: '#7d8795', letterSpacing: 0.5, textTransform: 'uppercase', fontWeight: 600,
 };
 const inputField: React.CSSProperties = {
-  background: '#1a1a1a', border: '1px solid #3a3a3a', color: '#e0e0e0',
-  borderRadius: 3, fontSize: 12, fontFamily: 'inherit', outline: 'none',
+  background: '#0e1116', border: '1px solid #28303b', color: '#e4e8ed',
+  borderRadius: 4, fontSize: 12, fontFamily: 'inherit', outline: 'none',
 };
 const primaryBtn: React.CSSProperties = {
   padding: '5px 12px', fontSize: 12, fontWeight: 600,
-  background: 'rgba(74,143,212,0.15)', border: '1px solid #4a8fd4',
-  borderRadius: 3, color: '#cfe6ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'rgba(74, 158, 255,0.15)', border: '1px solid #4a9eff',
+  borderRadius: 4, color: '#cfe6ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const secondaryBtn: React.CSSProperties = {
   padding: '5px 10px', fontSize: 12, fontWeight: 500,
-  background: 'transparent', border: '1px solid #4a4a4a',
-  borderRadius: 3, color: '#aaa', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'transparent', border: '1px solid #37414f',
+  borderRadius: 4, color: '#9ba5b2', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const presetBtn = (active: boolean): React.CSSProperties => ({
   padding: '5px 12px', fontSize: 12, fontWeight: 600,
-  background: active ? 'rgba(74,143,212,0.18)' : 'transparent',
-  border: `1px solid ${active ? '#4a8fd4' : '#3a3a3a'}`,
-  borderRadius: 3, color: active ? '#cfe6ff' : '#aaa',
+  background: active ? 'rgba(74, 158, 255,0.18)' : 'transparent',
+  border: `1px solid ${active ? '#4a9eff' : '#28303b'}`,
+  borderRadius: 4, color: active ? '#cfe6ff' : '#9ba5b2',
   cursor: 'pointer', fontFamily: 'inherit',
 });
 const savedRow: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 10,
-  padding: '6px 10px', background: '#0d0d0d', border: '1px solid #2a2a2a',
-  borderRadius: 3,
+  padding: '6px 10px', background: '#080a0d', border: '1px solid #1c222b',
+  borderRadius: 4,
 };

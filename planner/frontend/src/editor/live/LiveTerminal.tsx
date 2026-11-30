@@ -99,9 +99,9 @@ function GroupsView() {
   const selectedGroup = groups.find((g) => g.id === selected) || null;
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: '#e0e0e0' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: '#e4e8ed' }}>
       {/* Top bar: group selector + identity */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: '1px solid #3a3a3a', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: '1px solid #28303b', flexShrink: 0 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#9cd0ff', letterSpacing: 0.5 }}>LIVE</span>
         {groups.length > 0 && (
           <select
@@ -114,7 +114,7 @@ function GroupsView() {
             ))}
           </select>
         )}
-        <div style={{ marginLeft: 'auto', fontSize: 12, color: '#888' }}>
+        <div style={{ marginLeft: 'auto', fontSize: 12, color: '#7d8795' }}>
           {discordDisplayName(user)}
         </div>
       </div>
@@ -249,7 +249,7 @@ function GroupDashboard({ group, me, onChanged }: { group: GroupSummary; me: MeI
               <select value={ROLE_OPTS.includes(m.role as LiveRole) ? m.role : 'operator'}
                       title="Mission role"
                       onChange={async (e) => { try { await setMemberRole(group.id, m.userId, e.target.value as LiveRole); } catch (err) { notifyError(err instanceof Error ? err.message : 'failed'); } reload(); }}
-                      style={{ background: '#1a1a1a', border: '1px solid #4a4a4a', color: '#e0e0e0', borderRadius: 4, padding: '3px 6px', fontSize: 12, fontFamily: 'inherit' }}>
+                      style={{ background: '#0e1116', border: '1px solid #37414f', color: '#e4e8ed', borderRadius: 6, padding: '3px 6px', fontSize: 12, fontFamily: 'inherit' }}>
                 {ROLE_OPTS.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
               </select>
               {m.userId !== me.id && (
@@ -262,7 +262,7 @@ function GroupDashboard({ group, me, onChanged }: { group: GroupSummary; me: MeI
       )}
 
       {/* Leave (non-admins / self) */}
-      <div style={{ marginTop: 22, borderTop: '1px solid #2e2e2e', paddingTop: 12 }}>
+      <div style={{ marginTop: 22, borderTop: '1px solid #1f2630', paddingTop: 12 }}>
         <button style={{ ...btn, color: '#d95050', borderColor: '#5a2a2a' }}
                 onClick={async () => { await removeMember(group.id, me.id); onChanged(); }}>
           Leave group
@@ -394,7 +394,7 @@ function InvitePanel({ gid }: { gid: string }) {
         </select>
         <button style={btn} onClick={gen}>Generate code</button>
         {code && (
-          <code style={{ background: '#111', border: '1px solid #3a3a3a', padding: '6px 10px', borderRadius: 4, fontSize: 14, color: '#9cd0ff', userSelect: 'all' }}>
+          <code style={{ background: '#0a0c10', border: '1px solid #28303b', padding: '6px 10px', borderRadius: 6, fontSize: 14, color: '#9cd0ff', userSelect: 'all' }}>
             {code}
           </code>
         )}
@@ -552,8 +552,8 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
       <div style={{ display: 'flex', gap: 6, marginBottom: 14 }}>
         {(['table', 'map'] as const).map((v) => (
           <button key={v} onClick={() => setView(v)} style={{
-            ...btn, background: view === v ? 'rgba(74,143,212,0.15)' : '#333',
-            borderColor: view === v ? '#4a8fd4' : '#4a4a4a', color: view === v ? '#9cd0ff' : '#e0e0e0',
+            ...btn, background: view === v ? 'rgba(74, 158, 255,0.15)' : '#232a35',
+            borderColor: view === v ? '#4a9eff' : '#37414f', color: view === v ? '#9cd0ff' : '#e4e8ed',
           }}>{v === 'table' ? 'Table' : 'Map'}</button>
         ))}
       </div>
@@ -570,8 +570,8 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
         {!mission.err && missionRows.length === 0 && !mission.loading && <span style={dim}>Connected (no mission fields).</span>}
         {missionRows.map(([k, v]) => (
           <div key={k} style={{ display: 'flex', fontSize: 13, padding: '3px 0' }}>
-            <span style={{ width: 160, color: '#888', flexShrink: 0 }}>{k}</span>
-            <span style={{ color: '#e0e0e0' }}>{v}</span>
+            <span style={{ width: 160, color: '#7d8795', flexShrink: 0 }}>{k}</span>
+            <span style={{ color: '#e4e8ed' }}>{v}</span>
           </div>
         ))}
       </div>
@@ -592,7 +592,7 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
         {u?.note && <span style={dim}>{u.note}</span>}
         {u && u.rows.length > 0 && (
           <div style={{ fontSize: 12 }}>
-            <div style={{ display: 'flex', color: '#888', borderBottom: '1px solid #3a3a3a', padding: '4px 0' }}>
+            <div style={{ display: 'flex', color: '#7d8795', borderBottom: '1px solid #28303b', padding: '4px 0' }}>
               <span style={{ flex: 1 }}>Name</span><span style={{ width: 56 }}>Side</span>
               <span style={{ width: 140 }}>Type</span><span style={{ width: 130 }}>Position</span>
               {canAct && <span style={{ width: 78 }}>Actions</span>}
@@ -602,9 +602,9 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
               const pos = raw?.position;
               const hasPos = pos && typeof pos.lat === 'number';
               return (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '3px 0', borderBottom: '1px solid #2e2e2e' }}>
+                <div key={i} style={{ display: 'flex', alignItems: 'center', padding: '3px 0', borderBottom: '1px solid #1f2630' }}>
                   <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.name}</span>
-                  <span style={{ width: 56, color: r.coal === 'RED' ? '#d95050' : r.coal === 'BLUE' ? '#5a9fd4' : '#aaa' }}>{r.coal}</span>
+                  <span style={{ width: 56, color: r.coal === 'RED' ? '#d95050' : r.coal === 'BLUE' ? '#5a9fd4' : '#9ba5b2' }}>{r.coal}</span>
                   <span style={{ width: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.type}</span>
                   <span style={{ width: 130 }}>{r.pos}</span>
                   {canAct && (
@@ -628,7 +628,7 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
       </div>
 
       {/* Debug: capture a raw sample of the binary units feed for decoding. */}
-      <div style={{ marginTop: 18, borderTop: '1px dashed #3a3a3a', paddingTop: 12 }}>
+      <div style={{ marginTop: 18, borderTop: '1px dashed #28303b', paddingTop: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ ...dim, fontSize: 12 }}>Decoder dev:</span>
           <button style={btn} onClick={grabSample} disabled={sample?.loading}>
@@ -643,8 +643,8 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
               Select all + copy this and paste it back to Claude:
             </p>
             <textarea readOnly value={sample.hex} onFocus={(e) => e.currentTarget.select()}
-                      style={{ width: '100%', height: 120, background: '#111', color: '#9cd0ff',
-                               border: '1px solid #3a3a3a', borderRadius: 4, fontFamily: 'monospace',
+                      style={{ width: '100%', height: 120, background: '#0a0c10', color: '#9cd0ff',
+                               border: '1px solid #28303b', borderRadius: 6, fontFamily: "'B612 Mono', monospace",
                                fontSize: 11, padding: 8, resize: 'vertical' }} />
           </>
         )}
@@ -662,18 +662,18 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
 // ---------------------------------------------------------------------------
 function Centered({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, color: '#e0e0e0' }}>
+    <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, color: '#e4e8ed' }}>
       {children}
     </div>
   );
 }
 
-const dim: React.CSSProperties = { color: '#aaaaaa' };
-const card: React.CSSProperties = { background: '#222222', border: '1px solid #3a3a3a', borderRadius: 6, padding: '14px 16px' };
-const h3: React.CSSProperties = { margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: '#cccccc', letterSpacing: 0.4, textTransform: 'uppercase' };
-const lbl: React.CSSProperties = { fontSize: 13, color: '#aaaaaa' };
-const input: React.CSSProperties = { background: '#1a1a1a', border: '1px solid #4a4a4a', color: '#e0e0e0', padding: '7px 10px', fontSize: 14, fontFamily: 'inherit', borderRadius: 4 };
-const btn: React.CSSProperties = { background: '#333333', border: '1px solid #4a4a4a', borderRadius: 4, color: '#e0e0e0', padding: '8px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: 'inherit' };
-const miniBtn: React.CSSProperties = { background: '#2a2a2a', border: '1px solid #4a4a4a', borderRadius: 3, color: '#e0e0e0', padding: '1px 6px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
-const btnPrimary: React.CSSProperties = { background: '#2a3a4a', border: '1px solid #4a8fd4', borderRadius: 4, color: '#9cd0ff', padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'inherit' };
-const errBox: React.CSSProperties = { marginTop: 12, padding: '8px 12px', border: '1px solid #d95050', color: '#d95050', background: '#1c1c1c', fontSize: 13, borderRadius: 4 };
+const dim: React.CSSProperties = { color: '#9ba5b2' };
+const card: React.CSSProperties = { background: '#14181f', border: '1px solid #28303b', borderRadius: 8, padding: '14px 16px' };
+const h3: React.CSSProperties = { margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: '#c1c8d1', letterSpacing: 0.4, textTransform: 'uppercase' };
+const lbl: React.CSSProperties = { fontSize: 13, color: '#9ba5b2' };
+const input: React.CSSProperties = { background: '#0e1116', border: '1px solid #37414f', color: '#e4e8ed', padding: '7px 10px', fontSize: 14, fontFamily: 'inherit', borderRadius: 6 };
+const btn: React.CSSProperties = { background: '#232a35', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed', padding: '8px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: 'inherit' };
+const miniBtn: React.CSSProperties = { background: '#1c222b', border: '1px solid #37414f', borderRadius: 4, color: '#e4e8ed', padding: '1px 6px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
+const btnPrimary: React.CSSProperties = { background: '#2b333f', border: '1px solid #4a9eff', borderRadius: 6, color: '#9cd0ff', padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'inherit' };
+const errBox: React.CSSProperties = { marginTop: 12, padding: '8px 12px', border: '1px solid #d95050', color: '#d95050', background: '#0f1318', fontSize: 13, borderRadius: 6 };

@@ -948,20 +948,20 @@ export function BriefGenTab() {
   }
 
   return (
-    <div style={{ padding: 20, color: '#e0e0e0', overflow: 'auto', height: '100%' }}>
+    <div style={{ padding: 20, color: '#e4e8ed', overflow: 'auto', height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 6 }}>
         <h2 style={{ fontSize: 18, margin: 0 }}>Brief Generator</h2>
-        <span style={{ fontSize: 12, color: '#777' }}>Advanced</span>
+        <span style={{ fontSize: 12, color: '#6a7482' }}>Advanced</span>
         <span style={{ flex: 1 }} />
         <button
           onClick={() => setView('wizard')}
-          style={{ background: 'none', border: 'none', color: '#4a8fd4', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}
+          style={{ background: 'none', border: 'none', color: '#4a9eff', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', padding: 0 }}
           title="Switch back to the step-by-step guided wizard"
         >
           ← Guided wizard
         </button>
       </div>
-      <p style={{ fontSize: 13, color: '#aaaaaa', marginBottom: 16 }}>
+      <p style={{ fontSize: 13, color: '#9ba5b2', marginBottom: 16 }}>
         Auto-build a wing briefing from the loaded mission. Review and edit
         each section, then export as PowerPoint, PDF, or per-slide images.
       </p>
@@ -969,7 +969,7 @@ export function BriefGenTab() {
       {/* No brief yet — show Build button */}
       {!brief && (
         <div style={{
-          border: '1px solid #3a3a3a', background: '#222222',
+          border: '1px solid #28303b', borderRadius: 8, background: '#14181f',
           padding: '24px 20px', textAlign: 'center', marginBottom: 16,
         }}>
           <p style={{ fontSize: 14, marginBottom: 14 }}>
@@ -987,9 +987,9 @@ export function BriefGenTab() {
           >
             {building ? 'Building…' : 'Build Wing Brief'}
           </button>
-          <p style={{ fontSize: 11, color: '#aaaaaa', marginTop: 12 }}>
+          <p style={{ fontSize: 11, color: '#9ba5b2', marginTop: 12 }}>
             Output formats:{' '}
-            <span style={{ color: '#cccccc', fontWeight: 600 }}>
+            <span style={{ color: '#c1c8d1', fontWeight: 600 }}>
               {availableFormats.map((f) => FORMAT_LABEL[f].replace(/ \(.*\)/, '')).join(' · ')}
             </span>
           </p>
@@ -1002,8 +1002,8 @@ export function BriefGenTab() {
           {/* Sticky action bar */}
           <div style={{
             display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap',
-            padding: '10px 14px', background: '#262626',
-            border: '1px solid #3a3a3a', marginBottom: 16,
+            padding: '10px 14px', background: '#191e26',
+            border: '1px solid #28303b', borderRadius: 8, marginBottom: 16,
           }}>
             <button
               onClick={handleRender}
@@ -1059,8 +1059,8 @@ export function BriefGenTab() {
               disabled={previewLoading}
               style={{
                 ...btnSecondary,
-                borderColor: previewOpen ? '#fbb941' : '#4a4a4a',
-                color: previewOpen ? '#fbb941' : '#cccccc',
+                borderColor: previewOpen ? '#4a9eff' : '#37414f',
+                color: previewOpen ? '#4a9eff' : '#c1c8d1',
               }}
               title="Render the brief as PNGs and show inline (~5s)"
             >
@@ -1077,14 +1077,14 @@ export function BriefGenTab() {
             position: 'sticky', top: 0, zIndex: 5,
             display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap',
             padding: '8px 12px', marginBottom: 14,
-            background: '#1d1d1d', border: '1px solid #3a3a3a', borderRadius: 4,
+            background: '#101419', border: '1px solid #28303b', borderRadius: 6,
           }}>
-            <span style={{ fontSize: 10, color: '#777', textTransform: 'uppercase', letterSpacing: 1, marginRight: 2 }}>Jump</span>
+            <span style={{ fontSize: 10, color: '#6a7482', textTransform: 'uppercase', letterSpacing: 1, marginRight: 2 }}>Jump</span>
             {NAV_SECTIONS.map((s) => (
               <button key={s.title} onClick={() => jumpToCard(s.title)} style={{
-                background: collapsed.has(cardSlug(s.title)) ? '#262626' : '#2c2c2c',
-                border: '1px solid #3a3a3a', borderRadius: 12,
-                color: collapsed.has(cardSlug(s.title)) ? '#888' : '#ccc',
+                background: collapsed.has(cardSlug(s.title)) ? '#191e26' : '#1e242e',
+                border: '1px solid #28303b', borderRadius: 12,
+                color: collapsed.has(cardSlug(s.title)) ? '#7d8795' : '#c1c8d1',
                 fontSize: 11, padding: '2px 9px', cursor: 'pointer', fontFamily: 'inherit',
               }} title={collapsed.has(cardSlug(s.title)) ? 'Collapsed — click to expand + jump' : `Jump to ${s.title}`}>
                 {s.short}
@@ -1108,10 +1108,10 @@ export function BriefGenTab() {
           <div style={{
             display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap',
             padding: '8px 14px', marginBottom: 16,
-            background: templateB64 ? '#2a2418' : '#1a1a1a',
-            border: `1px solid ${templateB64 ? '#4a3f1a' : '#3a3a3a'}`,
+            background: templateB64 ? '#2a2418' : '#0e1116',
+            border: `1px solid ${templateB64 ? '#4a3f1a' : '#28303b'}`, borderRadius: 8,
           }}>
-            <span style={{ fontSize: 12, fontWeight: 600, color: templateB64 ? '#fbb941' : '#aaaaaa' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: templateB64 ? '#4a9eff' : '#9ba5b2' }}>
               Brief template
             </span>
             <input
@@ -1152,15 +1152,15 @@ export function BriefGenTab() {
             />
             {templateB64 ? (
               <>
-                <span style={{ fontSize: 12, color: '#e0e0e0', fontFamily: "'B612 Mono', monospace" }}>
+                <span style={{ fontSize: 12, color: '#e4e8ed', fontFamily: "'B612 Mono', monospace" }}>
                   {templateName}
                 </span>
-                <span style={{ fontSize: 11, color: '#cccccc' }}>
+                <span style={{ fontSize: 11, color: '#c1c8d1' }}>
                   {templateKind === 'image'
                     ? '— image backdrop behind every slide; text colour auto-contrasts to it.'
                     : '— built on your template: cover + branding + theme. Text color auto-adapts to your background.'}
                 </span>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#aaaaaa' }}
+                <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#9ba5b2' }}
                        title="How far down content starts, in inches — raise it until section titles clear your template's header band / logos.">
                   Content top
                   <input
@@ -1186,7 +1186,7 @@ export function BriefGenTab() {
                 <label htmlFor="brief-base-template-input" style={{ ...btnSecondary, display: 'inline-block' }}>
                   Upload .pptx or image
                 </label>
-                <span style={{ fontSize: 11, color: '#888888' }}>
+                <span style={{ fontSize: 11, color: '#7d8795' }}>
                   Optional — without one, the brief uses the built-in dark template.
                   A <strong>.pptx</strong> renders the brief on its slides + theme (your
                   cover leads the deck). A <strong>PNG / JPEG</strong> is used as the
@@ -1199,28 +1199,28 @@ export function BriefGenTab() {
           {/* Preview pane — inline slide viewer with prev/next nav */}
           {previewOpen && (
             <div style={{
-              marginBottom: 16, background: '#1a1a1a',
-              border: '1px solid #3a3a3a',
+              marginBottom: 16, background: '#0e1116',
+              border: '1px solid #28303b', borderRadius: 6,
             }}>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 8,
-                padding: '6px 10px', background: '#262626',
-                borderBottom: '1px solid #3a3a3a',
+                padding: '6px 10px', background: '#191e26',
+                borderBottom: '1px solid #28303b',
               }}>
-                <div style={{ fontSize: 11, color: '#fbb941', fontWeight: 600,
+                <div style={{ fontSize: 11, color: '#4a9eff', fontWeight: 600,
                               letterSpacing: 1, textTransform: 'uppercase' }}>
                   Preview
                 </div>
-                <span style={{ fontSize: 12, color: '#aaaaaa' }}>
+                <span style={{ fontSize: 12, color: '#9ba5b2' }}>
                   {previewSlides.length > 0
                     ? `Slide ${previewIdx + 1} / ${previewSlides.length}`
                     : previewLoading ? 'Rendering…' : 'No slides'}
                 </span>
                 {/* Live indicator (v1.19.84): auto-refresh status */}
                 {previewLoading && previewSlides.length > 0 ? (
-                  <span style={{ fontSize: 11, color: '#fbb941' }}>● updating…</span>
+                  <span style={{ fontSize: 11, color: '#4a9eff' }}>● updating…</span>
                 ) : previewStale ? (
-                  <span style={{ fontSize: 11, color: '#888' }}>○ edits pending</span>
+                  <span style={{ fontSize: 11, color: '#7d8795' }}>○ edits pending</span>
                 ) : (
                   <span style={{ fontSize: 11, color: '#3fb950' }}>● live</span>
                 )}
@@ -1243,10 +1243,10 @@ export function BriefGenTab() {
               </div>
               <div style={{
                 padding: 12, display: 'flex', justifyContent: 'center',
-                background: '#0f0f0f', minHeight: 360,
+                background: '#090b0e', minHeight: 360,
               }}>
                 {previewLoading && previewSlides.length === 0 ? (
-                  <div style={{ color: '#aaaaaa', fontSize: 14, padding: 60 }}>
+                  <div style={{ color: '#9ba5b2', fontSize: 14, padding: 60 }}>
                     Rendering brief… (~5s)
                   </div>
                 ) : previewSlides[previewIdx] ? (
@@ -1257,7 +1257,7 @@ export function BriefGenTab() {
                       style={{
                         maxWidth: '100%', maxHeight: 600,
                         objectFit: 'contain',
-                        boxShadow: '0 0 0 1px #3a3a3a',
+                        boxShadow: '0 0 0 1px #28303b',
                         display: 'block',
                       }}
                       onClick={() => setPreviewIdx((i) =>
@@ -1276,21 +1276,21 @@ export function BriefGenTab() {
                       }}>
                         <span style={{
                           position: 'absolute', right: 2, top: -15, fontSize: 9,
-                          color: '#fbb941', background: 'rgba(15,15,15,0.85)', padding: '0 3px',
+                          color: '#4a9eff', background: 'rgba(9, 11, 14,0.85)', padding: '0 3px',
                         }}>content top · {templateTopMargin}″</span>
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div style={{ color: '#888', fontSize: 13, padding: 60 }}>
+                  <div style={{ color: '#7d8795', fontSize: 13, padding: 60 }}>
                     No slides to display.
                   </div>
                 )}
               </div>
               {previewSlides.length > 0 && !previewLoading && (
                 <div style={{
-                  padding: '6px 10px', borderTop: '1px solid #3a3a3a',
-                  fontSize: 11, color: '#888888',
+                  padding: '6px 10px', borderTop: '1px solid #28303b',
+                  fontSize: 11, color: '#7d8795',
                 }}>
                   Click slide or hit Next ›  ·  Edit any section then ↻ Refresh Preview
                 </div>
@@ -1302,9 +1302,9 @@ export function BriefGenTab() {
           <Card title="Slides (order & visibility)" right={
             slidesDirty
               ? <button onClick={() => { setSlideOrder(DEFAULT_SLIDE_ORDER); setSlidesOff(new Set()); }} style={btnSmall}>Reset order</button>
-              : <span style={{ fontSize: 10, color: '#666' }}>default order</span>
+              : <span style={{ fontSize: 10, color: '#56616f' }}>default order</span>
           }>
-            <div style={{ fontSize: 11, color: '#888', marginBottom: 8 }}>
+            <div style={{ fontSize: 11, color: '#7d8795', marginBottom: 8 }}>
               Uncheck to drop a slide; ▲▼ to reorder. The cover is always first.
               Slides with no data (e.g. route map, popup) are skipped automatically.
             </div>
@@ -1314,11 +1314,11 @@ export function BriefGenTab() {
                 return (
                   <div key={id} style={{
                     display: 'flex', alignItems: 'center', gap: 8,
-                    padding: '3px 6px', background: '#1d1d1d', border: '1px solid #2e2e2e', borderRadius: 3,
+                    padding: '3px 6px', background: '#101419', border: '1px solid #1f2630', borderRadius: 4,
                     opacity: off ? 0.5 : 1,
                   }}>
-                    <input type="checkbox" checked={!off} onChange={() => toggleSlide(id)} style={{ accentColor: '#fbb941' }} />
-                    <span style={{ flex: 1, fontSize: 13, color: '#e0e0e0', textDecoration: off ? 'line-through' : 'none' }}>
+                    <input type="checkbox" checked={!off} onChange={() => toggleSlide(id)} style={{ accentColor: '#4a9eff' }} />
+                    <span style={{ flex: 1, fontSize: 13, color: '#e4e8ed', textDecoration: off ? 'line-through' : 'none' }}>
                       {i + 1}. {SLIDE_LABEL[id] || id}
                     </span>
                     <button onClick={() => moveSlide(i, -1)} disabled={i === 0}
@@ -1377,7 +1377,7 @@ export function BriefGenTab() {
                 data/sample_covers.json gets verified entries; the
                 gallery prints a clear "no samples available yet"
                 line in that state so callers don't see a dead UI. */}
-            <details style={{ marginTop: 10, padding: '6px 12px', background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 4 }}>
+            <details style={{ marginTop: 10, padding: '6px 12px', background: '#0e1116', border: '1px solid #28303b', borderRadius: 6 }}>
               <summary style={{ cursor: 'pointer', fontSize: 12, color: '#cfe6ff', fontWeight: 600 }}>
                 Or pick a sample cover (public-domain library)
               </summary>
@@ -1415,7 +1415,7 @@ export function BriefGenTab() {
               (BG / Text / Accent / Border / etc.). Blank = renderer
               default (auto dark/light). Saved into brief.theme_colors. */}
           <Card title="Brief Colors (optional)">
-            <p style={{ margin: '0 0 10px', fontSize: 12, color: '#aaaaaa', lineHeight: 1.5 }}>
+            <p style={{ margin: '0 0 10px', fontSize: 12, color: '#9ba5b2', lineHeight: 1.5 }}>
               Override the auto-dark / auto-light palette with your squadron colours.
               Leave any field blank to fall back to the renderer's default. Affects
               auto-built slides only; custom-template renders keep their template theme.
@@ -1426,18 +1426,18 @@ export function BriefGenTab() {
               gap: 10,
             }}>
               {([
-                ['bg',        'Background',     '#1a1a1a', 'Slide background'],
-                ['text',      'Body text',      '#e0e0e0', 'Paragraph + table cells'],
+                ['bg',        'Background',     '#0e1116', 'Slide background'],
+                ['text',      'Body text',      '#e4e8ed', 'Paragraph + table cells'],
                 ['bright',    'Headings',       '#ffffff', 'Section headers / titles'],
                 ['accent',    'Accent',         '#ffa500', 'Underline bar + tag chips'],
-                ['dim',       'Subtext',        '#aaaaaa', 'Attribution + metadata'],
-                ['border',    'Borders',        '#555555', 'Cell + chip outlines'],
-                ['header_bg', 'Table header',   '#333333', 'Table header row fill'],
-                ['cell_bg',   'Table cell',     '#1a1a1a', 'Table body cell fill'],
+                ['dim',       'Subtext',        '#9ba5b2', 'Attribution + metadata'],
+                ['border',    'Borders',        '#434e5c', 'Cell + chip outlines'],
+                ['header_bg', 'Table header',   '#232a35', 'Table header row fill'],
+                ['cell_bg',   'Table cell',     '#0e1116', 'Table body cell fill'],
               ] as const).map(([role, label, defHex, hint]) => {
                 const current = brief.theme_colors?.[role] ?? '';
                 return (
-                  <label key={role} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, color: '#cccccc' }}>
+                  <label key={role} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, color: '#c1c8d1' }}>
                     <span style={{ fontWeight: 600 }}>{label}</span>
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                       <input
@@ -1447,7 +1447,7 @@ export function BriefGenTab() {
                           ...(brief.theme_colors ?? {}),
                           [role]: e.target.value,
                         })}
-                        style={{ width: 32, height: 28, padding: 0, border: '1px solid #3a3a3a', borderRadius: 3, background: 'transparent', cursor: 'pointer' }}
+                        style={{ width: 32, height: 28, padding: 0, border: '1px solid #28303b', borderRadius: 4, background: 'transparent', cursor: 'pointer' }}
                       />
                       <input
                         type="text"
@@ -1457,7 +1457,7 @@ export function BriefGenTab() {
                           ...(brief.theme_colors ?? {}),
                           [role]: e.target.value,
                         })}
-                        style={{ flex: 1, fontFamily: "'B612 Mono', monospace", fontSize: 11, background: '#0a1218', color: '#e0e0e0', border: '1px solid #3a3a3a', borderRadius: 3, padding: '3px 6px' }}
+                        style={{ flex: 1, fontFamily: "'B612 Mono', monospace", fontSize: 11, background: '#0b0e12', color: '#e4e8ed', border: '1px solid #28303b', borderRadius: 4, padding: '3px 6px' }}
                       />
                       {current && (
                         <button
@@ -1467,13 +1467,13 @@ export function BriefGenTab() {
                             set('theme_colors', next);
                           }}
                           title="Clear — fall back to renderer default"
-                          style={{ background: 'transparent', border: '1px solid #3a3a3a', color: '#aaa', padding: '3px 6px', fontSize: 11, cursor: 'pointer', borderRadius: 3 }}
+                          style={{ background: 'transparent', border: '1px solid #28303b', color: '#9ba5b2', padding: '3px 6px', fontSize: 11, cursor: 'pointer', borderRadius: 4 }}
                         >
                           ×
                         </button>
                       )}
                     </span>
-                    <span style={{ color: '#666', fontSize: 10 }}>{hint}</span>
+                    <span style={{ color: '#56616f', fontSize: 10 }}>{hint}</span>
                   </label>
                 );
               })}
@@ -1485,8 +1485,8 @@ export function BriefGenTab() {
                 style={{
                   fontFamily: 'inherit', fontSize: 11,
                   padding: '5px 12px',
-                  background: '#262626', border: '1px solid #3a3a3a',
-                  color: '#aaaaaa', borderRadius: 3,
+                  background: '#191e26', border: '1px solid #28303b',
+                  color: '#9ba5b2', borderRadius: 4,
                   cursor: 'pointer',
                   opacity: (!brief.theme_colors || Object.keys(brief.theme_colors).length === 0) ? 0.5 : 1,
                 }}
@@ -1495,21 +1495,21 @@ export function BriefGenTab() {
               </button>
               <button
                 onClick={() => set('theme_colors', {
-                  bg: '#1a1a1a', text: '#e0e0e0', bright: '#ffffff',
-                  accent: '#ffa500', dim: '#aaaaaa', border: '#555555',
-                  header_bg: '#333333', cell_bg: '#1a1a1a',
+                  bg: '#0e1116', text: '#e4e8ed', bright: '#ffffff',
+                  accent: '#ffa500', dim: '#9ba5b2', border: '#434e5c',
+                  header_bg: '#232a35', cell_bg: '#0e1116',
                 })}
-                style={{ fontFamily: 'inherit', fontSize: 11, padding: '5px 12px', background: '#1a1f28', border: '1px solid #3a3a3a', color: '#cccccc', borderRadius: 3, cursor: 'pointer' }}
+                style={{ fontFamily: 'inherit', fontSize: 11, padding: '5px 12px', background: '#151920', border: '1px solid #28303b', color: '#c1c8d1', borderRadius: 4, cursor: 'pointer' }}
               >
                 🌑 Dark preset
               </button>
               <button
                 onClick={() => set('theme_colors', {
-                  bg: '#ffffff', text: '#1a1a1a', bright: '#000000',
-                  accent: '#b8740c', dim: '#555555', border: '#999999',
-                  header_bg: '#d8d8d8', cell_bg: '#f3f3f3',
+                  bg: '#ffffff', text: '#0e1116', bright: '#000000',
+                  accent: '#b8740c', dim: '#434e5c', border: '#8c96a4',
+                  header_bg: '#d6dbe2', cell_bg: '#f5f6f8',
                 })}
-                style={{ fontFamily: 'inherit', fontSize: 11, padding: '5px 12px', background: '#262626', border: '1px solid #3a3a3a', color: '#cccccc', borderRadius: 3, cursor: 'pointer' }}
+                style={{ fontFamily: 'inherit', fontSize: 11, padding: '5px 12px', background: '#191e26', border: '1px solid #28303b', color: '#c1c8d1', borderRadius: 4, cursor: 'pointer' }}
               >
                 ☀ Light preset
               </button>
@@ -1528,7 +1528,7 @@ export function BriefGenTab() {
                      onChange={(e) => set('classification', e.target.value)}
                      placeholder="TOP SECRET // REL TO COALITION" />
             )}
-            <div style={{ fontSize: 11, color: '#777', marginTop: 6 }}>
+            <div style={{ fontSize: 11, color: '#6a7482', marginTop: 6 }}>
               Fiction only — a disclaimer footer states the markings denote nothing real.
             </div>
           </Card>
@@ -1539,12 +1539,12 @@ export function BriefGenTab() {
           </Card>
 
           <Card title="Weather">
-            <label style={{ fontSize: 12, color: '#888', display: 'block', marginBottom: 3 }}>METAR</label>
-            <input style={{ ...textareaStyle, fontFamily: 'monospace', marginBottom: 10 }}
+            <label style={{ fontSize: 12, color: '#7d8795', display: 'block', marginBottom: 3 }}>METAR</label>
+            <input style={{ ...textareaStyle, fontFamily: "'B612 Mono', monospace", marginBottom: 10 }}
                    value={brief.metar || ''}
                    onChange={(e) => set('metar', e.target.value)}
                    placeholder="METAR ... auto-built from mission weather" />
-            <label style={{ fontSize: 12, color: '#888', display: 'block', marginBottom: 3 }}>Weather briefing</label>
+            <label style={{ fontSize: 12, color: '#7d8795', display: 'block', marginBottom: 3 }}>Weather briefing</label>
             <textarea style={textareaStyle} rows={4} value={brief.weather_brief || ''}
                       onChange={(e) => set('weather_brief', e.target.value)} />
           </Card>
@@ -1557,10 +1557,10 @@ export function BriefGenTab() {
                      onChange={(e) => { const f = e.target.files?.[0]; if (f) handleDtcAttach(f); e.currentTarget.value = ''; }} />
             </label>
           }>
-            <div style={{ fontSize: 12, color: '#888', marginBottom: 6 }}>
+            <div style={{ fontSize: 12, color: '#7d8795', marginBottom: 6 }}>
               Auto-built from the mission: bullseye, DMPIs, airspace zones (ROZ / holding),
               and tanker tracks. Edit names/types here; coordinates come from the mission.
-              <span style={{ color: '#aaa' }}> Attach a premade .dtc to add its steerpoints.</span>
+              <span style={{ color: '#9ba5b2' }}> Attach a premade .dtc to add its steerpoints.</span>
             </div>
             {dtcNote && (
               <div style={{ fontSize: 12, color: dtcNote.startsWith("Couldn't") ? '#d95050' : '#3fb950', marginBottom: 6 }}>
@@ -1568,14 +1568,14 @@ export function BriefGenTab() {
               </div>
             )}
             {(brief.control_measures ?? []).length === 0 ? (
-              <div style={{ fontSize: 13, color: '#666', padding: '6px 0' }}>
+              <div style={{ fontSize: 13, color: '#56616f', padding: '6px 0' }}>
                 No control measures found. Add DMPIs (Targets) or airspace-named trigger zones,
                 or rely on bullseye + tanker tracks.
               </div>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
-                  <tr style={{ color: '#888', textAlign: 'left' }}>
+                  <tr style={{ color: '#7d8795', textAlign: 'left' }}>
                     <th style={{ padding: '2px 4px' }}>TYPE</th>
                     <th style={{ padding: '2px 4px' }}>NAME</th>
                     <th style={{ padding: '2px 4px' }}>LAT / LONG</th>
@@ -1586,7 +1586,7 @@ export function BriefGenTab() {
                 </thead>
                 <tbody>
                   {(brief.control_measures ?? []).map((cm, i) => (
-                    <tr key={i} style={{ borderTop: '1px solid #262626' }}>
+                    <tr key={i} style={{ borderTop: '1px solid #191e26' }}>
                       <td style={{ padding: '1px 4px' }}>
                         <input style={cmCell} value={cm.kind}
                                onChange={(e) => setCM(i, { kind: e.target.value })} />
@@ -1595,9 +1595,9 @@ export function BriefGenTab() {
                         <input style={cmCell} value={cm.name}
                                onChange={(e) => setCM(i, { name: e.target.value })} />
                       </td>
-                      <td style={{ padding: '1px 4px', color: '#aaa', fontFamily: 'monospace' }}>{cm.ll}</td>
-                      <td style={{ padding: '1px 4px', color: '#aaa', fontFamily: 'monospace' }}>{cm.mgrs}</td>
-                      <td style={{ padding: '1px 4px', color: '#aaa', fontFamily: 'monospace' }}>{cm.elevation}</td>
+                      <td style={{ padding: '1px 4px', color: '#9ba5b2', fontFamily: "'B612 Mono', monospace" }}>{cm.ll}</td>
+                      <td style={{ padding: '1px 4px', color: '#9ba5b2', fontFamily: "'B612 Mono', monospace" }}>{cm.mgrs}</td>
+                      <td style={{ padding: '1px 4px', color: '#9ba5b2', fontFamily: "'B612 Mono', monospace" }}>{cm.elevation}</td>
                       <td style={{ padding: '1px 4px' }}>
                         <button style={{ background: 'none', border: 'none', color: '#a55', cursor: 'pointer' }}
                                 onClick={() => set('control_measures', (brief.control_measures ?? []).filter((_, j) => j !== i))}>×</button>
@@ -1636,9 +1636,9 @@ export function BriefGenTab() {
                   disabled={aiFullBusy || aiBusy || aiSpeakerBusy}
                   style={{
                     ...btnSmall,
-                    background: aiKey ? '#2a2418' : '#2a2a2a',
-                    borderColor: aiKey ? '#fbb941' : '#4a4a4a',
-                    color: aiKey ? '#fbb941' : '#cccccc',
+                    background: aiKey ? '#2a2418' : '#1c222b',
+                    borderColor: aiKey ? '#4a9eff' : '#37414f',
+                    color: aiKey ? '#4a9eff' : '#c1c8d1',
                     fontWeight: 600,
                     opacity: aiFullBusy ? 0.6 : 1,
                   }}
@@ -1671,12 +1671,12 @@ export function BriefGenTab() {
               </div>
             }
           >
-            <div style={{ fontSize: 11, color: '#aaaaaa', marginBottom: 6, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 11, color: '#9ba5b2', marginBottom: 6, lineHeight: 1.5 }}>
               Write a paragraph or two about what's happening in this
               mission — the situation, what the enemy is doing, what's
-              at stake, what success looks like. <strong style={{ color: '#cccccc' }}>This text is
+              at stake, what success looks like. <strong style={{ color: '#c1c8d1' }}>This text is
               not rendered on the brief slides</strong> — it's the
-              context the AI uses. Hit <strong style={{ color: '#fbb941' }}>Generate Full Brief</strong>{' '}
+              context the AI uses. Hit <strong style={{ color: '#4a9eff' }}>Generate Full Brief</strong>{' '}
               and the AI fills the Scenario, Commander's Intent, Mission
               Flow, and Notes sections from it (the flight / threat / comms
               tables stay as pulled from the .miz).
@@ -1697,7 +1697,7 @@ export function BriefGenTab() {
             />
             {aiFullNote && (
               <div style={{
-                marginTop: 6, fontSize: 11, color: '#fbb941',
+                marginTop: 6, fontSize: 11, color: '#4a9eff',
                 fontFamily: "'B612 Mono', monospace",
               }}>
                 {aiFullNote}
@@ -1720,7 +1720,7 @@ export function BriefGenTab() {
               </div>
             )}
             {!aiKey && (
-              <div style={{ marginTop: 6, fontSize: 11, color: '#888888' }}>
+              <div style={{ marginTop: 6, fontSize: 11, color: '#7d8795' }}>
                 Bring your own Anthropic or Gemini key (AI Settings) to
                 auto-write the brief from your story.
               </div>
@@ -1736,9 +1736,9 @@ export function BriefGenTab() {
                   disabled={aiBusy}
                   style={{
                     ...btnSmall,
-                    background: aiKey ? '#2a2418' : '#2a2a2a',
-                    borderColor: aiKey ? '#fbb941' : '#4a4a4a',
-                    color: aiKey ? '#fbb941' : '#cccccc',
+                    background: aiKey ? '#2a2418' : '#1c222b',
+                    borderColor: aiKey ? '#4a9eff' : '#37414f',
+                    color: aiKey ? '#4a9eff' : '#c1c8d1',
                     opacity: aiBusy ? 0.6 : 1,
                   }}
                   title={
@@ -1765,7 +1765,7 @@ export function BriefGenTab() {
             {aiKey && !missionStory.trim() && (
               <div style={{
                 marginBottom: 10, padding: '8px 10px',
-                background: '#3a2a18', border: '1px solid #d9a050',
+                background: '#3a2a18', border: '1px solid #d9a050', borderRadius: 8,
                 color: '#d9a050', fontSize: 11, lineHeight: 1.5,
               }}>
                 <strong>Heads up:</strong> the Mission Story box above
@@ -1784,7 +1784,7 @@ export function BriefGenTab() {
             {aiKey && (
               <div style={{ marginBottom: 8 }}>
                 <div style={{
-                  fontSize: 10, color: '#888888', marginBottom: 3,
+                  fontSize: 10, color: '#7d8795', marginBottom: 3,
                   textTransform: 'uppercase', letterSpacing: 0.5,
                 }}>
                   Optional steer (passed to AI on Generate)
@@ -1809,7 +1809,7 @@ export function BriefGenTab() {
             />
             {aiNote && (
               <div style={{
-                marginTop: 6, fontSize: 11, color: '#fbb941',
+                marginTop: 6, fontSize: 11, color: '#4a9eff',
                 fontFamily: "'B612 Mono', monospace",
               }}>
                 {aiNote}
@@ -1824,7 +1824,7 @@ export function BriefGenTab() {
               </div>
             )}
             {!aiKey && (
-              <div style={{ marginTop: 6, fontSize: 11, color: '#888888' }}>
+              <div style={{ marginTop: 6, fontSize: 11, color: '#7d8795' }}>
                 Bring your own Anthropic or Gemini key to auto-generate
                 a tailored intent. Without a key the templated starter
                 above stays — fully editable.
@@ -1841,9 +1841,9 @@ export function BriefGenTab() {
                   disabled={aiThreatBusy}
                   style={{
                     ...btnSmall,
-                    background: aiKey ? '#2a2418' : '#2a2a2a',
-                    borderColor: aiKey ? '#fbb941' : '#4a4a4a',
-                    color: aiKey ? '#fbb941' : '#cccccc',
+                    background: aiKey ? '#2a2418' : '#1c222b',
+                    borderColor: aiKey ? '#4a9eff' : '#37414f',
+                    color: aiKey ? '#4a9eff' : '#c1c8d1',
                     opacity: aiThreatBusy ? 0.6 : 1,
                   }}
                   title={aiKey
@@ -1861,18 +1861,18 @@ export function BriefGenTab() {
               placeholder="2-4 sentence summary of the threat picture — dominant threat type, where it sits in the AO, recommended counter, priority targets. Renders above the threats table on its own brief slide."
               rows={4}
               style={{
-                width: '100%', background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 4,
-                color: '#e0e0e0', fontSize: 13, padding: '8px', fontFamily: 'inherit',
+                width: '100%', background: '#0e1116', border: '1px solid #28303b', borderRadius: 6,
+                color: '#e4e8ed', fontSize: 13, padding: '8px', fontFamily: 'inherit',
                 lineHeight: 1.5, resize: 'vertical', boxSizing: 'border-box',
               }}
             />
             {aiThreatNote && (
-              <div style={{ marginTop: 6, fontSize: 11, color: '#fbb941', fontFamily: "'B612 Mono', monospace" }}>
+              <div style={{ marginTop: 6, fontSize: 11, color: '#4a9eff', fontFamily: "'B612 Mono', monospace" }}>
                 {aiThreatNote}
               </div>
             )}
             {!aiKey && (
-              <div style={{ marginTop: 6, fontSize: 11, color: '#888888' }}>
+              <div style={{ marginTop: 6, fontSize: 11, color: '#7d8795' }}>
                 Bring your own Anthropic or Gemini key to auto-generate the threat paragraph.
               </div>
             )}
@@ -1992,20 +1992,20 @@ export function BriefGenTab() {
             </button>
           }>
             {!flightBriefs ? (
-              <div style={{ fontSize: 13, color: '#aaa', padding: '2px 0', lineHeight: 1.5 }}>
+              <div style={{ fontSize: 13, color: '#9ba5b2', padding: '2px 0', lineHeight: 1.5 }}>
                 Load the player flights to edit each one's <b>tasking</b>, <b>fuel</b> (joker/bingo/RTB) and
                 <b> notes</b> before render. Edits feed the per-flight brief slides; route &amp; timeline stay
                 auto from the .miz. (If you don't load them, flights are auto-built as before.)
               </div>
             ) : flightBriefs.length === 0 ? (
-              <div style={{ fontSize: 13, color: '#aaa' }}>No player flights found in this mission.</div>
+              <div style={{ fontSize: 13, color: '#9ba5b2' }}>No player flights found in this mission.</div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {flightBriefs.map((f, i) => (
-                  <div key={i} style={{ border: '1px solid #3a3a3a', borderRadius: 4, padding: 10, background: '#1d1d1d' }}>
+                  <div key={i} style={{ border: '1px solid #28303b', borderRadius: 6, padding: 10, background: '#101419' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
                       <span style={{ fontWeight: 700, color: '#e8833a' }}>{f.callsign || `Flight ${i + 1}`}</span>
-                      <span style={{ color: '#aaa', fontSize: 12 }}>{f.aircraft} · ×{f.count}{f.role ? ` · ${f.role}` : ''}</span>
+                      <span style={{ color: '#9ba5b2', fontSize: 12 }}>{f.aircraft} · ×{f.count}{f.role ? ` · ${f.role}` : ''}</span>
                     </div>
                     <Field label="Tasking">
                       <textarea value={f.tasking || ''} onChange={(e) => updateFlight(i, { tasking: e.target.value })}
@@ -2053,9 +2053,9 @@ export function BriefGenTab() {
 
           {(brief.tanker_assignments?.length ?? 0) > 0 && (
             <Card title="Tanker Assignments">
-              <div style={{ fontSize: 11, color: '#888', marginBottom: 8, lineHeight: 1.5 }}>
+              <div style={{ fontSize: 11, color: '#7d8795', marginBottom: 8, lineHeight: 1.5 }}>
                 Auto-suggested nearest tanker per flight — change any assignment
-                and its freq &amp; TACAN follow. Renders as the <strong style={{ color: '#ccc' }}>AAR PLAN</strong> slide.
+                and its freq &amp; TACAN follow. Renders as the <strong style={{ color: '#c1c8d1' }}>AAR PLAN</strong> slide.
               </div>
               <table style={tableStyle}>
                 <thead><tr>
@@ -2082,8 +2082,8 @@ export function BriefGenTab() {
                           ))}
                         </select>
                       </td>
-                      <td style={{ ...td, color: '#aaa' }}>{a.freq || '—'}</td>
-                      <td style={{ ...td, color: '#aaa' }}>{a.tacan || '—'}</td>
+                      <td style={{ ...td, color: '#9ba5b2' }}>{a.freq || '—'}</td>
+                      <td style={{ ...td, color: '#9ba5b2' }}>{a.tacan || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2184,12 +2184,12 @@ export function BriefGenTab() {
       {error && (
         <div style={{
           marginTop: 12, padding: '8px 12px', background: '#3a1a1a',
-          border: '1px solid #d95050', color: '#d95050',
+          border: '1px solid #d95050', borderRadius: 8, color: '#d95050',
         }}>{error}</div>
       )}
 
       {/* Custom template — preserved as advanced fallback */}
-      <details style={{ marginTop: 24, fontSize: 13, color: '#aaaaaa' }}>
+      <details style={{ marginTop: 24, fontSize: 13, color: '#9ba5b2' }}>
         <summary style={{ cursor: 'pointer', padding: '6px 0', userSelect: 'none' }}>
           Advanced — use a custom .pptx template instead
         </summary>
@@ -2410,7 +2410,7 @@ function CustomTemplateFlow() {
   };
 
   return (
-    <div style={{ marginTop: 12, padding: 14, background: '#222222', border: '1px solid #3a3a3a' }}>
+    <div style={{ marginTop: 12, padding: 14, background: '#14181f', border: '1px solid #28303b' , borderRadius: 8,}}>
       {!scan && (
         <div style={{ textAlign: 'center', padding: 20 }}>
           <p style={{ fontSize: 13, marginBottom: 12 }}>
@@ -2424,7 +2424,7 @@ function CustomTemplateFlow() {
           </label>
           <div style={{ marginTop: 10, fontSize: 11 }}>
             <a href="/api/brief/sample-template" download="mission_brief_template.pptx"
-               style={{ color: '#4a8fd4' }}>Download starter template</a>
+               style={{ color: '#4a9eff' }}>Download starter template</a>
           </div>
         </div>
       )}
@@ -2432,7 +2432,7 @@ function CustomTemplateFlow() {
         <>
           <div style={{ marginBottom: 10, fontSize: 13, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             <strong>{scan.filename}</strong>
-            <span style={{ color: '#aaaaaa' }}>— {scan.tokens.length} tokens</span>
+            <span style={{ color: '#9ba5b2' }}>— {scan.tokens.length} tokens</span>
             <button onClick={() => setScan(null)} style={{ ...btnSecondary }}>Different file</button>
             {/* Rebuild + last-built stamp. Tokens auto-update when the
                 mission store changes, but cross-store reads (goals,
@@ -2446,8 +2446,8 @@ function CustomTemplateFlow() {
                   ...btnSecondary,
                   marginLeft: 'auto',
                   background: '#2a2418',
-                  borderColor: '#fbb941',
-                  color: '#fbb941',
+                  borderColor: '#4a9eff',
+                  color: '#4a9eff',
                   opacity: aiMapBusy ? 0.6 : 1,
                 }}
                 title="Ask AI to fill in any unmapped tokens by guessing from mission data. Review + edit the values before render."
@@ -2462,16 +2462,16 @@ function CustomTemplateFlow() {
             >
               ↻ Rebuild
             </button>
-            <span style={{ color: '#888', fontSize: 11 }}>
+            <span style={{ color: '#7d8795', fontSize: 11 }}>
               Last built:{' '}
-              <span style={{ color: '#cccccc', fontFamily: "'B612 Mono', monospace" }}>
+              <span style={{ color: '#c1c8d1', fontFamily: "'B612 Mono', monospace" }}>
                 {new Date(rebuildAt).toLocaleTimeString()}
               </span>
             </span>
           </div>
           {aiMapNote && (
             <div style={{
-              marginBottom: 8, fontSize: 11, color: '#fbb941',
+              marginBottom: 8, fontSize: 11, color: '#4a9eff',
               fontFamily: "'B612 Mono', monospace",
             }}>
               {aiMapNote}
@@ -2483,7 +2483,7 @@ function CustomTemplateFlow() {
               {tokenRows.map((r) => (
                 <tr key={r.token}>
                   <td style={{ ...td, fontFamily: "'B612 Mono', monospace", fontSize: 11 }}>{r.token}</td>
-                  <td style={{ ...td, fontSize: 11, color: '#aaaaaa' }}>
+                  <td style={{ ...td, fontSize: 11, color: '#9ba5b2' }}>
                     {r.isOverridden ? 'manual' : r.isAutoResolved ? 'auto'
                       : <span style={{ color: '#d9a050' }}>unmapped</span>}
                   </td>
@@ -2512,8 +2512,8 @@ function CustomTemplateFlow() {
               disabled={previewLoading}
               style={{
                 ...btnSecondary,
-                borderColor: previewOpen ? '#fbb941' : '#4a4a4a',
-                color: previewOpen ? '#fbb941' : '#cccccc',
+                borderColor: previewOpen ? '#4a9eff' : '#37414f',
+                color: previewOpen ? '#4a9eff' : '#c1c8d1',
               }}
               title="Render your template with the values above and show it inline (~5s)"
             >
@@ -2523,16 +2523,16 @@ function CustomTemplateFlow() {
 
           {/* Inline preview of the filled template */}
           {previewOpen && (
-            <div style={{ marginTop: 12, background: '#1a1a1a', border: '1px solid #3a3a3a' }}>
+            <div style={{ marginTop: 12, background: '#0e1116', border: '1px solid #28303b' , borderRadius: 6,}}>
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 8,
-                padding: '6px 10px', background: '#262626', borderBottom: '1px solid #3a3a3a',
+                padding: '6px 10px', background: '#191e26', borderBottom: '1px solid #28303b',
               }}>
-                <div style={{ fontSize: 11, color: '#fbb941', fontWeight: 600,
+                <div style={{ fontSize: 11, color: '#4a9eff', fontWeight: 600,
                               letterSpacing: 1, textTransform: 'uppercase' }}>
                   Template Preview
                 </div>
-                <span style={{ fontSize: 12, color: '#aaaaaa' }}>
+                <span style={{ fontSize: 12, color: '#9ba5b2' }}>
                   {previewSlides.length > 0
                     ? `Slide ${previewIdx + 1} / ${previewSlides.length}`
                     : previewLoading ? 'Rendering…' : 'No slides'}
@@ -2547,9 +2547,9 @@ function CustomTemplateFlow() {
                 <button onClick={() => setPreviewOpen(false)} style={btnSmall}>Close</button>
               </div>
               <div style={{ padding: 12, display: 'flex', justifyContent: 'center',
-                            background: '#0f0f0f', minHeight: 320 }}>
+                            background: '#090b0e', minHeight: 320 }}>
                 {previewLoading && previewSlides.length === 0 ? (
-                  <div style={{ color: '#aaaaaa', fontSize: 14, padding: 60 }}>
+                  <div style={{ color: '#9ba5b2', fontSize: 14, padding: 60 }}>
                     Rendering template… (~5s)
                   </div>
                 ) : previewSlides[previewIdx] ? (
@@ -2557,11 +2557,11 @@ function CustomTemplateFlow() {
                     src={`data:image/png;base64,${previewSlides[previewIdx]}`}
                     alt={`slide ${previewIdx + 1}`}
                     style={{ maxWidth: '100%', maxHeight: 560, objectFit: 'contain',
-                             boxShadow: '0 0 0 1px #3a3a3a' }}
+                             boxShadow: '0 0 0 1px #28303b' }}
                     onClick={() => setPreviewIdx((i) => i + 1 < previewSlides.length ? i + 1 : 0)}
                   />
                 ) : (
-                  <div style={{ color: '#888', fontSize: 13, padding: 60 }}>No slides to display.</div>
+                  <div style={{ color: '#7d8795', fontSize: 13, padding: 60 }}>No slides to display.</div>
                 )}
               </div>
             </div>
@@ -2570,7 +2570,7 @@ function CustomTemplateFlow() {
       )}
       {error && (
         <div style={{ marginTop: 10, padding: 8, background: '#3a1a1a',
-                      border: '1px solid #d95050', color: '#d95050', fontSize: 12 }}>{error}</div>
+                      border: '1px solid #d95050', borderRadius: 8, color: '#d95050', fontSize: 12 }}>{error}</div>
       )}
     </div>
   );
@@ -2822,11 +2822,11 @@ function Card({ title, children, right }:
   const id = cardSlug(title);
   const collapsed = ctx?.collapsed.has(id) ?? false;
   return (
-    <div id={`bc-${id}`} style={{ marginBottom: 14, background: '#222222', border: '1px solid #3a3a3a', scrollMarginTop: 8 }}>
+    <div id={`bc-${id}`} style={{ marginBottom: 14, background: '#14181f', border: '1px solid #28303b', borderRadius: 8, overflow: 'hidden', scrollMarginTop: 8 }}>
       <div style={{
-        padding: '8px 14px', borderBottom: collapsed ? 'none' : '1px solid #3a3a3a',
+        padding: '8px 14px', borderBottom: collapsed ? 'none' : '1px solid #28303b',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        background: '#262626',
+        background: '#191e26',
       }}>
         <button
           type="button"
@@ -2835,10 +2835,10 @@ function Card({ title, children, right }:
           style={{
             display: 'flex', alignItems: 'center', gap: 6, background: 'none', border: 'none',
             cursor: 'pointer', padding: 0, fontFamily: 'inherit',
-            fontSize: 12, fontWeight: 600, color: '#fbb941', letterSpacing: 1, textTransform: 'uppercase',
+            fontSize: 12, fontWeight: 600, color: '#c1c8d1', letterSpacing: '0.06em', textTransform: 'uppercase',
           }}
         >
-          <span style={{ fontSize: 10, color: '#888', transform: collapsed ? 'rotate(-90deg)' : 'none', transition: 'transform 0.12s' }}>▼</span>
+          <span style={{ fontSize: 10, color: '#7d8795', transform: collapsed ? 'rotate(-90deg)' : 'none', transition: 'transform 0.12s' }}>▼</span>
           {title}
         </button>
         {right}
@@ -2865,12 +2865,12 @@ function ImageUploadField(props: {
   const { label, hint, inputId, value, onChange, onError, previewAspect } = props;
   return (
     <div>
-      <div style={{ fontSize: 11, color: '#aaaaaa', marginBottom: 3,
+      <div style={{ fontSize: 11, color: '#9ba5b2', marginBottom: 3,
                     textTransform: 'uppercase', letterSpacing: 0.5 }}>
         {label}
       </div>
       {hint && (
-        <div style={{ fontSize: 10, color: '#888888', marginBottom: 6 }}>
+        <div style={{ fontSize: 10, color: '#7d8795', marginBottom: 6 }}>
           {hint}
         </div>
       )}
@@ -2904,7 +2904,7 @@ function ImageUploadField(props: {
           <div style={{
             width: '100%',
             aspectRatio: previewAspect === 'wide' ? '16 / 9' : '1 / 1',
-            background: '#0f0f0f', border: '1px solid #3a3a3a',
+            background: '#090b0e', border: '1px solid #28303b', borderRadius: 6,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             marginBottom: 6, overflow: 'hidden',
           }}>
@@ -2926,7 +2926,7 @@ function ImageUploadField(props: {
         <label htmlFor={inputId} style={{
           ...btnSecondary, display: 'block',
           textAlign: 'center', padding: '20px 12px',
-          border: '1px dashed #4a4a4a',
+          border: '1px dashed #37414f',
         }}>
           Upload image
         </label>
@@ -2938,7 +2938,7 @@ function ImageUploadField(props: {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label style={{ display: 'block', fontSize: 11, color: '#aaaaaa' }}>
+    <label style={{ display: 'block', fontSize: 11, color: '#9ba5b2' }}>
       <div style={{ marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</div>
       {children}
     </label>
@@ -2950,70 +2950,70 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 // ---------------------------------------------------------------------------
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', background: '#1a1a1a', border: '1px solid #4a4a4a',
-  color: '#e0e0e0', padding: '6px 8px', fontSize: 13, fontFamily: 'inherit',
+  width: '100%', background: '#0e1116', border: '1px solid #37414f', borderRadius: 6,
+  color: '#e4e8ed', padding: '6px 8px', fontSize: 13, fontFamily: 'inherit',
 };
 const textareaStyle: React.CSSProperties = {
-  width: '100%', background: '#1a1a1a', border: '1px solid #4a4a4a',
-  color: '#e0e0e0', padding: 8, fontSize: 13, fontFamily: 'inherit',
+  width: '100%', background: '#0e1116', border: '1px solid #37414f', borderRadius: 8,
+  color: '#e4e8ed', padding: 8, fontSize: 13, fontFamily: 'inherit',
   resize: 'vertical', lineHeight: 1.5,
 };
 const selectStyle: React.CSSProperties = {
-  background: '#2a2a2a', border: '1px solid #4a4a4a', color: '#e0e0e0',
+  background: '#1c222b', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed',
   padding: '7px 10px', fontSize: 13, fontFamily: 'inherit', cursor: 'pointer',
 };
 const cmCell: React.CSSProperties = {
-  width: '100%', background: '#1a1a1a', border: '1px solid #333',
-  color: '#e0e0e0', padding: '2px 4px', fontSize: 12,
+  width: '100%', background: '#0e1116', border: '1px solid #232a35', borderRadius: 6,
+  color: '#e4e8ed', padding: '2px 4px', fontSize: 12,
 };
 const roeLbl: React.CSSProperties = {
-  fontSize: 11, color: '#888', display: 'block', marginBottom: 3, fontWeight: 600,
+  fontSize: 11, color: '#7d8795', display: 'block', marginBottom: 3, fontWeight: 600,
 };
 const roeDel: React.CSSProperties = {
   background: 'none', border: 'none', color: '#a55', cursor: 'pointer', fontSize: 15, padding: '0 4px',
 };
 const roeAdd: React.CSSProperties = {
-  background: '#262626', border: '1px solid #3a3a3a', color: '#cccccc',
-  fontSize: 11, padding: '4px 10px', borderRadius: 3, cursor: 'pointer', marginTop: 2,
+  background: '#191e26', border: '1px solid #28303b', color: '#c1c8d1',
+  fontSize: 11, padding: '4px 10px', borderRadius: 4, cursor: 'pointer', marginTop: 2,
 };
 const tableStyle: React.CSSProperties = {
   width: '100%', borderCollapse: 'collapse',
 };
 const th: React.CSSProperties = {
-  padding: '6px 8px', textAlign: 'left', fontSize: 11, color: '#cccccc',
-  borderBottom: '1px solid #4a4a4a', textTransform: 'uppercase', letterSpacing: 0.5,
+  padding: '6px 8px', textAlign: 'left', fontSize: 11, color: '#c1c8d1',
+  borderBottom: '1px solid #37414f', textTransform: 'uppercase', letterSpacing: 0.5,
 };
 const td: React.CSSProperties = { padding: '3px 4px', verticalAlign: 'middle' };
 const cellInput: React.CSSProperties = {
-  width: '100%', background: '#1a1a1a', border: '1px solid #3a3a3a',
-  color: '#e0e0e0', padding: '4px 6px', fontSize: 12, fontFamily: 'inherit',
+  width: '100%', background: '#0e1116', border: '1px solid #28303b', borderRadius: 6,
+  color: '#e4e8ed', padding: '4px 6px', fontSize: 12, fontFamily: 'inherit',
 };
 const flTextarea: React.CSSProperties = {
-  width: '100%', boxSizing: 'border-box', background: '#1a1a1a', border: '1px solid #3a3a3a',
-  color: '#e0e0e0', padding: '6px 8px', fontSize: 13, fontFamily: 'inherit',
-  borderRadius: 4, resize: 'vertical', lineHeight: 1.4,
+  width: '100%', boxSizing: 'border-box', background: '#0e1116', border: '1px solid #28303b',
+  color: '#e4e8ed', padding: '6px 8px', fontSize: 13, fontFamily: 'inherit',
+  borderRadius: 6, resize: 'vertical', lineHeight: 1.4,
 };
 const btnPrimary: React.CSSProperties = {
-  background: '#2a2a2a', border: '1px solid #fbb941', color: '#fbb941',
-  padding: '8px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer',
+  background: '#4a9eff', border: '1px solid #4a9eff', borderRadius: 8, color: '#06121f',
+  padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer',
   fontFamily: 'inherit',
 };
 const btnSecondary: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #4a4a4a', color: '#cccccc',
+  background: 'transparent', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
   padding: '6px 12px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnDanger: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #5a3a3a', color: '#d95050',
+  background: 'transparent', border: '1px solid #5a3a3a', borderRadius: 6, color: '#d95050',
   padding: '6px 12px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnSmall: React.CSSProperties = {
-  background: '#2a2a2a', border: '1px solid #4a4a4a', color: '#cccccc',
+  background: '#1c222b', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
   padding: '3px 10px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnIcon: React.CSSProperties = {
-  background: 'transparent', border: '1px solid transparent', color: '#888888',
+  background: 'transparent', border: '1px solid transparent', color: '#7d8795',
   padding: '2px 6px', fontSize: 14, cursor: 'pointer', fontFamily: 'inherit',
 };
 const emptyStyle: React.CSSProperties = {
-  fontStyle: 'italic', color: '#888888', fontSize: 13, padding: '6px 0',
+  fontStyle: 'italic', color: '#7d8795', fontSize: 13, padding: '6px 0',
 };

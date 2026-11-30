@@ -80,17 +80,17 @@ export function composeIntent(p: IntentParts): string {
 }
 
 const areaStyle: React.CSSProperties = {
-  width: '100%', background: '#1a1a1a', border: '1px solid #3a3a3a',
-  borderRadius: 4, color: '#e0e0e0', fontSize: 13, padding: '6px 8px',
+  width: '100%', background: '#0e1116', border: '1px solid #28303b',
+  borderRadius: 6, color: '#e4e8ed', fontSize: 13, padding: '6px 8px',
   fontFamily: 'inherit', outline: 'none', resize: 'vertical',
   boxSizing: 'border-box', lineHeight: 1.45,
 };
 const labelStyle: React.CSSProperties = {
-  fontSize: 10, color: '#8aa0ba', textTransform: 'uppercase',
+  fontSize: 10, color: '#909aa7', textTransform: 'uppercase',
   letterSpacing: 0.6, fontWeight: 700, marginBottom: 2,
 };
 const hintStyle: React.CSSProperties = {
-  fontSize: 10.5, color: '#888888', marginBottom: 4, lineHeight: 1.4,
+  fontSize: 10.5, color: '#7d8795', marginBottom: 4, lineHeight: 1.4,
 };
 
 function Field({ label, hint, placeholder, rows, value, onChange }: {

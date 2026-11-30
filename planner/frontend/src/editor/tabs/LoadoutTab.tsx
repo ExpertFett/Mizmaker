@@ -13,25 +13,25 @@ import { isLaserPylon } from '../../utils/laserDetection';
 
 /** Weapon category → color for summary pills */
 const CAT_COLORS: Record<string, string> = {
-  'Air-to-Air':   '#4a8fd4',
+  'Air-to-Air':   '#4a9eff',
   'Air-to-Ground': '#d29922',
   'Anti-Ship':    '#d95050',
   'Bomb':         '#d29922',
   'Missile':      '#d95050',
   'Rocket':       '#c090d0',
   'Fuel Tank':    '#3fb950',
-  'ECM':          '#cccccc',
-  'Targeting':    '#cccccc',
-  'Gun Pod':      '#aaaaaa',
-  'Other':        '#aaaaaa',
+  'ECM':          '#c1c8d1',
+  'Targeting':    '#c1c8d1',
+  'Gun Pod':      '#9ba5b2',
+  'Other':        '#9ba5b2',
 };
 
 function getCatColor(cat: string): string {
-  if (!cat) return '#aaaaaa';
+  if (!cat) return '#9ba5b2';
   for (const [key, color] of Object.entries(CAT_COLORS)) {
     if (cat.toLowerCase().includes(key.toLowerCase())) return color;
   }
-  return '#aaaaaa';
+  return '#9ba5b2';
 }
 
 /** Build a compact weapons summary for a unit */
@@ -337,7 +337,7 @@ export function LoadoutTab() {
 
   if (clientUnits.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 15, padding: 20 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 15, padding: 20 }}>
         No client (player) units found in this mission.
       </div>
     );
@@ -349,10 +349,10 @@ export function LoadoutTab() {
     <div>
       {/* Header */}
       <div style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
           Loadout Editor
         </h2>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#aaaaaa' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>
           Click a group to expand, then click a unit to edit individual pylons.
           Copy a loadout and paste it to other same-type units.
         </p>
@@ -363,7 +363,7 @@ export function LoadoutTab() {
         display: 'flex', gap: 10, marginBottom: 16, alignItems: 'center', flexWrap: 'wrap',
       }}>
         {/* Type filter pills */}
-        <div style={{ display: 'flex', gap: 2, background: '#222222', borderRadius: 4, border: '1px solid #3a3a3a', padding: 2, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 2, background: '#14181f', borderRadius: 6, border: '1px solid #28303b', padding: 2, flexWrap: 'wrap' }}>
           <FilterPill
             label="All"
             active={typeFilter === 'all'}
@@ -383,15 +383,15 @@ export function LoadoutTab() {
         {copiedUnit && (
           <div style={{
             display: 'flex', alignItems: 'center', gap: 6, marginLeft: 'auto',
-            background: '#262626', border: '1px solid #4a4a4a', borderRadius: 4, padding: '4px 10px',
+            background: '#191e26', border: '1px solid #37414f', borderRadius: 6, padding: '4px 10px',
           }}>
-            <span style={{ fontSize: 12, color: '#4a8fd4' }}>
+            <span style={{ fontSize: 12, color: '#4a9eff' }}>
               Copied: {copiedUnit.name}
             </span>
             <button
               onClick={() => setCopiedUnitId(null)}
               style={{
-                background: 'transparent', border: 'none', color: '#aaaaaa',
+                background: 'transparent', border: 'none', color: '#9ba5b2',
                 cursor: 'pointer', fontSize: 13, padding: '0 4px',
               }}
             >
@@ -401,7 +401,7 @@ export function LoadoutTab() {
         )}
 
         {/* Stats */}
-        <span style={{ fontSize: 13, color: '#aaaaaa', marginLeft: copiedUnit ? 0 : 'auto' }}>
+        <span style={{ fontSize: 13, color: '#9ba5b2', marginLeft: copiedUnit ? 0 : 'auto' }}>
           {Array.from(grouped.values()).reduce((s, g) => s + g.units.length, 0)} units in {grouped.size} groups
         </span>
       </div>
@@ -443,10 +443,10 @@ function FilterPill({ label, active, onClick }: { label: string; active: boolean
     <button
       onClick={onClick}
       style={{
-        background: active ? '#3a3a3a' : 'transparent',
+        background: active ? '#28303b' : 'transparent',
         border: 'none',
-        borderRadius: 3,
-        color: active ? '#e0e0e0' : '#aaaaaa',
+        borderRadius: 4,
+        color: active ? '#e4e8ed' : '#9ba5b2',
         cursor: 'pointer',
         fontSize: 12,
         fontWeight: active ? 600 : 400,
@@ -490,7 +490,7 @@ function GroupCard({
   onToggleGroup, onToggleUnit, onPylonChange,
   onCopyUnit, onPasteToUnit, onPasteToGroup, onApplyPreset, onClearPreset,
 }: GroupCardProps) {
-  const coalitionColor = coalition === 'blue' ? '#4a8fd4' : '#d95050';
+  const coalitionColor = coalition === 'blue' ? '#4a9eff' : '#d95050';
   const copiedUnit = copiedUnitId ? units.find((u) => u.unitId === copiedUnitId) : null;
   // Only show "Paste to Group" if the copied unit is the same aircraft type as this group
   const allUnits = useMissionStore((s) => s.clientUnits);
@@ -500,9 +500,9 @@ function GroupCard({
   return (
     <div style={{
       marginBottom: 8,
-      border: '1px solid #3a3a3a',
-      borderRadius: 6,
-      background: '#222222',
+      border: '1px solid #28303b',
+      borderRadius: 8,
+      background: '#14181f',
       overflow: 'hidden',
     }}>
       {/* Group header */}
@@ -515,23 +515,23 @@ function GroupCard({
           gap: 10,
           cursor: 'pointer',
           borderLeft: `3px solid ${coalitionColor}`,
-          background: isExpanded ? '#1a1a1a' : 'transparent',
+          background: isExpanded ? '#0e1116' : 'transparent',
         }}
       >
-        <span style={{ color: '#aaaaaa', fontSize: 12, userSelect: 'none', width: 12 }}>
+        <span style={{ color: '#9ba5b2', fontSize: 12, userSelect: 'none', width: 12 }}>
           {isExpanded ? '\u25BC' : '\u25B6'}
         </span>
 
         <span style={{
           background: coalitionColor,
-          color: '#1a1a1a', fontSize: 10, fontWeight: 700,
-          padding: '2px 6px', borderRadius: 3, textTransform: 'uppercase',
+          color: '#0e1116', fontSize: 10, fontWeight: 700,
+          padding: '2px 6px', borderRadius: 4, textTransform: 'uppercase',
           letterSpacing: 0.5,
         }}>
           {coalition}
         </span>
 
-        <span style={{ color: '#e0e0e0', fontWeight: 600, fontSize: 15 }}>
+        <span style={{ color: '#e4e8ed', fontWeight: 600, fontSize: 15 }}>
           {groupName}
         </span>
 
@@ -547,7 +547,7 @@ function GroupCard({
               background: `${appliedPreset.color}15`,
               border: `1px solid ${appliedPreset.color}55`,
               padding: '1px 7px',
-              borderRadius: 3,
+              borderRadius: 4,
               letterSpacing: 0.5,
               cursor: 'pointer',
               userSelect: 'none',
@@ -558,11 +558,11 @@ function GroupCard({
           </span>
         )}
 
-        <span style={{ color: '#aaaaaa', fontSize: 13 }}>
+        <span style={{ color: '#9ba5b2', fontSize: 13 }}>
           {type}
         </span>
 
-        <span style={{ color: '#4a4a4a', fontSize: 12 }}>
+        <span style={{ color: '#37414f', fontSize: 12 }}>
           {units.length} unit{units.length !== 1 ? 's' : ''}
         </span>
 
@@ -570,8 +570,8 @@ function GroupCard({
         <div style={{ display: 'flex', gap: 3, flex: 1, justifyContent: 'flex-end', overflow: 'hidden', flexWrap: 'wrap' }}>
           {buildLoadoutSummary(units[0].pylons).slice(0, 5).map(({ label, count, color }) => (
             <span key={label} style={{
-              fontSize: 10, color, background: '#262626',
-              padding: '1px 6px', borderRadius: 10, border: `1px solid ${color}22`,
+              fontSize: 10, color, background: '#191e26',
+              padding: '1px 6px', borderRadius: 12, border: `1px solid ${color}22`,
               whiteSpace: 'nowrap',
             }}>
               {count > 1 ? `${count}x ` : ''}{label}
@@ -596,7 +596,7 @@ function GroupCard({
 
       {/* Expanded unit list */}
       {isExpanded && (
-        <div style={{ borderTop: '1px solid #3a3a3a' }}>
+        <div style={{ borderTop: '1px solid #28303b' }}>
           {units.map((unit) => (
             <UnitRow
               key={unit.unitId}
@@ -648,17 +648,17 @@ function FuelRow({ unit, addEdit }: {
   const lbs = (() => { const v = parseFloat(kg); return Number.isFinite(v) ? Math.round(v * 2.20462) : null; })();
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, fontSize: 12 }}>
-      <span style={{ color: '#aaaaaa', minWidth: 84 }}>Internal fuel</span>
+      <span style={{ color: '#9ba5b2', minWidth: 84 }}>Internal fuel</span>
       <input
         value={kg}
         inputMode="decimal"
         onChange={(e) => setKg(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-        style={{ width: 80, background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 4,
-                 color: '#e0e0e0', padding: '3px 6px', fontFamily: "'B612 Mono', monospace", fontSize: 12 }}
+        style={{ width: 80, background: '#0e1116', border: '1px solid #28303b', borderRadius: 6,
+                 color: '#e4e8ed', padding: '3px 6px', fontFamily: "'B612 Mono', monospace", fontSize: 12 }}
       />
-      <span style={{ color: '#888' }}>kg{lbs != null ? `  ≈ ${lbs.toLocaleString()} lb` : ''}</span>
+      <span style={{ color: '#7d8795' }}>kg{lbs != null ? `  ≈ ${lbs.toLocaleString()} lb` : ''}</span>
     </div>
   );
 }
@@ -688,7 +688,7 @@ function UnitRow({
   }, [unit.unitId, unit.pylons, addEdit]);
 
   return (
-    <div style={{ borderBottom: '1px solid #262626' }}>
+    <div style={{ borderBottom: '1px solid #191e26' }}>
       {/* Unit header row */}
       <div
         onClick={onToggle}
@@ -698,15 +698,15 @@ function UnitRow({
           alignItems: 'center',
           gap: 8,
           cursor: 'pointer',
-          background: isExpanded ? '#1a1a1a' : 'transparent',
+          background: isExpanded ? '#0e1116' : 'transparent',
         }}
       >
-        <span style={{ color: '#aaaaaa', fontSize: 11, userSelect: 'none', width: 12 }}>
+        <span style={{ color: '#9ba5b2', fontSize: 11, userSelect: 'none', width: 12 }}>
           {isExpanded ? '\u25BC' : '\u25B6'}
         </span>
 
         {/* Unit name */}
-        <span style={{ color: '#cccccc', fontWeight: 500, fontSize: 14, minWidth: 120 }}>
+        <span style={{ color: '#c1c8d1', fontWeight: 500, fontSize: 14, minWidth: 120 }}>
           {unit.name}
         </span>
 
@@ -723,7 +723,7 @@ function UnitRow({
         </div>
 
         {/* Stations loaded indicator */}
-        <span style={{ fontSize: 11, color: '#aaaaaa', marginLeft: 4 }}>
+        <span style={{ fontSize: 11, color: '#9ba5b2', marginLeft: 4 }}>
           {loadedStations}/{totalStations} stn
         </span>
 
@@ -731,8 +731,8 @@ function UnitRow({
         <div style={{ display: 'flex', gap: 3, flex: 1, justifyContent: 'flex-end', overflow: 'hidden', flexWrap: 'wrap' }}>
           {summary.slice(0, 6).map(({ label, count, color }) => (
             <span key={label} style={{
-              fontSize: 10, color, background: '#262626',
-              padding: '1px 6px', borderRadius: 10, border: `1px solid ${color}22`,
+              fontSize: 10, color, background: '#191e26',
+              padding: '1px 6px', borderRadius: 12, border: `1px solid ${color}22`,
               whiteSpace: 'nowrap',
             }}>
               {count > 1 ? `${count}x ` : ''}{label}
@@ -746,9 +746,9 @@ function UnitRow({
             onClick={onCopy}
             style={{
               ...smallActionBtn,
-              background: isCopied ? 'rgba(63, 185, 80, 0.15)' : 'rgba(74, 143, 212, 0.1)',
-              color: isCopied ? '#3fb950' : '#4a8fd4',
-              borderColor: isCopied ? '#3fb950' : '#4a4a4a',
+              background: isCopied ? 'rgba(63, 185, 80, 0.15)' : 'rgba(74, 158, 255, 0.1)',
+              color: isCopied ? '#3fb950' : '#4a9eff',
+              borderColor: isCopied ? '#3fb950' : '#37414f',
             }}
             title="Copy this loadout"
           >
@@ -809,7 +809,7 @@ function UnitRow({
                   }}>
                     {/* Station number */}
                     <span style={{
-                      color: isEmpty ? '#3a3a3a' : '#aaaaaa',
+                      color: isEmpty ? '#28303b' : '#9ba5b2',
                       fontSize: 12, fontFamily: "'B612 Mono', monospace", minWidth: 30, textAlign: 'right',
                     }}>
                       {stationNum}
@@ -818,7 +818,7 @@ function UnitRow({
                     {/* Category color dot */}
                     <span style={{
                       width: 6, height: 6, borderRadius: '50%',
-                      background: isEmpty ? '#3a3a3a' : getCatColor(pylon.category),
+                      background: isEmpty ? '#28303b' : getCatColor(pylon.category),
                       flexShrink: 0,
                     }} />
 
@@ -834,7 +834,7 @@ function UnitRow({
                         ...pylonSelectStyle,
                         flex: 1,
                         ...(changed ? { borderColor: '#3fb950' } : {}),
-                        ...(isEmpty ? { color: '#4a4a4a' } : {}),
+                        ...(isEmpty ? { color: '#37414f' } : {}),
                       }}
                     >
                       {/* v1.19.55 — explicit option styling. Without
@@ -860,7 +860,7 @@ function UnitRow({
                         onClick={() => setExpandedPylon(isExpPylon ? null : pylon.number)}
                         style={{
                           background: 'transparent', border: 'none',
-                          color: isExpPylon ? '#4a8fd4' : '#4a4a4a',
+                          color: isExpPylon ? '#4a9eff' : '#37414f',
                           cursor: 'pointer', fontSize: 12, padding: '2px 4px',
                         }}
                         title="Weapon settings"
@@ -897,17 +897,17 @@ function UnitRow({
 function Badge({ label, value }: { label: string; value: string }) {
   return (
     <span style={{
-      background: '#262626',
-      border: '1px solid #3a3a3a',
-      borderRadius: 3,
+      background: '#191e26',
+      border: '1px solid #28303b',
+      borderRadius: 4,
       padding: '2px 6px',
       fontSize: 11,
-      color: '#cccccc',
+      color: '#c1c8d1',
       fontFamily: "'B612 Mono', monospace",
       whiteSpace: 'nowrap',
     }}>
-      <span style={{ color: '#aaaaaa', marginRight: 3 }}>{label}</span>
-      <span style={{ color: '#e0e0e0', fontWeight: 500 }}>{value}</span>
+      <span style={{ color: '#9ba5b2', marginRight: 3 }}>{label}</span>
+      <span style={{ color: '#e4e8ed', fontWeight: 500 }}>{value}</span>
     </span>
   );
 }
@@ -917,10 +917,10 @@ function Badge({ label, value }: { label: string; value: string }) {
 /* ------------------------------------------------------------------ */
 
 const pylonSelectStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontFamily: "'B612 Mono', monospace",
   fontSize: 12,
   padding: '3px 6px',
@@ -932,19 +932,19 @@ const pylonSelectStyle: React.CSSProperties = {
 // stylesheets in some renderers but honour inline ones, so we set them
 // at the element level for reliable cross-OS dark-mode visibility.
 const optionStyle: React.CSSProperties = {
-  background: '#1a1a1a',
-  color: '#e0e0e0',
+  background: '#0e1116',
+  color: '#e4e8ed',
 };
 const optgroupStyle: React.CSSProperties = {
-  background: '#0d0d0d',
+  background: '#080a0d',
   color: '#9cd0ff',
   fontWeight: 700,
 };
 
 const smallActionBtn: React.CSSProperties = {
   background: 'transparent',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
+  border: '1px solid #28303b',
+  borderRadius: 4,
   cursor: 'pointer',
   fontSize: 11,
   padding: '2px 8px',
@@ -952,10 +952,10 @@ const smallActionBtn: React.CSSProperties = {
 };
 
 const pasteBtnStyle: React.CSSProperties = {
-  background: 'rgba(74, 143, 212, 0.1)',
-  border: '1px solid #4a4a4a',
-  borderRadius: 4,
-  color: '#4a8fd4',
+  background: 'rgba(74, 158, 255, 0.1)',
+  border: '1px solid #37414f',
+  borderRadius: 6,
+  color: '#4a9eff',
   cursor: 'pointer',
   fontSize: 12,
   padding: '3px 10px',
@@ -1035,10 +1035,10 @@ function PresetPicker({
         ref={btnRef}
         onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
         style={{
-          background: 'rgba(210, 153, 34, 0.1)',
-          border: '1px solid rgba(210, 153, 34, 0.4)',
-          borderRadius: 4,
-          color: '#d29922',
+          background: 'rgba(74, 158, 255, 0.1)',
+          border: '1px solid rgba(74, 158, 255, 0.4)',
+          borderRadius: 6,
+          color: '#4a9eff',
           cursor: 'pointer',
           fontSize: 12,
           fontWeight: 600,
@@ -1053,8 +1053,8 @@ function PresetPicker({
       {flash && (
         <div style={{
           position: 'absolute', top: '100%', right: 0, marginTop: 4,
-          background: '#262626', border: '1px solid rgba(63, 185, 80, 0.3)',
-          borderRadius: 4, padding: '4px 8px', fontSize: 11, color: '#3fb950',
+          background: '#191e26', border: '1px solid rgba(63, 185, 80, 0.3)',
+          borderRadius: 6, padding: '4px 8px', fontSize: 11, color: '#3fb950',
           whiteSpace: 'nowrap', zIndex: 200, pointerEvents: 'none',
         }}>
           ✓ {flash}
@@ -1068,9 +1068,9 @@ function PresetPicker({
             position: 'fixed',
             top: menuPos.top,
             left: menuPos.left,
-            background: '#222222',
-            border: '1px solid #4a4a4a',
-            borderRadius: 6,
+            background: '#14181f',
+            border: '1px solid #37414f',
+            borderRadius: 8,
             padding: 4,
             zIndex: 9999,
             width: 300,
@@ -1086,16 +1086,16 @@ function PresetPicker({
                 background: 'transparent',
                 border: 'none',
                 borderLeft: `3px solid ${preset.color}`,
-                color: '#e0e0e0', cursor: 'pointer',
+                color: '#e4e8ed', cursor: 'pointer',
                 fontSize: 12, padding: '6px 10px',
-                fontFamily: 'inherit', borderRadius: 3,
+                fontFamily: 'inherit', borderRadius: 4,
                 marginBottom: 2,
               }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#262626'; }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#191e26'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
             >
               <div style={{ color: preset.color, fontWeight: 700, fontSize: 12 }}>{preset.label}</div>
-              <div style={{ color: '#aaaaaa', fontSize: 11, marginTop: 1 }}>{preset.description}</div>
+              <div style={{ color: '#9ba5b2', fontSize: 11, marginTop: 1 }}>{preset.description}</div>
             </button>
           ))}
         </div>,

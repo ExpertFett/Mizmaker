@@ -131,7 +131,7 @@ export function TriggersPanel({ group, profile, onClose }: {
   };
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span>🎬 TRIGGERS</span>
         <span onClick={onClose} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>
@@ -154,10 +154,10 @@ export function TriggersPanel({ group, profile, onClose }: {
         <div style={{ display: 'flex', gap: 5 }}>
           <input value={manualFlag} onChange={(e) => setManualFlag(e.target.value.replace(/[^0-9]/g, ''))}
                  placeholder="e.g. 9042"
-                 style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '4px 7px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'ui-monospace, monospace' }} />
+                 style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: C.text, padding: '4px 7px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: "'B612 Mono', monospace" }} />
           <button onClick={() => { const n = Number(manualFlag); if (n > 0) fire(n); }}
                   disabled={!canFire || !manualFlag}
-                  style={{ background: canFire && manualFlag ? C.accentDim : 'transparent', border: `1px solid ${canFire && manualFlag ? C.accent : C.border}`, color: canFire && manualFlag ? '#cfe6ff' : C.textDim, padding: '4px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 3, cursor: canFire && manualFlag ? 'pointer' : 'not-allowed' }}>
+                  style={{ background: canFire && manualFlag ? C.accentDim : 'transparent', border: `1px solid ${canFire && manualFlag ? C.accent : C.border}`, color: canFire && manualFlag ? '#cfe6ff' : C.textDim, padding: '4px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, borderRadius: 4, cursor: canFire && manualFlag ? 'pointer' : 'not-allowed' }}>
             FIRE
           </button>
         </div>
@@ -174,7 +174,7 @@ export function TriggersPanel({ group, profile, onClose }: {
         <input value={search} onChange={(e) => setSearch(e.target.value)}
                placeholder={sessionId ? `Search ${triggers.length} triggers…` : 'Load a .miz in this tab to see triggers'}
                disabled={!sessionId}
-               style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: sessionId ? C.text : C.textDim, padding: '4px 7px', fontSize: 11, borderRadius: 3, outline: 'none', fontFamily: 'inherit' }} />
+               style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: `1px solid ${C.border}`, color: sessionId ? C.text : C.textDim, padding: '4px 7px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
@@ -226,7 +226,7 @@ function Section({ title, accent, children }: { title: string; accent: string; c
 function TriggerRow({ t, canFire, onFire, subtitle }: { t: Trigger; canFire: boolean; onFire?: () => void; subtitle?: string }) {
   const name = t.name || t.comment || `Rule ${t.id}`;
   return (
-    <div style={{ padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 6, borderTop: `1px solid rgba(36,51,73,0.5)`, fontSize: 11, color: C.text }}>
+    <div style={{ padding: '5px 10px', display: 'flex', alignItems: 'center', gap: 6, borderTop: `1px solid rgba(37, 45, 56,0.5)`, fontSize: 11, color: C.text }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</div>
         <div style={{ color: C.textDim, fontSize: 9, letterSpacing: 0.3 }}>
@@ -236,7 +236,7 @@ function TriggerRow({ t, canFire, onFire, subtitle }: { t: Trigger; canFire: boo
       </div>
       {onFire && (
         <button onClick={onFire} disabled={!canFire}
-                style={{ background: canFire ? 'rgba(255,210,74,0.10)' : 'transparent', border: `1px solid ${canFire ? C.amber : C.border}`, color: canFire ? C.amber : C.textDim, padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 3, cursor: canFire ? 'pointer' : 'not-allowed' }}>
+                style={{ background: canFire ? 'rgba(255,210,74,0.10)' : 'transparent', border: `1px solid ${canFire ? C.amber : C.border}`, color: canFire ? C.amber : C.textDim, padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 4, cursor: canFire ? 'pointer' : 'not-allowed' }}>
           FIRE
         </button>
       )}

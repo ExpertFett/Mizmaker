@@ -31,7 +31,7 @@ const FLIGHT_COLORS = [
   '#58a6ff', '#f78166', '#3fb950', '#d29922',
   '#a371f7', '#79c0ff', '#ffa07a', '#56d4dd',
   '#e8b84c', '#ff6b8a', '#7ee787', '#b392f0',
-  '#f0883e', '#8b949e', '#da3633', '#1f6feb',
+  '#f0883e', '#87919e', '#da3633', '#1f6feb',
 ];
 
 const AI_COLOR = '#6e40aa';

@@ -21,10 +21,10 @@ interface Props {
 }
 
 const C = {
-  bg: '#1e1e1e',
-  line: '#333333',
-  text: '#dddddd',
-  dim: '#888888',
+  bg: '#11141a',
+  line: '#232a35',
+  text: '#dfe3e9',
+  dim: '#7d8795',
   accent: '#7aa7ff',
   warn: '#e0b566',
 };
@@ -39,9 +39,9 @@ const row: React.CSSProperties = {
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
-  background: '#262626',
+  background: '#191e26',
   border: `1px solid ${C.line}`,
-  borderRadius: 3,
+  borderRadius: 4,
   color: C.text,
   fontSize: 12,
   padding: '3px 6px',
@@ -103,7 +103,7 @@ function Group({ title, scope, children, open, onToggle }: {
 }) {
   const scopeColor = scope === 'SOP' ? C.accent : scope === 'Flight' ? C.warn : C.dim;
   return (
-    <div style={{ border: `1px solid ${C.line}`, borderRadius: 4, marginBottom: 6 }}>
+    <div style={{ border: `1px solid ${C.line}`, borderRadius: 6, marginBottom: 6 }}>
       <button
         type="button"
         onClick={onToggle}
@@ -118,7 +118,7 @@ function Group({ title, scope, children, open, onToggle }: {
         <span style={{ flex: 1 }}>{title}</span>
         <span style={{
           fontSize: 9.5, letterSpacing: '0.08em', textTransform: 'uppercase',
-          color: scopeColor, border: `1px solid ${scopeColor}`, borderRadius: 2,
+          color: scopeColor, border: `1px solid ${scopeColor}`, borderRadius: 3,
           padding: '1px 5px',
         }}>{scope}</span>
       </button>
@@ -144,7 +144,7 @@ export function FlightLeadControls({ value, onChange }: Props) {
   const isDefault = JSON.stringify(value) === JSON.stringify(DEFAULT_OPTIONS);
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.line}`, borderRadius: 4, padding: 10 }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.line}`, borderRadius: 6, padding: 10 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
         <span style={{ fontSize: 13, fontWeight: 600, color: C.text }}>Flight lead controls</span>
         <span style={{ fontSize: 11, color: C.dim, flex: 1 }}>
@@ -157,7 +157,7 @@ export function FlightLeadControls({ value, onChange }: Props) {
             style={{
               fontSize: 10, cursor: 'pointer', padding: '2px 7px',
               background: 'transparent', color: C.accent,
-              border: `1px solid ${C.line}`, borderRadius: 2,
+              border: `1px solid ${C.line}`, borderRadius: 3,
             }}
           >
             reset all

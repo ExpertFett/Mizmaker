@@ -183,6 +183,12 @@ function sidebarForMode(mode: AppMode): SidebarItem[] {
   });
 }
 
+/** 'MISSION MAKER' -> 'Mission maker' (section labels are stored upper-case
+ *  as fold-state keys; the sidebar shows them in sentence case). */
+function sectionTitle(label: string): string {
+  return label.charAt(0) + label.slice(1).toLowerCase();
+}
+
 export function MissionEditor() {
   const [activeTab, setActiveTab] = useState<TabId>('map');
   // App mode (Planning / Editing / Live) — drives which sidebar tabs show and
@@ -300,11 +306,11 @@ export function MissionEditor() {
     <div style={{
       position: 'fixed',
       inset: 0,
-      background: '#1a1a1a',
+      background: '#0e1116',
       display: 'flex',
       flexDirection: 'column',
-      fontFamily: "'B612', 'IBM Plex Sans', 'Inter', system-ui, sans-serif",
-      color: '#e0e0e0',
+      fontFamily: 'inherit',
+      color: '#e4e8ed',
       overflow: 'hidden',
     }}>
       {/* v1.19.74 PREVIEW — fixed mission-data strip across every tab.
@@ -327,32 +333,33 @@ export function MissionEditor() {
         minWidth: sidebarWidth,
         display: 'flex',
         flexDirection: 'column',
-        background: '#222222',
-        borderRight: '1px solid #3a3a3a',
+        background: 'var(--panel)',
+        borderRight: '1px solid var(--border)',
         flexShrink: 0,
         overflow: 'hidden',
         transition: 'width 0.15s, min-width 0.15s',
       }}>
         {/* Header */}
         <div style={{
-          padding: isCollapsed ? '10px 6px' : '12px 14px',
-          borderBottom: '1px solid #3a3a3a',
+          padding: isCollapsed ? '10px 6px' : '12px 10px 10px 15px',
+          borderBottom: '1px solid var(--border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: isCollapsed ? 'center' : 'space-between',
-          minHeight: 42,
+          gap: 8,
+          minHeight: 48,
         }}>
           {!isCollapsed && (
-            <div style={{ overflow: 'hidden' }}>
+            <div style={{ overflow: 'hidden', minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <div style={{ fontSize: 15, fontWeight: 600, color: '#e0e0e0', whiteSpace: 'nowrap' }}>{theater}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap' }}>{theater}</div>
                 {LOCK_TO_PLANNING && (
                   <span
                     title="Planning-only mode — mission editing and .miz download are disabled"
                     style={{
                       fontSize: 9, fontWeight: 700, letterSpacing: 0.6,
-                      color: '#9cd0ff', background: 'rgba(74,143,212,0.15)',
-                      border: '1px solid #4a8fd4', borderRadius: 3,
+                      color: '#9cd0ff', background: 'rgba(74, 158, 255,0.15)',
+                      border: '1px solid #4a9eff', borderRadius: 4,
                       padding: '1px 5px', whiteSpace: 'nowrap', flexShrink: 0,
                     }}
                   >
@@ -360,7 +367,7 @@ export function MissionEditor() {
                   </span>
                 )}
               </div>
-              {isMap && <div style={{ fontSize: 12, color: '#aaaaaa', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{filename}</div>}
+              {isMap && <div title={filename ?? undefined} style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{filename}</div>}
               {activeSop && (
                 <div
                   title={`Active SOP: ${activeSop.name}`}
@@ -420,15 +427,9 @@ export function MissionEditor() {
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
               title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: '#aaaaaa',
-                cursor: 'pointer',
-                fontSize: 14,
-                padding: '2px 4px',
-                flexShrink: 0,
-              }}
+              className="btn btn-ghost"
+              aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              style={{ padding: '4px 7px', fontSize: 11, flexShrink: 0 }}
             >
               {isCollapsed ? '▶' : '◀'}
             </button>
@@ -455,8 +456,8 @@ export function MissionEditor() {
         <div style={{
           display: 'flex',
           flexDirection: 'column',
-          paddingTop: 4,
-          borderBottom: '1px solid #3a3a3a',
+          padding: '2px 0 8px',
+          borderBottom: '1px solid var(--border)',
           flex: '0 1 auto',
           minHeight: 0,
           overflowX: 'hidden',
@@ -468,7 +469,7 @@ export function MissionEditor() {
                 // Collapsed sidebar: render a thin divider line instead of the label
                 return (
                   <div key={`sec-${idx}`} style={{
-                    height: 1, background: '#3a3a3a', margin: '6px 8px',
+                    height: 1, background: '#28303b', margin: '6px 8px',
                   }} />
                 );
               }
@@ -480,19 +481,14 @@ export function MissionEditor() {
               return (
                 <button
                   key={`sec-${idx}`}
+                  className="nav-section"
                   onClick={() => toggleSection(item.label)}
-                  title={folded ? `Show ${item.label} (${count})` : `Hide ${item.label}`}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 6, width: '100%',
-                    background: 'transparent', border: 'none', cursor: 'pointer',
-                    fontSize: 9, fontWeight: 700, color: '#5a6878', letterSpacing: 1.5,
-                    padding: '10px 14px 4px', textTransform: 'uppercase',
-                    fontFamily: 'inherit', textAlign: 'left',
-                  }}
+                  aria-expanded={!folded}
+                  title={folded ? `Show ${sectionTitle(item.label)} (${count})` : `Hide ${sectionTitle(item.label)}`}
                 >
-                  <span style={{ fontSize: 8, width: 8, flexShrink: 0, color: '#6b7a8d' }}>{folded ? '▸' : '▾'}</span>
-                  <span style={{ flex: 1 }}>{item.label}</span>
-                  {folded && <span style={{ color: '#4a5568', letterSpacing: 0.5 }}>{count}</span>}
+                  <span style={{ flex: 1 }}>{sectionTitle(item.label)}</span>
+                  {folded && <span style={{ fontWeight: 500 }}>{count}</span>}
+                  <span aria-hidden="true" style={{ fontSize: 9, width: 10, textAlign: 'center' }}>{folded ? '▸' : '▾'}</span>
                 </button>
               );
             }
@@ -516,29 +512,12 @@ export function MissionEditor() {
             return (
               <button
                 key={item.id}
+                className={isCollapsed ? 'nav-item is-rail' : 'nav-item'}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => selectTab(item.id as TabId)}
                 title={isCollapsed
                   ? (showSopDot ? `${displayLabel} — SOP: ${activeSop!.name}` : displayLabel)
                   : (showSopDot ? `Active SOP: ${activeSop!.name}` : undefined)}
-                style={{
-                  background: isActive ? 'rgba(74, 143, 212, 0.08)' : 'transparent',
-                  border: 'none',
-                  borderLeft: isActive ? '3px solid #4a8fd4' : '3px solid transparent',
-                  color: isActive ? '#e0e0e0' : '#aaaaaa',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: isCollapsed ? 'center' : 'flex-start',
-                  gap: isCollapsed ? 0 : 8,
-                  padding: isCollapsed ? '8px 0' : isMap ? '7px 14px' : '8px 14px',
-                  fontSize: 13,
-                  fontFamily: 'inherit',
-                  textAlign: 'left',
-                  width: '100%',
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  position: 'relative',
-                }}
               >
                 <span style={{ display: 'inline-flex', flexShrink: 0, width: 18, justifyContent: 'center', color: 'currentColor' }}>{item.icon}</span>
                 {!isCollapsed && displayLabel}

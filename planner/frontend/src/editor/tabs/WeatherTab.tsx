@@ -141,10 +141,10 @@ interface AdvancedPreset {
 const PRESET_CATEGORIES: Record<string, { label: string; color: string }> = {
   vfr:      { label: 'VFR Conditions',     color: '#60c080' },
   ifr:      { label: 'IFR / Low Vis',      color: '#d29922' },
-  precip:   { label: 'Precipitation',       color: '#4a8fd4' },
+  precip:   { label: 'Precipitation',       color: '#4a9eff' },
   extreme:  { label: 'Extreme / Hazardous', color: '#d95050' },
   carrier:  { label: 'Carrier Ops',         color: '#b07ed8' },
-  regional: { label: 'Regional / Seasonal', color: '#cccccc' },
+  regional: { label: 'Regional / Seasonal', color: '#c1c8d1' },
 };
 
 const ADVANCED_PRESETS: AdvancedPreset[] = [
@@ -676,7 +676,7 @@ export function WeatherTab() {
 
   if (!weather) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 15, padding: 20 }}>
+      <div style={{ color: '#9ba5b2', fontSize: 15, padding: 20 }}>
         No weather data available for this mission.
       </div>
     );
@@ -687,10 +687,10 @@ export function WeatherTab() {
       {/* Header with mode toggle */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>
             Weather Editor
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#aaaaaa' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>
             Pick a scenario preset for one-click weather, or dial in any parameter by hand.
           </p>
         </div>
@@ -700,7 +700,7 @@ export function WeatherTab() {
               visible "yes, this is queued" confirmation. */}
           {hasChanges && (
             <div style={{
-              padding: '5px 10px', borderRadius: 4,
+              padding: '5px 10px', borderRadius: 6,
               background: 'rgba(63, 185, 80, 0.1)',
               border: '1px solid #3fb950',
               color: '#3fb950', fontSize: 12, fontWeight: 600,
@@ -772,10 +772,10 @@ function AdvancedMode({
                     onClick={() => update(presetToStored(preset.values))}
                     title={preset.description}
                     style={{
-                      background: '#0a1218',
+                      background: '#0b0e12',
                       border: `1px solid ${catMeta.color}30`,
-                      borderRadius: 6,
-                      color: '#cccccc',
+                      borderRadius: 8,
+                      color: '#c1c8d1',
                       cursor: 'pointer',
                       fontSize: 12,
                       padding: '6px 12px',
@@ -804,7 +804,7 @@ function AdvancedMode({
             ['at8000', '8,000m / 26,000 ft'],
           ] as const).map(([layer, label]) => (
             <div key={layer} style={cardStyle}>
-              <div style={{ fontSize: 13, color: '#cccccc', fontWeight: 600, marginBottom: 8 }}>{label}</div>
+              <div style={{ fontSize: 13, color: '#c1c8d1', fontWeight: 600, marginBottom: 8 }}>{label}</div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <label style={fieldLabelStyle}>
                   Speed (kts)
@@ -1017,16 +1017,16 @@ function Section({ title, changed: _changed, children }: { title: string; change
   return (
     <div style={{
       marginBottom: 20,
-      border: '1px solid #3a3a3a',
-      borderRadius: 4,
-      background: '#222222',
+      border: '1px solid #28303b',
+      borderRadius: 6,
+      background: '#14181f',
     }}>
       <div style={{
         padding: '8px 14px',
-        borderBottom: '1px solid #3a3a3a',
+        borderBottom: '1px solid #28303b',
         fontSize: 14,
         fontWeight: 600,
-        color: '#cccccc',
+        color: '#c1c8d1',
       }}>
         {title}
       </div>
@@ -1110,18 +1110,18 @@ function WeatherSummary({ weather }: { weather: WeatherState }) {
 
   return (
     <div style={{
-      background: '#1a1a1a', border: '1px solid #3a3a3a', borderRadius: 6,
+      background: '#0e1116', border: '1px solid #28303b', borderRadius: 8,
       padding: '12px 16px', marginBottom: 16,
       display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap',
     }}>
       {/* Flight condition badge */}
       <div style={{
         background: `${fc.color}20`, border: `2px solid ${fc.color}`,
-        borderRadius: 6, padding: '6px 14px', textAlign: 'center',
+        borderRadius: 8, padding: '6px 14px', textAlign: 'center',
         minWidth: 60,
       }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: fc.color }}>{fc.label}</div>
-        <div style={{ fontSize: 10, color: '#aaaaaa', marginTop: 2 }}>Flight Rules</div>
+        <div style={{ fontSize: 10, color: '#9ba5b2', marginTop: 2 }}>Flight Rules</div>
       </div>
 
       {/* Key stats */}
@@ -1137,9 +1137,9 @@ function WeatherSummary({ weather }: { weather: WeatherState }) {
 
       {/* METAR string */}
       <div style={{
-        fontFamily: "'B612 Mono', monospace", fontSize: 12, color: '#aaaaaa',
-        background: '#0a1218', padding: '6px 10px', borderRadius: 4,
-        border: '1px solid #222222', width: '100%', letterSpacing: 0.5,
+        fontFamily: "'B612 Mono', monospace", fontSize: 12, color: '#9ba5b2',
+        background: '#0b0e12', padding: '6px 10px', borderRadius: 6,
+        border: '1px solid #14181f', width: '100%', letterSpacing: 0.5,
       }}>
         {metar}
       </div>
@@ -1150,8 +1150,8 @@ function WeatherSummary({ weather }: { weather: WeatherState }) {
 function StatChip({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div style={{ textAlign: 'center' }}>
-      <div style={{ fontSize: 14, fontWeight: 600, color: warn ? '#d29922' : '#e0e0e0' }}>{value}</div>
-      <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</div>
+      <div style={{ fontSize: 14, fontWeight: 600, color: warn ? '#d29922' : '#e4e8ed' }}>{value}</div>
+      <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</div>
     </div>
   );
 }
@@ -1181,9 +1181,9 @@ function TimeOfDayButtons({ current, onSelect }: { current: number; onSelect: (s
             key={tp.label}
             onClick={() => onSelect(tp.seconds)}
             style={{
-              background: active ? 'rgba(74, 143, 212, 0.15)' : '#0a1218',
-              border: `1px solid ${active ? 'rgba(74, 143, 212, 0.4)' : '#3a3a3a'}`,
-              borderRadius: 12, color: active ? '#4a8fd4' : '#aaaaaa',
+              background: active ? 'rgba(74, 158, 255, 0.15)' : '#0b0e12',
+              border: `1px solid ${active ? 'rgba(74, 158, 255, 0.4)' : '#28303b'}`,
+              borderRadius: 12, color: active ? '#4a9eff' : '#9ba5b2',
               cursor: 'pointer', fontSize: 11, padding: '4px 10px',
               fontWeight: active ? 600 : 400, fontFamily: 'inherit',
               display: 'flex', alignItems: 'center', gap: 4,
@@ -1227,13 +1227,13 @@ function WindRose({ speed, dir }: { speed: number; dir: number }) {
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {/* Compass ring */}
-        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#3a3a3a" strokeWidth={1.5} />
+        <circle cx={cx} cy={cy} r={r} fill="none" stroke="#28303b" strokeWidth={1.5} />
         {/* Cardinal labels */}
         {[['N', 0], ['E', 90], ['S', 180], ['W', 270]].map(([lbl, deg]) => {
           const a = ((Number(deg) - 90) * Math.PI) / 180;
           return (
             <text key={lbl as string} x={cx + (r + 7) * Math.cos(a)} y={cy + (r + 7) * Math.sin(a)}
-              fill="#aaaaaa" fontSize={8} fontWeight={600} textAnchor="middle" dominantBaseline="central">
+              fill="#9ba5b2" fontSize={8} fontWeight={600} textAnchor="middle" dominantBaseline="central">
               {lbl as string}
             </text>
           );
@@ -1245,20 +1245,20 @@ function WindRose({ speed, dir }: { speed: number; dir: number }) {
           return (
             <line key={d} x1={cx + inner * Math.cos(a)} y1={cy + inner * Math.sin(a)}
               x2={cx + r * Math.cos(a)} y2={cy + r * Math.sin(a)}
-              stroke="#3a3a3a" strokeWidth={d % 90 === 0 ? 1.5 : 0.5} />
+              stroke="#28303b" strokeWidth={d % 90 === 0 ? 1.5 : 0.5} />
           );
         })}
         {/* Wind arrow */}
         {kts > 0 && (
           <>
-            <line x1={tailX} y1={tailY} x2={tipX} y2={tipY} stroke="#4a8fd4" strokeWidth={2} />
-            <polygon points={`${tipX},${tipY} ${lx},${ly} ${rx},${ry}`} fill="#4a8fd4" />
+            <line x1={tailX} y1={tailY} x2={tipX} y2={tipY} stroke="#4a9eff" strokeWidth={2} />
+            <polygon points={`${tipX},${tipY} ${lx},${ly} ${rx},${ry}`} fill="#4a9eff" />
           </>
         )}
         {/* Center dot */}
-        <circle cx={cx} cy={cy} r={2} fill="#aaaaaa" />
+        <circle cx={cx} cy={cy} r={2} fill="#9ba5b2" />
       </svg>
-      <div style={{ fontSize: 11, color: '#cccccc', marginTop: 2, fontFamily: "'B612 Mono', monospace" }}>
+      <div style={{ fontSize: 11, color: '#c1c8d1', marginTop: 2, fontFamily: "'B612 Mono', monospace" }}>
         {kts > 0 ? `${String(Math.round(dir)).padStart(3, '0')}/${kts}kt` : 'Calm'}
       </div>
     </div>
@@ -1292,7 +1292,7 @@ function CrosswindCalculator({ weather }: { weather: WeatherState }) {
       </label>
       <div style={{
         display: 'flex', gap: 20, padding: '8px 16px',
-        background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+        background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
       }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{
@@ -1301,16 +1301,16 @@ function CrosswindCalculator({ weather }: { weather: WeatherState }) {
           }}>
             {Math.abs(headwind)} kt
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>
             {headwind >= 0 ? 'Headwind' : 'Tailwind'}
           </div>
         </div>
-        <div style={{ width: 1, background: '#3a3a3a' }} />
+        <div style={{ width: 1, background: '#28303b' }} />
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 18, fontWeight: 700, color: crosswind > 15 ? '#d95050' : crosswind > 10 ? '#d29922' : '#e0e0e0' }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: crosswind > 15 ? '#d95050' : crosswind > 10 ? '#d29922' : '#e4e8ed' }}>
             {crosswind} kt {crossDir}
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>Crosswind</div>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>Crosswind</div>
         </div>
       </div>
       {crosswind > 25 && (
@@ -1332,14 +1332,14 @@ function QnhDisplay({ mmhg }: { mmhg: number }) {
   return (
     <div style={{
       display: 'flex', gap: 12, padding: '6px 12px',
-      background: '#0a1218', borderRadius: 4, border: '1px solid #222222',
+      background: '#0b0e12', borderRadius: 6, border: '1px solid #14181f',
       fontSize: 13, fontFamily: "'B612 Mono', monospace",
     }}>
-      <span style={{ color: '#cccccc' }}>{mmhg} <span style={{ color: '#aaaaaa', fontSize: 10 }}>mmHg</span></span>
-      <span style={{ color: '#3a3a3a' }}>|</span>
-      <span style={{ color: '#cccccc' }}>{inhg} <span style={{ color: '#aaaaaa', fontSize: 10 }}>inHg</span></span>
-      <span style={{ color: '#3a3a3a' }}>|</span>
-      <span style={{ color: '#cccccc' }}>{hpa} <span style={{ color: '#aaaaaa', fontSize: 10 }}>hPa</span></span>
+      <span style={{ color: '#c1c8d1' }}>{mmhg} <span style={{ color: '#9ba5b2', fontSize: 10 }}>mmHg</span></span>
+      <span style={{ color: '#28303b' }}>|</span>
+      <span style={{ color: '#c1c8d1' }}>{inhg} <span style={{ color: '#9ba5b2', fontSize: 10 }}>inHg</span></span>
+      <span style={{ color: '#28303b' }}>|</span>
+      <span style={{ color: '#c1c8d1' }}>{hpa} <span style={{ color: '#9ba5b2', fontSize: 10 }}>hPa</span></span>
     </div>
   );
 }
@@ -1374,27 +1374,27 @@ function DensityAltitude({ weather, fieldElevFt }: { weather: WeatherState; fiel
       </label>
       <div style={{
         display: 'flex', gap: 20, padding: '8px 16px',
-        background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+        background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
       }}>
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: '#cccccc' }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#c1c8d1' }}>
             {Math.round(pressureAlt).toLocaleString()} ft
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>Pressure Alt</div>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>Pressure Alt</div>
         </div>
-        <div style={{ width: 1, background: '#3a3a3a' }} />
+        <div style={{ width: 1, background: '#28303b' }} />
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: warning }}>
             {densityAlt.toLocaleString()} ft
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>Density Alt</div>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>Density Alt</div>
         </div>
-        <div style={{ width: 1, background: '#3a3a3a' }} />
+        <div style={{ width: 1, background: '#28303b' }} />
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: '#cccccc' }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#c1c8d1' }}>
             {isaTemp.toFixed(1)}C
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>ISA Temp</div>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>ISA Temp</div>
         </div>
       </div>
       {densityAlt > 8000 && (
@@ -1434,7 +1434,7 @@ function ContrailAltitude({ weather }: { weather: WeatherState }) {
   // altitude), mid = yellow, low = red (basically every cruise altitude
   // leaves a trail). "Surface" = arctic op, anything contrails — also red.
   const colour =
-    altRounded == null ? '#cccccc'
+    altRounded == null ? '#c1c8d1'
     : altRounded === 0 ? '#d95050'
     : altRounded < 20000 ? '#d95050'
     : altRounded < 28000 ? '#d29922'
@@ -1454,20 +1454,20 @@ function ContrailAltitude({ weather }: { weather: WeatherState }) {
     <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
       <div style={{
         display: 'flex', gap: 20, padding: '8px 16px',
-        background: '#0a1218', borderRadius: 6, border: '1px solid #222222',
+        background: '#0b0e12', borderRadius: 8, border: '1px solid #14181f',
       }}>
         <div style={{ textAlign: 'center' }}>
           <div style={{ fontSize: 18, fontWeight: 700, color: colour }}>
             {altLabel}
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>Contrail Floor</div>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>Contrail Floor</div>
         </div>
-        <div style={{ width: 1, background: '#3a3a3a' }} />
+        <div style={{ width: 1, background: '#28303b' }} />
         <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: '#cccccc' }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#c1c8d1' }}>
             {weather.temperature_c.toFixed(1)}°C
           </div>
-          <div style={{ fontSize: 10, color: '#aaaaaa', textTransform: 'uppercase' }}>Surface Temp</div>
+          <div style={{ fontSize: 10, color: '#9ba5b2', textTransform: 'uppercase' }}>Surface Temp</div>
         </div>
       </div>
       <label style={fieldLabelStyle}>
@@ -1482,8 +1482,8 @@ function ContrailAltitude({ weather }: { weather: WeatherState }) {
           <option value={-38}>-38 (HB)</option>
         </select>
       </label>
-      <div style={{ fontSize: 11, color: '#aaaaaa', flexBasis: '100%', lineHeight: 1.5 }}>
-        {advisory} <span style={{ color: '#888' }}>ISA lapse rate · surface-anchored · ignores humidity (DCS doesn't model it).</span>
+      <div style={{ fontSize: 11, color: '#9ba5b2', flexBasis: '100%', lineHeight: 1.5 }}>
+        {advisory} <span style={{ color: '#7d8795' }}>ISA lapse rate · surface-anchored · ignores humidity (DCS doesn't model it).</span>
       </div>
     </div>
   );
@@ -1500,10 +1500,10 @@ function ContrailAltitude({ weather }: { weather: WeatherState }) {
 const changedBorder = { borderLeft: '3px solid #3fb950' };
 
 const presetBtnStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
-  color: '#cccccc',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 6,
+  color: '#c1c8d1',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',
@@ -1512,9 +1512,9 @@ const presetBtnStyle: React.CSSProperties = {
 };
 
 const cardStyle: React.CSSProperties = {
-  background: '#1a1a1a',
-  border: '1px solid #3a3a3a',
-  borderRadius: 4,
+  background: '#0e1116',
+  border: '1px solid #28303b',
+  borderRadius: 6,
   padding: 12,
   minWidth: 140,
 };
@@ -1524,15 +1524,15 @@ const fieldLabelStyle: React.CSSProperties = {
   flexDirection: 'column',
   gap: 4,
   fontSize: 12,
-  color: '#aaaaaa',
+  color: '#9ba5b2',
   fontWeight: 600,
 };
 
 const numInputStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontSize: 14,
   padding: '4px 6px',
   width: 90,
@@ -1541,10 +1541,10 @@ const numInputStyle: React.CSSProperties = {
 };
 
 const selectStyle: React.CSSProperties = {
-  background: '#262626',
-  border: '1px solid #3a3a3a',
-  borderRadius: 3,
-  color: '#e0e0e0',
+  background: '#191e26',
+  border: '1px solid #28303b',
+  borderRadius: 4,
+  color: '#e4e8ed',
   fontSize: 13,
   padding: '6px 8px',
   width: '100%',

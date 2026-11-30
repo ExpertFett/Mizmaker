@@ -36,10 +36,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   function Select({ size = 'md', style, ...rest }, ref) {
     const s = SIZE[size];
     const merged: CSSProperties = {
-      background: '#262626',
-      border: '1px solid #3a3a3a',
-      borderRadius: 4,
-      color: '#e0e0e0',
+      background: '#191e26',
+      border: '1px solid #28303b',
+      borderRadius: 6,
+      color: '#e4e8ed',
       fontSize: s.fontSize,
       fontFamily: 'inherit',
       padding: s.padding,

@@ -205,7 +205,7 @@ export function RosterTab() {
 
   return (
     <div>
-      <h2 style={{ margin: '0 0 2px', fontSize: 17, fontWeight: 600, color: '#e0e0e0' }}>Player Roster</h2>
+      <h2 style={{ margin: '0 0 2px', fontSize: 17, fontWeight: 600, color: '#e4e8ed' }}>Player Roster</h2>
       <p style={{ margin: '0 0 16px', fontSize: 13, color: MUTED }}>
         Upload a CSV roster and assign it to the mission's {slots.length} player slot{slots.length === 1 ? '' : 's'}.
         Sets each slot's voice callsign + pilot name; flows into Comms/Flight kneeboards & briefs.
@@ -232,11 +232,11 @@ export function RosterTab() {
       <textarea
         value={raw} onChange={(e) => ingest(e.target.value)}
         placeholder={'Pilot,Callsign,Flight,Seat\nSmith,Uzi 1-1,Uzi,1\nJones,Uzi 1-2,Uzi,2'}
-        style={{ width: '100%', boxSizing: 'border-box', minHeight: 80, background: '#1a1a1a', color: '#e0e0e0', border: `1px solid ${BORDER}`, borderRadius: 4, padding: 8, fontSize: 12, fontFamily: "'B612 Mono', monospace", marginBottom: 14 }} />
+        style={{ width: '100%', boxSizing: 'border-box', minHeight: 80, background: '#0e1116', color: '#e4e8ed', border: `1px solid ${BORDER}`, borderRadius: 6, padding: 8, fontSize: 12, fontFamily: "'B612 Mono', monospace", marginBottom: 14 }} />
 
       {/* Column mapping */}
       {headers.length > 0 && (
-        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 16, padding: '10px 14px', background: '#222', border: `1px solid ${BORDER}`, borderRadius: 4 }}>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', marginBottom: 16, padding: '10px 14px', background: '#14181f', border: `1px solid ${BORDER}`, borderRadius: 6 }}>
           {(Object.keys(COL_HINTS) as ColKey[]).map((key) => (
             <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               <label style={lbl}>{key === 'seat' ? 'Seat/Pos' : key[0].toUpperCase() + key.slice(1)}</label>
@@ -253,14 +253,14 @@ export function RosterTab() {
       {rows.length > 0 && (
         <>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-            <span style={{ fontSize: 13, color: MUTED }}><strong style={{ color: '#e0e0e0' }}>{matchedCount}</strong> / {slots.length} slots matched</span>
+            <span style={{ fontSize: 13, color: MUTED }}><strong style={{ color: '#e4e8ed' }}>{matchedCount}</strong> / {slots.length} slots matched</span>
             <button onClick={() => autoMatch(rows, cols)} style={btn}>Re-auto-match</button>
           </div>
-          <div style={{ border: `1px solid ${BORDER}`, borderRadius: 4, overflow: 'hidden' }}>
+          <div style={{ border: `1px solid ${BORDER}`, borderRadius: 6, overflow: 'hidden' }}>
             {resolved.map(({ slot, cs, pilot, modex }, idx) => (
-              <div key={slot.unitId} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderTop: idx ? `1px solid ${BORDER}` : 'none', background: idx % 2 ? '#1d1d1d' : '#222' }}>
-                <span style={{ width: 16, color: slot.coalition === 'blue' ? '#4a8fd4' : slot.coalition === 'red' ? '#d95050' : MUTED }}>●</span>
-                <span style={{ width: 150, fontSize: 12, color: '#cccccc', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${slot.groupName} · ${slot.type}`}>
+              <div key={slot.unitId} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderTop: idx ? `1px solid ${BORDER}` : 'none', background: idx % 2 ? '#101419' : '#14181f' }}>
+                <span style={{ width: 16, color: slot.coalition === 'blue' ? '#4a9eff' : slot.coalition === 'red' ? '#d95050' : MUTED }}>●</span>
+                <span style={{ width: 150, fontSize: 12, color: '#c1c8d1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={`${slot.groupName} · ${slot.type}`}>
                   {slot.groupName} <span style={{ color: MUTED }}>· {slot.type}</span>
                 </span>
                 <span style={{ width: 70, fontSize: 12, color: MUTED }}>{slot.voiceCallsignLabel}{slot.voiceCallsignNumber}</span>
@@ -269,7 +269,7 @@ export function RosterTab() {
                   <option value="">— unassigned —</option>
                   {rows.map((_, i) => <option key={i} value={i}>{rowLabel(i)}</option>)}
                 </select>
-                <span style={{ width: 150, fontSize: 12, fontFamily: "'B612 Mono', monospace", color: '#e0e0e0', textAlign: 'right' }}>
+                <span style={{ width: 150, fontSize: 12, fontFamily: "'B612 Mono', monospace", color: '#e4e8ed', textAlign: 'right' }}>
                   {cs && (cs.label || cs.number) ? `${cs.label} ${cs.number}` : ''}{pilot ? `  ${pilot}` : ''}{modex ? `  #${modex}` : ''}
                 </span>
               </div>
@@ -277,19 +277,19 @@ export function RosterTab() {
           </div>
 
           {/* Apply */}
-          <div style={{ marginTop: 16, padding: 14, background: '#222', border: `1px solid ${BORDER}`, borderRadius: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ marginTop: 16, padding: 14, background: '#14181f', border: `1px solid ${BORDER}`, borderRadius: 6, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 13, color: MUTED }}>
               {applied ? 'Roster applied! Download your .miz to save changes.' : `Apply will set callsigns + pilot names${cols.modex ? ' + modex' : ''}${cols.livery ? ' + livery' : ''} on ${matchedCount} slot${matchedCount === 1 ? '' : 's'}.`}
             </span>
             <button onClick={apply} disabled={applied || matchedCount === 0}
-                    style={{ ...btn, background: applied ? '#1a2020' : '#1a2a1a', border: `1px solid ${applied ? '#3a5a3a' : '#3fb950'}`, color: applied ? '#3a5a3a' : '#3fb950', fontWeight: 600, padding: '8px 18px' }}>
+                    style={{ ...btn, background: applied ? '#12151b' : '#1a2a1a', border: `1px solid ${applied ? '#3a5a3a' : '#3fb950'}`, borderRadius: 8, color: applied ? '#3a5a3a' : '#3fb950', fontWeight: 600, padding: '8px 18px' }}>
               {applied ? '✓ Applied' : 'Apply Roster'}
             </button>
           </div>
 
           {/* Reference table (screenshot-ready) */}
           <div style={{ marginTop: 20 }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#e0e0e0', marginBottom: 6 }}>Roster reference</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#e4e8ed', marginBottom: 6 }}>Roster reference</div>
             <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: 12 }}>
               <thead><tr style={{ textAlign: 'left', color: MUTED }}>
                 <th style={th}>Flight</th><th style={th}>Callsign</th><th style={th}>Pilot</th><th style={th}>Modex</th><th style={th}>Livery</th><th style={th}>Aircraft</th>
@@ -298,10 +298,10 @@ export function RosterTab() {
                 {resolved.filter((x) => x.row).map(({ slot, cs, pilot, modex, livery }) => (
                   <tr key={slot.unitId} style={{ borderTop: `1px solid ${BORDER}` }}>
                     <td style={td}>{slot.groupName}</td>
-                    <td style={{ ...td, fontFamily: "'B612 Mono', monospace", color: '#e0e0e0' }}>{cs ? `${cs.label} ${cs.number}` : `${slot.voiceCallsignLabel}${slot.voiceCallsignNumber}`}</td>
+                    <td style={{ ...td, fontFamily: "'B612 Mono', monospace", color: '#e4e8ed' }}>{cs ? `${cs.label} ${cs.number}` : `${slot.voiceCallsignLabel}${slot.voiceCallsignNumber}`}</td>
                     <td style={td}>{pilot || '—'}</td>
-                    <td style={{ ...td, fontFamily: "'B612 Mono', monospace", color: modex ? '#e0e0e0' : MUTED }}>{modex || '—'}</td>
-                    <td style={{ ...td, color: livery ? '#cccccc' : MUTED }}>{livery || '—'}</td>
+                    <td style={{ ...td, fontFamily: "'B612 Mono', monospace", color: modex ? '#e4e8ed' : MUTED }}>{modex || '—'}</td>
+                    <td style={{ ...td, color: livery ? '#c1c8d1' : MUTED }}>{livery || '—'}</td>
                     <td style={{ ...td, color: MUTED }}>{slot.type}</td>
                   </tr>
                 ))}
@@ -353,10 +353,10 @@ function SignupSheetRow() {
   };
 
   return (
-    <div style={{ marginBottom: 14, padding: '10px 14px', background: '#1d2530', border: `1px solid ${BORDER}`, borderRadius: 4 }}>
+    <div style={{ marginBottom: 14, padding: '10px 14px', background: '#1b2029', border: `1px solid ${BORDER}`, borderRadius: 6 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#e0e0e0' }}>Generate signup sheet</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#e4e8ed' }}>Generate signup sheet</div>
           <div style={{ fontSize: 11, color: MUTED, marginTop: 2, lineHeight: 1.45 }}>
             Pre-populated from this mission's player slots. Post for sign-ups, then upload the filled file back above to assign pilots.
           </div>
@@ -364,7 +364,7 @@ function SignupSheetRow() {
         <div style={{ display: 'flex', gap: 4 }}>
           {(['xlsx', 'csv', 'md'] as const).map((f) => (
             <button key={f} onClick={() => setFormat(f)}
-                    style={{ background: format === f ? '#3a5a82' : '#2a2a2a', border: `1px solid ${format === f ? '#4a8fd4' : BORDER}`, color: format === f ? '#cfe6ff' : '#aaa', cursor: 'pointer', fontSize: 12, padding: '5px 10px', borderRadius: 3, fontFamily: 'inherit', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase' }}>
+                    style={{ background: format === f ? '#3a5a82' : '#1c222b', border: `1px solid ${format === f ? '#4a9eff' : BORDER}`, color: format === f ? '#cfe6ff' : '#9ba5b2', cursor: 'pointer', fontSize: 12, padding: '5px 10px', borderRadius: 4, fontFamily: 'inherit', fontWeight: 600, letterSpacing: 0.5, textTransform: 'uppercase' }}>
               {f}
             </button>
           ))}
@@ -432,10 +432,10 @@ function ReadyRoomImportRow({ onParsed }: { onParsed: (h: string[], r: Record<st
   };
 
   return (
-    <div style={{ marginBottom: 14, padding: '10px 14px', background: '#1d2530', border: `1px solid ${BORDER}`, borderRadius: 4 }}>
+    <div style={{ marginBottom: 14, padding: '10px 14px', background: '#1b2029', border: `1px solid ${BORDER}`, borderRadius: 6 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#e0e0e0' }}>Import from Ready Room</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#e4e8ed' }}>Import from Ready Room</div>
           <div style={{ fontSize: 11, color: MUTED, marginTop: 2, lineHeight: 1.45 }}>
             Paste a mission's "sign-up link" from Ready Room to pull who's flying each flight, then match them to slots below.
           </div>
@@ -523,16 +523,16 @@ function AarRow() {
   if (!readyRoomLink) return null;
 
   return (
-    <div style={{ marginBottom: 14, padding: '10px 14px', background: '#1d2530', border: `1px solid ${BORDER}`, borderRadius: 4 }}>
+    <div style={{ marginBottom: 14, padding: '10px 14px', background: '#1b2029', border: `1px solid ${BORDER}`, borderRadius: 6 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#e0e0e0' }}>Post results to Ready Room</div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: '#e4e8ed' }}>Post results to Ready Room</div>
           <div style={{ fontSize: 11, color: MUTED, marginTop: 2, lineHeight: 1.45 }}>
             Marks the flown pilots ({participants.length}) Present on the linked event and posts a debrief summary. Generate the full AAR / debrief on the <b>AAR</b> tab.
           </div>
         </div>
         <button onClick={postToReadyRoom} disabled={busy} title={`Mark ${participants.length} pilot(s) present on "${readyRoomLink.missionName || 'the mission'}" in Ready Room and post the debrief.`}
-                style={{ ...btn, background: '#1a2a1a', border: '1px solid #3fb950', color: '#3fb950', opacity: busy ? 0.5 : 1, cursor: busy ? 'not-allowed' : 'pointer' }}>
+                style={{ ...btn, background: '#1a2a1a', border: '1px solid #3fb950', borderRadius: 6, color: '#3fb950', opacity: busy ? 0.5 : 1, cursor: busy ? 'not-allowed' : 'pointer' }}>
           ↥ Post to Ready Room
         </button>
       </div>
@@ -547,10 +547,10 @@ function AarRow() {
   );
 }
 
-const MUTED = '#aaaaaa';
-const BORDER = '#3a3a3a';
-const btn: React.CSSProperties = { background: '#3a3a3a', border: `1px solid ${BORDER}`, borderRadius: 4, color: '#4a8fd4', cursor: 'pointer', fontSize: 13, padding: '6px 12px', fontFamily: 'inherit' };
-const sel: React.CSSProperties = { background: '#262626', border: `1px solid ${BORDER}`, borderRadius: 4, color: '#e0e0e0', fontSize: 13, padding: '5px 7px', outline: 'none', fontFamily: 'inherit' };
+const MUTED = '#9ba5b2';
+const BORDER = '#28303b';
+const btn: React.CSSProperties = { background: '#28303b', border: `1px solid ${BORDER}`, borderRadius: 6, color: '#4a9eff', cursor: 'pointer', fontSize: 13, padding: '6px 12px', fontFamily: 'inherit' };
+const sel: React.CSSProperties = { background: '#191e26', border: `1px solid ${BORDER}`, borderRadius: 6, color: '#e4e8ed', fontSize: 13, padding: '5px 7px', outline: 'none', fontFamily: 'inherit' };
 const lbl: React.CSSProperties = { fontSize: 11, color: MUTED, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 };
 const th: React.CSSProperties = { padding: '5px 8px', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: 0.5 };
-const td: React.CSSProperties = { padding: '5px 8px', color: '#cccccc' };
+const td: React.CSSProperties = { padding: '5px 8px', color: '#c1c8d1' };

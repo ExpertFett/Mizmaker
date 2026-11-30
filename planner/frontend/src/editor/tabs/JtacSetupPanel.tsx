@@ -30,43 +30,43 @@ const DEFAULT_FREQ_MHZ = [251.0, 253.0, 255.0, 257.0, 259.0, 261.0, 263.0, 265.0
 
 const rowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 10,
-  padding: '7px 10px', borderRadius: 4, marginBottom: 3,
-  fontSize: 12, background: 'rgba(74, 143, 212, 0.04)',
-  border: '1px solid #222222',
+  padding: '7px 10px', borderRadius: 6, marginBottom: 3,
+  fontSize: 12, background: 'rgba(74, 158, 255, 0.04)',
+  border: '1px solid #14181f',
 };
 
 const inputSmall: React.CSSProperties = {
-  width: 60, background: '#0a1218', border: '1px solid #3a3a3a',
-  borderRadius: 3, color: '#e0e0e0', fontSize: 11, padding: '3px 6px',
+  width: 60, background: '#0b0e12', border: '1px solid #28303b',
+  borderRadius: 4, color: '#e4e8ed', fontSize: 11, padding: '3px 6px',
   fontFamily: 'inherit', textAlign: 'center',
 };
 
 const inputName: React.CSSProperties = {
-  width: 140, background: '#0a1218', border: '1px solid #3a3a3a',
-  borderRadius: 3, color: '#e0e0e0', fontSize: 12, padding: '4px 8px',
+  width: 140, background: '#0b0e12', border: '1px solid #28303b',
+  borderRadius: 4, color: '#e4e8ed', fontSize: 12, padding: '4px 8px',
   fontFamily: 'inherit', fontWeight: 600,
 };
 
 const btnSmall: React.CSSProperties = {
-  background: '#3a3a3a', border: '1px solid #3a3a3a', borderRadius: 4,
-  color: '#4a8fd4', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
+  color: '#4a9eff', cursor: 'pointer', fontSize: 11, fontWeight: 600,
   padding: '4px 10px', fontFamily: 'inherit',
 };
 
 const btnActive: React.CSSProperties = {
   ...btnSmall,
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
+  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)', borderRadius: 6,
   color: '#3fb950',
 };
 
 const btnApply: React.CSSProperties = {
   background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 4, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 
 const badgeStyle: React.CSSProperties = {
-  fontSize: 10, padding: '2px 6px', borderRadius: 3,
+  fontSize: 10, padding: '2px 6px', borderRadius: 4,
   fontWeight: 600, flexShrink: 0,
 };
 
@@ -196,7 +196,7 @@ export function JtacSetupPanel() {
 
   if (groundGroups.length === 0) {
     return (
-      <div style={{ color: '#aaaaaa', fontSize: 12, padding: '8px 0' }}>
+      <div style={{ color: '#9ba5b2', fontSize: 12, padding: '8px 0' }}>
         No ground vehicle groups found in the mission.
       </div>
     );
@@ -204,7 +204,7 @@ export function JtacSetupPanel() {
 
   return (
     <div>
-      <p style={{ margin: '0 0 8px', fontSize: 12, color: '#aaaaaa' }}>
+      <p style={{ margin: '0 0 8px', fontSize: 12, color: '#9ba5b2' }}>
         Select ground groups to designate as JTACs. They'll be renamed with "JTAC" prefix
         (required for autolase scripts), assigned laser codes, frequencies, set as
         Combined Arms player slots, and made invisible and invincible.
@@ -218,13 +218,13 @@ export function JtacSetupPanel() {
             onClick={() => setCoalFilter(f)}
             style={{
               ...btnSmall,
-              ...(coalFilter === f ? { background: 'rgba(74, 143, 212, 0.15)', color: '#e0e0e0' } : {}),
+              ...(coalFilter === f ? { background: 'rgba(74, 158, 255, 0.15)', color: '#e4e8ed' } : {}),
             }}
           >
             {f === 'all' ? 'All' : f.toUpperCase()}
           </button>
         ))}
-        <span style={{ fontSize: 11, color: '#aaaaaa', marginLeft: 8, alignSelf: 'center' }}>
+        <span style={{ fontSize: 11, color: '#9ba5b2', marginLeft: 8, alignSelf: 'center' }}>
           {filteredGroups.length} groups / {selectedJtacs.size} selected as JTAC
         </span>
       </div>
@@ -234,13 +234,13 @@ export function JtacSetupPanel() {
         {filteredGroups.map((group) => {
           const config = selectedJtacs.get(group.groupId);
           const isSelected = !!config;
-          const coalColor = group.coalition === 'blue' ? '#4a8fd4' : group.coalition === 'red' ? '#d95050' : '#8a8a6a';
+          const coalColor = group.coalition === 'blue' ? '#4a9eff' : group.coalition === 'red' ? '#d95050' : '#8a8a6a';
 
           return (
             <div key={group.groupId} style={{
               ...rowStyle,
-              borderColor: isSelected ? '#3fb95030' : '#222222',
-              background: isSelected ? 'rgba(63, 185, 80, 0.04)' : 'rgba(74, 143, 212, 0.04)',
+              borderColor: isSelected ? '#3fb95030' : '#14181f',
+              background: isSelected ? 'rgba(63, 185, 80, 0.04)' : 'rgba(74, 158, 255, 0.04)',
             }}>
               {/* Coalition badge */}
               <span style={{
@@ -259,13 +259,13 @@ export function JtacSetupPanel() {
                   style={inputName}
                 />
               ) : (
-                <span style={{ color: '#e0e0e0', minWidth: 140, fontWeight: 500 }}>
+                <span style={{ color: '#e4e8ed', minWidth: 140, fontWeight: 500 }}>
                   {group.groupName}
                 </span>
               )}
 
               {/* Unit info */}
-              <span style={{ color: '#aaaaaa', fontSize: 11 }}>
+              <span style={{ color: '#9ba5b2', fontSize: 11 }}>
                 {group.units.length}x {group.units[0]?.type || '?'}
               </span>
 
@@ -280,7 +280,7 @@ export function JtacSetupPanel() {
               {/* Laser & freq (when selected) */}
               {isSelected && config && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 4 }}>
-                  <span style={{ fontSize: 10, color: '#aaaaaa' }}>Laser:</span>
+                  <span style={{ fontSize: 10, color: '#9ba5b2' }}>Laser:</span>
                   <input
                     type="number"
                     value={config.laserCode}
@@ -289,7 +289,7 @@ export function JtacSetupPanel() {
                     min={1111}
                     max={1788}
                   />
-                  <span style={{ fontSize: 10, color: '#aaaaaa', marginLeft: 4 }}>Freq:</span>
+                  <span style={{ fontSize: 10, color: '#9ba5b2', marginLeft: 4 }}>Freq:</span>
                   <input
                     type="number"
                     value={config.freqMHz}
@@ -297,7 +297,7 @@ export function JtacSetupPanel() {
                     style={{ ...inputSmall, width: 55 }}
                     step={0.5}
                   />
-                  <span style={{ fontSize: 10, color: '#4a4a4a' }}>MHz</span>
+                  <span style={{ fontSize: 10, color: '#37414f' }}>MHz</span>
                 </div>
               )}
             </div>

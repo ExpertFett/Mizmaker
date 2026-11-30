@@ -88,13 +88,13 @@ export function PhoneKneeboard() {
   };
 
   const night = theme === 'night';
-  const bg = night ? '#05090e' : '#d8dde3';
-  const fg = night ? '#cfd7e3' : '#1b232c';
-  const dim = night ? '#7d8a9a' : '#4b5562';
+  const bg = night ? '#05090e' : '#dee2e8';
+  const fg = night ? '#d3d8df' : '#191e26';
+  const dim = night ? '#7d8795' : '#4a5462';
 
   if (!group) {
     return (
-      <div style={{ minHeight: '100vh', background: bg, color: fg, padding: 24, fontFamily: 'system-ui, sans-serif' }}>
+      <div style={{ minHeight: '100vh', background: bg, color: fg, padding: 24, fontFamily: 'inherit' }}>
         <h2 style={{ fontSize: 18, marginBottom: 8 }}>Kneeboard unavailable</h2>
         <p style={{ color: dim, fontSize: 14 }}>
           The flight this link was made for ({assignedGroup || 'unknown'}) isn&apos;t in the mission any more.
@@ -105,10 +105,10 @@ export function PhoneKneeboard() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: bg, color: fg, fontFamily: 'system-ui, sans-serif', overflowX: 'hidden' }}>
+    <div style={{ minHeight: '100vh', background: bg, color: fg, fontFamily: 'inherit', overflowX: 'hidden' }}>
       <header style={{
         position: 'sticky', top: 0, zIndex: 2, background: bg, padding: '10px 8px 6px',
-        borderBottom: `1px solid ${night ? '#1f2c3d' : '#aab3bd'}`,
+        borderBottom: `1px solid ${night ? '#202731' : '#a4adb9'}`,
       }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '0 4px' }}>
           <strong style={{ fontSize: 17 }}>{group.groupName}</strong>
@@ -129,7 +129,7 @@ export function PhoneKneeboard() {
               aria-current={i === cur ? 'page' : undefined}
               style={{
                 ...chip(night), flexShrink: 0,
-                borderColor: i === cur ? '#4a9eff' : night ? '#243349' : '#9aa5b1',
+                borderColor: i === cur ? '#4a9eff' : night ? '#252d38' : '#959fac',
                 color: i === cur ? (night ? '#ffffff' : '#000000') : fg,
                 fontWeight: i === cur ? 700 : 400,
               }}>
@@ -146,7 +146,7 @@ export function PhoneKneeboard() {
       >
         {cards[cur] && (
           <div style={{ width: CARD_W * scale, height: CARD_H * scale, position: 'relative' }}>
-            <div style={{
+            <div className="kb-surface" style={{
               width: CARD_W, height: CARD_H, transform: `scale(${scale})`, transformOrigin: 'top left',
               position: 'absolute', top: 0, left: 0, ...kbThemeStyle(theme),
             }}>
@@ -170,8 +170,8 @@ export function PhoneKneeboard() {
 
 function chip(night: boolean): React.CSSProperties {
   return {
-    background: night ? '#0d131d' : '#f2f4f6', border: `1px solid ${night ? '#243349' : '#9aa5b1'}`,
-    color: night ? '#cfd7e3' : '#1b232c', borderRadius: 14, padding: '5px 12px', fontSize: 13,
+    background: night ? '#0c0f13' : '#f5f7f8', border: `1px solid ${night ? '#252d38' : '#959fac'}`,
+    color: night ? '#d3d8df' : '#191e26', borderRadius: 999, padding: '5px 12px', fontSize: 13,
     fontFamily: 'inherit', cursor: 'pointer',
   };
 }

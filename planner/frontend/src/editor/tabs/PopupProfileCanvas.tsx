@@ -225,8 +225,8 @@ export function PopupProfileCanvas({ profile, onPatch, limits = DEFAULT_POPUP_LI
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
         style={{
-          width: '100%', background: '#141414', border: '1px solid #333333',
-          borderRadius: 4, cursor: dragging ? 'grabbing' : 'default',
+          width: '100%', background: '#0b0e12', border: '1px solid #232a35',
+          borderRadius: 6, cursor: dragging ? 'grabbing' : 'default',
           touchAction: 'none', userSelect: 'none',
         }}
       >
@@ -236,8 +236,8 @@ export function PopupProfileCanvas({ profile, onPatch, limits = DEFAULT_POPUP_LI
           return (
             <g key={f}>
               <line x1={PAD.left} x2={W - PAD.right} y1={yOf(ft)} y2={yOf(ft)}
-                    stroke="#2a2a2a" strokeWidth={1} />
-              <text x={PAD.left - 6} y={yOf(ft) + 4} fill="#777777" fontSize={10} textAnchor="end">
+                    stroke="#1c222b" strokeWidth={1} />
+              <text x={PAD.left - 6} y={yOf(ft) + 4} fill="#6a7482" fontSize={10} textAnchor="end">
                 {Math.round(ft / 100) * 100 >= 1000
                   ? `${(Math.round(ft / 100) / 10).toFixed(1)}k`
                   : Math.round(ft / 100) * 100}
@@ -255,11 +255,11 @@ export function PopupProfileCanvas({ profile, onPatch, limits = DEFAULT_POPUP_LI
 
         {/* distance axis */}
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
-          <text key={f} x={xOf(f * maxDist)} y={H - 10} fill="#777777" fontSize={10} textAnchor="middle">
+          <text key={f} x={xOf(f * maxDist)} y={H - 10} fill="#6a7482" fontSize={10} textAnchor="middle">
             {(f * maxDist).toFixed(1)}
           </text>
         ))}
-        <text x={PAD.left} y={H - 10} fill="#555555" fontSize={9} textAnchor="start" />
+        <text x={PAD.left} y={H - 10} fill="#434e5c" fontSize={9} textAnchor="start" />
 
         {/* fixed markers the planner does not drag */}
         {['REC'].map((label) => {
@@ -267,9 +267,9 @@ export function PopupProfileCanvas({ profile, onPatch, limits = DEFAULT_POPUP_LI
           if (!p) return null;
           return (
             <g key={label}>
-              <circle cx={xOf(p.distanceNm)} cy={yOf(p.altitudeFtMsl)} r={3} fill="#888888" />
+              <circle cx={xOf(p.distanceNm)} cy={yOf(p.altitudeFtMsl)} r={3} fill="#7d8795" />
               <text x={xOf(p.distanceNm)} y={yOf(p.altitudeFtMsl) - 8}
-                    fill="#888888" fontSize={10} textAnchor="middle">{label}</text>
+                    fill="#7d8795" fontSize={10} textAnchor="middle">{label}</text>
             </g>
           );
         })}
@@ -287,7 +287,7 @@ export function PopupProfileCanvas({ profile, onPatch, limits = DEFAULT_POPUP_LI
               {/* Generous invisible target — a 5px dot is hard to grab. */}
               <circle cx={xOf(p.distanceNm)} cy={yOf(p.altitudeFtMsl)} r={14} fill="transparent" />
               <circle cx={xOf(p.distanceNm)} cy={yOf(p.altitudeFtMsl)} r={6}
-                      fill={dragging === id ? color : '#141414'}
+                      fill={dragging === id ? color : '#0b0e12'}
                       stroke={color} strokeWidth={2} />
               {/* Axis hint: a short bar through the handle showing which way
                   it moves. Without it, a handle that only takes vertical drag
@@ -310,7 +310,7 @@ export function PopupProfileCanvas({ profile, onPatch, limits = DEFAULT_POPUP_LI
       </svg>
 
       <div style={{ display: 'flex', justifyContent: 'space-between',
-                    fontSize: 10, color: '#777777', padding: '3px 2px 0' }}>
+                    fontSize: 10, color: '#6a7482', padding: '3px 2px 0' }}>
         <span>Drag IP / AP / PDP / RP / TGT. Bars show which way a handle moves.</span>
         <span>
           {Math.round(profile.popupAngleDeg)}° climb · {Math.round(profile.diveAngleDeg)}° dive

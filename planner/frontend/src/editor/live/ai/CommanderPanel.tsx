@@ -303,7 +303,7 @@ export function CommanderPanel({
   const pttLabel = pttKey === 'Backquote' ? '`' : pttKey.replace(/^Key|^Digit/, '');
 
   return (
-    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
+    <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span style={{ width: 7, height: 7, borderRadius: '50%', background: busy ? C.amber : C.green, boxShadow: busy ? `0 0 5px ${C.amber}` : 'none' }} />
@@ -319,7 +319,7 @@ export function CommanderPanel({
             : 'Add your Anthropic API key to use the Commander. Your key stays in this browser.'}
           <div style={{ marginTop: 7 }}>
             <button onClick={() => setAiOpen(true)}
-                    style={{ background: C.accentDim, border: `1px solid ${C.accent}`, color: '#cfe6ff', padding: '4px 10px', fontSize: 11, fontWeight: 700, borderRadius: 3, cursor: 'pointer' }}>
+                    style={{ background: C.accentDim, border: `1px solid ${C.accent}`, color: '#cfe6ff', padding: '4px 10px', fontSize: 11, fontWeight: 700, borderRadius: 4, cursor: 'pointer' }}>
               OPEN AI SETTINGS
             </button>
           </div>
@@ -337,7 +337,7 @@ export function CommanderPanel({
         {items.map((it) => {
           if (it.kind === 'user') {
             return (
-              <div key={it.id} style={{ alignSelf: 'flex-end', maxWidth: '88%', background: C.accentDim, border: `1px solid ${C.border}`, borderRadius: 6, padding: '5px 8px', color: C.text }}>
+              <div key={it.id} style={{ alignSelf: 'flex-end', maxWidth: '88%', background: C.accentDim, border: `1px solid ${C.border}`, borderRadius: 8, padding: '5px 8px', color: C.text }}>
                 {it.text}
               </div>
             );
@@ -359,7 +359,7 @@ export function CommanderPanel({
               : it.status === 'error' ? C.red
                 : it.status === 'done' ? C.green : C.border;
           return (
-            <div key={it.id} style={{ border: `1px solid ${border}`, borderRadius: 6, padding: '6px 8px', background: 'rgba(0,0,0,0.25)' }}>
+            <div key={it.id} style={{ border: `1px solid ${border}`, borderRadius: 8, padding: '6px 8px', background: 'rgba(0,0,0,0.25)' }}>
               <div style={{ fontSize: 10, color: C.textDim, letterSpacing: 0.5, textTransform: 'uppercase' }}>{it.name}</div>
               <div style={{ color: C.text, marginTop: 2 }}>{it.summary}</div>
 
@@ -375,11 +375,11 @@ export function CommanderPanel({
                     setItems((prev) => prev.map((x) => (x.kind === 'tool' && x.id === it.id ? { ...x, status: 'running' } : x)));
                     resolvePending(it.id, { approved: true, includeProtected: it.protectedNames.length > 0 });
                   }}
-                          style={{ background: 'rgba(63,185,80,0.18)', border: `1px solid ${C.green}`, color: '#c8f2cd', padding: '3px 10px', fontSize: 11, fontWeight: 700, borderRadius: 3, cursor: 'pointer' }}>
+                          style={{ background: 'rgba(63,185,80,0.18)', border: `1px solid ${C.green}`, color: '#c8f2cd', padding: '3px 10px', fontSize: 11, fontWeight: 700, borderRadius: 4, cursor: 'pointer' }}>
                     APPROVE
                   </button>
                   <button onClick={() => resolvePending(it.id, { approved: false })}
-                          style={{ background: 'rgba(224,85,79,0.14)', border: `1px solid ${C.red}`, color: '#f4c9c7', padding: '3px 10px', fontSize: 11, fontWeight: 700, borderRadius: 3, cursor: 'pointer' }}>
+                          style={{ background: 'rgba(224,85,79,0.14)', border: `1px solid ${C.red}`, color: '#f4c9c7', padding: '3px 10px', fontSize: 11, fontWeight: 700, borderRadius: 4, cursor: 'pointer' }}>
                     DENY
                   </button>
                 </div>
@@ -407,7 +407,7 @@ export function CommanderPanel({
           placeholder={listening ? 'Listening…' : 'Order (Enter to send)'}
           rows={2}
           disabled={busy}
-          style={{ flex: 1, resize: 'none', background: 'rgba(0,0,0,0.4)', border: `1px solid ${listening ? C.amber : C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, fontFamily: 'inherit', borderRadius: 3, outline: 'none' }}
+          style={{ flex: 1, resize: 'none', background: 'rgba(0,0,0,0.4)', border: `1px solid ${listening ? C.amber : C.border}`, color: C.text, padding: '5px 7px', fontSize: 12, fontFamily: 'inherit', borderRadius: 4, outline: 'none' }}
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {voiceOk && (
@@ -417,13 +417,13 @@ export function CommanderPanel({
               onMouseLeave={() => listening && stopListening()}
               disabled={busy}
               title={`Hold to talk (or hold ${pttLabel})`}
-              style={{ background: listening ? 'rgba(224,85,79,0.3)' : C.accentDim, border: `1px solid ${listening ? C.red : C.accent}`, color: '#cfe6ff', padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 1, borderRadius: 3, cursor: busy ? 'not-allowed' : 'pointer', userSelect: 'none' }}>
+              style={{ background: listening ? 'rgba(224,85,79,0.3)' : C.accentDim, border: `1px solid ${listening ? C.red : C.accent}`, color: '#cfe6ff', padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 1, borderRadius: 4, cursor: busy ? 'not-allowed' : 'pointer', userSelect: 'none' }}>
               {listening ? '● REC' : '🎙 MIC'}
             </button>
           )}
           <button onClick={() => (busy ? stop() : void send(input))}
                   disabled={!busy && !input.trim()}
-                  style={{ background: busy ? 'rgba(224,85,79,0.2)' : C.accentDim, border: `1px solid ${busy ? C.red : C.accent}`, color: '#cfe6ff', padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 1, borderRadius: 3, cursor: 'pointer', opacity: !busy && !input.trim() ? 0.5 : 1 }}>
+                  style={{ background: busy ? 'rgba(224,85,79,0.2)' : C.accentDim, border: `1px solid ${busy ? C.red : C.accent}`, color: '#cfe6ff', padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 1, borderRadius: 4, cursor: 'pointer', opacity: !busy && !input.trim() ? 0.5 : 1 }}>
             {busy ? 'STOP' : 'SEND'}
           </button>
         </div>

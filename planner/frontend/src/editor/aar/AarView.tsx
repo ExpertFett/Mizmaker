@@ -33,8 +33,8 @@ const TYPE_META: Record<string, { label: string; color: string }> = {
   loss: { label: 'LOSS', color: '#d95050' },
   weapon: { label: 'WPN', color: '#d29922' },
   rtb: { label: 'RTB', color: '#4a9eff' },
-  spawn: { label: 'ENTER', color: '#7f9ab0' },
-  note: { label: 'NOTE', color: '#9aa7b4' },
+  spawn: { label: 'ENTER', color: '#8993a1' },
+  note: { label: 'NOTE', color: '#97a1ae' },
 };
 
 function eventDetail(e: AarEvent): string {
@@ -168,19 +168,19 @@ export function AarView() {
   const missionName = overview?.sortie || filename || 'Untitled mission';
 
   const btn: React.CSSProperties = {
-    background: '#1a3a2a', border: '1px solid #2f5f43', borderRadius: 4,
+    background: '#1a3a2a', border: '1px solid #2f5f43', borderRadius: 6,
     color: '#cfe6d6', fontSize: 13, padding: '7px 14px', cursor: 'pointer', fontFamily: 'inherit',
   };
   const btnGhost: React.CSSProperties = {
-    background: 'transparent', border: '1px solid #3a3a3a', borderRadius: 4,
-    color: '#aaaaaa', fontSize: 12, padding: '6px 12px', cursor: 'pointer', fontFamily: 'inherit',
+    background: 'transparent', border: '1px solid #28303b', borderRadius: 6,
+    color: '#9ba5b2', fontSize: 12, padding: '6px 12px', cursor: 'pointer', fontFamily: 'inherit',
   };
 
   return (
-    <div style={{ height: '100%', overflow: 'auto', padding: 24, color: '#e0e0e0' }}>
+    <div style={{ height: '100%', overflow: 'auto', padding: 24, color: '#e4e8ed' }}>
       <div style={{ marginBottom: 12 }}>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>After-Action Review</h2>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#aaaaaa' }}>{missionName}</p>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>{missionName}</p>
       </div>
 
       <TabHelp tabKey="aar">
@@ -188,14 +188,14 @@ export function AarView() {
       </TabHelp>
 
       {!sessionId ? (
-        <div style={{ padding: '16px 18px', background: '#222222', border: '1px solid #3a3a3a', borderRadius: 6, fontSize: 13, color: '#c8d4e0', lineHeight: 1.6 }}>
+        <div style={{ padding: '16px 18px', background: '#14181f', border: '1px solid #28303b', borderRadius: 8, fontSize: 13, color: '#ccd2da', lineHeight: 1.6 }}>
           No mission session is loaded, so there's nothing to debrief yet. Upload a <b>.miz</b>, run it in <b>Live</b> mode (with an Olympus connection so kills/losses record), then come back here.
         </div>
       ) : (
         <>
           {/* Summary + actions */}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
-            <Stat label="Events" value={shown ? shown.length : '—'} color="#e0e0e0" />
+            <Stat label="Events" value={shown ? shown.length : '—'} color="#e4e8ed" />
             <Stat label="Kills" value={kills} color="#3fb950" />
             <Stat label="Losses" value={losses} color="#d95050" />
             <div style={{ flex: 1 }} />
@@ -208,7 +208,7 @@ export function AarView() {
               title="Import a Tacview recording (.acmi / .zip.acmi) — the complete sortie record; no Live session needed.">
               {busy === 'import' ? 'Reading…' : '⤢ Import Tacview'}
             </button>
-            <span style={{ fontSize: 12, color: '#888' }}>Generate:</span>
+            <span style={{ fontSize: 12, color: '#7d8795' }}>Generate:</span>
             <button style={btn} disabled={busy != null} onClick={() => generate('xlsx')}>{busy === 'xlsx' ? '…' : 'Spreadsheet'}</button>
             <button style={btn} disabled={busy != null} onClick={() => generate('csv')}>{busy === 'csv' ? '…' : 'CSV'}</button>
             <button style={btn} disabled={busy != null} onClick={() => generate('md')}>{busy === 'md' ? '…' : 'Markdown'}</button>
@@ -217,7 +217,7 @@ export function AarView() {
 
           {tvEvents && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#9cd0ff', background: 'rgba(74,143,212,0.08)', border: '1px solid rgba(74,143,212,0.28)', borderRadius: '4px 4px 0 0', padding: '6px 12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#9cd0ff', background: 'rgba(74, 158, 255,0.08)', border: '1px solid rgba(74, 158, 255,0.28)', borderRadius: '4px 4px 0 0', padding: '6px 12px' }}>
                 <span>Source: <b>Tacview</b> — {tvName} ({tvEvents.length} events). Drives the debrief + Generate.</span>
                 {tvTruncated && (
                   <span title="The server stopped before Tacview finished writing the file. Everything up to that point was read."
@@ -229,20 +229,20 @@ export function AarView() {
                 <button style={{ ...btnGhost, padding: '3px 10px' }} onClick={() => { setTvEvents(null); setTvSummary(null); setTvTracks([]); setTvName(''); }}>Use Olympus log</button>
               </div>
               {tvSummary && (
-                <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12, color: '#c8d4e0', background: '#1c2530', border: '1px solid rgba(74,143,212,0.28)', borderTop: 'none', borderRadius: '0 0 4px 4px', padding: '8px 12px' }}>
-                  <span><b style={{ color: '#e0e0e0' }}>{Math.round(tvSummary.durationMin)}</b> min flown</span>
-                  <span><b style={{ color: '#e0e0e0' }}>{tvSummary.aircraft}</b> aircraft</span>
+                <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12, color: '#ccd2da', background: '#1b2029', border: '1px solid rgba(74, 158, 255,0.28)', borderTop: 'none', borderRadius: '0 0 4px 4px', padding: '8px 12px' }}>
+                  <span><b style={{ color: '#e4e8ed' }}>{Math.round(tvSummary.durationMin)}</b> min flown</span>
+                  <span><b style={{ color: '#e4e8ed' }}>{tvSummary.aircraft}</b> aircraft</span>
                   {Object.entries(tvSummary.bySide).map(([side, n]) => (
-                    <span key={side} style={{ color: /red|enem/i.test(side) ? '#e0776f' : /blue|all/i.test(side) ? '#7fb8ff' : '#c8d4e0' }}>{side}: <b>{n}</b></span>
+                    <span key={side} style={{ color: /red|enem/i.test(side) ? '#e0776f' : /blue|all/i.test(side) ? '#7fb8ff' : '#ccd2da' }}>{side}: <b>{n}</b></span>
                   ))}
-                  <span><b style={{ color: tvSummary.destroyed ? '#d95050' : '#e0e0e0' }}>{tvSummary.destroyed}</b> destroyed</span>
+                  <span><b style={{ color: tvSummary.destroyed ? '#d95050' : '#e4e8ed' }}>{tvSummary.destroyed}</b> destroyed</span>
                 </div>
               )}
             </div>
           )}
 
           {err && (
-            <div style={{ padding: '8px 12px', marginBottom: 14, borderRadius: 4, background: 'rgba(217,80,80,0.08)', border: '1px solid rgba(217,80,80,0.35)', color: '#e8a0a0', fontSize: 12 }}>
+            <div style={{ padding: '8px 12px', marginBottom: 14, borderRadius: 6, background: 'rgba(217,80,80,0.08)', border: '1px solid rgba(217,80,80,0.35)', color: '#e8a0a0', fontSize: 12 }}>
               {err}
             </div>
           )}
@@ -250,23 +250,23 @@ export function AarView() {
           {tvEvents && tvTracks.length > 0 && <PlanVsActual tracks={tvTracks} />}
 
           {/* Engagement log */}
-          <div style={{ border: '1px solid #3a3a3a', borderRadius: 6, background: '#222222', overflow: 'hidden' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px', borderBottom: '1px solid #3a3a3a' }}>
+          <div style={{ border: '1px solid #28303b', borderRadius: 8, background: '#14181f', overflow: 'hidden' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px', borderBottom: '1px solid #28303b' }}>
               <span style={{ fontSize: 13, fontWeight: 600 }}>Engagement Log</span>
               {!tvEvents && events && events.length > 0 && (
                 <button style={{ ...btnGhost, color: '#d95050', borderColor: '#5a2a2a' }} disabled={busy != null} onClick={clearEvents}>Clear log</button>
               )}
             </div>
             {loading ? (
-              <div style={{ padding: 20, fontSize: 13, color: '#888' }}>Loading…</div>
+              <div style={{ padding: 20, fontSize: 13, color: '#7d8795' }}>Loading…</div>
             ) : !shown || shown.length === 0 ? (
-              <div style={{ padding: 20, fontSize: 13, color: '#888', fontStyle: 'italic' }}>
+              <div style={{ padding: 20, fontSize: 13, color: '#7d8795', fontStyle: 'italic' }}>
                 No events recorded. They log automatically during a Live session with an Olympus connection — or <b>Import a Tacview recording</b> above to debrief straight from the flight log. You can also generate a skeleton AAR and fill the engagement table in by hand.
               </div>
             ) : (
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
-                  <tr style={{ color: '#888', textAlign: 'left' }}>
+                  <tr style={{ color: '#7d8795', textAlign: 'left' }}>
                     <th style={{ padding: '6px 14px', width: 70, fontWeight: 600 }}>T+ (min)</th>
                     <th style={{ padding: '6px 8px', width: 64, fontWeight: 600 }}>Type</th>
                     <th style={{ padding: '6px 14px', fontWeight: 600 }}>Detail</th>
@@ -274,16 +274,16 @@ export function AarView() {
                 </thead>
                 <tbody>
                   {shown.map((e, i) => {
-                    const meta = TYPE_META[String(e.type)] || { label: String(e.type || '?').toUpperCase(), color: '#9aa7b4' };
+                    const meta = TYPE_META[String(e.type)] || { label: String(e.type || '?').toUpperCase(), color: '#97a1ae' };
                     return (
-                      <tr key={i} style={{ borderTop: '1px solid #2e2e2e' }}>
-                        <td style={{ padding: '6px 14px', color: '#cccccc', fontFamily: "'B612 Mono', monospace" }}>
+                      <tr key={i} style={{ borderTop: '1px solid #1f2630' }}>
+                        <td style={{ padding: '6px 14px', color: '#c1c8d1', fontFamily: "'B612 Mono', monospace" }}>
                           {e.time_min != null ? `+${Math.round(e.time_min)}` : '—'}
                         </td>
                         <td style={{ padding: '6px 8px' }}>
                           <span style={{ color: meta.color, fontWeight: 700, fontSize: 11, letterSpacing: 0.5 }}>{meta.label}</span>
                         </td>
-                        <td style={{ padding: '6px 14px', color: '#d8d8d8' }}>{eventDetail(e)}</td>
+                        <td style={{ padding: '6px 14px', color: '#d6dbe2' }}>{eventDetail(e)}</td>
                       </tr>
                     );
                   })}
@@ -299,9 +299,9 @@ export function AarView() {
 
 function Stat({ label, value, color }: { label: string; value: number | string; color: string }) {
   return (
-    <div style={{ background: '#222222', border: '1px solid #3a3a3a', borderRadius: 6, padding: '6px 14px', textAlign: 'center' }}>
+    <div style={{ background: '#14181f', border: '1px solid #28303b', borderRadius: 8, padding: '6px 14px', textAlign: 'center' }}>
       <div style={{ fontSize: 18, fontWeight: 700, color }}>{value}</div>
-      <div style={{ fontSize: 10, color: '#888', letterSpacing: 0.5, textTransform: 'uppercase' }}>{label}</div>
+      <div style={{ fontSize: 10, color: '#7d8795', letterSpacing: 0.5, textTransform: 'uppercase' }}>{label}</div>
     </div>
   );
 }
