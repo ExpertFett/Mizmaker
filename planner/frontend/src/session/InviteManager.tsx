@@ -85,7 +85,7 @@ export function InviteManager() {
           {/* v1.19.63 — Co-Editor option for a second mission maker
               who needs to co-edit the .miz but isn't taking a flight.
               Pinned at the top of the list so it's easy to find. */}
-          <option value={CO_EDITOR_OPTION}>🛠 Co-Editor (no flight)</option>
+          <option value={CO_EDITOR_OPTION}>Co-Editor (no flight)</option>
           {playerGroups.length > 0 && (
             <option disabled>──── FLIGHTS ────</option>
           )}

@@ -3,6 +3,7 @@
  */
 
 import type { TriggerCondition, TriggerAction } from '../../../types/mission';
+import type { IconName } from '../../../ui/Icon';
 
 /** DCS stores text and file references behind ResKey_/DictKey_ keys. */
 function ref(v: unknown): string {
@@ -111,12 +112,12 @@ export interface ScenarioPlan {
   complexityColor: string;
 }
 
-export const STEP_ICONS: Record<PlanStepType, { icon: string; color: string }> = {
-  create_group:         { icon: '✈', color: '#6ab4f0' },
-  create_zone:          { icon: '◎', color: '#d29922' },
-  set_late_activation:  { icon: '⏸', color: '#e0a040' },
-  assign_waypoints:     { icon: '◆', color: '#60c080' },
-  create_trigger:       { icon: '⚡', color: '#c080e0' },
+export const STEP_ICONS: Record<PlanStepType, { icon: IconName; color: string }> = {
+  create_group:         { icon: 'plane', color: '#6ab4f0' },
+  create_zone:          { icon: 'circle', color: '#d29922' },
+  set_late_activation:  { icon: 'pause', color: '#e0a040' },
+  assign_waypoints:     { icon: 'route', color: '#60c080' },
+  create_trigger:       { icon: 'bolt', color: '#c080e0' },
 };
 
 export const STEP_LABELS: Record<PlanStepType, string> = {

@@ -15,6 +15,7 @@ import {
   type GroupSummary, type ServerProfile, type UnitCategory, type UnitDbEntry,
 } from '../../api/groups';
 import { LIVE } from '../../theme/colors';
+import { Icon, type IconName } from '../../ui/Icon';
 
 const C = LIVE;
 
@@ -364,7 +365,7 @@ export function SpawnPanel({ group, profile, onClose, onPlace }: {
               {open && (
                 <div style={{ padding: '6px 4px 10px' }}>
                   {cat.id === 'effects' && (['smoke', 'explosion'] as const).map((ef) => (
-                    <UnitRow key={ef} label={ef === 'smoke' ? 'Smoke' : 'Explosion'} icon={ef === 'smoke' ? '💨' : '💥'} onClick={() => { setEffect(ef); }} />
+                    <UnitRow key={ef} label={ef === 'smoke' ? 'Smoke' : 'Explosion'} icon={ef === 'smoke' ? 'wind' : 'burst'} onClick={() => { setEffect(ef); }} />
                   ))}
                   {cat.id === 'starred' && (starEntries.length === 0
                     ? <div style={{ color: C.dim, fontSize: 12, padding: 8 }}>No starred units yet. ★ a unit on its config page.</div>
@@ -406,7 +407,7 @@ function Header({ title, onClose, onBack }: { title: string; onClose: () => void
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderBottom: `1px solid ${C.border}`, background: 'rgba(255,255,255,0.03)' }}>
       {onBack && <button onClick={onBack} title="Back" style={iconBtn}>←</button>}
       <span style={{ fontSize: 13, fontWeight: 700, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
-      <button onClick={onClose} title="Close" style={iconBtn}>×</button>
+      <button onClick={onClose} title="Close" style={iconBtn}><Icon name="x" /></button>
     </div>
   );
 }
@@ -418,12 +419,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
     </div>
   );
 }
-function UnitRow({ label, icon, badge, onClick }: { label: string; icon: string; badge?: string; onClick: () => void }) {
+function UnitRow({ label, icon, badge, onClick }: { label: string; icon: IconName; badge?: string; onClick: () => void }) {
   return (
     <button onClick={onClick} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: C.text, padding: '6px 8px', cursor: 'pointer', fontSize: 13, fontFamily: 'inherit', textAlign: 'left', borderRadius: 6 }}
             onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}>
-      <span style={{ width: 18, textAlign: 'center', flexShrink: 0 }}>{icon}</span>
+      <span style={{ width: 18, textAlign: 'center', flexShrink: 0 }}><Icon name={icon} /></span>
       <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
       {badge && <span style={badge === 'AI' ? chipAi : chip}>{badge}</span>}
       <span style={{ color: C.dim }}>›</span>
@@ -472,8 +473,8 @@ function HeadingDial({ value, onChange }: { value: number; onChange: (n: number)
   );
 }
 
-function catIcon(c: Cat): string {
-  return c === 'aircraft' ? '✈' : c === 'helicopter' ? '🚁' : c === 'sam' ? '📡' : c === 'aaa' ? '🎯' : c === 'navyunit' ? '🚢' : '🪖';
+function catIcon(c: Cat): IconName {
+  return c === 'aircraft' ? 'plane' : c === 'helicopter' ? 'helicopter' : c === 'sam' ? 'radar' : c === 'aaa' ? 'target' : c === 'navyunit' ? 'ship' : 'shield';
 }
 // Row badge: AI-only airframes (no loadouts) → "AI"; multi-role → "Multirole";
 // single-role → that role. Lets you tell e.g. the player Hornet ("Multirole")

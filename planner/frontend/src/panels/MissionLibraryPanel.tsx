@@ -19,10 +19,8 @@ import {
   type MissionLibraryEntry,
 } from '../store/missionLibrary';
 import { loadLibraryEntry } from '../store/missionLibraryActions';
+import { Icon } from '../ui/Icon';
 
-const PANEL_BG = 'rgba(20, 24, 31, 0.6)';
-const ROW_BG = '#161b22';
-const ROW_BORDER = '#2b3440';
 
 function fmtBytes(n: number): string {
   if (n < 1024) return `${n} B`;
@@ -43,7 +41,7 @@ function fmtAgo(ts: number): string {
   return new Date(ts).toLocaleDateString();
 }
 
-export function MissionLibraryPanel() {
+export function MissionLibraryPanel({ showEmpty = false }: { showEmpty?: boolean } = {}) {
   const [entries, setEntries] = useState<MissionLibraryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,29 +96,18 @@ export function MissionLibraryPanel() {
   // While loading the first time, render nothing so we don't flash
   // an empty panel and then immediately fill it.
   if (loading && entries.length === 0) return null;
-  // No saved missions yet — hide entirely so the upload drop zone
-  // is the sole call-to-action.
-  if (!loading && entries.length === 0 && !error) return null;
+  // No saved missions yet. Callers that give this panel its own column
+  // (the home page) ask for an explained empty state; elsewhere it hides.
+  const isEmpty = !loading && entries.length === 0 && !error;
+  if (isEmpty && !showEmpty) return null;
 
   return (
-    <div style={{
-      background: PANEL_BG,
-      border: '1px solid #2b3440',
-      borderRadius: 10,
-      padding: '14px 18px',
-      marginBottom: 18,
-      color: '#e4e8ed',
-    }}>
-      <div style={{
-        display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
-        marginBottom: 10,
-      }}>
-        <div style={{ fontSize: 14, fontWeight: 600, color: '#4a9eff', letterSpacing: 0.5 }}>
-          ⏱ RECENT MISSIONS
-        </div>
-        <div style={{ fontSize: 11, color: '#7d8795' }}>
+    <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div className="card-head">
+        <span className="card-title"><Icon name="history" style={{ color: 'var(--text-3)' }} /> Recent missions</span>
+        <span className="card-meta">
           {entries.length}/{MISSION_LIBRARY_MAX} · saved in this browser only
-        </div>
+        </span>
       </div>
       {error && (
         <div style={{
@@ -130,66 +117,59 @@ export function MissionLibraryPanel() {
           fontSize: 12,
           padding: '6px 10px',
           borderRadius: 6,
-          marginBottom: 8,
+          margin: '10px 16px 0',
         }}>{error}</div>
       )}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {entries.map((e) => {
-          const isOpening = openingId === e.id;
-          const edits = Array.isArray(e.snapshot?.edits) ? e.snapshot.edits.length : 0;
-          return (
-            <div key={e.id} style={{
-              display: 'flex', alignItems: 'center', gap: 12,
-              background: ROW_BG, border: `1px solid ${ROW_BORDER}`,
-              borderRadius: 6, padding: '8px 12px',
-            }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{
-                  fontSize: 13, fontWeight: 500, color: '#e4e8ed',
-                  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                }} title={e.name}>
-                  {e.name}
+      {isEmpty ? (
+        <div className="empty" style={{ flex: 1 }}>
+          <span className="empty-icon"><Icon name="file" size={18} /></span>
+          <b>No missions yet</b>
+          <span>Missions you open are kept here, with their queued edits,<br />so you can pick up where you left off.</span>
+        </div>
+      ) : (
+        <div style={{ overflowY: 'auto', maxHeight: 340 }}>
+          {entries.map((e) => {
+            const isOpening = openingId === e.id;
+            const edits = Array.isArray(e.snapshot?.edits) ? e.snapshot.edits.length : 0;
+            return (
+              <div key={e.id} className="list-row">
+                <Icon name="file" size={16} style={{ color: 'var(--text-3)' }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{
+                    fontSize: 13, fontWeight: 500, color: 'var(--text)',
+                    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                  }} title={e.name}>
+                    {e.name}
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 2 }}>
+                    {fmtAgo(e.lastOpenedAt)} · {fmtBytes(e.size)}
+                    {edits > 0 && (
+                      <span style={{ color: 'var(--warn)' }}> · {edits} staged edit{edits !== 1 ? 's' : ''}</span>
+                    )}
+                  </div>
                 </div>
-                <div style={{ fontSize: 11, color: '#7d8795', marginTop: 2 }}>
-                  {fmtAgo(e.lastOpenedAt)} · {fmtBytes(e.size)}
-                  {edits > 0 && (
-                    <span style={{ color: '#d29922' }}> · {edits} staged edit{edits !== 1 ? 's' : ''}</span>
-                  )}
-                </div>
+                <button
+                  className="btn"
+                  onClick={() => handleOpen(e)}
+                  disabled={isOpening}
+                  style={{ cursor: isOpening ? 'wait' : undefined, padding: '5px 14px' }}
+                  title={`Re-open "${e.name}" with all queued edits restored`}
+                >
+                  {isOpening ? 'Opening…' : 'Open'}
+                </button>
+                <button
+                  className="icon-btn danger"
+                  onClick={() => handleDelete(e)}
+                  title="Remove from library (does not delete the original .miz)"
+                  aria-label={`Remove ${e.name} from library`}
+                >
+                  <Icon name="trash" size={15} />
+                </button>
               </div>
-              <button
-                onClick={() => handleOpen(e)}
-                disabled={isOpening}
-                style={{
-                  background: isOpening ? '#2b3440' : 'rgba(74, 158, 255, 0.18)',
-                  border: '1px solid rgba(74, 158, 255, 0.55)',
-                  color: '#4a9eff',
-                  cursor: isOpening ? 'wait' : 'pointer',
-                  fontSize: 12, fontWeight: 600, padding: '5px 14px',
-                  borderRadius: 6,
-                }}
-                title={`Re-open "${e.name}" with all queued edits restored`}
-              >
-                {isOpening ? 'Opening…' : 'Open'}
-              </button>
-              <button
-                onClick={() => handleDelete(e)}
-                title="Remove from library (does not delete the original .miz)"
-                style={{
-                  background: 'transparent',
-                  border: '1px solid rgba(217, 80, 80, 0.4)',
-                  color: '#d95050',
-                  cursor: 'pointer',
-                  fontSize: 12, padding: '5px 10px',
-                  borderRadius: 6,
-                }}
-              >
-                🗑
-              </button>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

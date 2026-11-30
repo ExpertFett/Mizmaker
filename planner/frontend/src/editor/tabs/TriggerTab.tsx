@@ -13,6 +13,7 @@ import {
   conditionSummary, actionSummary, type ParsedTrigger, type ScenarioPlan, STEP_ICONS,
   STEP_LABELS, parseScenario, buildPlan, BUILDER_EXAMPLES, getParamEntries,
 } from './triggers/scenarioParser';
+import { Icon } from '../../ui/Icon';
 
 // ── Condition & Action type definitions for the dropdowns ─────────────────
 
@@ -72,12 +73,12 @@ const input: React.CSSProperties = {
 };
 const select: React.CSSProperties = { ...input, cursor: 'pointer' };
 const btn: React.CSSProperties = {
-  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed',
   padding: '5px 12px', fontSize: 13, cursor: 'pointer',
 };
-const btnPrimary: React.CSSProperties = { ...btn, background: '#37414f', color: '#6ab4f0', borderColor: '#2a5a8a' };
-const btnDanger: React.CSSProperties = { ...btn, background: '#3a1a1a', color: '#e06060', borderColor: '#5a2a2a' };
-const btnSuccess: React.CSSProperties = { ...btn, background: '#1a3a2a', color: '#60c080', borderColor: '#2a5a3a' };
+const btnPrimary: React.CSSProperties = { ...btn, background: 'rgba(74, 158, 255, 0.12)', color: '#7cb8ff', borderColor: 'rgba(74, 158, 255, 0.3)', };
+const btnDanger: React.CSSProperties = { ...btn, background: 'rgba(217, 80, 80, 0.1)', color: '#f08a84', borderColor: 'rgba(217, 80, 80, 0.32)', };
+const btnSuccess: React.CSSProperties = { ...btn, background: 'rgba(63, 185, 80, 0.12)', color: '#56d364', borderColor: 'rgba(63, 185, 80, 0.32)', };
 
 // ── Main Component ────────���───────────────────────────────────────────────
 
@@ -306,7 +307,7 @@ export function TriggerTab() {
                       <div style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>
                         {rule.name}
                         {rule.editable === false && (
-                          <span title={READ_ONLY_TIP} style={{ marginLeft: 6, fontSize: 11 }}>🔒</span>
+                          <span title={READ_ONLY_TIP} style={{ marginLeft: 6, fontSize: 11 }}><Icon name="lock" /></span>
                         )}
                       </div>
                       <span style={{
@@ -336,7 +337,7 @@ export function TriggerTab() {
                               padding: '2px 7px', fontSize: 10, fontWeight: 700,
                               letterSpacing: 0.5, borderRadius: 4, cursor: 'pointer',
                             }}>
-                            🎬 DM{on && hint ? ` · ${hint.flagIndex}` : ''}
+                            <Icon name="play" /> DM{on && hint ? ` · ${hint.flagIndex}` : ''}
                           </button>
                         );
                       })()}
@@ -573,7 +574,7 @@ function TriggerOverview({ rules, flags, onEditRule }: {
                   <td style={{ ...overviewTd, fontWeight: 600 }}>
                     {rule.name}
                     {rule.editable === false && (
-                      <span title={READ_ONLY_TIP} style={{ marginLeft: 6, fontSize: 11 }}>🔒</span>
+                      <span title={READ_ONLY_TIP} style={{ marginLeft: 6, fontSize: 11 }}><Icon name="lock" /></span>
                     )}
                   </td>
                   <td style={overviewTd}>
@@ -883,7 +884,7 @@ function TriggerBuilder({ onAddRules }: {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 12, flexShrink: 0,
                   }}>
-                    {stepMeta.icon}
+                    <Icon name={stepMeta.icon} size={12} style={{ color: stepMeta.color }} />
                   </div>
                   {!isLast && (
                     <div style={{
@@ -1157,7 +1158,7 @@ function RuleEditor({
           background: 'rgba(106,180,240,0.08)', border: '1px solid #2a5a8a', borderRadius: 8,
           padding: '8px 12px', color: '#9cd0ff', fontSize: 13,
         }}>
-          🔒 {rule.readOnlyReason || 'This rule is read-only here.'}
+          <Icon name="lock" /> {rule.readOnlyReason || 'This rule is read-only here.'}
         </div>
       )}
       {/* Header */}
@@ -1483,7 +1484,7 @@ function ConditionRow({
         />
       )}
 
-      <button style={{ ...btnDanger, padding: '4px 8px', fontSize: 12 }} onClick={onDelete}>✕</button>
+      <button style={{ ...btnDanger, padding: '4px 8px', fontSize: 12 }} onClick={onDelete}><Icon name="x" /></button>
     </div>
   );
 }
@@ -1702,7 +1703,7 @@ function ActionRow({
         />
       )}
 
-      <button style={{ ...btnDanger, padding: '4px 8px', fontSize: 12 }} onClick={onDelete}>✕</button>
+      <button style={{ ...btnDanger, padding: '4px 8px', fontSize: 12 }} onClick={onDelete}><Icon name="x" /></button>
     </div>
   );
 }
@@ -1839,7 +1840,7 @@ function AudioManager({
                 style={{ ...btnDanger, padding: '2px 6px', fontSize: 11 }}
                 onClick={() => handleDelete(af.path)}
                 title="Remove"
-              >✕</button>
+              ><Icon name="x" /></button>
             </div>
           ))}
         </div>

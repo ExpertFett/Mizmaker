@@ -41,10 +41,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 // the editor tabs. If we ever theme the planner, these are the tokens
 // to swap.
 const VARIANT: Record<ButtonVariant, { bg: string; border: string; fg: string }> = {
-  default: { bg: '#191e26', border: '#4a9eff', fg: '#4a9eff' },
-  success: { bg: 'rgba(63, 185, 80, 0.15)', border: 'rgba(63, 185, 80, 0.4)', fg: '#3fb950' },
-  danger:  { bg: '#3a1a1a', border: '#5a2a2a', fg: '#d95050' },
-  subtle:  { bg: '#191e26', border: '#28303b', fg: '#9ba5b2' },
+  default: { bg: 'rgba(74, 158, 255, 0.12)', border: 'rgba(74, 158, 255, 0.3)', fg: '#7cb8ff' },
+  success: { bg: 'rgba(63, 185, 80, 0.12)', border: 'rgba(63, 185, 80, 0.32)', fg: '#56d364' },
+  danger:  { bg: 'rgba(217, 80, 80, 0.1)', border: 'rgba(217, 80, 80, 0.32)', fg: '#f08a84' },
+  subtle:  { bg: '#1f2630', border: '#37414f', fg: '#e4e8ed' },
 };
 
 const SIZE: Record<ButtonSize, { padding: string; fontSize: number }> = {

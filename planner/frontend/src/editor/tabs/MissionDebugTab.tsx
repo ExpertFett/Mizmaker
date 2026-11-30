@@ -59,19 +59,19 @@ const cardStyle: React.CSSProperties = {
 
 const btnStyle: React.CSSProperties = {
   background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
-  color: '#4a9eff', cursor: 'pointer', fontSize: 12, fontWeight: 600,
+  color: '#e4e8ed', cursor: 'pointer', fontSize: 12, fontWeight: 600,
   padding: '5px 12px', fontFamily: 'inherit',
 };
 
 const btnActive: React.CSSProperties = {
   ...btnStyle,
-  background: 'rgba(74, 158, 255, 0.15)', border: '1px solid rgba(74, 158, 255, 0.3)', borderRadius: 6,
-  color: '#e4e8ed',
+  background: 'rgba(74, 158, 255, 0.12)', border: '1px solid rgba(74, 158, 255, 0.3)', borderRadius: 6,
+  color: '#7cb8ff',
 };
 
 const runBtnStyle: React.CSSProperties = {
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 6, color: '#3fb950', fontSize: 14, padding: '10px 24px',
+  background: 'rgba(63, 185, 80, 0.12)', border: '1px solid rgba(63, 185, 80, 0.32)',
+  borderRadius: 6, color: '#56d364', fontSize: 14, padding: '10px 24px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 

@@ -37,6 +37,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import type { Airbase } from '../../types/mission';
 import { LIVE } from '../../theme/colors';
+import { Icon } from '../../ui/Icon';
 
 // Olympus-style palette — kept local to the panel so it doesn't need
 // to import the LiveMap color block.
@@ -170,7 +171,7 @@ export function AtcPanel({ trackedUnit, onClose, focusName }: AtcPanelProps) {
     return (
       <div style={dock}>
         <div style={panelHead}>
-          <span>🛬 ATC — no airbase data</span>
+          <span><Icon name="tower" /> ATC — no airbase data</span>
           <span onClick={onClose} style={closeBtn}>×</span>
         </div>
         <div style={{ padding: '14px 12px', fontSize: 12, color: C.textDim }}>
@@ -228,7 +229,7 @@ export function AtcPanel({ trackedUnit, onClose, focusName }: AtcPanelProps) {
   return (
     <div style={dock}>
       <div style={panelHead}>
-        <span>🛬 ATC — {selected.name.toUpperCase()}</span>
+        <span><Icon name="tower" /> ATC — {selected.name.toUpperCase()}</span>
         <span onClick={onClose} style={closeBtn}>×</span>
       </div>
 

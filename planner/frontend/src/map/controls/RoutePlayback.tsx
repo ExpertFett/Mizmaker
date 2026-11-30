@@ -27,6 +27,7 @@ import {
   type Track, type ThreatEntry,
 } from '../../utils/routePlayback';
 import { LIVE } from '../../theme/colors';
+import { Icon } from '../../ui/Icon';
 
 const SIDE_COLOR: Record<string, string> = { blue: '#4a9eff', red: '#e0554f' };
 const AIR = new Set(['plane', 'helicopter']);
@@ -273,10 +274,10 @@ export function RoutePlayback({ getMap, groups, threats, missionStart }: Props) 
             color: hotNow.length ? '#ff8a80' : entries.length ? '#ffb24a' : LIVE.textDim,
           }}
         >
-          ⚠ {entries.length} ring {entries.length === 1 ? 'entry' : 'entries'}
+          <Icon name="warning" /> {entries.length} ring {entries.length === 1 ? 'entry' : 'entries'}
         </button>
         <span style={{ color: LIVE.textDim, whiteSpace: 'nowrap' }}>{active} airborne</span>
-        <button onClick={close} title="Close rehearsal" style={{ ...iconBtn, width: 28 }}>✕</button>
+        <button onClick={close} title="Close rehearsal" style={{ ...iconBtn, width: 28 }}><Icon name="x" /></button>
       </div>
     </div>
   );

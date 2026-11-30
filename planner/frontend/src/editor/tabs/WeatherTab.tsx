@@ -4,6 +4,7 @@ import { useEditStore } from '../../store/editStore';
 import type { MissionWeather } from '../../types/mission';
 import { contrailAltitudeFt } from '../../utils/atmosphere';
 import { TabHelp } from '../components/TabHelp';
+import { Icon, type IconName } from '../../ui/Icon';
 
 /* ------------------------------------------------------------------ */
 /* DCS Cloud Presets                                                   */
@@ -63,13 +64,13 @@ const DCS_HALO_PRESETS: { id: string; label: string; description: string }[] = [
 
 interface QuickPreset {
   label: string;
-  icon: string;
+  icon: IconName;
   values: Partial<WeatherState>;
 }
 
 const QUICK_PRESETS: QuickPreset[] = [
   {
-    label: 'Clear Sky', icon: '\u2600\uFE0F',
+    label: 'Clear Sky', icon: 'sun',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 300, clouds_precipitation: 0,
       clouds_preset: '', fog_mode: 0, fog_visibility: 0, fog_thickness: 0,
@@ -77,7 +78,7 @@ const QUICK_PRESETS: QuickPreset[] = [
     },
   },
   {
-    label: 'Partly Cloudy', icon: '\u26C5',
+    label: 'Partly Cloudy', icon: 'cloud-sun',
     values: {
       clouds_density: 3, clouds_thickness: 400, clouds_base_m: 1500, clouds_precipitation: 0,
       clouds_preset: 'Preset5', fog_mode: 0, fog_visibility: 0, fog_thickness: 0,
@@ -85,7 +86,7 @@ const QUICK_PRESETS: QuickPreset[] = [
     },
   },
   {
-    label: 'Overcast', icon: '\u2601\uFE0F',
+    label: 'Overcast', icon: 'cloud',
     values: {
       clouds_density: 7, clouds_thickness: 800, clouds_base_m: 600, clouds_precipitation: 0,
       clouds_preset: 'Preset11', fog_mode: 0, fog_visibility: 0, fog_thickness: 0,
@@ -93,7 +94,7 @@ const QUICK_PRESETS: QuickPreset[] = [
     },
   },
   {
-    label: 'Light Rain', icon: '\uD83C\uDF27\uFE0F',
+    label: 'Light Rain', icon: 'cloud-rain',
     values: {
       clouds_density: 8, clouds_thickness: 1000, clouds_base_m: 500, clouds_precipitation: 1,
       clouds_preset: 'Preset16', fog_mode: 0, fog_visibility: 0, fog_thickness: 0,
@@ -101,7 +102,7 @@ const QUICK_PRESETS: QuickPreset[] = [
     },
   },
   {
-    label: 'Heavy Storm', icon: '\u26C8\uFE0F',
+    label: 'Heavy Storm', icon: 'cloud-bolt',
     values: {
       clouds_density: 10, clouds_thickness: 1500, clouds_base_m: 300, clouds_precipitation: 2,
       clouds_preset: 'Preset22', fog_mode: 0, fog_visibility: 0, fog_thickness: 0,
@@ -109,7 +110,7 @@ const QUICK_PRESETS: QuickPreset[] = [
     },
   },
   {
-    label: 'Foggy', icon: '\uD83C\uDF2B\uFE0F',
+    label: 'Foggy', icon: 'fog',
     values: {
       clouds_density: 9, clouds_thickness: 200, clouds_base_m: 0, clouds_precipitation: 0,
       clouds_preset: 'Preset10', fog_mode: 1, fog_visibility: 500, fog_thickness: 250,
@@ -117,7 +118,7 @@ const QUICK_PRESETS: QuickPreset[] = [
     },
   },
   {
-    label: 'Dust Storm', icon: '\uD83C\uDF2A\uFE0F',
+    label: 'Dust Storm', icon: 'wind',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 300, clouds_precipitation: 0,
       clouds_preset: '', fog_mode: 0, fog_visibility: 0, fog_thickness: 0,
@@ -132,7 +133,7 @@ const QUICK_PRESETS: QuickPreset[] = [
 
 interface AdvancedPreset {
   label: string;
-  icon: string;
+  icon: IconName;
   category: 'vfr' | 'ifr' | 'precip' | 'extreme' | 'carrier' | 'regional';
   description: string;
   values: Partial<WeatherState>;
@@ -150,7 +151,7 @@ const PRESET_CATEGORIES: Record<string, { label: string; color: string }> = {
 const ADVANCED_PRESETS: AdvancedPreset[] = [
   // ── VFR Conditions ──
   {
-    label: 'CAVOK', icon: '\u2600\uFE0F', category: 'vfr',
+    label: 'CAVOK', icon: 'sun', category: 'vfr',
     description: 'Ceiling & visibility OK. Perfect flying weather, unlimited visibility.',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 3000, clouds_precipitation: 0,
@@ -160,7 +161,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Blue Sky Thermals', icon: '\uD83C\uDF24\uFE0F', category: 'vfr',
+    label: 'Blue Sky Thermals', icon: 'cloud-sun', category: 'vfr',
     description: 'Clear with afternoon thermal turbulence. Bumpy below 5,000 ft.',
     values: {
       clouds_density: 1, clouds_thickness: 300, clouds_base_m: 2500, clouds_precipitation: 0,
@@ -170,7 +171,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'High Scattered', icon: '\u26C5', category: 'vfr',
+    label: 'High Scattered', icon: 'cloud-sun', category: 'vfr',
     description: 'Scattered clouds at 10,000 ft. Good VFR, light winds.',
     values: {
       clouds_density: 3, clouds_thickness: 400, clouds_base_m: 3000, clouds_precipitation: 0,
@@ -180,7 +181,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Fair Weather', icon: '\uD83C\uDF25\uFE0F', category: 'vfr',
+    label: 'Fair Weather', icon: 'cloud-sun', category: 'vfr',
     description: 'Few clouds at 7,000 ft, light haze. Standard training day.',
     values: {
       clouds_density: 2, clouds_thickness: 300, clouds_base_m: 2100, clouds_precipitation: 0,
@@ -190,7 +191,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Hazy Sunshine', icon: '\uD83D\uDE36\u200D\uD83C\uDF2B\uFE0F', category: 'vfr',
+    label: 'Hazy Sunshine', icon: 'fog', category: 'vfr',
     description: 'Clear sky but reduced vis from haze. 10-15 km visibility.',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 3000, clouds_precipitation: 0,
@@ -202,7 +203,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
 
   // ── IFR / Low Visibility ──
   {
-    label: 'Marginal VFR', icon: '\uD83C\uDF25\uFE0F', category: 'ifr',
+    label: 'Marginal VFR', icon: 'cloud-sun', category: 'ifr',
     description: 'Ceiling 3,000 ft, vis 5 km. Borderline VFR/IFR.',
     values: {
       clouds_density: 6, clouds_thickness: 600, clouds_base_m: 900, clouds_precipitation: 0,
@@ -212,7 +213,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Low IFR', icon: '\u2601\uFE0F', category: 'ifr',
+    label: 'Low IFR', icon: 'cloud', category: 'ifr',
     description: 'Ceiling 500 ft, vis 1.5 km. Instrument approach required.',
     values: {
       clouds_density: 9, clouds_thickness: 1200, clouds_base_m: 150, clouds_precipitation: 0,
@@ -222,7 +223,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Morning Fog', icon: '\uD83C\uDF2B\uFE0F', category: 'ifr',
+    label: 'Morning Fog', icon: 'fog', category: 'ifr',
     description: 'Dense valley fog, 200m vis. Burns off by midday.',
     values: {
       clouds_density: 8, clouds_thickness: 200, clouds_base_m: 0, clouds_precipitation: 0,
@@ -232,7 +233,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Marine Layer', icon: '\uD83C\uDF2B\uFE0F', category: 'ifr',
+    label: 'Marine Layer', icon: 'fog', category: 'ifr',
     description: 'Coastal stratus 800 ft, clear above. Classic SoCal/Med morning.',
     values: {
       clouds_density: 8, clouds_thickness: 400, clouds_base_m: 250, clouds_precipitation: 0,
@@ -242,7 +243,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Overcast Low', icon: '\u2601\uFE0F', category: 'ifr',
+    label: 'Overcast Low', icon: 'cloud', category: 'ifr',
     description: 'Solid overcast at 2,000 ft. Dull grey sky, decent ground vis.',
     values: {
       clouds_density: 8, clouds_thickness: 900, clouds_base_m: 600, clouds_precipitation: 0,
@@ -254,7 +255,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
 
   // ── Precipitation ──
   {
-    label: 'Drizzle', icon: '\uD83C\uDF26\uFE0F', category: 'precip',
+    label: 'Drizzle', icon: 'cloud-rain', category: 'precip',
     description: 'Light drizzle from low overcast. Wet but flyable.',
     values: {
       clouds_density: 7, clouds_thickness: 800, clouds_base_m: 400, clouds_precipitation: 1,
@@ -264,7 +265,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Steady Rain', icon: '\uD83C\uDF27\uFE0F', category: 'precip',
+    label: 'Steady Rain', icon: 'cloud-rain', category: 'precip',
     description: 'Moderate continuous rain. Reduced vis, slick runways.',
     values: {
       clouds_density: 9, clouds_thickness: 1200, clouds_base_m: 300, clouds_precipitation: 1,
@@ -274,7 +275,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Thunderstorm', icon: '\u26C8\uFE0F', category: 'precip',
+    label: 'Thunderstorm', icon: 'cloud-bolt', category: 'precip',
     description: 'Active CB with heavy rain. Severe turbulence, low ceilings.',
     values: {
       clouds_density: 10, clouds_thickness: 1500, clouds_base_m: 200, clouds_precipitation: 2,
@@ -284,7 +285,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Snow Showers', icon: '\uD83C\uDF28\uFE0F', category: 'precip',
+    label: 'Snow Showers', icon: 'cloud-snow', category: 'precip',
     description: 'Intermittent snow from broken deck. 3-5 km vis in showers.',
     values: {
       clouds_density: 7, clouds_thickness: 800, clouds_base_m: 600, clouds_precipitation: 1,
@@ -294,7 +295,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Heavy Snow', icon: '\u2744\uFE0F', category: 'precip',
+    label: 'Heavy Snow', icon: 'snowflake', category: 'precip',
     description: 'Continuous heavy snow. Near whiteout, 1-2 km vis.',
     values: {
       clouds_density: 10, clouds_thickness: 1500, clouds_base_m: 200, clouds_precipitation: 2,
@@ -304,7 +305,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Freezing Rain', icon: '\uD83E\uDDCA', category: 'precip',
+    label: 'Freezing Rain', icon: 'snowflake', category: 'precip',
     description: 'Rain with sub-zero temps. Severe icing hazard.',
     values: {
       clouds_density: 9, clouds_thickness: 1000, clouds_base_m: 300, clouds_precipitation: 1,
@@ -316,7 +317,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
 
   // ── Extreme / Hazardous ──
   {
-    label: 'Severe Turbulence', icon: '\uD83D\uDCA8', category: 'extreme',
+    label: 'Severe Turbulence', icon: 'wind', category: 'extreme',
     description: 'Strong gusty winds, mountain wave. Clear but violent ride.',
     values: {
       clouds_density: 2, clouds_thickness: 300, clouds_base_m: 2000, clouds_precipitation: 0,
@@ -327,7 +328,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Dust Storm', icon: '\uD83C\uDF2A\uFE0F', category: 'extreme',
+    label: 'Dust Storm', icon: 'wind', category: 'extreme',
     description: 'Severe dust, vis under 2 km. Desert ops nightmare.',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 300, clouds_precipitation: 0,
@@ -338,7 +339,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Sandstorm', icon: '\uD83C\uDFDC\uFE0F', category: 'extreme',
+    label: 'Sandstorm', icon: 'sun', category: 'extreme',
     description: 'Dense sand, near-zero vis. Brownout conditions on approach.',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 300, clouds_precipitation: 0,
@@ -349,7 +350,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Blizzard', icon: '\uD83C\uDF28\uFE0F', category: 'extreme',
+    label: 'Blizzard', icon: 'cloud-snow', category: 'extreme',
     description: 'Whiteout blizzard. Zero vis, high winds, no-fly conditions.',
     values: {
       clouds_density: 10, clouds_thickness: 2000, clouds_base_m: 100, clouds_precipitation: 2,
@@ -362,7 +363,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
 
   // ── Carrier Ops ──
   {
-    label: 'Case I Recovery', icon: '\u2693', category: 'carrier',
+    label: 'Case I Recovery', icon: 'anchor', category: 'carrier',
     description: 'Ceiling >3,000 ft, vis >5 NM. Day VFR carrier pattern.',
     values: {
       clouds_density: 2, clouds_thickness: 300, clouds_base_m: 1500, clouds_precipitation: 0,
@@ -373,7 +374,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Case II Recovery', icon: '\u2693', category: 'carrier',
+    label: 'Case II Recovery', icon: 'anchor', category: 'carrier',
     description: 'Ceiling 1,000-3,000 ft, vis >5 NM. Instrument departure, visual approach.',
     values: {
       clouds_density: 6, clouds_thickness: 600, clouds_base_m: 600, clouds_precipitation: 0,
@@ -384,7 +385,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Case III Recovery', icon: '\u2693', category: 'carrier',
+    label: 'Case III Recovery', icon: 'anchor', category: 'carrier',
     description: 'Ceiling <1,000 ft or vis <5 NM. Full instrument approach, ball call at 3/4 mi.',
     values: {
       clouds_density: 9, clouds_thickness: 1000, clouds_base_m: 200, clouds_precipitation: 0,
@@ -397,7 +398,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
 
   // ── Regional / Seasonal ──
   {
-    label: 'Persian Gulf Summer', icon: '\uD83C\uDFDC\uFE0F', category: 'regional',
+    label: 'Persian Gulf Summer', icon: 'sun', category: 'regional',
     description: 'Hot, hazy, light dust. Typical Gulf summer ops, 45C+.',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 3000, clouds_precipitation: 0,
@@ -407,7 +408,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Caucasus Winter', icon: '\u2744\uFE0F', category: 'regional',
+    label: 'Caucasus Winter', icon: 'snowflake', category: 'regional',
     description: 'Cold overcast, scattered snow. Short daylight, frozen runways.',
     values: {
       clouds_density: 7, clouds_thickness: 800, clouds_base_m: 500, clouds_precipitation: 1,
@@ -418,7 +419,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Mediterranean Summer', icon: '\u2600\uFE0F', category: 'regional',
+    label: 'Mediterranean Summer', icon: 'sun', category: 'regional',
     description: 'Hot, clear, thermal bumps. Classic Syria/Cyprus ops.',
     values: {
       clouds_density: 1, clouds_thickness: 200, clouds_base_m: 2500, clouds_precipitation: 0,
@@ -428,7 +429,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Channel Autumn', icon: '\uD83C\uDF43', category: 'regional',
+    label: 'Channel Autumn', icon: 'wind', category: 'regional',
     description: 'Cool, overcast, drizzle. English Channel / Normandy conditions.',
     values: {
       clouds_density: 8, clouds_thickness: 900, clouds_base_m: 400, clouds_precipitation: 1,
@@ -439,7 +440,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Monsoon', icon: '\uD83C\uDF0A', category: 'regional',
+    label: 'Monsoon', icon: 'waves', category: 'regional',
     description: 'Heavy tropical rain, low ceilings, high humidity. SE Asia conditions.',
     values: {
       clouds_density: 10, clouds_thickness: 1500, clouds_base_m: 200, clouds_precipitation: 2,
@@ -450,7 +451,7 @@ const ADVANCED_PRESETS: AdvancedPreset[] = [
     },
   },
   {
-    label: 'Arctic Clear', icon: '\u2B50', category: 'regional',
+    label: 'Arctic Clear', icon: 'star', category: 'regional',
     description: 'Crystal clear polar air, extreme cold. Great vis but sub-zero.',
     values: {
       clouds_density: 0, clouds_thickness: 200, clouds_base_m: 3000, clouds_precipitation: 0,
@@ -746,7 +747,7 @@ function AdvancedMode({
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {QUICK_PRESETS.map((preset) => (
             <button key={preset.label} onClick={() => update(presetToStored(preset.values))} style={presetBtnStyle}>
-              {preset.icon} {preset.label}
+              <Icon name={preset.icon} style={{ color: 'var(--text-3)' }} /> {preset.label}
             </button>
           ))}
         </div>
@@ -784,7 +785,7 @@ function AdvancedMode({
                       display: 'flex', alignItems: 'center', gap: 6,
                     }}
                   >
-                    <span style={{ fontSize: 16 }}>{preset.icon}</span>
+                    <span style={{ fontSize: 15, color: 'var(--text-3)', display: 'inline-flex' }}><Icon name={preset.icon} /></span>
                     <span>{preset.label}</span>
                   </button>
                 ))}
@@ -1160,15 +1161,15 @@ function StatChip({ label, value, warn }: { label: string; value: string; warn?:
 /* Time-of-Day Quick Buttons                                           */
 /* ================================================================== */
 
-const TIME_PRESETS: { label: string; icon: string; seconds: number }[] = [
-  { label: 'Dawn',      icon: '\uD83C\uDF05', seconds: 5 * 3600 + 30 * 60 },
-  { label: 'Morning',   icon: '\uD83C\uDF04', seconds: 8 * 3600 },
-  { label: 'Noon',      icon: '\u2600\uFE0F', seconds: 12 * 3600 },
-  { label: 'Afternoon', icon: '\uD83C\uDF24\uFE0F', seconds: 15 * 3600 },
-  { label: 'Dusk',      icon: '\uD83C\uDF07', seconds: 18 * 3600 + 30 * 60 },
-  { label: 'Night',     icon: '\uD83C\uDF19', seconds: 22 * 3600 },
-  { label: 'Midnight',  icon: '\uD83C\uDF11', seconds: 0 },
-  { label: 'Pre-Dawn',  icon: '\uD83C\uDF03', seconds: 3 * 3600 + 30 * 60 },
+const TIME_PRESETS: { label: string; icon: IconName; seconds: number }[] = [
+  { label: 'Dawn',      icon: 'sunrise', seconds: 5 * 3600 + 30 * 60 },
+  { label: 'Morning',   icon: 'sunrise', seconds: 8 * 3600 },
+  { label: 'Noon',      icon: 'sun', seconds: 12 * 3600 },
+  { label: 'Afternoon', icon: 'cloud-sun', seconds: 15 * 3600 },
+  { label: 'Dusk',      icon: 'sunset', seconds: 18 * 3600 + 30 * 60 },
+  { label: 'Night',     icon: 'moon', seconds: 22 * 3600 },
+  { label: 'Midnight',  icon: 'moon', seconds: 0 },
+  { label: 'Pre-Dawn',  icon: 'moon', seconds: 3 * 3600 + 30 * 60 },
 ];
 
 function TimeOfDayButtons({ current, onSelect }: { current: number; onSelect: (s: number) => void }) {
@@ -1189,7 +1190,7 @@ function TimeOfDayButtons({ current, onSelect }: { current: number; onSelect: (s
               display: 'flex', alignItems: 'center', gap: 4,
             }}
           >
-            <span style={{ fontSize: 14 }}>{tp.icon}</span> {tp.label}
+            <Icon name={tp.icon} style={{ color: 'var(--text-3)' }} /> {tp.label}
           </button>
         );
       })}

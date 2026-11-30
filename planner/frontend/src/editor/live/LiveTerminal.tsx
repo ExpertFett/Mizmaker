@@ -20,6 +20,7 @@ import {
   type ServerKind, type GroupSummary, type ServerProfile, type GroupMember, type MeInfo, type ProfileInput, type LiveRole,
 } from '../../api/groups';
 import { notifyError } from '../../store/notifyStore';
+import { Icon } from '../../ui/Icon';
 
 const ROLE_OPTS: LiveRole[] = ['admin', 'commander', 'jtac', 'atc', 'operator'];
 
@@ -40,7 +41,7 @@ function LoginPrompt({ name }: { name: string }) {
   return (
     <Centered>
       <div style={{ ...card, maxWidth: 420, textAlign: 'center' }}>
-        <div style={{ fontSize: 32, marginBottom: 10 }}>🛰</div>
+        <div style={{ fontSize: 32, marginBottom: 10 }}><Icon name="signal" /></div>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Live Server Terminal</h2>
         <p style={{ ...dim, lineHeight: 1.6, margin: '0 0 18px' }}>
           The Live terminal connects to your group's DCS / Olympus server. Log in with
@@ -222,7 +223,7 @@ function GroupDashboard({ group, me, onChanged }: { group: GroupSummary; me: MeI
               <div style={{ ...dim, fontSize: 12 }}>
                 {KIND_LABEL[p.kind || 'olympus']} {p.olympusHost || '—'}:{p.olympusPort ?? DEFAULT_PORT[p.kind || 'olympus']}
                 {p.lotatcUrl ? ` · LotATC ${p.lotatcUrl}` : ''}
-                {p.hasPassword ? ' · 🔒' : ''}
+                {p.hasPassword ? <> · <Icon name="lock" /></> : ''}
               </div>
             </div>
             <TestButton gid={group.id} pid={p.id} />
@@ -585,7 +586,7 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
         {u?.count != null && <span style={{ ...dim, fontSize: 12 }}>{u.count} units</span>}
         {cmdMsg && <span style={{ fontSize: 12, marginLeft: 'auto', color: cmdMsg.startsWith('✗') ? '#d95050' : '#3fb950' }}>{cmdMsg}</span>}
       </div>
-      {canAct && <p style={{ ...dim, fontSize: 11, margin: '4px 0 0' }}>{canEffects && '💨 drops green smoke at a unit (safe). '}{canDelete && '✕ deletes it from the live mission.'}</p>}
+      {canAct && <p style={{ ...dim, fontSize: 11, margin: '4px 0 0' }}>{canEffects && <><Icon name="wind" /> drops green smoke at a unit (safe). </>}{canDelete && '✕ deletes it from the live mission.'}</p>}
       <div style={{ ...card, marginTop: 8 }}>
         {!units && <span style={dim}>Click "Refresh units" to pull the live unit picture.</span>}
         {units?.err && <span style={{ color: '#d95050', fontSize: 13 }}>✗ {units.err}</span>}
@@ -611,11 +612,11 @@ function Terminal({ group, profile, onExit }: { group: GroupSummary; profile: Se
                     <span style={{ width: 78, display: 'flex', gap: 4 }}>
                       {canEffects && hasPos && raw.olympusID != null && (
                         <button title="Drop green smoke at this unit (safe test)" style={miniBtn}
-                                onClick={() => runCmd('smoke', { color: 'green', location: { lat: pos.lat, lng: pos.lng } }, 'Smoke')}>💨</button>
+                                onClick={() => runCmd('smoke', { color: 'green', location: { lat: pos.lat, lng: pos.lng } }, 'Smoke')}><Icon name="wind" /></button>
                       )}
                       {canDelete && raw.olympusID != null && (
                         <button title="Delete this unit from the live mission" style={{ ...miniBtn, color: '#d95050' }}
-                                onClick={() => { if (window.confirm(`Delete "${r.name}" from the LIVE mission?`)) runCmd('deleteUnit', { ID: raw.olympusID, explosion: false, explosionType: '', immediate: true }, 'Delete', true); }}>✕</button>
+                                onClick={() => { if (window.confirm(`Delete "${r.name}" from the LIVE mission?`)) runCmd('deleteUnit', { ID: raw.olympusID, explosion: false, explosionType: '', immediate: true }, 'Delete', true); }}><Icon name="x" /></button>
                       )}
                     </span>
                   )}
@@ -673,7 +674,7 @@ const card: React.CSSProperties = { background: '#14181f', border: '1px solid #2
 const h3: React.CSSProperties = { margin: '0 0 10px', fontSize: 13, fontWeight: 700, color: '#c1c8d1', letterSpacing: 0.4, textTransform: 'uppercase' };
 const lbl: React.CSSProperties = { fontSize: 13, color: '#9ba5b2' };
 const input: React.CSSProperties = { background: '#0e1116', border: '1px solid #37414f', color: '#e4e8ed', padding: '7px 10px', fontSize: 14, fontFamily: 'inherit', borderRadius: 6 };
-const btn: React.CSSProperties = { background: '#232a35', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed', padding: '8px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: 'inherit' };
-const miniBtn: React.CSSProperties = { background: '#1c222b', border: '1px solid #37414f', borderRadius: 4, color: '#e4e8ed', padding: '1px 6px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
-const btnPrimary: React.CSSProperties = { background: '#2b333f', border: '1px solid #4a9eff', borderRadius: 6, color: '#9cd0ff', padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'inherit' };
+const btn: React.CSSProperties = { background: '#1f2630', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed', padding: '8px 14px', cursor: 'pointer', fontSize: 13, fontWeight: 500, fontFamily: 'inherit' };
+const miniBtn: React.CSSProperties = { background: '#1f2630', border: '1px solid #37414f', borderRadius: 4, color: '#e4e8ed', padding: '1px 6px', cursor: 'pointer', fontSize: 12, fontFamily: 'inherit' };
+const btnPrimary: React.CSSProperties = { background: 'rgba(74, 158, 255, 0.12)', border: '1px solid rgba(74, 158, 255, 0.3)', borderRadius: 6, color: '#7cb8ff', padding: '8px 16px', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'inherit' };
 const errBox: React.CSSProperties = { marginTop: 12, padding: '8px 12px', border: '1px solid #d95050', color: '#d95050', background: '#0f1318', fontSize: 13, borderRadius: 6 };

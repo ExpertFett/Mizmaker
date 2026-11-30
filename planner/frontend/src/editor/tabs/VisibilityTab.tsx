@@ -20,6 +20,7 @@ import { useMemo, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useVisibilityStore } from '../../store/visibilityStore';
 import { useMapStore } from '../../store/mapStore';
+import { Icon, type IconName } from '../../ui/Icon';
 
 const COALITION_COLORS: Record<string, string> = {
   blue: '#4a9eff',
@@ -27,12 +28,12 @@ const COALITION_COLORS: Record<string, string> = {
   neutrals: '#9ba5b2',
 };
 
-const CATEGORY_ICON: Record<string, string> = {
-  plane: '✈',
-  helicopter: '🚁',
-  ship: '🚢',
-  vehicle: '🚙',
-  static: '◻',
+const CATEGORY_ICON: Record<string, IconName> = {
+  plane: 'plane',
+  helicopter: 'helicopter',
+  ship: 'ship',
+  vehicle: 'truck',
+  static: 'box',
 };
 
 export function VisibilityTab() {
@@ -144,7 +145,7 @@ export function VisibilityTab() {
           </label>
           <span style={{ color: '#7d8795', fontSize: 12 }}>
             {previewAsFlightLead
-              ? '↻ Map shows the restricted view a joined flight lead would see.'
+              ? <><Icon name="refresh" /> Map shows the restricted view a joined flight lead would see.</>
               : 'Toggle to see exactly what flight leads will see when they join.'}
           </span>
         </div>
@@ -312,7 +313,7 @@ export function VisibilityTab() {
                     {g.coalition.toUpperCase()}
                   </td>
                   <td style={{ ...tdStyle, color: '#c1c8d1' }}>
-                    <span style={{ marginRight: 6 }}>{CATEGORY_ICON[g.category] || '?'}</span>
+                    <span style={{ marginRight: 6, color: '#9ba5b2' }}>{CATEGORY_ICON[g.category] ? <Icon name={CATEGORY_ICON[g.category]} /> : '?'}</span>
                     {g.category}
                   </td>
                   <td style={{ ...tdStyle, color: '#9ba5b2', fontFamily: "'B612 Mono', monospace" }}>

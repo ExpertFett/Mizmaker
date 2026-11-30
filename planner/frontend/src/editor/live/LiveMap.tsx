@@ -58,6 +58,7 @@ import { useAiStore } from '../../ai/aiStore';
 import { identifyAirfieldFromImage } from './chartAiIdentify';
 import { notifyError } from '../../store/notifyStore';
 import { LIVE } from '../../theme/colors';
+import { Icon, type IconName } from '../../ui/Icon';
 
 // ── Olympus-style palette ──────────────────────────────────────────────────
 const C = {
@@ -2209,7 +2210,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
   // only floating rail. The sidebar sits OUTSIDE the map square; text labels
   // remove guesswork about which tool does what.
   const SidebarBtn = ({ icon, label, active, onClick, hint, badge, clear }: {
-    icon: string; label: string; active?: boolean; onClick: () => void; hint?: string;
+    icon: IconName; label: string; active?: boolean; onClick: () => void; hint?: string;
     badge?: string | number; clear?: { onClick: () => void; disabled?: boolean; title?: string };
   }) => (
     <div style={{ display: 'flex', alignItems: 'stretch', gap: 0 }}>
@@ -2223,7 +2224,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                 color: active ? C.text : C.text,
                 cursor: 'pointer', borderRadius: 0, textAlign: 'left', fontFamily: 'inherit',
               }}>
-        <span style={{ width: 16, textAlign: 'center', fontSize: 14 }}>{icon}</span>
+        <span style={{ width: 16, display: 'inline-flex', justifyContent: 'center', color: active ? C.accent : C.textDim }}><Icon name={icon} size={15} /></span>
         <span style={{ flex: 1 }}>{label}</span>
         {badge != null && (
           <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 5px', background: C.bgSolid, color: active ? C.accent : C.textDim, border: `1px solid ${C.border}`, borderRadius: 3 }}>{badge}</span>
@@ -2237,7 +2238,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                   background: 'transparent', border: '1px solid transparent', borderLeft: `1px solid ${C.border}`,
                   color: clear.disabled ? C.textDim : C.text, cursor: clear.disabled ? 'not-allowed' : 'pointer',
                   opacity: clear.disabled ? 0.35 : 1, fontSize: 11, fontFamily: 'inherit',
-                }}>×</button>
+                }}><Icon name="x" /></button>
       )}
     </div>
   );
@@ -2281,19 +2282,19 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
           group.role === 'atc' ? 'ATC — PAR window, effects, markers (no AI vectoring)' :
           'Observer — view only'
         }>
-          👤 {ROLE_LABEL[group.role] || group.role}
+          <Icon name="user" /> {ROLE_LABEL[group.role] || group.role}
         </div>
 
         <SidebarSection>View</SidebarSection>
-        <SidebarBtn icon="＋" label="Zoom in" onClick={() => zoomBy(1)} />
-        <SidebarBtn icon="－" label="Zoom out" onClick={() => zoomBy(-1)} />
+        <SidebarBtn icon="plus" label="Zoom in" onClick={() => zoomBy(1)} />
+        <SidebarBtn icon="minus" label="Zoom out" onClick={() => zoomBy(-1)} />
         {/* v1.19.48 — fullscreen the whole Live surface; the OS hides the
             browser chrome. Plus a manual escape valve to recover from a
             dragged-offscreen FloatingPanel. */}
-        <SidebarBtn icon={isFullscreen ? '🗗' : '⛶'} label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+        <SidebarBtn icon={isFullscreen ? 'minimize' : 'maximize'} label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
                     onClick={toggleFullscreen}
                     hint="Hide the browser chrome + app shell. Press Esc or this button again to exit." />
-        <SidebarBtn icon="🔄" label="Reset panel positions"
+        <SidebarBtn icon="reset" label="Reset panel positions"
                     onClick={() => { resetAllFloatingPositions(); window.location.reload(); }}
                     hint="Move every floating panel (SRS, Comms, Brevity, Triggers, 9-line) back to its default spot. Reloads the page." />
         {/* Basemap segmented control (v1.19.13) */}
@@ -2309,53 +2310,53 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                         color: basemap === b ? C.text : C.textDim, cursor: 'pointer', borderRadius: 4,
                         fontFamily: 'inherit',
                       }}>
-                {b === 'dark' ? '🌑 Dark' : b === 'voyager' ? '🗺 Street' : b === 'satellite' ? '🛰 Sat' : '⛰ Topo'}
+                {b === 'dark' ? <><Icon name="moon" /> Dark</> : b === 'voyager' ? <><Icon name="map" /> Street</> : b === 'satellite' ? <><Icon name="signal" /> Sat</> : <><Icon name="mountain" /> Topo</>}
               </button>
             ))}
           </div>
         </div>
-        <SidebarBtn icon="🏷" label={`Labels: ${labelsMode === 0 ? 'OFF' : labelsMode === 1 ? 'Basic' : 'Rich'}`} active={labelsMode > 0} onClick={cycleLabels} hint="Cycle off → basic → rich" />
-        <SidebarBtn icon="🛤" label={`Trails: ${trailSec === 0 ? 'OFF' : `${trailSec}s`}`} active={trailSec > 0} onClick={cycleTrailSec} hint="Track history + leader-lines window" />
+        <SidebarBtn icon="tag" label={`Labels: ${labelsMode === 0 ? 'OFF' : labelsMode === 1 ? 'Basic' : 'Rich'}`} active={labelsMode > 0} onClick={cycleLabels} hint="Cycle off → basic → rich" />
+        <SidebarBtn icon="route" label={`Trails: ${trailSec === 0 ? 'OFF' : `${trailSec}s`}`} active={trailSec > 0} onClick={cycleTrailSec} hint="Track history + leader-lines window" />
 
         <SidebarSection>Select</SidebarSection>
-        <SidebarBtn icon="⊹" label="Pointer" active={tool === 'select'} onClick={() => setTool('select')} hint="Click units to select; shift-click multi-select" />
+        <SidebarBtn icon="pointer" label="Pointer" active={tool === 'select'} onClick={() => setTool('select')} hint="Click units to select; shift-click multi-select" />
         {canControl && (
-          <SidebarBtn icon="▦" label="Selection tool" active={selToolOpen} onClick={() => setSelToolOpen((o) => !o)} hint="Batch-select by type / coalition / control mode" />
+          <SidebarBtn icon="grid" label="Selection tool" active={selToolOpen} onClick={() => setSelToolOpen((o) => !o)} hint="Batch-select by type / coalition / control mode" />
         )}
 
         <SidebarSection>Measure / Math</SidebarSection>
-        <SidebarBtn icon="📏" label="Measure" active={tool === 'measure'} onClick={() => { setTool(tool === 'measure' ? 'select' : 'measure'); setArmed(null); }} hint="Click points to drop range + bearing labels"
+        <SidebarBtn icon="ruler" label="Measure" active={tool === 'measure'} onClick={() => { setTool(tool === 'measure' ? 'select' : 'measure'); setArmed(null); }} hint="Click points to drop range + bearing labels"
                     clear={{ onClick: () => setMeasurePts([]), disabled: measurePts.length === 0, title: 'Clear measurements' }} />
-        <SidebarBtn icon="📐" label="BRA" active={tool === 'bra'} onClick={() => { setTool(tool === 'bra' ? 'select' : 'bra'); setArmed(null); }} hint="Click anchor → target for a controller-style call"
+        <SidebarBtn icon="ruler" label="BRA" active={tool === 'bra'} onClick={() => { setTool(tool === 'bra' ? 'select' : 'bra'); setArmed(null); }} hint="Click anchor → target for a controller-style call"
                     clear={{ onClick: () => { setBraAnchor(null); setBraTarget(null); }, disabled: !braAnchor && !braTarget, title: 'Clear BRA call' }} />
 
         <SidebarSection>Reference</SidebarSection>
-        <SidebarBtn icon="🎯" label={`Bullseye${bullseyePin?.source === 'manual' ? ' (manual)' : ''}`} active={tool === 'be'} onClick={() => { setTool(tool === 'be' ? 'select' : 'be'); setArmed(null); }} hint="Click the map to (re)set the bullseye reference"
+        <SidebarBtn icon="target" label={`Bullseye${bullseyePin?.source === 'manual' ? ' (manual)' : ''}`} active={tool === 'be'} onClick={() => { setTool(tool === 'be' ? 'select' : 'be'); setArmed(null); }} hint="Click the map to (re)set the bullseye reference"
                     clear={{ onClick: () => {
                       if (missionBullseye?.lat != null && missionBullseye?.lon != null) setBullseyePin({ lat: missionBullseye.lat, lng: missionBullseye.lon, source: 'mission' });
                       else setBullseyePin(null);
                     }, disabled: bullseyePin == null, title: 'Reset bullseye to mission default (or clear)' }} />
-        <SidebarBtn icon="◎" label={`GCI ring (${gciDefaultNm} NM)`} active={tool === 'gci'} onClick={() => { setTool(tool === 'gci' ? 'select' : 'gci'); setArmed(null); }} hint="Drop a station ring at the click position"
+        <SidebarBtn icon="rings" label={`GCI ring (${gciDefaultNm} NM)`} active={tool === 'gci'} onClick={() => { setTool(tool === 'gci' ? 'select' : 'gci'); setArmed(null); }} hint="Drop a station ring at the click position"
                     badge={gciRings.length || undefined} clear={{ onClick: () => setGciRings([]), disabled: gciRings.length === 0, title: 'Clear all GCI rings' }} />
-        <SidebarBtn icon="📌" label="Marker pin" active={tool === 'marker'} onClick={() => { setTool(tool === 'marker' ? 'select' : 'marker'); setArmed(null); }} hint="Drop a labelled coloured pin"
+        <SidebarBtn icon="pin" label="Marker pin" active={tool === 'marker'} onClick={() => { setTool(tool === 'marker' ? 'select' : 'marker'); setArmed(null); }} hint="Drop a labelled coloured pin"
                     badge={markers.length || undefined} clear={{ onClick: () => setMarkers([]), disabled: markers.length === 0, title: 'Clear all markers' }} />
-        <SidebarBtn icon="🖊" label={`Draw (${drawKind})`} active={tool === 'draw'} onClick={() => { setTool(tool === 'draw' ? 'select' : 'draw'); setArmed(null); }} hint="Draw lines / arrows / freehand on the scope"
+        <SidebarBtn icon="edit" label={`Draw (${drawKind})`} active={tool === 'draw'} onClick={() => { setTool(tool === 'draw' ? 'select' : 'draw'); setArmed(null); }} hint="Draw lines / arrows / freehand on the scope"
                     badge={drawings.length || undefined} clear={{ onClick: () => setDrawings([]), disabled: drawings.length === 0, title: 'Clear all drawings' }} />
-        <SidebarBtn icon="🔍" label="Airfield search" active={airfieldSearchOpen} onClick={() => setAirfieldSearchOpen((o) => !o)} hint="Filter + highlight airbases on the map" />
-        <SidebarBtn icon="🛬" label={canToolsAtc ? "ATC / approach ★" : "ATC / approach"} active={atcOpen} onClick={() => setAtcOpen((o) => !o)} hint={canToolsAtc ? "Your role's primary tool — PAR + airport view (like LotATC)" : "Airport view + Precision Approach Radar (PAR) — like LotATC's airport window"} />
-        <SidebarBtn icon="🗺" label="Chart overlays" active={chartsPanelOpen} onClick={() => setChartsPanelOpen((o) => !o)} hint="Upload approach plates / sector maps and pin them"
+        <SidebarBtn icon="search" label="Airfield search" active={airfieldSearchOpen} onClick={() => setAirfieldSearchOpen((o) => !o)} hint="Filter + highlight airbases on the map" />
+        <SidebarBtn icon="tower" label={canToolsAtc ? "ATC / approach ★" : "ATC / approach"} active={atcOpen} onClick={() => setAtcOpen((o) => !o)} hint={canToolsAtc ? "Your role's primary tool — PAR + airport view (like LotATC)" : "Airport view + Precision Approach Radar (PAR) — like LotATC's airport window"} />
+        <SidebarBtn icon="map" label="Chart overlays" active={chartsPanelOpen} onClick={() => setChartsPanelOpen((o) => !o)} hint="Upload approach plates / sector maps and pin them"
                     badge={charts.length || undefined} />
 
         <SidebarSection>Comms</SidebarSection>
-        <SidebarBtn icon="🎙" label="SRS voice" active={srsVoiceOpen} onClick={toggleSrsVoice} hint="Listen + push-to-talk on SRS in the browser — no DCS needed (Chrome/Edge)" />
-        <SidebarBtn icon="📻" label="SRS directory" active={srsOpen} onClick={toggleSrs} hint="Every flight's freq + TACAN, with copy buttons" />
-        <SidebarBtn icon="💬" label="Comms log" active={commsOpen} onClick={toggleComms} hint="Typed broadcast lane (canCommand-only composer)" />
-        <SidebarBtn icon="📖" label="Brevity reference" active={brevityOpen} onClick={toggleBrevity} hint="NATO / USN GCI brevity quick lookup" />
+        <SidebarBtn icon="mic" label="SRS voice" active={srsVoiceOpen} onClick={toggleSrsVoice} hint="Listen + push-to-talk on SRS in the browser — no DCS needed (Chrome/Edge)" />
+        <SidebarBtn icon="radio" label="SRS directory" active={srsOpen} onClick={toggleSrs} hint="Every flight's freq + TACAN, with copy buttons" />
+        <SidebarBtn icon="chat" label="Comms log" active={commsOpen} onClick={toggleComms} hint="Typed broadcast lane (canCommand-only composer)" />
+        <SidebarBtn icon="book" label="Brevity reference" active={brevityOpen} onClick={toggleBrevity} hint="NATO / USN GCI brevity quick lookup" />
         {(canToolsJtac || canCommand) && (
-          <SidebarBtn icon="📋" label="9-line builder" onClick={() => setNineLineOpen(true)} hint="Structured CAS check-in → comms broadcast" />
+          <SidebarBtn icon="clipboard" label="9-line builder" onClick={() => setNineLineOpen(true)} hint="Structured CAS check-in → comms broadcast" />
         )}
         {canCommand && (
-          <SidebarBtn icon="🤖" label="AI Commander" active={commanderOpen} onClick={() => setCommanderOpen((o) => !o)}
+          <SidebarBtn icon="bot" label="AI Commander" active={commanderOpen} onClick={() => setCommanderOpen((o) => !o)}
                       hint="Speak or type orders — a Claude agent runs them through Olympus (BYOK)" />
         )}
 
@@ -2368,10 +2369,10 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
             map block. */}
 
         <SidebarSection>Mission</SidebarSection>
-        <SidebarBtn icon="🎬" label="Triggers" active={triggersOpen} onClick={toggleTriggers} hint="Fire DM-tagged triggers from the scope" />
+        <SidebarBtn icon="play" label="Triggers" active={triggersOpen} onClick={toggleTriggers} hint="Fire DM-tagged triggers from the scope" />
 
         <SidebarSection>Util</SidebarSection>
-        <SidebarBtn icon="🐛" label="Debug" active={dbgOpen} onClick={() => setDbgOpen((o) => !o)} hint="Inspect decoded units" />
+        <SidebarBtn icon="bug" label="Debug" active={dbgOpen} onClick={() => setDbgOpen((o) => !o)} hint="Inspect decoded units" />
       </div>
 
       {/* ── Right side — the actual map + floating panels/chips ───────────── */}
@@ -2529,12 +2530,12 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         <div style={{ position: 'absolute', top: 56, right: 12, width: 268, maxHeight: 'calc(100% - 110px)', display: 'flex', flexDirection: 'column', zIndex: 3, ...glass, borderColor: selSide }}>
           <div style={{ ...panelHead, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, borderBottom: `1px solid ${C.border}`, borderTop: `2px solid ${selSide}` }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 5, overflow: 'hidden' }}>
-              {anyProtected && <span title="Selection includes protected Mission Editor unit(s)" style={{ color: C.red }}>🔒</span>}
+              {anyProtected && <span title="Selection includes protected Mission Editor unit(s)" style={{ color: C.red }}><Icon name="lock" /></span>}
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {selCount === 1 ? (selected?.unitName || selected?.name || '—') : `${selCount} units selected`}
               </span>
             </span>
-            <button onClick={() => setSelectedIds(new Set())} style={{ background: 'none', border: 'none', color: C.textDim, cursor: 'pointer', fontSize: 16, lineHeight: 1 }}>×</button>
+            <button onClick={() => setSelectedIds(new Set())} style={{ background: 'none', border: 'none', color: C.textDim, cursor: 'pointer', fontSize: 16, lineHeight: 1 }}><Icon name="x" /></button>
           </div>
           <div style={{ overflowY: 'auto', padding: 10 }}>
             {selCount === 1 && selected && (
@@ -2550,10 +2551,10 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                 {canCommand && <>
                 <SectionLabel>Tasking{selCount > 1 ? ` (×${selCount})` : ''}</SectionLabel>
                 <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                  <button style={cardBtn} onClick={() => setArmed({ kind: 'move' })}>📍 Move</button>
-                  <button style={cardBtn} onClick={() => setArmed({ kind: 'attack' })}>🎯 Attack</button>
-                  <button style={cardBtn} onClick={() => setArmed({ kind: 'fireAtArea' })}>🔥 Fire</button>
-                  <button style={cardBtn} onClick={() => setArmed({ kind: 'bombPoint' })}>💣 Bomb</button>
+                  <button style={cardBtn} onClick={() => setArmed({ kind: 'move' })}><Icon name="pin" /> Move</button>
+                  <button style={cardBtn} onClick={() => setArmed({ kind: 'attack' })}><Icon name="target" /> Attack</button>
+                  <button style={cardBtn} onClick={() => setArmed({ kind: 'fireAtArea' })}><Icon name="burst" /> Fire</button>
+                  <button style={cardBtn} onClick={() => setArmed({ kind: 'bombPoint' })}><Icon name="burst" /> Bomb</button>
                 </div>
 
                 <SectionLabel>Altitude</SectionLabel>
@@ -2603,7 +2604,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                     <button style={cardBtn} onClick={() => cmdSel('smoke', (id) => {
                       const pos = unitsRef.current[String(id)]?.u?.position;
                       return { color: 'green', location: { lat: pos?.lat ?? 0, lng: pos?.lng ?? 0 } };
-                    }, 'Smoke')}>💨 Smoke</button>
+                    }, 'Smoke')}><Icon name="wind" /> Smoke</button>
                   )}
                   {canDelete && (
                     <button style={{ ...cardBtn, color: C.red, borderColor: '#5a2a2a' }}
@@ -2642,10 +2643,10 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {armed && (
         <div style={{ position: 'absolute', bottom: 36, left: '50%', transform: 'translateX(-50%)', zIndex: 4, display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${C.accent}`, color: '#cfe6ff', fontSize: 12, boxShadow: `0 0 16px rgba(74,158,255,0.25)` }}>
           <span style={{ fontWeight: 600 }}>
-            {(armed.kind === 'move' ? '📍 Click the map to MOVE'
-              : armed.kind === 'attack' ? '🎯 Click a TARGET unit'
-              : armed.kind === 'fireAtArea' ? '🔥 Click the map: FIRE AT AREA'
-              : '💣 Click the map: BOMB POINT') + (selCount > 1 ? ` (${selCount} units)` : '')}
+            {(armed.kind === 'move' ? 'Click the map to MOVE'
+              : armed.kind === 'attack' ? 'Click a TARGET unit'
+              : armed.kind === 'fireAtArea' ? 'Click the map: FIRE AT AREA'
+              : 'Click the map: BOMB POINT') + (selCount > 1 ? ` (${selCount} units)` : '')}
           </span>
           <button onClick={() => setArmed(null)} style={{ ...mbtn, padding: '2px 9px' }}>cancel</button>
           {cmdMsg && <span style={{ color: cmdMsg.startsWith('✗') ? C.red : C.green }}>{cmdMsg}</span>}
@@ -2655,7 +2656,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {/* ── GCI ring tool prompt + radius slider ─────────────────────────── */}
       {tool === 'gci' && (
         <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '8px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid #9ad0ff`, color: '#9ad0ff', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(154,208,255,0.25)', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span>◎ Click to drop a {gciDefaultNm} NM ring</span>
+          <span><Icon name="rings" /> Click to drop a {gciDefaultNm} NM ring</span>
           <input type="range" min={5} max={150} step={5} value={gciDefaultNm}
                  onChange={(e) => setGciDefaultNm(Number(e.target.value))}
                  style={{ width: 140 }} />
@@ -2666,14 +2667,14 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {/* ── Bullseye tool prompt ─────────────────────────────────────────── */}
       {tool === 'be' && (
         <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '6px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid #f0b840`, color: '#f0b840', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(240,184,64,0.25)' }}>
-          🎯 Click the map to drop the bullseye reference
+          <Icon name="target" /> Click the map to drop the bullseye reference
         </div>
       )}
 
       {/* ── Drawing tool prompt + kind/colour/info-mode controls ─────────── */}
       {tool === 'draw' && (
         <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '7px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${drawColor}`, color: drawColor, fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: `0 0 14px ${drawColor}40`, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <span>🖊 {drawKind === 'line' ? 'Click two points' : drawKind === 'arrow' ? 'Click start → end' : 'Click + drag to draw'}</span>
+          <span><Icon name="edit" /> {drawKind === 'line' ? 'Click two points' : drawKind === 'arrow' ? 'Click start → end' : 'Click + drag to draw'}</span>
           <div style={{ display: 'flex', gap: 3 }}>
             {(['line', 'arrow', 'freehand'] as const).map((k) => (
               <button key={k} onClick={() => setDrawKind(k)}
@@ -2732,7 +2733,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {airfieldSearchOpen && (
         <div style={{ position: 'absolute', top: 56, left: 56, width: 280, zIndex: 4, background: 'rgba(9, 11, 15,0.96)', border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
-            <span>🔍 AIRFIELDS</span>
+            <span><Icon name="search" /> AIRFIELDS</span>
             <span onClick={() => setAirfieldSearchOpen(false)} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>
           </div>
           <div style={{ padding: 8 }}>
@@ -2799,7 +2800,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       )}
       {pendingChartPlacement && (
         <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 51, padding: '6px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: '1px solid #ffd24a', color: '#ffd24a', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(255,210,74,0.25)', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-          <span>🗺 Click to drop "{pendingChartPlacement.label}" · Esc / right-click to cancel</span>
+          <span><Icon name="map" /> Click to drop "{pendingChartPlacement.label}" · Esc / right-click to cancel</span>
           <button onClick={() => setPendingChartPlacement(null)}
                   style={{ background: 'transparent', border: '1px solid #ffd24a', color: '#ffd24a', padding: '2px 8px', fontSize: 10, fontWeight: 700, letterSpacing: 0.5, borderRadius: 4, cursor: 'pointer' }}>
             CANCEL
@@ -2864,7 +2865,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {/* ── Marker tool prompt + label/colour controls ───────────────────── */}
       {tool === 'marker' && (
         <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '7px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${markerColor}`, color: markerColor, fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: `0 0 14px ${markerColor}40`, display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span>📌 Drop marker:</span>
+          <span><Icon name="pin" /> Drop marker:</span>
           <input value={markerLabel}
                  onChange={(e) => setMarkerLabel(e.target.value.slice(0, 8).toUpperCase())}
                  placeholder="LABEL"
@@ -2884,9 +2885,9 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       {tool === 'bra' && (
         <div style={{ position: 'absolute', top: 56, left: '50%', transform: 'translateX(-50%)', zIndex: 4, padding: '6px 12px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid #ffd24a`, color: '#ffd24a', fontSize: 12, fontWeight: 600, letterSpacing: 0.5, boxShadow: '0 0 14px rgba(255,210,74,0.25)', display: 'inline-flex', alignItems: 'center', gap: 10 }}>
           <span>
-            {!braAnchor ? '📐 Click an ANCHOR (own-ship, GCI station, or a friendly track)'
-              : !braTarget ? '📐 Click a TARGET (clicking a live unit captures alt + track)'
-              : '📐 Click again to start over'}
+            {!braAnchor ? <><Icon name="ruler" /> Click an ANCHOR (own-ship, GCI station, or a friendly track)</>
+              : !braTarget ? <><Icon name="ruler" /> Click a TARGET (clicking a live unit captures alt + track)</>
+              : <><Icon name="ruler" /> Click again to start over</>}
           </span>
           {!braAnchor && bullseyePin && (
             <button onClick={() => setBraAnchor({ lat: bullseyePin.lat, lng: bullseyePin.lng, label: 'Bullseye' })}
@@ -2961,7 +2962,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
                 .catch((e: unknown) => setCmdMsg(`✗ ${e instanceof Error ? e.message : 'send failed'}`));
               if (profile.hasDiscord && canCommand) {
                 postToDiscord(group.id, profile.id, {
-                  title: '🎯 CAS 9-Line',
+                  title: 'CAS 9-Line',
                   description: '```' + text + '```',
                   color: 0xff8800,  // CAS amber
                   footer: `via ${profile.name}`,
@@ -2977,19 +2978,19 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         <button onClick={togglePicture}
                 title="Open the PICTURE call (auto bogey-dope summary)"
                 style={{ position: 'absolute', bottom: 130, right: 12, zIndex: 4, padding: '6px 10px', borderRadius: 8, background: 'rgba(9, 11, 15,0.95)', border: `1px solid ${C.border}`, color: C.textDim, fontSize: 11, fontWeight: 700, letterSpacing: 1, cursor: 'pointer' }}>
-          📡 PICTURE{pictureCall.call ? ` · ${pictureCall.call.totalBandits}` : ''}
+          <Icon name="radar" /> PICTURE{pictureCall.call ? ` · ${pictureCall.call.totalBandits}` : ''}
         </button>
       ) : (
         <div style={{ position: 'absolute', bottom: 130, right: 12, width: 280, zIndex: 4, background: 'rgba(9, 11, 15,0.96)', border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: 'rgba(74,158,255,0.10)', borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
-            <span>📡 PICTURE</span>
+            <span><Icon name="radar" /> PICTURE</span>
             <span onClick={togglePicture} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>
           </div>
           <div style={{ padding: 10, fontSize: 12, color: C.text, display: 'flex', flexDirection: 'column', gap: 6 }}>
             {!pictureCall.call ? (
               <div style={{ color: C.textDim, fontSize: 11, lineHeight: 1.5 }}>
                 No bandits in the air picture, or no friendly anchor.{' '}
-                <span style={{ color: C.textDim }}>Set an anchor with 📐 BRA, or select a friendly track.</span>
+                <span style={{ color: C.textDim }}>Set an anchor with <Icon name="ruler" /> BRA, or select a friendly track.</span>
               </div>
             ) : (
               <>
@@ -3048,14 +3049,14 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         {bullseyePin && (
           <span title={`Bullseye (${bullseyePin.source})`}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#f0b840', fontWeight: 600 }}>
-            <span style={{ opacity: 0.75 }}>🎯</span>
+            <span style={{ opacity: 0.75 }}><Icon name="target" /></span>
             <span>BE {bullseyePin.lat.toFixed(3)}, {bullseyePin.lng.toFixed(3)}</span>
             {bullseyePin.source === 'manual' && <span style={{ color: C.textDim, fontWeight: 400, fontSize: 10 }}>(manual)</span>}
           </span>
         )}
         {braCall && (
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#ffd24a', fontWeight: 600 }}>
-            <span style={{ opacity: 0.75 }}>📐</span>
+            <span style={{ opacity: 0.75 }}><Icon name="ruler" /></span>
             <span>{formatBra(braCall)}</span>
             {braAnchor?.label && <span style={{ color: C.textDim, fontWeight: 400 }}>from {braAnchor.label}</span>}
             {braTarget?.label && <span style={{ color: C.textDim, fontWeight: 400 }}>→ {braTarget.label}</span>}
@@ -3067,7 +3068,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         {lastLoss && Date.now() - lastLoss.at < 60_000 && (
           <span title={`T+${lastLoss.tMin}m · auto-logged to AAR`}
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: '#d95050', fontWeight: 600 }}>
-            <span style={{ opacity: 0.75 }}>💥</span>
+            <span style={{ opacity: 0.75 }}><Icon name="burst" /></span>
             <span>{lastLoss.killer === 'unknown' ? `${lastLoss.unit} destroyed` : `${lastLoss.killer} → ${lastLoss.unit}`}</span>
             <span style={{ color: C.textDim, fontWeight: 400 }}>T+{lastLoss.tMin}m</span>
           </span>
@@ -3106,17 +3107,17 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         {canSpawn && (
           <>
             <SidebarSection>Olympus</SidebarSection>
-            <SidebarBtn icon="⊹" label="Control mode" active={mode === 'select'}
+            <SidebarBtn icon="pointer" label="Control mode" active={mode === 'select'}
                         onClick={() => { setMode('select'); setArmed(null); setTool('select'); handlePlace(null, ''); }}
                         hint="Click units to select / command them; the default" />
-            <SidebarBtn icon="✛" label="Spawn mode" active={mode === 'spawn'}
+            <SidebarBtn icon="crosshair" label="Spawn mode" active={mode === 'spawn'}
                         onClick={() => { setMode('spawn'); setArmed(null); setTool('select'); }}
                         hint="Browse Olympus's unit DB → click the map to spawn" />
-            <SidebarBtn icon="◎" label="IADS generator" active={mode === 'iads'}
+            <SidebarBtn icon="rings" label="IADS generator" active={mode === 'iads'}
                         onClick={() => { setMode('iads'); setArmed(null); setTool('select'); handlePlace(null, ''); }}
                         hint="Draw an area → spawn a layered air-defence net" />
             {canCommand && (
-              <SidebarBtn icon={protectMode ? '🔒' : '🔓'} label={`Protected: ${protectMode ? 'LOCKED' : 'OPEN'}`}
+              <SidebarBtn icon={protectMode ? 'lock' : 'unlock'} label={`Protected: ${protectMode ? 'LOCKED' : 'OPEN'}`}
                           active={protectMode} onClick={toggleProtect}
                           hint={protectMode
                             ? 'Mission Editor units ask for confirmation before being commanded'
@@ -3126,31 +3127,31 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         )}
 
         <SidebarSection>Filters · Controllers</SidebarSection>
-        <SidebarBtn icon="👤" label="Human units" active={showHuman} onClick={toggleHuman}
+        <SidebarBtn icon="user" label="Human units" active={showHuman} onClick={toggleHuman}
                     hint="Player-piloted (human) units" />
-        <SidebarBtn icon="🛰" label="Olympus units" active={showOlympus} onClick={toggleOlympus}
+        <SidebarBtn icon="signal" label="Olympus units" active={showOlympus} onClick={toggleOlympus}
                     hint="Units spawned or commanded through this terminal" />
-        <SidebarBtn icon="🤖" label="DCS units" active={showDcs} onClick={toggleDcs}
+        <SidebarBtn icon="bot" label="DCS units" active={showDcs} onClick={toggleDcs}
                     hint="Mission Editor AI not (yet) under Olympus control" />
 
         <SidebarSection>Filters · Coalitions</SidebarSection>
-        <SidebarBtn icon="●" label="Red" active={showRed} onClick={toggleRed} hint="Red coalition units" />
-        <SidebarBtn icon="●" label="Blue" active={showBlue} onClick={toggleBlue} hint="Blue coalition units" />
-        <SidebarBtn icon="●" label="Neutral" active={showNeutral} onClick={toggleNeutral} hint="Neutral / unaligned units" />
+        <SidebarBtn icon="dot" label="Red" active={showRed} onClick={toggleRed} hint="Red coalition units" />
+        <SidebarBtn icon="dot" label="Blue" active={showBlue} onClick={toggleBlue} hint="Blue coalition units" />
+        <SidebarBtn icon="dot" label="Neutral" active={showNeutral} onClick={toggleNeutral} hint="Neutral / unaligned units" />
 
         <SidebarSection>Filters · Categories</SidebarSection>
-        <SidebarBtn icon="✈" label="Aircraft" active={showAircraft} onClick={toggleAircraft} hint="Fixed-wing aircraft" />
-        <SidebarBtn icon="🚁" label="Helicopters" active={showHelicopter} onClick={toggleHelicopter} hint="Rotary-wing aircraft" />
-        <SidebarBtn icon="📡" label="SAM / AD" active={showSam} onClick={toggleSam} hint="SAM sites, AAA, MANPADS, radars" />
-        <SidebarBtn icon="🪖" label="Ground" active={showGround} onClick={toggleGround} hint="Armor, vehicles, infantry, arty" />
-        <SidebarBtn icon="🚢" label="Navy" active={showNavy} onClick={toggleNavy} hint="Naval units / ships" />
-        <SidebarBtn icon="🛬" label="Airbases" active={showAirbase} onClick={toggleAirbase} hint="Airfields + carriers" />
-        <SidebarBtn icon="💀" label="Dead units" active={showDead} onClick={toggleDead} hint="Destroyed units (history)" />
+        <SidebarBtn icon="plane" label="Aircraft" active={showAircraft} onClick={toggleAircraft} hint="Fixed-wing aircraft" />
+        <SidebarBtn icon="helicopter" label="Helicopters" active={showHelicopter} onClick={toggleHelicopter} hint="Rotary-wing aircraft" />
+        <SidebarBtn icon="radar" label="SAM / AD" active={showSam} onClick={toggleSam} hint="SAM sites, AAA, MANPADS, radars" />
+        <SidebarBtn icon="shield" label="Ground" active={showGround} onClick={toggleGround} hint="Armor, vehicles, infantry, arty" />
+        <SidebarBtn icon="ship" label="Navy" active={showNavy} onClick={toggleNavy} hint="Naval units / ships" />
+        <SidebarBtn icon="tower" label="Airbases" active={showAirbase} onClick={toggleAirbase} hint="Airfields + carriers" />
+        <SidebarBtn icon="x-circle" label="Dead units" active={showDead} onClick={toggleDead} hint="Destroyed units (history)" />
 
         <SidebarSection>Filters · Overlays</SidebarSection>
-        <SidebarBtn icon="◎" label="Engagement rings" active={showEng} onClick={toggleEng} hint="Weapons-engagement range rings around SAMs/AAA" />
-        <SidebarBtn icon="◌" label="Acquisition rings" active={showAcq} onClick={toggleAcq} hint="Detection / acquisition rings (radar pickup)" />
-        <SidebarBtn icon="❖" label="Cluster ground" active={clusterGround} onClick={toggleCluster} hint="Group nearby ground units when zoomed out" />
+        <SidebarBtn icon="rings" label="Engagement rings" active={showEng} onClick={toggleEng} hint="Weapons-engagement range rings around SAMs/AAA" />
+        <SidebarBtn icon="radar" label="Acquisition rings" active={showAcq} onClick={toggleAcq} hint="Detection / acquisition rings (radar pickup)" />
+        <SidebarBtn icon="layers" label="Cluster ground" active={clusterGround} onClick={toggleCluster} hint="Group nearby ground units when zoomed out" />
       </div>
     </div>
   );
@@ -3399,7 +3400,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
   return (
     <div style={{ position: 'absolute', top: 56, left: 56, width: 320, maxHeight: 'calc(100% - 90px)', zIndex: 4, background: 'rgba(9, 11, 15,0.96)', border: '1px solid #252d38', borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: 'rgba(74,158,255,0.18)', borderBottom: '1px solid #252d38', fontSize: 11, fontWeight: 700, letterSpacing: 1, color: '#dce6f2' }}>
-        <span>🗺 CHART OVERLAYS</span>
+        <span><Icon name="map" /> CHART OVERLAYS</span>
         <span onClick={onClose} style={{ cursor: 'pointer', color: '#909aa7', fontWeight: 400 }}>×</span>
       </div>
       <div style={{ padding: 10, borderBottom: '1px solid #252d38', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -3460,7 +3461,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                   style={{ padding: '4px 10px', fontSize: 11, fontWeight: 700, color: '#cfe6ff',
                            background: 'rgba(74,158,255,0.18)', border: '1px solid #4a9eff',
                            borderRadius: 4, cursor: 'pointer' }}>
-            ⬇ FETCH
+            <Icon name="download" /> FETCH
           </button>
         </div>
         <label style={{ fontSize: 10, color: '#909aa7', letterSpacing: 1, marginTop: 4 }}>
@@ -3539,7 +3540,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
             {/* Placement method 1 — cursor-driven */}
             <button onClick={startCursorPlacement}
                     style={{ padding: '6px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: '#cfe6ff', background: 'rgba(74,158,255,0.18)', border: '1px solid #4a9eff', borderRadius: 4, cursor: 'pointer' }}>
-              📍 PLACE WITH CURSOR
+              <Icon name="pin" /> PLACE WITH CURSOR
             </button>
             {/* Placement method 2 — snap to a known airfield */}
             {airfields.length > 0 && (
@@ -3553,7 +3554,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                 </select>
                 <button onClick={placeOnAirfield} disabled={!autoAirfield}
                         style={{ padding: '4px 10px', fontSize: 11, fontWeight: 700, color: autoAirfield ? '#cfe6ff' : '#909aa7', background: autoAirfield ? 'rgba(74,158,255,0.18)' : 'transparent', border: `1px solid ${autoAirfield ? '#4a9eff' : '#252d38'}`, borderRadius: 4, cursor: autoAirfield ? 'pointer' : 'not-allowed' }}>
-                  🛬 SNAP
+                  <Icon name="tower" /> SNAP
                 </button>
               </div>
             )}
@@ -3567,7 +3568,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
                         ? 'AI reads the chart\'s ICAO / city / runway labels and picks the best match.'
                         : 'Set an Anthropic or Gemini API key in Tools → AI Settings to enable AI identification.'}
                       style={{ padding: '5px 10px', fontSize: 11, fontWeight: 700, letterSpacing: 0.5, color: aiAvailable ? '#c090d0' : '#909aa7', background: aiAvailable ? 'rgba(192,144,208,0.10)' : 'transparent', border: `1px solid ${aiAvailable ? '#c090d0' : '#252d38'}`, borderRadius: 4, cursor: aiAvailable && !aiIdentifying ? 'pointer' : 'not-allowed' }}>
-                {aiIdentifying ? '🤖 Identifying…' : '🤖 AI IDENTIFY AIRFIELD'}
+                {aiIdentifying ? <><Icon name="bot" /> Identifying…</> : <><Icon name="bot" /> AI IDENTIFY AIRFIELD</>}
               </button>
             )}
             {aiMessage && (
@@ -3594,7 +3595,7 @@ function ChartsPanel({ charts, airfields, onStartPlacement, onAdd, onUpdate, onR
               <input value={c.label} onChange={(e) => onUpdate(c.id, { label: e.target.value })}
                      style={{ flex: 1, background: 'rgba(0,0,0,0.4)', border: '1px solid #252d38', color: '#dce6f2', padding: '3px 6px', fontSize: 11, borderRadius: 4, outline: 'none', fontFamily: 'inherit' }} />
               <button onClick={() => onRemove(c.id)}
-                      style={{ background: 'transparent', border: '1px solid #5a3a3a', color: '#e0554f', padding: '3px 6px', fontSize: 11, borderRadius: 4, cursor: 'pointer' }}>×</button>
+                      style={{ background: 'transparent', border: '1px solid #5a3a3a', color: '#e0554f', padding: '3px 6px', fontSize: 11, borderRadius: 4, cursor: 'pointer' }}><Icon name="x" /></button>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4 }}>
               <NumberRow label="Lat" v={c.centerLat} step={0.001} onChange={(n) => onUpdate(c.id, { centerLat: n })} />

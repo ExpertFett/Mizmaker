@@ -18,6 +18,7 @@ import { useAiStore } from '../../ai/aiStore';
 import { extractSopFromImages, mergePartialIntoSop } from '../../ai/sopExtractor';
 import { AiSettingsPanel } from '../../panels/AiSettingsPanel';
 import { TabHelp } from '../components/TabHelp';
+import { Icon } from '../../ui/Icon';
 
 export function SopTab() {
   const sops = useSopStore((s) => s.sops);
@@ -598,16 +599,16 @@ export function SopTab() {
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button onClick={() => handleStarter('modern-carrier')} style={btnStarter}>
-              ⚓ Modern Carrier
+              <Icon name="anchor" /> Modern Carrier
             </button>
             <button onClick={() => handleStarter('modern-land')} style={btnStarter}>
-              🛩 Modern Land-Based
+              <Icon name="plane" /> Modern Land-Based
             </button>
             <button onClick={() => handleStarter('cold-war')} style={btnStarter}>
-              📻 Cold War (1985)
+              <Icon name="radio" /> Cold War (1985)
             </button>
             <button onClick={() => handleStarter('empty')} style={btnStarter}>
-              ☐ Blank Skeleton
+              <Icon name="file" /> Blank Skeleton
             </button>
           </div>
           <div style={{ fontSize: 11, color: '#9ba5b2', marginTop: 6 }}>
@@ -712,7 +713,7 @@ function SopDetail({
                 ? (extractProgress
                     ? `⋯ Extracting ${extractProgress.current}/${extractProgress.total}…`
                     : '⋯ Extracting…')
-                : '✨ Extract with AI'}
+                : <><Icon name="sparkles" /> Extract with AI</>}
             </button>
           ) : (
             <button
@@ -720,7 +721,7 @@ function SopDetail({
               title="Connect your Anthropic API key to enable vision-based SOP extraction."
               style={btnAiDisabled}
             >
-              🔑 Connect AI to Extract
+              <Icon name="key" /> Connect AI to Extract
             </button>
           )
         )}
@@ -744,9 +745,9 @@ function SopDetail({
         <button
           onClick={fireAdd}
           style={btnGhost}
-          title="Append more reference images or PDFs to this SOP. Combine with ✨ Extract with AI to read structured fields off them."
+          title="Append more reference images or PDFs to this SOP. Combine with Extract with AI to read structured fields off them."
         >
-          📎 Add image{hasImages ? 's…' : 's'}
+          <Icon name="paperclip" /> Add image{hasImages ? 's…' : 's'}
         </button>
         {isActive ? (
           <button onClick={onDeactivate} style={btnGhost}>Deactivate</button>
@@ -777,7 +778,7 @@ function SopDetail({
           can drop kneeboard photos here for AI extraction. Replaces
           the previous "where do I add images" confusion (tester
           report). When images ARE attached, this collapses and the
-          📎 button in the header is the entry point instead. */}
+          paperclip button in the header is the entry point instead. */}
       {!hasImages && (
         <div
           onClick={fireAdd}
@@ -793,14 +794,14 @@ function SopDetail({
             gap: 14,
           }}
         >
-          <span style={{ fontSize: 26 }}>📎</span>
+          <span style={{ fontSize: 26 }}><Icon name="paperclip" /></span>
           <div style={{ flex: 1 }}>
             <div style={{ color: '#cfe6ff', fontSize: 14, fontWeight: 600, marginBottom: 2 }}>
               Add reference images to this SOP
             </div>
             <div style={{ color: '#909aa7', fontSize: 12, lineHeight: 1.45 }}>
               Drop a screenshot of your squadron's comm card, callsign list, or
-              kneeboard pack — then click <strong style={{ color: '#cfe6ff' }}>✨ Extract with AI</strong>{' '}
+              kneeboard pack — then click <strong style={{ color: '#cfe6ff' }}><Icon name="sparkles" /> Extract with AI</strong>{' '}
               to auto-fill the SOP fields. Images stay attached as reference
               while you edit.
             </div>
@@ -1009,7 +1010,7 @@ function FlightsEditor({ sop, onUpdate }: { sop: SOP; onUpdate: (patch: Partial<
                   <option value="">—</option><option value="AM">AM</option><option value="FM">FM</option>
                 </select>
               </td>
-              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn} title="Remove">×</button></td>
+              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn} title="Remove"><Icon name="x" /></button></td>
             </tr>
           ))}
         </tbody>
@@ -1085,7 +1086,7 @@ function TankersEditor({ sop, onUpdate }: { sop: SOP; onUpdate: (patch: Partial<
                 <input value={t.tacanCallsign ?? ''} onChange={(e) => update(i, { tacanCallsign: e.target.value || undefined })}
                   style={{ ...inputStyle, width: 65, fontFamily: "'B612 Mono', monospace" }} placeholder="TX1" maxLength={3} />
               </td>
-              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn} title="Remove">×</button></td>
+              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn} title="Remove"><Icon name="x" /></button></td>
             </tr>
           ))}
         </tbody>
@@ -1146,7 +1147,7 @@ function SupportAssetsEditor({ sop, onUpdate }: { sop: SOP; onUpdate: (patch: Pa
                   <option value="">—</option><option value="AM">AM</option><option value="FM">FM</option>
                 </select>
               </td>
-              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn}>×</button></td>
+              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn}><Icon name="x" /></button></td>
             </tr>
           ))}
         </tbody>
@@ -1206,7 +1207,7 @@ function CommsEditor({ sop, onUpdate }: { sop: SOP; onUpdate: (patch: Partial<SO
                 <input value={c.notes ?? ''} onChange={(e) => update(i, { notes: e.target.value || undefined })}
                   style={{ ...inputStyle, width: '95%' }} />
               </td>
-              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn}>×</button></td>
+              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn}><Icon name="x" /></button></td>
             </tr>
           ))}
         </tbody>
@@ -1272,7 +1273,7 @@ function TacansEditor({ sop, onUpdate }: { sop: SOP; onUpdate: (patch: Partial<S
                 <input value={t.notes ?? ''} onChange={(e) => update(i, { notes: e.target.value || undefined })}
                   style={{ ...inputStyle, width: '95%' }} />
               </td>
-              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn}>×</button></td>
+              <td style={tdStyle}><button onClick={() => remove(i)} style={xBtn}><Icon name="x" /></button></td>
             </tr>
           ))}
         </tbody>
@@ -1551,14 +1552,14 @@ const tdStyle: React.CSSProperties = {
 };
 
 const btnPrimary: React.CSSProperties = {
-  background: '#37414f', border: '1px solid #4a9eff',
-  borderRadius: 6, color: '#4a9eff', cursor: 'pointer',
+  background: 'rgba(74, 158, 255, 0.12)', border: '1px solid rgba(74, 158, 255, 0.3)',
+  borderRadius: 6, color: '#7cb8ff', cursor: 'pointer',
   fontSize: 12, fontWeight: 600, padding: '6px 14px', fontFamily: 'inherit',
 };
 
 const btnSecondary: React.CSSProperties = {
-  background: 'rgba(210, 153, 34, 0.1)', border: '1px solid rgba(210, 153, 34, 0.4)',
-  borderRadius: 6, color: '#d29922', cursor: 'pointer',
+  background: '#1f2630', border: '1px solid #37414f',
+  borderRadius: 6, color: '#e4e8ed', cursor: 'pointer',
   fontSize: 12, fontWeight: 600, padding: '6px 14px', fontFamily: 'inherit',
 };
 
@@ -1569,16 +1570,16 @@ const btnGhost: React.CSSProperties = {
 };
 
 const btnDanger: React.CSSProperties = {
-  background: 'transparent', border: '1px solid rgba(217, 80, 80, 0.4)',
-  borderRadius: 6, color: '#d95050', cursor: 'pointer',
+  background: 'transparent', border: '1px solid rgba(217, 80, 80, 0.32)',
+  borderRadius: 6, color: '#f08a84', cursor: 'pointer',
   fontSize: 12, padding: '6px 12px', fontFamily: 'inherit',
 };
 
 const btnStarter: React.CSSProperties = {
-  background: 'rgba(74, 158, 255, 0.1)',
-  border: '1px solid rgba(74, 158, 255, 0.4)',
+  background: 'rgba(74, 158, 255, 0.12)',
+  border: '1px solid rgba(74, 158, 255, 0.3)',
   borderRadius: 6,
-  color: '#6ab4f0',
+  color: '#7cb8ff',
   cursor: 'pointer',
   fontSize: 13,
   fontWeight: 600,
@@ -1587,10 +1588,10 @@ const btnStarter: React.CSSProperties = {
 };
 
 const btnAi: React.CSSProperties = {
-  background: 'linear-gradient(135deg, rgba(163, 113, 247, 0.15), rgba(74, 158, 255, 0.15))',
-  border: '1px solid #a371f7',
+  background: 'rgba(74, 158, 255, 0.12)',
+  border: '1px solid rgba(74, 158, 255, 0.3)',
   borderRadius: 6,
-  color: '#c8a8ff',
+  color: '#7cb8ff',
   cursor: 'pointer',
   fontSize: 12,
   fontWeight: 700,
@@ -1600,10 +1601,10 @@ const btnAi: React.CSSProperties = {
 };
 
 const btnAiDisabled: React.CSSProperties = {
-  background: 'rgba(163, 113, 247, 0.05)',
-  border: '1px dashed rgba(163, 113, 247, 0.4)',
+  background: 'transparent',
+  border: '1px dashed rgba(74, 158, 255, 0.3)',
   borderRadius: 6,
-  color: '#a371f7',
+  color: '#7cb8ff',
   cursor: 'pointer',
   fontSize: 12,
   fontWeight: 600,
@@ -1635,7 +1636,7 @@ const xBtn: React.CSSProperties = {
 const addRowBtn: React.CSSProperties = {
   marginTop: 6,
   background: 'transparent',
-  border: '1px dashed #28303b',
+  border: '1px dashed #37414f',
   borderRadius: 4,
   color: '#9ba5b2',
   cursor: 'pointer',

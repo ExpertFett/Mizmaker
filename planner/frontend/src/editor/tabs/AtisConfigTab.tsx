@@ -105,14 +105,14 @@ const selectStyle: React.CSSProperties = {
 };
 
 const btnDanger: React.CSSProperties = {
-  background: 'rgba(217, 80, 80, 0.1)', border: '1px solid rgba(217, 80, 80, 0.2)',
-  borderRadius: 6, color: '#d95050', fontSize: 11, padding: '4px 8px',
+  background: 'rgba(217, 80, 80, 0.1)', border: '1px solid rgba(217, 80, 80, 0.32)',
+  borderRadius: 6, color: '#f08a84', fontSize: 11, padding: '4px 8px',
   cursor: 'pointer', fontFamily: 'inherit',
 };
 
 const btnSuccess: React.CSSProperties = {
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  background: 'rgba(63, 185, 80, 0.12)', border: '1px solid rgba(63, 185, 80, 0.32)',
+  borderRadius: 6, color: '#56d364', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 

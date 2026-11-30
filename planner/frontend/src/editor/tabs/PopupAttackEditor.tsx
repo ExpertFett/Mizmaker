@@ -12,6 +12,7 @@ import { PopupProfileCanvas } from './PopupProfileCanvas';
 import { computePopupAttack, defaultPopupAttack, ATTACK_TYPE_LABEL, ATTACK_TYPE_DESC, type PopupAttackInput, type AttackType } from '../../utils/popupAttack';
 import { AIRCRAFT_PRESET_LABEL, AIRCRAFT_NOTES, applyAircraftPreset, type AircraftPreset } from '../../utils/popupAttackPresets';
 import type { PopupLimits } from '../../utils/popupValidation';
+import { Icon } from '../../ui/Icon';
 
 interface Props {
   profiles: PopupAttackInput[];
@@ -114,16 +115,16 @@ function ProfileRow({ idx, profile, onPatch, onRemove, limits }: { idx: number; 
           title={profile.aircraft
             ? `Reset altitudes/angles/speeds to ${AIRCRAFT_PRESET_LABEL[profile.aircraft as AircraftPreset] || profile.aircraft} ${ATTACK_TYPE_LABEL[profile.attackType]} defaults`
             : `Reset altitudes/angles to generic defaults for ${ATTACK_TYPE_LABEL[profile.attackType]}`}
-          style={{ ...btn, padding: '4px 7px', fontSize: 11 }}>↺</button>
+          style={{ ...btn, padding: '4px 7px', fontSize: 11 }}><Icon name="reset" /></button>
         <span style={{ flex: 1, fontSize: 11, color: '#7d8795', textAlign: 'right', minWidth: 200 }}>
           TTT ~{Math.round(prof.totals.timeToTargetSec)}s · popup {prof.totals.popupDistanceNm.toFixed(1)} NM · dive {prof.totals.diveDistanceNm.toFixed(1)} NM
         </span>
-        <button onClick={onRemove} style={btnDel} title="Remove profile">×</button>
+        <button onClick={onRemove} style={btnDel} title="Remove profile"><Icon name="x" /></button>
       </div>
       <div style={{ fontSize: 10, color: '#7d8795', marginBottom: 6, paddingLeft: 2 }}>{ATTACK_TYPE_DESC[profile.attackType]}</div>
       {profile.aircraft && AIRCRAFT_NOTES[profile.aircraft as AircraftPreset] && (
         <div style={{ fontSize: 10, color: '#7ab87a', marginBottom: 6, paddingLeft: 2, fontStyle: 'italic' }}>
-          ✈ {AIRCRAFT_PRESET_LABEL[profile.aircraft as AircraftPreset]}: {AIRCRAFT_NOTES[profile.aircraft as AircraftPreset]}
+          <Icon name="plane" /> {AIRCRAFT_PRESET_LABEL[profile.aircraft as AircraftPreset]}: {AIRCRAFT_NOTES[profile.aircraft as AircraftPreset]}
         </div>
       )}
       {/* Draw the profile, don't just type it. Handles write back into the
@@ -179,10 +180,10 @@ const inp: React.CSSProperties = {
   color: '#e4e8ed', fontSize: 12, padding: '5px 7px', fontFamily: 'inherit', outline: 'none',
 };
 const btn: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', color: '#e4e8ed',
   padding: '4px 10px', borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: 11,
 };
 const btnDel: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #5a3a3a', color: '#d95050',
+  background: 'transparent', border: '1px solid rgba(217, 80, 80, 0.32)', color: '#f08a84',
   width: 24, height: 22, borderRadius: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: 14, lineHeight: 1,
 };

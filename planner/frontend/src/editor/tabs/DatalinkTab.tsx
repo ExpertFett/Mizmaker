@@ -705,9 +705,9 @@ const tagRemoveBtn: React.CSSProperties = {
 
 const addBtnStyle: React.CSSProperties = {
   background: 'transparent',
-  border: '1px dashed #28303b',
+  border: '1px dashed #37414f',
   borderRadius: 6,
-  color: '#4a9eff',
+  color: '#e4e8ed',
   cursor: 'pointer',
   fontSize: 14,
   padding: '2px 8px',

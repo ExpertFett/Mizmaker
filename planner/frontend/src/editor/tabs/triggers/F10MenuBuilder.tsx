@@ -27,6 +27,7 @@ import type { TriggerRule } from '../../../types/mission';
 import { TextInput } from '../../../components/TextInput';
 import { Select } from '../../../components/Select';
 import { Button } from '../../../components/Button';
+import { Icon } from '../../../ui/Icon';
 
 /** Menu entry user-facing types. */
 type MenuCoalition = 'blue' | 'red' | 'all';
@@ -426,7 +427,7 @@ export function F10MenuBuilder({ onAdded }: F10MenuBuilderProps) {
                   cursor: 'pointer', fontSize: 13, lineHeight: 1, padding: 0,
                 }}
               >
-                ×
+                <Icon name="x" />
               </button>
             </span>
           ))}

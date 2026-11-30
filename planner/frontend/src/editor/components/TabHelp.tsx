@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Icon } from '../../ui/Icon';
 
 /**
  * TabHelp — a compact, dismissible "how this works" banner for the top of a
@@ -25,7 +26,7 @@ export function TabHelp({ tabKey, children }: { tabKey: string; children: ReactN
           padding: '2px 0', marginBottom: 12,
         }}
       >
-        <span style={{ fontWeight: 700 }}>ⓘ</span> How this works
+        <Icon name="info" /> How this works
       </button>
     );
   }
@@ -44,7 +45,7 @@ export function TabHelp({ tabKey, children }: { tabKey: string; children: ReactN
       borderRadius: 8,
     }}>
       <span style={{ color: 'var(--accent)', fontWeight: 600, fontSize: 12.5, flexShrink: 0, whiteSpace: 'nowrap', lineHeight: 1.55 }}>
-        ⓘ How this works
+        <Icon name="info" /> How this works
       </span>
       <div style={{ flex: 1, fontSize: 12.5, color: 'var(--text-2)', lineHeight: 1.55 }}>
         {children}
@@ -52,12 +53,11 @@ export function TabHelp({ tabKey, children }: { tabKey: string; children: ReactN
       <button
         onClick={dismiss}
         title="Hide this (reopen it any time with the link)"
-        style={{
-          background: 'transparent', border: 'none', color: 'var(--text-3)',
-          fontSize: 16, cursor: 'pointer', flexShrink: 0, lineHeight: 1, padding: '2px 4px', borderRadius: 4,
-        }}
+        aria-label="Hide this help"
+        className="icon-btn"
+        style={{ width: 22, height: 22 }}
       >
-        ×
+        <Icon name="x" size={13} />
       </button>
     </div>
   );

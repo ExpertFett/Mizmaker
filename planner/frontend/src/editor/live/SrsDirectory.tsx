@@ -36,6 +36,7 @@ import { useMissionStore } from '../../store/missionStore';
 import type { MissionGroup, ClientUnit } from '../../types/mission';
 import { getSrsStatus, type SrsStatus } from '../../api/groups';
 import { LIVE } from '../../theme/colors';
+import { Icon } from '../../ui/Icon';
 
 const C = LIVE;
 
@@ -218,7 +219,7 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
     <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-          📻 SRS DIRECTORY
+          <Icon name="radio" /> SRS DIRECTORY
           {srsStatus?.configured && srsStatus.available && (
             <span title={`SRS-Server reports ${srsStatus.count ?? 0} client(s) connected`}
                   style={{ fontWeight: 400, fontSize: 10, color: C.green, letterSpacing: 0.5 }}>
@@ -293,7 +294,7 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
                       {onTune && (
                         <button onClick={() => onTune(r.freqMhz, r.modulation)} title="Tune the SRS voice panel to this frequency"
                                 style={{ background: 'transparent', border: `1px solid ${C.borderHi}`, color: C.accent, padding: '2px 5px', fontSize: 10, borderRadius: 4, cursor: 'pointer', marginRight: 4 }}>
-                          🎙
+                          <Icon name="mic" />
                         </button>
                       )}
                       <button onClick={() => copy(r.freqMhz.toFixed(3))} title="Copy frequency to clipboard"

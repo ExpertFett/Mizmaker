@@ -14,6 +14,7 @@
 
 import { useState } from 'react';
 import { duplicateRow, isCopy, type LadderRow } from '../../kneeboard/radioLadder';
+import { Icon } from '../../ui/Icon';
 
 interface Props {
   rows: LadderRow[];
@@ -127,7 +128,7 @@ export function RadioLadderOrderEditor({ rows, order, onChange }: Props) {
                     border: '1px solid #28303b', borderRadius: 3,
                   }}
                 >
-                  ×
+                  <Icon name="x" />
                 </button>
               )}
             </span>

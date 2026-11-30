@@ -178,6 +178,15 @@ commits.
    app styling out of `src/kneeboard/`. `scripts/restyle_sweep.py` is a
    record, NOT idempotent — never re-run it. Details:
    `planner/frontend/src/theme/modern-ops-sweep.md`.
+8. **No emoji as icons (v1.19.169)**: use `<Icon name="…" />` from
+   `ui/Icon.tsx` (one stroke set, scales with the text) or the tab
+   icons in `icons/TabIcons.tsx`. Add a path to the set rather than
+   reaching for a glyph. Buttons: prefer the `.btn` classes; the named
+   `xBtn` style consts in tabs were normalised to five looks (primary,
+   accent, secondary, success, danger) — keep new ones on those.
+   Exceptions that stay text: the map-canvas labels in
+   `map/layers/unitLayer.ts` / `RoutePlayback`, and the co-editor
+   group name in `InviteManager` (it is data sent to the server).
 
 ## Test mission fixtures
 

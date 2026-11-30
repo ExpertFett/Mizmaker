@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useMissionStore } from '../store/missionStore';
+import { Icon } from '../ui/Icon';
 
 /** QR code as an SVG path, from qrcode-generator's module grid. */
 function QrSvg({ text, size = 260 }: { text: string; size?: number }) {
@@ -60,7 +61,7 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
   return (
     <>
       <button onClick={open} title="Read-only kneeboard for this flight on a phone or tablet" className="btn btn-block">
-        📱 Phone kneeboard (QR)
+        <Icon name="phone" /> Phone kneeboard (QR)
       </button>
       {err && <div style={{ color: '#e06060', fontSize: 11 }}>{err}</div>}
       {url && (
@@ -76,7 +77,7 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
           }}>
             <div style={{ display: 'flex', alignItems: 'baseline', marginBottom: 12 }}>
               <strong style={{ fontSize: 15, flex: 1 }}>{groupName} — phone kneeboard</strong>
-              <button onClick={() => setUrl(null)} aria-label="Close" style={{ ...btn, width: 'auto', padding: '2px 8px' }}>✕</button>
+              <button onClick={() => setUrl(null)} aria-label="Close" style={{ ...btn, width: 'auto', padding: '2px 8px' }}><Icon name="x" /></button>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
               <QrSvg text={url} />
@@ -113,6 +114,6 @@ export function KneeboardQrButton({ groupName }: { groupName: string }) {
 }
 
 const btn: React.CSSProperties = {
-  background: '#28303b', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed',
   cursor: 'pointer', fontSize: 12, padding: '6px 10px', fontFamily: 'inherit', width: '100%',
 };

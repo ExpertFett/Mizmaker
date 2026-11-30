@@ -11,6 +11,7 @@
  */
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Icon } from '../../ui/Icon';
 
 interface Props { children: ReactNode }
 interface State {
@@ -52,7 +53,7 @@ export class LiveErrorBoundary extends Component<Props, State> {
       <div style={{ padding: 24, color: C.text, fontFamily: 'inherit', minHeight: '100vh', background: C.bg }}>
         <div style={{ maxWidth: 760, margin: '0 auto', padding: 20, border: `1px solid ${C.border}`, borderRadius: 10 }}>
           <div style={{ fontSize: 18, color: C.red, fontWeight: 700, letterSpacing: 1, marginBottom: 8 }}>
-            ⚠ Live terminal crashed
+            <Icon name="warning" /> Live terminal crashed
           </div>
           <p style={{ color: C.textDim, lineHeight: 1.6 }}>
             Something in the Live UI threw during render. The error and reload

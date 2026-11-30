@@ -22,6 +22,7 @@ import {
   KB_DAY_VARS, type KbVarMap,
   resolveKbVars,
 } from '../../kneeboard/cardStyles';
+import { Icon } from '../../ui/Icon';
 
 const THEMES_LS_KEY = 'dcsopt.kneeboard.themes';
 const MAX_THEMES = 30;
@@ -241,7 +242,7 @@ export function KneeboardThemeCustomizer() {
                 padding: '8px 14px', background: 'transparent', border: 'none',
                 color: '#cfe6ff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
               }}>
-        <span>🎨 Kneeboard theme customizer
+        <span><Icon name="palette" /> Kneeboard theme customizer
           <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 6 }}>
             ({kb.theme === 'custom' ? 'custom' : kb.theme} · {saved.length} saved)
           </span>
@@ -254,16 +255,16 @@ export function KneeboardThemeCustomizer() {
           {/* Quick presets row */}
           <div style={{ display: 'flex', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
             <button onClick={resetToNight}
-                    style={presetBtn(kb.theme === 'night')}>🌑 Night</button>
+                    style={presetBtn(kb.theme === 'night')}><Icon name="moon" /> Night</button>
             <button onClick={resetToDay}
-                    style={presetBtn(kb.theme === 'day')}>☀ Day</button>
+                    style={presetBtn(kb.theme === 'day')}><Icon name="sun" /> Day</button>
             <div style={{ flex: 1 }} />
             <label style={{ ...secondaryBtn, padding: '5px 10px', cursor: 'pointer' }}>
-              ⬆ Import .json
+              <Icon name="upload" /> Import .json
               <input type="file" accept="application/json,.json" style={{ display: 'none' }}
                      onChange={(e) => { const f = e.target.files?.[0]; if (f) void importTheme(f); e.target.value = ''; }} />
             </label>
-            <button onClick={exportCurrent} style={secondaryBtn}>⬇ Export current</button>
+            <button onClick={exportCurrent} style={secondaryBtn}><Icon name="download" /> Export current</button>
           </div>
 
           {/* Picker grid */}
@@ -287,7 +288,7 @@ export function KneeboardThemeCustomizer() {
             <input value={newName} onChange={(e) => setNewName(e.target.value)}
                    placeholder="Theme name (e.g. Bengals night, VMFA-224 light)"
                    style={inputField} />
-            <button onClick={saveCurrent} style={primaryBtn}>💾 Save current as theme</button>
+            <button onClick={saveCurrent} style={primaryBtn}><Icon name="save" /> Save current as theme</button>
           </div>
 
           {/* Saved themes list */}
@@ -314,9 +315,9 @@ export function KneeboardThemeCustomizer() {
                     </div>
                   </div>
                   <button onClick={() => loadTheme(t)} style={primaryBtn}>Load</button>
-                  <button onClick={() => exportTheme(t)} style={secondaryBtn}>⬇</button>
+                  <button onClick={() => exportTheme(t)} style={secondaryBtn}><Icon name="download" /></button>
                   <button onClick={() => deleteTheme(t.id)} title="Delete"
-                          style={{ ...secondaryBtn, color: '#e0554f', borderColor: '#5a3a3a' }}>🗑</button>
+                          style={{ ...secondaryBtn, color: '#e0554f', borderColor: '#5a3a3a' }}><Icon name="trash" /></button>
                 </div>
               ))}
             </div>
@@ -332,7 +333,7 @@ export function KneeboardThemeCustomizer() {
           <div style={{ marginTop: 10, fontSize: 10, color: '#56616f', lineHeight: 1.5 }}>
             Changes apply to every kneeboard card preview + PNG export. Themes save to
             your browser (max {MAX_THEMES}); for squadron-wide use, hit
-            <b style={{ color: '#7d8795' }}> ⬇ Export</b> and share the .json.
+            <b style={{ color: '#7d8795' }}> <Icon name="download" /> Export</b> and share the .json.
           </div>
         </div>
       )}
@@ -402,12 +403,12 @@ const inputField: React.CSSProperties = {
 };
 const primaryBtn: React.CSSProperties = {
   padding: '5px 12px', fontSize: 12, fontWeight: 600,
-  background: 'rgba(74, 158, 255,0.15)', border: '1px solid #4a9eff',
-  borderRadius: 4, color: '#cfe6ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'rgba(74, 158, 255, 0.12)', border: '1px solid rgba(74, 158, 255, 0.3)',
+  borderRadius: 4, color: '#7cb8ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const secondaryBtn: React.CSSProperties = {
   padding: '5px 10px', fontSize: 12, fontWeight: 500,
-  background: 'transparent', border: '1px solid #37414f',
+  background: '#1f2630', border: '1px solid #37414f',
   borderRadius: 4, color: '#9ba5b2', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const presetBtn = (active: boolean): React.CSSProperties => ({

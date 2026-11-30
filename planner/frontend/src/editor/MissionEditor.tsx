@@ -51,6 +51,7 @@ import { LiveTerminal } from './live/LiveTerminal';
 import { AarView } from './aar/AarView';
 import { LiveErrorBoundary } from './live/LiveErrorBoundary';
 import { LOCK_TO_PLANNING, loadInitialMode, saveMode, tabsForMode, type AppMode } from '../plannerMode';
+import { Icon } from '../ui/Icon';
 
 // Sidebar layout — workflow phases. Each tab is a top-level destination;
 // section headers ('SETUP', 'ENTITIES', etc.) act as visual dividers
@@ -415,7 +416,7 @@ export function MissionEditor() {
                     gap: 6,
                   }}
                 >
-                  <span style={{ flexShrink: 0 }}>⚠</span>
+                  <span style={{ flexShrink: 0 }}><Icon name="warning" /></span>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     No airfields for "{theater}"
                   </span>
@@ -720,7 +721,7 @@ export function MissionEditor() {
                 Download .miz button (see ExportPanel changes). */}
             {visitedTabs.has('upload') && (
               <div style={{ display: activeTab === 'upload' ? 'block' : 'none' }}>
-                <UploadPanel onLoaded={() => selectTab('map')} />
+                <UploadPanel embedded onLoaded={() => selectTab('map')} />
               </div>
             )}
         </div>

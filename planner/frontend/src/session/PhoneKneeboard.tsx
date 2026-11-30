@@ -21,6 +21,7 @@ import { RouteDetailCard } from '../kneeboard/RouteDetailCard';
 import { StripMapCard } from '../kneeboard/StripMapCard';
 import { WeatherBriefCard } from '../kneeboard/WeatherBriefCard';
 import { BullseyeRefCard } from '../kneeboard/BullseyeRefCard';
+import { Icon } from '../ui/Icon';
 
 const CARD_W = 600;
 const CARD_H = 850;
@@ -120,7 +121,7 @@ export function PhoneKneeboard() {
             aria-label={night ? 'Switch to day colours' : 'Switch to night colours'}
             style={{ ...chip(night), padding: '4px 10px' }}
           >
-            {night ? '☀ Day' : '☾ Night'}
+            {night ? <><Icon name="sun" /> Day</> : <><Icon name="moon" /> Night</>}
           </button>
         </div>
         <nav style={{ display: 'flex', gap: 6, overflowX: 'auto', padding: '8px 4px 2px' }} aria-label="Kneeboard cards">

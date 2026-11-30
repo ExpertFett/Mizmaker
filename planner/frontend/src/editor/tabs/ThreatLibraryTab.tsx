@@ -3,6 +3,7 @@ import { useMissionStore } from '../../store/missionStore';
 import { isPlayerGroup } from '../../utils/groups';
 import type { ThreatRing, MissionGroup } from '../../types/mission';
 import { lookupAirDefense } from '../../data/airDefense';
+import { Icon } from '../../ui/Icon';
 
 /* ------------------------------------------------------------------ */
 /* SAM threat info — from the shared air-defense DB (data/airDefense)  */
@@ -523,7 +524,7 @@ export function ThreatLibraryTab({ onGoToMap }: { onGoToMap?: () => void } = {})
                               border: '1px solid #4a8fd440', borderRadius: 4,
                             }}
                           >
-                            🗺 Go to map
+                            <Icon name="map" /> Go to map
                           </button>
                         )}
                       </div>

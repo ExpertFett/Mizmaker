@@ -13,6 +13,7 @@ import {
   type AiProvider,
 } from '../ai/aiStore';
 import { pingAi } from '../ai/aiClient';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   open: boolean;
@@ -181,7 +182,7 @@ export function AiSettingsPanel({ open, onClose }: Props) {
               fontSize: 18, cursor: 'pointer', padding: 4,
             }}
             title="Close"
-          >×</button>
+          ><Icon name="x" /></button>
         </div>
 
         {/* Provider selector — radio-style buttons */}
@@ -273,7 +274,7 @@ export function AiSettingsPanel({ open, onClose }: Props) {
               style={btnGhost}
               type="button"
               title={showKey ? 'Hide key' : 'Show key'}
-            >{showKey ? '🙈' : '👁'}</button>
+            ><Icon name={showKey ? 'eye-off' : 'eye'} /></button>
           </div>
           {!keyValid && (
             <div style={{ fontSize: 11, color: '#d29922', marginTop: 4 }}>
@@ -367,9 +368,9 @@ const inputStyle: React.CSSProperties = {
 
 const btnPrimary: React.CSSProperties = {
   background: 'rgba(74, 158, 255, 0.12)',
-  border: '1px solid #4a9eff',
+  border: '1px solid rgba(74, 158, 255, 0.3)',
   borderRadius: 6,
-  color: '#4a9eff',
+  color: '#7cb8ff',
   cursor: 'pointer',
   fontSize: 13,
   fontWeight: 600,
@@ -378,10 +379,10 @@ const btnPrimary: React.CSSProperties = {
 };
 
 const btnSave: React.CSSProperties = {
-  background: 'rgba(63, 185, 80, 0.15)',
-  border: '1px solid #3fb950',
+  background: 'rgba(63, 185, 80, 0.12)',
+  border: '1px solid rgba(63, 185, 80, 0.32)',
   borderRadius: 6,
-  color: '#3fb950',
+  color: '#56d364',
   cursor: 'pointer',
   fontSize: 13,
   fontWeight: 600,

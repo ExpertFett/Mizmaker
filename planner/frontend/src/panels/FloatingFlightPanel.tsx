@@ -9,6 +9,7 @@ import { getAircraftType, isPlayerGroup } from '../utils/groups';
 import { LauncherSettingsPanel } from '../editor/components/LauncherSettings';
 import { registerPanel, unregisterPanel, snapToSiblings } from '../map/controls/panelRegistry';
 import type { Waypoint, MissionWeather, PylonInfo } from '../types/mission';
+import { Icon } from '../ui/Icon';
 
 
 /* ------------------------------------------------------------------ */
@@ -336,12 +337,12 @@ export function FloatingFlightPanel() {
         <div style={{ display: 'flex', gap: 6 }}>
           <button
             onClick={() => { minimized.current = !minimized.current; forceUpdate(); }}
-            style={titleBtnStyle}
+            className="icon-btn"
             title={minimized.current ? 'Expand' : 'Minimize'}
           >
-            {minimized.current ? '\u25B2' : '\u25BC'}
+            <Icon name={minimized.current ? 'chevron-up' : 'chevron-down'} size={15} />
           </button>
-          <button onClick={() => { setSelectedWpIndex(null); selectGroup(null); }} style={titleBtnStyle} title="Close">X</button>
+          <button onClick={() => { setSelectedWpIndex(null); selectGroup(null); }} className="icon-btn" title="Close" aria-label="Close"><Icon name="x" size={15} /></button>
         </div>
       </div>
 
@@ -647,7 +648,7 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
                 e.currentTarget.style.borderColor = 'rgba(217, 80, 80, 0.45)';
                 e.currentTarget.style.color = '#d95050';
               }}>
-              🗑
+              <Icon name="trash" />
             </button>
           )}
         </td>
@@ -658,11 +659,6 @@ function WpRow({ wp, prevWp, locked, canDelete, canMoveUp, canMoveDown, showCont
 
 const thStyle: React.CSSProperties = { padding: '8px 12px', textAlign: 'left', fontWeight: 600, fontSize: 13 };
 const tdStyle: React.CSSProperties = { padding: '8px 12px' };
-const titleBtnStyle: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #28303b', borderRadius: 6,
-  color: '#9ba5b2', cursor: 'pointer', fontSize: 13, padding: '4px 10px',
-};
-
 function SpeedEditor({ wp, heading, weather, onPropChange }: {
   wp: Waypoint; heading: number; weather?: MissionWeather;
   onPropChange: (i: number, f: string, v: string | number | boolean) => void;
@@ -1238,7 +1234,7 @@ function WaypointDetail({
             cursor: 'pointer', fontSize: 13, marginLeft: 8, padding: '2px 4px',
           }}
           title="Close detail"
-        >✕</button>
+        ><Icon name="x" /></button>
       </div>
 
       {/* Info strip */}

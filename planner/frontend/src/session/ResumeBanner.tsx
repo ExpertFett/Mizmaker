@@ -19,6 +19,7 @@ import { saveCurrentMission } from '../store/missionLibraryActions';
 import {
   getResumePoint, clearResumePoint, resumeAge, type ResumePoint,
 } from './resume';
+import { Icon } from '../ui/Icon';
 
 export function ResumeBanner() {
   const loadMission = useMissionStore((s) => s.loadMission);
@@ -62,36 +63,44 @@ export function ResumeBanner() {
 
   if (state === 'expired') {
     return (
-      <div style={{ ...strip, borderColor: '#6b4a3a' }}>
-        <span style={{ color: '#d9a050' }}>
+      <div style={{ ...strip, borderColor: 'rgba(210, 153, 34, 0.4)', background: 'rgba(210, 153, 34, 0.07)' }}>
+        <span style={{ color: '#e3b341' }}>
           Session for <b>{point.filename}</b> has expired on the server — re-upload the file.
         </span>
-        <button style={btn} onClick={() => setPoint(null)}>dismiss</button>
+        <button className="btn btn-ghost" onClick={() => setPoint(null)}>Dismiss</button>
       </div>
     );
   }
 
   return (
     <div style={strip}>
-      <span style={{ color: '#c1c8d1' }}>
-        <b style={{ color: '#ffffff' }}>{point.filename}</b>
-        <span style={{ color: '#7d8795' }}>
-          {' '}— {point.theater || 'session'} uploaded {resumeAge(point)}
+      <span style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+        <span style={{
+          width: 34, height: 34, borderRadius: 8, display: 'grid', placeItems: 'center', flexShrink: 0,
+          background: 'var(--accent-soft)', color: 'var(--accent)',
+        }}><Icon name="history" size={16} /></span>
+        <span style={{ minWidth: 0 }}>
+          <b style={{ display: 'block', color: 'var(--text)', fontSize: 13.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            Pick up where you left off
+          </b>
+          <span style={{ display: 'block', color: 'var(--text-2)', fontSize: 12.5, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {point.filename} · {point.theater || 'session'} · uploaded {resumeAge(point)}
+          </span>
         </span>
       </span>
-      <span style={{ display: 'flex', gap: 8 }}>
+      <span style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
         <button
-          style={{ ...btn, background: '#2d4a6b', borderColor: '#4a7ab5', color: '#ffffff' }}
+          className="btn btn-primary"
           disabled={state === 'loading'}
           onClick={resume}
         >
           {state === 'loading' ? 'Resuming…' : 'Resume session'}
         </button>
         <button
-          style={btn}
+          className="btn btn-ghost"
           onClick={() => { clearResumePoint(); setPoint(null); }}
         >
-          dismiss
+          Dismiss
         </button>
       </span>
     </div>
@@ -102,24 +111,11 @@ const strip: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: 12,
-  maxWidth: 640,
+  gap: 16,
   width: '100%',
-  margin: '0 auto 18px',
-  padding: '10px 14px',
-  background: '#1d242d',
-  border: '1px solid #3b4654',
-  borderRadius: 6,
-  fontSize: 14,
-};
-
-const btn: React.CSSProperties = {
-  background: 'transparent',
-  border: '1px solid #37414f', borderRadius: 6,
-  color: '#9ba5b2',
-  fontSize: 12,
-  padding: '4px 12px',
-  cursor: 'pointer',
-  fontFamily: 'inherit',
-  whiteSpace: 'nowrap',
+  padding: '12px 16px',
+  background: 'var(--panel)',
+  border: '1px solid rgba(74, 158, 255, 0.35)',
+  borderRadius: 12,
+  fontSize: 13.5,
 };

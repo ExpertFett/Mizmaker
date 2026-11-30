@@ -20,6 +20,7 @@ import {
   distributeInArea, offsetLatLng, type IadsArea,
 } from './iadsRecipes';
 import { LIVE } from '../../theme/colors';
+import { Icon } from '../../ui/Icon';
 
 const C = {
   ...LIVE,
@@ -119,7 +120,7 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
     <div style={{ position: 'absolute', top: 56, left: 56, bottom: 44, width: 300, zIndex: 4, display: 'flex', flexDirection: 'column', background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, color: C.text, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', overflow: 'hidden' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 10px', borderBottom: `1px solid ${C.border}`, background: 'rgba(255,255,255,0.03)' }}>
         <span style={{ fontSize: 13, fontWeight: 700, flex: 1 }}>IADS GENERATOR</span>
-        <button onClick={onClose} title="Close" style={iconBtn}>×</button>
+        <button onClick={onClose} title="Close" style={iconBtn}><Icon name="x" /></button>
       </div>
 
       <div style={{ overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 12, flex: 1 }}>
@@ -130,7 +131,7 @@ export function IadsPanel({ group, profile, area, shape, onShape, onRadius, onUn
               <button key={s} onClick={() => onShape(s)}
                       title={s === 'freehand' ? 'Drag on the map to draw a freeform area' : undefined}
                       style={{ background: shape === s ? C.accentDim : 'transparent', color: shape === s ? '#cfe6ff' : C.dim, border: 'none', padding: '4px 12px', cursor: 'pointer', fontSize: 12, fontWeight: shape === s ? 700 : 400, fontFamily: 'inherit' }}>
-                {s === 'circle' ? '◎ Circle' : s === 'polygon' ? '⬡ Polygon' : '✎ Freehand'}
+                {s === 'circle' ? <><Icon name="circle" /> Circle</> : s === 'polygon' ? <><Icon name="hexagon" /> Polygon</> : <><Icon name="edit" /> Freehand</>}
               </button>
             ))}
           </div>

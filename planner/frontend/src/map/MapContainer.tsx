@@ -45,6 +45,7 @@ import { LayerSwitcher } from './controls/LayerSwitcher';
 
 import { WeatherPanel } from './controls/WeatherPanel';
 import { RoutePlayback } from './controls/RoutePlayback';
+import { Icon } from '../ui/Icon';
 
 const THEATER_CENTERS: Record<string, [number, number]> = {
   Caucasus: [43.5, 41.0],
@@ -1071,7 +1072,7 @@ function DmpiPickBanner() {
       padding: '8px 20px', color: '#4a9eff', fontSize: 13, fontWeight: 500, zIndex: 200,
       display: 'flex', alignItems: 'center', gap: 14,
     }}>
-      <span>📍 Click anywhere to set coordinates for <strong>{dmpi?.name ?? '—'}</strong></span>
+      <span><Icon name="pin" /> Click anywhere to set coordinates for <strong>{dmpi?.name ?? '—'}</strong></span>
       <button
         onClick={cancel}
         style={{
@@ -1196,7 +1197,7 @@ function UnitContextMenu({ x, y, groupId, onClose }: UnitContextMenuProps) {
         onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.04)'; }}
         onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
       >
-        <span style={{ fontSize: 14 }}>{isHidden ? '👁' : '🚫'}</span>
+        <span style={{ fontSize: 14 }}><Icon name={isHidden ? 'eye' : 'eye-off'} /></span>
         <span>{isHidden ? 'Show to flight leads' : 'Hide from flight leads'}</span>
       </button>
     </div>

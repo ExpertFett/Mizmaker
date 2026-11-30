@@ -952,10 +952,10 @@ const smallActionBtn: React.CSSProperties = {
 };
 
 const pasteBtnStyle: React.CSSProperties = {
-  background: 'rgba(74, 158, 255, 0.1)',
-  border: '1px solid #37414f',
+  background: 'rgba(74, 158, 255, 0.12)',
+  border: '1px solid rgba(74, 158, 255, 0.3)',
   borderRadius: 6,
-  color: '#4a9eff',
+  color: '#7cb8ff',
   cursor: 'pointer',
   fontSize: 12,
   padding: '3px 10px',

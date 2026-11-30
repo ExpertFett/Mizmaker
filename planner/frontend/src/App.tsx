@@ -77,6 +77,8 @@ export default function App() {
   // Pick the active view. The Discord button is rendered alongside ALL views
   // (below) so it's visible everywhere in the program.
   let view: ReactNode;
+  // Help + Discord float bottom-right on pages that have no bar of their own.
+  let floatingButtons = !sessionId;
   if (joinMatch && joinToken && !sessionId) {
     // Invite links bypass the landing/login gate — straight into the session.
     view = <JoinSession sessionId={joinMatch[1]} token={joinToken} />;
@@ -90,7 +92,8 @@ export default function App() {
   } else if (!sessionId && liveStandalone) {
     view = <LiveStandalone />;
   } else if (!sessionId) {
-    view = <UploadPanel />;
+    view = <UploadPanel onOpenGuide={() => setGuideOpen(true)} />;
+    floatingButtons = false;
   } else if (role === 'viewer') {
     // Kneeboard QR link — read-only phone view of one flight's cards.
     view = <PhoneKneeboard />;
@@ -117,8 +120,8 @@ export default function App() {
           editor view. MissionDataStrip renders them as text links in
           the top bar instead. They still surface here so the LANDING
           page (no editor strip) keeps them. */}
-      {!sessionId && <DiscordButton />}
-      {!sessionId && <HelpButton onClick={() => setGuideOpen(true)} />}
+      {floatingButtons && <DiscordButton />}
+      {floatingButtons && <HelpButton onClick={() => setGuideOpen(true)} />}
       {guideOpen && <GuidePanel onClose={() => setGuideOpen(false)} />}
     </>
   );

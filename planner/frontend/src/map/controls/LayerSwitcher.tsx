@@ -3,6 +3,7 @@ import { useMapStore, type ViewMode } from '../../store/mapStore';
 import type { UnitCategory } from '../../types/mission';
 import { useDraggable } from './useDraggable';
 import { ResizeGrip } from './ResizeGrip';
+import { Icon } from '../../ui/Icon';
 
 
 const OVERLAY_LAYERS = [
@@ -347,7 +348,7 @@ export function LayerSwitcher() {
                     color: highlightMode ? '#ffa500' : '#e4e8ed', cursor: 'pointer',
                   }}
                 >
-                  {highlightMode ? '✏ Highlighting... (click again to stop)' : '✏ Highlight'}
+                  {highlightMode ? <><Icon name="edit" /> Highlighting... (click again to stop)</> : <><Icon name="edit" /> Highlight</>}
                 </button>
 
                 <label style={{

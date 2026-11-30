@@ -28,6 +28,7 @@ import {
   makeEmptyCommPlan, makeId,
   type CommNet, type CommNetKind, type CommPlan, type RadioButtonMap, type SOP,
 } from '../../sop/types';
+import { Icon } from '../../ui/Icon';
 
 /* ── Band data (warn-only) ─────────────────────────────────────────────
  * Tunable ranges per airframe radio. Coarse on purpose — the point is
@@ -116,8 +117,8 @@ const cellInput: React.CSSProperties = {
 };
 const monoInput: React.CSSProperties = { ...cellInput, fontFamily: MONO };
 const smallBtn: React.CSSProperties = {
-  background: '#1c222b', border: '1px solid #28303b', borderRadius: 4,
-  color: '#c1c8d1', fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit',
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 4,
+  color: '#e4e8ed', fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit',
 };
 
 const KIND_LABEL: Record<CommNetKind, string> = {
@@ -319,7 +320,7 @@ export function CommPlanTab() {
                   <td style={{ ...td, textAlign: 'center' }}>
                     <button onClick={() => deleteNet(n.id)} title="Delete net (removes it from all button maps)"
                       style={{ background: 'transparent', border: 'none', color: '#d95050', cursor: 'pointer', fontSize: 14 }}>
-                      ×
+                      <Icon name="x" />
                     </button>
                   </td>
                 </tr>
@@ -387,7 +388,7 @@ export function CommPlanTab() {
                     </select>
                     <button onClick={() => deleteMap(m.aircraft, m.radio)} title="Delete this radio map"
                       style={{ background: 'transparent', border: 'none', color: '#d95050', cursor: 'pointer', fontSize: 14 }}>
-                      ×
+                      <Icon name="x" />
                     </button>
                   </div>
                 </div>
@@ -428,7 +429,7 @@ export function CommPlanTab() {
                               : net?.kind && net.kind !== 'radio'
                                 ? `MIDS ${net.kind === 'midsA' ? 'A' : 'B'}${net.midsChannel ? ` ch${net.midsChannel}` : ''}`
                                 : ''}
-                            {warn && <span title={warn}> ⚠</span>}
+                            {warn && <span title={warn}> <Icon name="warning" /></span>}
                           </td>
                         </tr>
                       );

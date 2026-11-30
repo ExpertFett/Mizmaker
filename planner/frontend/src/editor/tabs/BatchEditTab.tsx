@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEditStore } from '../../store/editStore';
 import { useActiveSop } from '../../sop/sopStore';
+import { Icon, type IconName } from '../../ui/Icon';
 
 const SKILL_OPTIONS = ['', 'Average', 'Good', 'High', 'Excellent', 'Random'];
 
@@ -28,7 +29,7 @@ function formatLiveryId(raw: string): string {
     .replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
-const CAT_ICONS: Record<string, string> = { plane: '✈', helicopter: '🚁', vehicle: '🚗', ship: '⚓', static: '●' };
+const CAT_ICONS: Record<string, IconName> = { plane: 'plane', helicopter: 'helicopter', vehicle: 'truck', ship: 'ship', static: 'box' };
 
 export function BatchEditTab() {
   const countries = useMissionStore((s) => s.countries);
@@ -232,10 +233,10 @@ export function BatchEditTab() {
                 <FilterPill label="All" active={checkedTypes.size === typeMeta.length && typeMeta.length > 0} onClick={() => selectAllTypes(true)} />
                 <FilterPill label="None" active={checkedTypes.size === 0} onClick={() => selectAllTypes(false)} />
                 <span style={{ width: 1, background: '#28303b', margin: '2px 4px' }} />
-                <FilterPill label="✈ Planes" active={typeMeta.filter(t => t.category === 'plane').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'plane')} onClick={() => selectCategory('plane')} color="#4a9eff" />
-                <FilterPill label="🚁 Helis" active={typeMeta.filter(t => t.category === 'helicopter').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'helicopter')} onClick={() => selectCategory('helicopter')} color="#60c080" />
-                <FilterPill label="🚗 Ground" active={typeMeta.filter(t => t.category === 'vehicle').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'vehicle')} onClick={() => selectCategory('vehicle')} color="#d29922" />
-                <FilterPill label="⚓ Ships" active={typeMeta.filter(t => t.category === 'ship').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'ship')} onClick={() => selectCategory('ship')} color="#b07ed8" />
+                <FilterPill label="Planes" active={typeMeta.filter(t => t.category === 'plane').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'plane')} onClick={() => selectCategory('plane')} color="#4a9eff" />
+                <FilterPill label="Helis" active={typeMeta.filter(t => t.category === 'helicopter').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'helicopter')} onClick={() => selectCategory('helicopter')} color="#60c080" />
+                <FilterPill label="Ground" active={typeMeta.filter(t => t.category === 'vehicle').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'vehicle')} onClick={() => selectCategory('vehicle')} color="#d29922" />
+                <FilterPill label="Ships" active={typeMeta.filter(t => t.category === 'ship').every(t => checkedTypes.has(t.type)) && typeMeta.some(t => t.category === 'ship')} onClick={() => selectCategory('ship')} color="#b07ed8" />
               </div>
               {/* Unit type list */}
               <div style={{
@@ -267,7 +268,7 @@ export function BatchEditTab() {
                         background: `${catColor}15`, color: catColor,
                         border: `1px solid ${catColor}30`, fontWeight: 600,
                         minWidth: 16, textAlign: 'center',
-                      }}>{CAT_ICONS[t.category] || '?'}</span>
+                      }}>{CAT_ICONS[t.category] ? <Icon name={CAT_ICONS[t.category]} /> : '?'}</span>
                       <span style={{ color: checked ? '#e4e8ed' : '#c1c8d1', flex: 1, fontWeight: checked ? 500 : 400 }}>{t.type}</span>
                       <span style={{
                         color: '#9ba5b2', fontFamily: "'B612 Mono', monospace", fontSize: 11,
@@ -448,7 +449,7 @@ export function BatchEditTab() {
                 fontSize: 14, fontWeight: 600, padding: '8px 16px',
               }}
             >
-              ⚡ Apply
+              <Icon name="bolt" /> Apply
             </button>
           </div>
           {result && (

@@ -14,6 +14,7 @@
 import { useMemo } from 'react';
 import { Button } from '../components/Button';
 import type { AutoSetupReport } from '../sop/autoSetup';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   report: AutoSetupReport;
@@ -160,7 +161,7 @@ export function AutoSetupModal({ report, onClose, onOpenSopCheck }: Props) {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
               <span style={{ fontSize: 14, fontWeight: 600, color: '#d29922' }}>
-                ⚠ {report.discrepancies.length} item{report.discrepancies.length !== 1 ? 's' : ''} still need attention
+                <Icon name="warning" /> {report.discrepancies.length} item{report.discrepancies.length !== 1 ? 's' : ''} still need attention
               </span>
               <span style={{ marginLeft: 'auto', fontSize: 11, color: '#9ba5b2' }}>
                 {counts.red > 0 && (

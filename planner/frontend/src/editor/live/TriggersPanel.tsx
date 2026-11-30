@@ -36,6 +36,7 @@ import { fireTrigger, type GroupSummary, type ServerProfile, can } from '../../a
 import { useMissionStore } from '../../store/missionStore';
 import { notifyError } from '../../store/notifyStore';
 import { LIVE } from '../../theme/colors';
+import { Icon } from '../../ui/Icon';
 
 interface Trigger {
   id: number | string;
@@ -133,7 +134,7 @@ export function TriggersPanel({ group, profile, onClose }: {
   return (
     <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
-        <span>🎬 TRIGGERS</span>
+        <span><Icon name="play" /> TRIGGERS</span>
         <span onClick={onClose} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>
       </div>
 

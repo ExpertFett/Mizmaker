@@ -8,6 +8,7 @@ import { useTriggerStore } from '../../store/triggerStore';
 import { useActiveSop } from '../../sop/sopStore';
 import type { MissionGroup } from '../../types/mission';
 import { notifyError } from '../../store/notifyStore';
+import { Icon } from '../../ui/Icon';
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -1041,7 +1042,7 @@ export function CarrierSetupPanel() {
                     e.currentTarget.style.color = '#4a9eff';
                   }}
                 >
-                  ↺ Sync to hull DB
+                  <Icon name="reset" /> Sync to hull DB
                 </button>
               );
             })()}
@@ -1160,7 +1161,7 @@ export function CarrierSetupPanel() {
               {' '}1 carrier-control + {lastSaveSummary.flagRules} flag-watcher rule(s)
               {lastSaveSummary.flagRules === 0 && (
                 <span style={{ color: '#f0883e', display: 'block', marginTop: 4 }}>
-                  ⚠ No flag-watcher rules emitted — check that Detect found carriers
+                  <Icon name="warning" /> No flag-watcher rules emitted — check that Detect found carriers
                   with hasIcls/aclsEnabled set. Without these, the F10 menu won't
                   actually toggle TACAN/ICLS/LINK4/ACLS.
                 </span>
@@ -1264,10 +1265,10 @@ const inputStyle: React.CSSProperties = {
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#28303b',
-  border: '1px solid #28303b',
+  background: '#1f2630',
+  border: '1px solid #37414f',
   borderRadius: 6,
-  color: '#4a9eff',
+  color: '#e4e8ed',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',
@@ -1275,10 +1276,10 @@ const btnStyle: React.CSSProperties = {
 };
 
 const generateBtnStyle: React.CSSProperties = {
-  background: '#1a3a1a',
-  border: '1px solid #3fb950',
+  background: 'rgba(63, 185, 80, 0.12)',
+  border: '1px solid rgba(63, 185, 80, 0.32)',
   borderRadius: 6,
-  color: '#3fb950',
+  color: '#56d364',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 14px',
@@ -1287,10 +1288,10 @@ const generateBtnStyle: React.CSSProperties = {
 };
 
 const smallBtnStyle: React.CSSProperties = {
-  background: 'transparent',
-  border: '1px solid #28303b',
+  background: '#1f2630',
+  border: '1px solid #37414f',
   borderRadius: 4,
-  color: '#4a9eff',
+  color: '#e4e8ed',
   cursor: 'pointer',
   fontSize: 11,
   padding: '3px 10px',

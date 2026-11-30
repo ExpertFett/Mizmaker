@@ -555,10 +555,10 @@ const selectStyle: React.CSSProperties = {
 };
 
 const actionBtnStyle: React.CSSProperties = {
-  background: '#28303b',
-  border: '1px solid #28303b',
+  background: '#1f2630',
+  border: '1px solid #37414f',
   borderRadius: 4,
-  color: '#4a9eff',
+  color: '#e4e8ed',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',

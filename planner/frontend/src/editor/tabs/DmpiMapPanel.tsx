@@ -49,6 +49,7 @@ import 'ol/ol.css';
 
 import { useDmpiStore } from '../../store/dmpiStore';
 import { useMissionStore } from '../../store/missionStore';
+import { Icon } from '../../ui/Icon';
 
 // v1.19.58 — basemap options. Was hardcoded to CARTO dark to match the
 // kneeboard route maps; Fett asked for "at least map options" so the
@@ -403,7 +404,7 @@ export function DmpiMapPanel({ height = 380 }: { height?: number }) {
                   cursor: 'pointer',
                   fontFamily: 'inherit',
                 }}>
-          ↺ Reset
+          <Icon name="reset" /> Reset
         </button>
       </div>
     </div>

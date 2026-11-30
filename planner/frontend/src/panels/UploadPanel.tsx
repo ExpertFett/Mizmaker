@@ -13,11 +13,44 @@ import { useAiStore } from '../ai/aiStore';
 import { useAuthStore, discordDisplayName, discordAvatarUrl } from '../store/authStore';
 import { AiSettingsPanel } from './AiSettingsPanel';
 import { MissionLibraryPanel } from './MissionLibraryPanel';
+import { DISCORD_INVITE } from './DiscordButton';
+import { Icon, type IconName } from '../ui/Icon';
 
-export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
+const FEATURES: { icon: IconName; title: string; desc: string }[] = [
+  { icon: 'map', title: 'Interactive Map', desc: 'Route planning with waypoint editing, drag to move, right-click to add' },
+  { icon: 'route', title: 'Flight Planning', desc: 'Per-waypoint speed (GS/CAS/TAS/Mach), altitude, ETE with wind correction' },
+  { icon: 'signal', title: 'Datalink', desc: 'Link16 STN, voice callsigns, donors, team members' },
+  { icon: 'target', title: 'Laser Codes', desc: 'Per flight with auto-increment for wingmen' },
+  { icon: 'box', title: 'Loadouts', desc: 'Swap weapons per pylon, fuse/arming settings, copy loadouts' },
+  { icon: 'palette', title: 'Liveries', desc: 'Bulk-apply across units' },
+  { icon: 'settings', title: 'Batch Edit', desc: 'Skill levels and radio frequencies by country/type' },
+  { icon: 'wind', title: 'Weather', desc: 'Full editor with presets, wind layers, clouds, fog' },
+  { icon: 'search', title: 'Find & Replace', desc: 'Regex-capable name replacement' },
+  { icon: 'save', title: 'DTC Generator', desc: 'F/A-18C Data Cartridge files' },
+  { icon: 'rings', title: 'Threat Rings', desc: 'SAM/AAA visualization with friendly/enemy coloring' },
+  { icon: 'edit', title: 'Mission Drawings', desc: 'Renders DCS drawing tool objects on the map' },
+  { icon: 'mountain', title: 'Elevation', desc: 'SRTM terrain data with MGRS grid' },
+];
+
+const SUITE = [
+  { name: 'Ops Bot', desc: 'Discord moderation, scheduling, social alerts, server stats.', href: 'https://dcsoptbot-production-0c4b.up.railway.app' },
+  { name: 'Ready Room', desc: 'Squadron roster, qualifications, mission ops, attendance.', href: 'https://dcsoptreadyroom.up.railway.app' },
+];
+
+/**
+ * Home / upload screen. Rendered full-page before a mission is loaded
+ * (App.tsx) and embedded as the editor's Upload tab (`embedded`), where the
+ * page chrome — top bar, hero, footer — is left out.
+ */
+export function UploadPanel({ onLoaded, embedded, onOpenGuide }: {
+  onLoaded?: () => void;
+  embedded?: boolean;
+  onOpenGuide?: () => void;
+} = {}) {
   const loadMission = useMissionStore((s) => s.loadMission);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const aiProvider = useAiStore((s) => s.provider);
   const aiAnthropicKey = useAiStore((s) => s.anthropicKey);
@@ -27,6 +60,7 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
   const lastTestOk = useAiStore((s) => s.lastTestOk[s.provider]);
   const lastTestedAt = useAiStore((s) => s.lastTestedAt[s.provider]);
   const aiKey = aiProvider === 'anthropic' ? aiAnthropicKey : aiGeminiKey;
+  const aiConnected = !!aiKey && lastTestOk && lastTestedAt > 0;
   const [aiOpen, setAiOpen] = useState(false);
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
@@ -73,6 +107,7 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
   const onDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
+      setDragOver(false);
       const file = e.dataTransfer.files[0];
       if (file) handleFile(file);
     },
@@ -89,313 +124,204 @@ export function UploadPanel({ onLoaded }: { onLoaded?: () => void } = {}) {
 
   return (
     <div
+      className={embedded ? 'home is-embedded' : 'home'}
+      // Dropping anywhere on the page works, not just on the drop zone.
       onDrop={onDrop}
       onDragOver={(e) => e.preventDefault()}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        // Body has overflow:hidden globally — be our own scroll container with
-        // a fixed viewport height. Top-aligned (no justifyContent:center) so
-        // content flowing past the viewport stays reachable via scroll.
-        height: '100vh', overflowY: 'auto', WebkitOverflowScrolling: 'touch',
-        background: '#0e1116',
-        color: '#c1c8d1',
-        fontFamily: 'inherit',
-        paddingTop: 40,
-        paddingBottom: 40,
-      }}
     >
-      {/* Auth chip — top-right, out of the centered flow. Shows the logged-in
-          Discord identity + Log out, or a Log in link for guests. */}
-      <div style={{ position: 'fixed', top: 12, right: 16, zIndex: 50, display: 'flex', alignItems: 'center', gap: 8 }}>
-        {user ? (
-          <>
-            {discordAvatarUrl(user) && (
-              <img src={discordAvatarUrl(user)!} alt="" style={{ width: 24, height: 24 }} />
-            )}
-            <span style={{ fontSize: 13, color: '#c1c8d1' }}>{discordDisplayName(user)}</span>
-            <button onClick={() => logout()} style={{
-              background: 'transparent', border: '1px solid #37414f', borderRadius: 6, color: '#9ba5b2',
-              fontSize: 12, padding: '3px 10px', cursor: 'pointer', fontFamily: 'inherit',
-            }}>Log out</button>
-          </>
-        ) : (
-          <a href="/api/auth/discord/login" style={{
-            fontSize: 12, color: '#6ab4f0', textDecoration: 'none',
-            border: '1px solid #37414f', padding: '3px 10px',
-          }}>Log in with Discord</a>
-        )}
-      </div>
+      {!embedded && (
+        <header className="home-bar">
+          <div className="home-wordmark">DCS<span>:OPT</span></div>
+          <span className="badge mono">{VERSION}</span>
+          <div style={{ flex: 1 }} />
+          {onOpenGuide && (
+            <button className="btn btn-ghost" onClick={onOpenGuide} title="Open the DCS:OPT guide">
+              <Icon name="help" /> Guide
+            </button>
+          )}
+          <a className="btn btn-ghost" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer"
+             title="Join the DCS:OPT Discord — feedback & support">
+            Discord
+          </a>
+          <span className="home-bar-sep" />
+          {/* Shows the logged-in Discord identity + Log out, or a Log in link for guests. */}
+          {user ? (
+            <span className="home-user">
+              {discordAvatarUrl(user) && <img src={discordAvatarUrl(user)!} alt="" />}
+              <span>{discordDisplayName(user)}</span>
+              <button className="btn" onClick={() => logout()}>Log out</button>
+            </span>
+          ) : (
+            <a className="btn" href="/api/auth/discord/login">Log in with Discord</a>
+          )}
+        </header>
+      )}
 
-      <div style={{ maxWidth: 1040, width: '100%', padding: '0 20px' }}>
+      <main className="home-main">
+        {!embedded && (
+          <div className="home-hero">
+            <div>
+              <h1>Plan your mission</h1>
+              <p>
+                Upload a DCS mission file to plan routes, loadouts and comms, build kneeboards
+                and briefs, then download the edited .miz.
+              </p>
+            </div>
+            <img src="/logo.png" alt="DCS:OPT — Digital Combat Simulator Operational Planning Team" />
+          </div>
+        )}
+
         {/* A refresh or crash used to strand the live server session with no
             way back in — offer it by name. (v1.19.129) */}
         <ResumeBanner />
-        {/* Header */}
-        <div style={{ textAlign: 'center', marginBottom: 30 }}>
-          <img
-            src="/logo.png"
-            alt="DCS:OPT — Digital Combat Simulator Operational Planning Team"
-            style={{ width: 480, maxWidth: '85%', height: 'auto', display: 'block', margin: '0 auto 12px' }}
-          />
-          <p style={{ color: '#9ba5b2', fontSize: 14, margin: 0 }}>
-            VMFA-224(AW) Skunkworks
-            <span style={{
-              marginLeft: 10, padding: '2px 6px',
-              border: '1px solid #37414f', color: '#c1c8d1',
-              fontFamily: "'B612 Mono', monospace", fontSize: 11,
-              letterSpacing: 0.5,
-            }}>{VERSION}</span>
-          </p>
-        </div>
 
         <AiSettingsPanel open={aiOpen} onClose={() => setAiOpen(false)} />
 
-        {/* v1.19.73 — Recent missions list (IndexedDB). Auto-hides
-            when the library is empty, so first-time users still see
-            only the drop zone below. */}
-        <MissionLibraryPanel />
+        <div className="home-grid">
+          <div className="home-col">
+            {/* Upload zone */}
+            <div
+              className={dragOver ? 'dropzone is-over' : 'dropzone'}
+              role="button"
+              tabIndex={0}
+              onDrop={onDrop}
+              onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragEnter={(e) => { e.preventDefault(); setDragOver(true); }}
+              onDragLeave={() => setDragOver(false)}
+              onClick={() => fileRef.current?.click()}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileRef.current?.click(); } }}
+            >
+              <span className="dropzone-icon"><Icon name="upload" size={22} /></span>
+              <h2>Drop a .miz file here</h2>
+              <p>or choose one from your computer to start planning</p>
+              <span className="btn btn-primary">Browse files</span>
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".miz"
+                onChange={onChange}
+                style={{ display: 'none' }}
+              />
+              {loading && <p className="dropzone-status"><span className="spinner" /> Parsing mission…</p>}
+              {error && <p className="dropzone-error">{error}</p>}
+            </div>
 
-        {/* Upload zone */}
-        <div
-          onDrop={onDrop}
-          onDragOver={(e) => e.preventDefault()}
-          onDragEnter={(e) => e.preventDefault()}
-          style={{
-            border: '2px dashed #28303b',
-            borderRadius: 12,
-            padding: '40px 30px',
-            textAlign: 'center',
-            cursor: 'pointer',
-            background: '#14181f',
-            marginBottom: 20,
-          }}
-          onClick={() => fileRef.current?.click()}
-        >
-          <h2 style={{ color: '#e4e8ed', margin: '0 0 8px', fontSize: 18 }}>
-            Drop .miz file here or click to browse
-          </h2>
-          <p style={{ color: '#9ba5b2', fontSize: 14, margin: 0 }}>
-            Upload a DCS mission file to start planning
-          </p>
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".miz"
-            onChange={onChange}
-            style={{ display: 'none' }}
-          />
-          {loading && <p style={{ color: '#4a9eff', marginTop: 12 }}>Parsing mission...</p>}
-          {error && <p style={{ color: '#d95050', marginTop: 12 }}>{error}</p>}
-        </div>
+            {/* Secondary entry: jump straight into Live mode without a .miz —
+                Olympus groups are server/group-based and don't actually need
+                a mission. Adds ?live=1 to the URL; App.tsx routes to LiveTerminal. */}
+            {!embedded && (
+              <button
+                className="link-card"
+                onClick={() => { window.location.href = window.location.pathname + '?live=1'; }}
+                title="Open the multiplayer Live terminal (Olympus groups) without uploading a mission"
+              >
+                <span className="link-card-icon"><Icon name="signal" size={16} /></span>
+                <span>
+                  <b>Go Live without a mission</b>
+                  <small>Open the Live terminal for your group's server</small>
+                </span>
+                <Icon name="arrow-right" size={16} />
+              </button>
+            )}
+          </div>
 
-        {/* Secondary entry: jump straight into Live mode without a .miz —
-            Olympus groups are server/group-based and don't actually need
-            a mission. Adds ?live=1 to the URL; App.tsx routes to LiveTerminal. */}
-        <div style={{ textAlign: 'center', marginBottom: 20 }}>
-          <button
-            onClick={() => { window.location.href = window.location.pathname + '?live=1'; }}
-            style={{
-              background: 'transparent', border: '1px solid #28303b', color: '#9ba5b2',
-              padding: '8px 18px', borderRadius: 8, cursor: 'pointer',
-              fontFamily: 'inherit', fontSize: 13,
-            }}
-            title="Open the multiplayer Live terminal (Olympus groups) without uploading a mission"
-          >
-            or → <span style={{ color: '#e4e8ed', fontWeight: 600 }}>Go Live without a mission</span>
-          </button>
+          {/* v1.19.73 — Recent missions list (IndexedDB). */}
+          <div className="home-col">
+            <MissionLibraryPanel showEmpty />
+          </div>
         </div>
 
         {/* AI Connection card — explains what BYOK is, why you might
-            want it, and what it costs. Was previously a tiny button
-            tucked in the top-right corner; promoted here so first-time
-            users see what AI does and how to enable it. */}
-        <div style={{
-          background: '#14181f',
-          border: `1px solid ${aiKey
-            ? (lastTestOk && lastTestedAt > 0 ? 'rgba(63, 185, 80, 0.4)' : 'rgba(210, 153, 34, 0.4)')
-            : '#28303b'}`,
-          borderRadius: 10,
-          padding: '20px 24px',
-          marginBottom: 20,
-        }}>
-          <div style={{
-            display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
-            marginBottom: 10, flexWrap: 'wrap', gap: 12,
-          }}>
-            <p style={{ color: '#e4e8ed', fontSize: 16, fontWeight: 600, margin: 0 }}>
-              ✨ AI-Powered SOP Extraction <span style={{ color: '#9ba5b2', fontSize: 13, fontWeight: 400, marginLeft: 8 }}>(optional)</span>
-            </p>
-            {aiKey && lastTestOk && lastTestedAt > 0 && (
-              <span style={{
-                fontSize: 11, fontWeight: 700, letterSpacing: 0.5,
-                color: '#3fb950',
-                border: '1px solid rgba(63, 185, 80, 0.5)',
-                borderRadius: 4, padding: '2px 8px',
-              }}>
-                CONNECTED — {aiProvider === 'gemini' ? 'GEMINI' : 'ANTHROPIC'}
+            want it, and what it costs. */}
+        <section className="card" style={{ padding: '18px 20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+            <span className="card-title"><Icon name="sparkles" style={{ color: 'var(--accent)' }} /> AI-powered SOP extraction</span>
+            <span className="badge">Optional</span>
+            <span style={{ flex: 1 }} />
+            {aiKey && aiConnected && (
+              <span className="badge badge-ok">
+                <Icon name="check" size={11} /> Connected — {aiProvider === 'gemini' ? 'Gemini' : 'Anthropic'}
               </span>
             )}
-            {aiKey && !(lastTestOk && lastTestedAt > 0) && (
-              <span style={{
-                fontSize: 11, fontWeight: 700, letterSpacing: 0.5,
-                color: '#d29922',
-                border: '1px solid rgba(210, 153, 34, 0.5)',
-                borderRadius: 4, padding: '2px 8px',
-              }}>
-                KEY SET — UNTESTED
-              </span>
-            )}
+            {aiKey && !aiConnected && <span className="badge badge-warn">Key set — untested</span>}
           </div>
-          <p style={{ color: '#9ba5b2', fontSize: 13, lineHeight: 1.6, margin: '0 0 10px' }}>
+          <p style={{ color: 'var(--text-2)', fontSize: 13, lineHeight: 1.6, margin: '0 0 14px', maxWidth: 760 }}>
             Drop a kneeboard PNG / squadron SOP image into the SOP tab and the AI will
             read the page and fill in callsigns, frequencies, TACAN, and laser codes
-            for you. <strong style={{ color: '#c1c8d1' }}>Your typed values always win</strong> —
+            for you. <strong style={{ color: 'var(--text)' }}>Your typed values always win</strong> —
             extraction only fills empty fields.
           </p>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 10, marginBottom: 14,
-          }}>
-            <div style={infoTileStyle('#3fb950')}>
-              <div style={tileLabelStyle}>FREE OPTION</div>
-              <div style={tileBodyStyle}>
-                <strong style={{ color: '#e4e8ed' }}>Google Gemini</strong> — free key in 30s at{' '}
-                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" style={{ color: '#3fb950' }}>
-                  aistudio.google.com
-                </a>. 1500 extractions/day on the free tier. No credit card.
-              </div>
+          <div className="ai-tiles" style={{ marginBottom: 16 }}>
+            <div className="ai-tile">
+              <b>Free option — Google Gemini</b>
+              Free key in 30s at{' '}
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">
+                aistudio.google.com
+              </a>. 1500 extractions/day on the free tier. No credit card.
             </div>
-            <div style={infoTileStyle('#a371f7')}>
-              <div style={tileLabelStyle}>PAID OPTION</div>
-              <div style={tileBodyStyle}>
-                <strong style={{ color: '#e4e8ed' }}>Anthropic (Claude)</strong> — get a key at{' '}
-                <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style={{ color: '#c8a8ff' }}>
-                  console.anthropic.com
-                </a>. Pay-per-use (~$0.02/extract). Separate from Claude.ai Pro.
-              </div>
+            <div className="ai-tile">
+              <b>Paid option — Anthropic (Claude)</b>
+              Get a key at{' '}
+              <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">
+                console.anthropic.com
+              </a>. Pay-per-use (~$0.02/extract). Separate from Claude.ai Pro.
             </div>
-            <div style={infoTileStyle('#6ab4f0')}>
-              <div style={tileLabelStyle}>PRIVACY</div>
-              <div style={tileBodyStyle}>
-                Your key lives in <strong style={{ color: '#e4e8ed' }}>this browser only</strong>.
-                Calls go directly browser → provider. Railway never sees the key or your images.
-              </div>
+            <div className="ai-tile">
+              <b>Privacy</b>
+              Your key lives in <strong style={{ color: 'var(--text)' }}>this browser only</strong>.
+              Calls go directly browser → provider. Railway never sees the key or your images.
             </div>
           </div>
-          <button
-            onClick={() => setAiOpen(true)}
-            style={{
-              background: aiKey
-                ? (lastTestOk && lastTestedAt > 0
-                    ? 'rgba(63, 185, 80, 0.15)'
-                    : 'rgba(210, 153, 34, 0.15)')
-                : 'rgba(74, 158, 255, 0.12)',
-              border: `1px solid ${aiKey
-                ? (lastTestOk && lastTestedAt > 0 ? '#3fb950' : '#d29922')
-                : '#4a9eff'}`,
-              borderRadius: 6,
-              color: aiKey
-                ? (lastTestOk && lastTestedAt > 0 ? '#3fb950' : '#d29922')
-                : '#6ab4f0',
-              cursor: 'pointer',
-              fontSize: 13,
-              fontWeight: 600,
-              padding: '8px 18px',
-              fontFamily: 'inherit',
-            }}
-          >
-            {aiKey
-              ? '🔑 Manage AI Connection'
-              : '🔑 Connect AI'}
+          <button className={aiKey ? 'btn' : 'btn btn-primary'} onClick={() => setAiOpen(true)}>
+            <Icon name="key" /> {aiKey ? 'Manage AI connection' : 'Connect AI'}
           </button>
-        </div>
+        </section>
 
-        {/* Feature list */}
-        <div style={{
-          background: '#14181f',
-          borderRadius: 10,
-          padding: '20px 24px',
-          fontSize: 14,
-          lineHeight: 1.7,
-        }}>
-          <p style={{ color: '#e4e8ed', fontSize: 15, fontWeight: 600, marginBottom: 8 }}>
-            What is this?
-          </p>
-          <p style={{ color: '#9ba5b2', marginBottom: 12 }}>
-            A mission planning tool for DCS World. Upload a .miz, edit your mission, download the modified file. Nothing is saved on the server.
-          </p>
-          <p style={{ color: '#e4e8ed', fontWeight: 600, marginBottom: 6 }}>Features:</p>
-          <ul style={{ margin: '0 0 0 18px', color: '#9ba5b2', padding: 0 }}>
-            <li><strong style={{ color: '#ffffff' }}>Interactive Map</strong> — route planning with waypoint editing, drag to move, right-click to add</li>
-            <li><strong style={{ color: '#ffffff' }}>Flight Planning</strong> — per-waypoint speed (GS/CAS/TAS/Mach), altitude, ETE with wind correction</li>
-            <li><strong style={{ color: '#ffffff' }}>Datalink</strong> — Link16 STN, voice callsigns, donors, team members</li>
-            <li><strong style={{ color: '#ffffff' }}>Laser Codes</strong> — per flight with auto-increment for wingmen</li>
-            <li><strong style={{ color: '#ffffff' }}>Loadouts</strong> — swap weapons per pylon, fuse/arming settings, copy loadouts</li>
-            <li><strong style={{ color: '#ffffff' }}>Liveries</strong> — bulk-apply across units</li>
-            <li><strong style={{ color: '#ffffff' }}>Batch Edit</strong> — skill levels and radio frequencies by country/type</li>
-            <li><strong style={{ color: '#ffffff' }}>Weather</strong> — full editor with presets, wind layers, clouds, fog</li>
-            <li><strong style={{ color: '#ffffff' }}>Find &amp; Replace</strong> — regex-capable name replacement</li>
-            <li><strong style={{ color: '#ffffff' }}>DTC Generator</strong> — F/A-18C Data Cartridge files</li>
-            <li><strong style={{ color: '#ffffff' }}>Threat Rings</strong> — SAM/AAA visualization with friendly/enemy coloring</li>
-            <li><strong style={{ color: '#ffffff' }}>Mission Drawings</strong> — renders DCS drawing tool objects on the map</li>
-            <li><strong style={{ color: '#ffffff' }}>Elevation</strong> — SRTM terrain data with MGRS grid</li>
-          </ul>
-        </div>
+        {!embedded && (
+          <>
+            {/* Feature list */}
+            <section style={{ marginTop: 12 }}>
+              <div className="home-section-title">What you can do</div>
+              <p style={{ color: 'var(--text-2)', fontSize: 13.5, lineHeight: 1.6, margin: '0 0 18px' }}>
+                A mission planning tool for DCS World. Upload a .miz, edit your mission, download
+                the modified file. Nothing is saved on the server.
+              </p>
+              <div className="feature-grid">
+                {FEATURES.map((f) => (
+                  <div className="feature" key={f.title}>
+                    <Icon name={f.icon} size={16} />
+                    <div>
+                      <b>{f.title}</b>
+                      <span>{f.desc}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
 
-        {/* DCS:OPT Suite — sibling product tiles (matches landing page style) */}
-        <div style={{ marginTop: 30, paddingTop: 24, borderTop: '1px solid #1c222b' }}>
-          <div style={{
-            fontSize: 12, fontWeight: 700, color: '#7d8795', textAlign: 'center',
-            letterSpacing: 2, marginBottom: 14,
-          }}>
-            PART OF THE DCS:OPT SUITE
-          </div>
-          <div style={{ display: 'flex', gap: 14, justifyContent: 'center', flexWrap: 'wrap' }}>
-            {[
-              { name: 'Ops Bot',    desc: 'Discord moderation, scheduling, social alerts, server stats.', href: 'https://dcsoptbot-production-0c4b.up.railway.app' },
-              { name: 'Ready Room', desc: 'Squadron roster, qualifications, mission ops, attendance.',    href: 'https://dcsoptreadyroom.up.railway.app' },
-            ].map((p) => (
-              <a key={p.name} href={p.href} target="_blank" rel="noreferrer"
-                 style={{
-                   flex: '1 1 280px', maxWidth: 360, background: '#0e1116',
-                   border: '1px solid #1f2630', borderRadius: 8, padding: '14px 18px', textDecoration: 'none',
-                   display: 'block', color: '#e4e8ed', transition: 'border-color 0.15s',
-                 }}
-                 onMouseEnter={(e) => (e.currentTarget.style.borderColor = '#e8833a')}
-                 onMouseLeave={(e) => (e.currentTarget.style.borderColor = '#1f2630')}
-              >
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#e8833a', marginBottom: 4 }}>
-                  DCS:OPT {p.name} <span style={{ color: '#7d8795', fontSize: 11, fontWeight: 400 }}>↗</span>
-                </div>
-                <div style={{ fontSize: 13, color: '#8d97a4', lineHeight: 1.5 }}>{p.desc}</div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
+            {/* DCS:OPT Suite — sibling product tiles */}
+            <section style={{ marginTop: 12 }}>
+              <div className="home-section-title">Part of the DCS:OPT suite</div>
+              <div className="home-grid">
+                {SUITE.map((p) => (
+                  <a key={p.name} className="link-card" href={p.href} target="_blank" rel="noreferrer">
+                    <span>
+                      <b>DCS:OPT {p.name}</b>
+                      <small>{p.desc}</small>
+                    </span>
+                    <Icon name="external" size={15} />
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            <footer className="home-foot">
+              <span>VMFA-224(AW) Skunkworks</span>
+              <span className="badge mono">{VERSION}</span>
+            </footer>
+          </>
+        )}
+      </main>
     </div>
   );
 }
-
-// Tile within the AI explanation card. Color-coded left border for the
-// three categories (free / paid / privacy) so the card scans visually
-// without requiring users to read every line.
-function infoTileStyle(accent: string): React.CSSProperties {
-  return {
-    background: '#0e1116',
-    border: '1px solid #28303b',
-    borderLeft: `3px solid ${accent}`,
-    borderRadius: 6,
-    padding: '8px 10px',
-  };
-}
-const tileLabelStyle: React.CSSProperties = {
-  fontSize: 10, fontWeight: 700, color: '#7d8795', letterSpacing: 1,
-  marginBottom: 4, textTransform: 'uppercase',
-};
-const tileBodyStyle: React.CSSProperties = {
-  fontSize: 12, color: '#9ba5b2', lineHeight: 1.5,
-};

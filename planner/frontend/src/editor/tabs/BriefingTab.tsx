@@ -201,8 +201,8 @@ const inputStyle: React.CSSProperties = {
 // btnStyle was extracted into <Button> in src/components/Button.tsx
 
 const btnApply: React.CSSProperties = {
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  background: 'rgba(63, 185, 80, 0.12)', border: '1px solid rgba(63, 185, 80, 0.32)',
+  borderRadius: 6, color: '#56d364', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 

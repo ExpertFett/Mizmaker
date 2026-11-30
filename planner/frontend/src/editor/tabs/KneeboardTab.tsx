@@ -54,6 +54,7 @@ import type { Weather } from '../../utils/atmosphere';
 import { isPlayerGroup } from '../../utils/groups';
 import { resolveOptions, NOTES_FRACTION, type KneeboardOptions } from '../../kneeboard/options';
 import { notifyError, notifyInfo } from '../../store/notifyStore';
+import { Icon } from '../../ui/Icon';
 
 const PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: string }[] = [
   // v1.19.136 — Lineup/Route Card merged INTO the Flight Card (route table +
@@ -544,7 +545,7 @@ export function KneeboardTab() {
   };
 
   const btnStyle: React.CSSProperties = {
-    background: '#232a35',
+    background: '#1f2630',
     border: '1px solid #37414f',
     borderRadius: 6,
     color: '#e4e8ed',
@@ -1364,7 +1365,7 @@ export function KneeboardTab() {
           }}
           title="Force re-render of every preview card"
         >
-          ↻ Rebuild
+          <Icon name="refresh" /> Rebuild
         </button>
         <span style={{ color: '#9ba5b2' }}>
           Last built:{' '}

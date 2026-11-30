@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '../store/authStore';
 import { VERSION } from '../version';
+import { Icon, type IconName } from '../ui/Icon';
 
 interface LandingPageProps {
   /** ?auth_error value from the OAuth redirect, if any. */
@@ -17,15 +18,15 @@ interface LandingPageProps {
   authDetail?: string | null;
 }
 
-const FEATURES: { title: string; body: string }[] = [
-  { title: 'Surgical .miz editing', body: 'Edits your mission in place — your formatting, triggers, and scripting stay intact.' },
-  { title: 'Interactive map & routing', body: 'Drag waypoints, plan legs, get per-leg fuel, ETE, and wind-corrected timing.' },
-  { title: 'Kneeboard cards', body: 'Auto-built route, threat, comms, fuel, bullseye & DMPI cards — exported as cockpit PNGs.' },
-  { title: 'Brief generator', body: 'Wing + per-flight briefings to PowerPoint / PDF — built on your own squadron template.' },
-  { title: 'F/A-18C DTC', body: 'Generate Data Cartridge files: waypoints, comms presets, and more, one click.' },
-  { title: 'Threats, datalink & loadouts', body: 'SAM/AAA threat rings, Link-16 STN, laser codes, pylon loadouts, liveries, weather, ATIS.' },
-  { title: 'Optional AI (your key)', body: 'Bring your own Gemini/Anthropic key to extract SOPs from images and draft the brief.' },
-  { title: 'Private by design', body: 'Runs in your browser. Missions are processed in-session — nothing is stored on our servers.' },
+const FEATURES: { icon: IconName; title: string; body: string }[] = [
+  { icon: 'edit', title: 'Surgical .miz editing', body: 'Edits your mission in place — your formatting, triggers, and scripting stay intact.' },
+  { icon: 'map', title: 'Interactive map & routing', body: 'Drag waypoints, plan legs, get per-leg fuel, ETE, and wind-corrected timing.' },
+  { icon: 'clipboard', title: 'Kneeboard cards', body: 'Auto-built route, threat, comms, fuel, bullseye & DMPI cards — exported as cockpit PNGs.' },
+  { icon: 'file', title: 'Brief generator', body: 'Wing + per-flight briefings to PowerPoint / PDF — built on your own squadron template.' },
+  { icon: 'save', title: 'F/A-18C DTC', body: 'Generate Data Cartridge files: waypoints, comms presets, and more, one click.' },
+  { icon: 'rings', title: 'Threats, datalink & loadouts', body: 'SAM/AAA threat rings, Link-16 STN, laser codes, pylon loadouts, liveries, weather, ATIS.' },
+  { icon: 'sparkles', title: 'Optional AI (your key)', body: 'Bring your own Gemini/Anthropic key to extract SOPs from images and draft the brief.' },
+  { icon: 'lock', title: 'Private by design', body: 'Runs in your browser. Missions are processed in-session — nothing is stored on our servers.' },
 ];
 
 const STEPS: { n: string; title: string; body: string }[] = [
@@ -146,18 +147,23 @@ export function LandingPage({ authError, authDetail }: LandingPageProps) {
       </div>
 
       {/* Feature grid */}
-      <div style={{ maxWidth: 1040, margin: '0 auto', padding: '8px 24px 8px' }}>
+      <div style={{ maxWidth: 1120, margin: '0 auto', padding: '8px 24px 8px' }}>
         <div style={{
           display: 'grid', gap: 14,
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
         }}>
           {FEATURES.map((f) => (
             <div key={f.title} style={{
               background: CARD_BG, border: `1px solid ${BORDER}`,
               borderRadius: 12, padding: '16px 18px',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 15, fontWeight: 600, color: TEXT, marginBottom: 6 }}>
-                <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: ACCENT, flexShrink: 0 }} />
+              <span aria-hidden style={{
+                width: 34, height: 34, borderRadius: 9, display: 'grid', placeItems: 'center', marginBottom: 12,
+                background: 'rgba(240, 138, 60, 0.12)', color: ACCENT,
+              }}>
+                <Icon name={f.icon} size={17} />
+              </span>
+              <div style={{ fontSize: 15, fontWeight: 600, color: TEXT, marginBottom: 6 }}>
                 {f.title}
               </div>
               <div style={{ fontSize: 13.5, color: MUTED, lineHeight: 1.55 }}>{f.body}</div>

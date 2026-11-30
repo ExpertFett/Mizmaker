@@ -50,14 +50,14 @@ const badgeStyle: React.CSSProperties = {
 
 const btnSmall: React.CSSProperties = {
   background: '#1f2630', border: '1px solid #37414f', borderRadius: 6,
-  color: '#4a9eff', cursor: 'pointer', fontSize: 11, fontWeight: 600,
+  color: '#e4e8ed', cursor: 'pointer', fontSize: 11, fontWeight: 600,
   padding: '4px 10px', fontFamily: 'inherit',
 };
 
 const btnActive: React.CSSProperties = {
   ...btnSmall,
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)', borderRadius: 6,
-  color: '#3fb950',
+  background: 'rgba(63, 185, 80, 0.12)', border: '1px solid rgba(63, 185, 80, 0.32)', borderRadius: 6,
+  color: '#56d364',
 };
 
 const inputSmall: React.CSSProperties = {
@@ -67,8 +67,8 @@ const inputSmall: React.CSSProperties = {
 };
 
 const btnApply: React.CSSProperties = {
-  background: 'rgba(63, 185, 80, 0.15)', border: '1px solid rgba(63, 185, 80, 0.3)',
-  borderRadius: 6, color: '#3fb950', fontSize: 13, padding: '8px 20px',
+  background: 'rgba(63, 185, 80, 0.12)', border: '1px solid rgba(63, 185, 80, 0.32)',
+  borderRadius: 6, color: '#56d364', fontSize: 13, padding: '8px 20px',
   cursor: 'pointer', fontWeight: 600, fontFamily: 'inherit',
 };
 

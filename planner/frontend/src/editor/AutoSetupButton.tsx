@@ -12,6 +12,7 @@ import { useEditStore } from '../store/editStore';
 import { useSopStore } from '../sop/sopStore';
 import { runAutoSetup, type AutoSetupReport } from '../sop/autoSetup';
 import { AutoSetupModal } from './AutoSetupModal';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   /** Tab id to switch to when the user clicks "Open SOP Check" in the modal. */
@@ -66,7 +67,7 @@ export function AutoSetupButton({ onNavigate, collapsed }: Props) {
           ...(disabled ? {} : { color: '#7ee08a', borderColor: 'rgba(63, 185, 80, 0.4)', background: 'rgba(63, 185, 80, 0.08)' }),
         }}
       >
-        <span aria-hidden="true" style={{ fontSize: 13 }}>⚡</span>
+        <span aria-hidden="true" style={{ fontSize: 13 }}><Icon name="bolt" /></span>
         {!collapsed && <span>Auto-setup</span>}
       </button>
 

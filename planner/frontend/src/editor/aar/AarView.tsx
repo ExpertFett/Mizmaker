@@ -13,6 +13,7 @@ import { useMissionStore } from '../../store/missionStore';
 import { TabHelp } from '../components/TabHelp';
 import { parseAcmiFile, type AcmiEvent, type AcmiSummary, type AcmiTrack } from '../../utils/acmi';
 import { PlanVsActual } from './PlanVsActual';
+import { Icon } from '../../ui/Icon';
 
 interface AarEvent {
   type?: string;
@@ -168,8 +169,8 @@ export function AarView() {
   const missionName = overview?.sortie || filename || 'Untitled mission';
 
   const btn: React.CSSProperties = {
-    background: '#1a3a2a', border: '1px solid #2f5f43', borderRadius: 6,
-    color: '#cfe6d6', fontSize: 13, padding: '7px 14px', cursor: 'pointer', fontFamily: 'inherit',
+    background: 'rgba(63, 185, 80, 0.12)', border: '1px solid rgba(63, 185, 80, 0.32)', borderRadius: 6,
+    color: '#56d364', fontSize: 13, padding: '7px 14px', cursor: 'pointer', fontFamily: 'inherit',
   };
   const btnGhost: React.CSSProperties = {
     background: 'transparent', border: '1px solid #28303b', borderRadius: 6,
@@ -212,7 +213,7 @@ export function AarView() {
             <button style={btn} disabled={busy != null} onClick={() => generate('xlsx')}>{busy === 'xlsx' ? '…' : 'Spreadsheet'}</button>
             <button style={btn} disabled={busy != null} onClick={() => generate('csv')}>{busy === 'csv' ? '…' : 'CSV'}</button>
             <button style={btn} disabled={busy != null} onClick={() => generate('md')}>{busy === 'md' ? '…' : 'Markdown'}</button>
-            <button style={btnGhost} disabled={busy != null} onClick={load} title="Reload the Olympus event log">↻ Refresh</button>
+            <button style={btnGhost} disabled={busy != null} onClick={load} title="Reload the Olympus event log"><Icon name="refresh" /> Refresh</button>
           </div>
 
           {tvEvents && (

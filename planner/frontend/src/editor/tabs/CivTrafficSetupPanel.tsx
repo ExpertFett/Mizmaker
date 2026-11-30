@@ -11,6 +11,7 @@
 import { useCallback, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { applyFrameworkTriggers, civTrafficScriptForTheater } from './frameworkTriggers';
+import { Icon } from '../../ui/Icon';
 
 const SUPPORTED = [
   'Caucasus', 'Persian Gulf', 'Syria', 'Nevada', 'Mariana Islands',
@@ -58,7 +59,7 @@ export function CivTrafficSetupPanel() {
 
       {/* Requirements — this script won't run without both */}
       <div style={{ ...card, background: 'rgba(210,153,34,0.06)', border: '1px solid rgba(210,153,34,0.3)' , borderRadius: 6,}}>
-        <div style={{ color: '#e0b24a', fontWeight: 600, marginBottom: 6 }}>⚠ Two setup requirements</div>
+        <div style={{ color: '#e0b24a', fontWeight: 600, marginBottom: 6 }}><Icon name="warning" /> Two setup requirements</div>
         <div>
           1. <b>Civil Aircraft Mod (CAM)</b> installed on the server + every client (the civilian airframes come from it).<br />
           2. Country <b>EGYPT</b> placed in the <b>NEUTRALS</b> coalition — the dynamic spawns join whatever coalition owns their spawn country. Set this in the Mission Editor's coalition setup.

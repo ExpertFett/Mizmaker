@@ -19,6 +19,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { VERSION } from '../version';
 import { LIVE } from '../theme/colors';
+import { Icon } from '../ui/Icon';
+import { BriefIcon, CoalitionsIcon, DatalinkIcon, DebugIcon, DmpiIcon, DtcIcon, EditsIcon, GoalsIcon, KneeboardIcon, LiveryIcon, LoadoutIcon, MapIcon, MissionIcon, RadioIcon, RosterIcon, ScriptsIcon, SopIcon, ThreatsIcon, ToolsIcon, TriggersIcon, UploadIcon, VisibilityIcon, WeatherIcon } from '../icons/TabIcons';
 
 const C = {
   ...LIVE,
@@ -46,9 +48,9 @@ const SECTIONS: Section[] = [
       <p><b>DCS:OPT</b> (DCS Operations Planning Tool) is a web-based mission planning suite for DCS World. It surgically edits <code>.miz</code> files without destroying user formatting, generates kneeboard cards, builds PowerPoint briefs, and gives you a LotATC-style controller scope for running missions live.</p>
       <p>Three modes:</p>
       <Table headers={["Mode", "What it's for", "When to use"]} rows={[
-        ['📝 Editor', 'Full mission editor + brief + kneeboard output', "You're authoring or fixing a .miz"],
-        ['📋 Plan', 'Planning-only: kneeboards + brief, no .miz writeback', "You just want plates / a brief from a mission you didn't build"],
-        ['📡 Live', 'Multi-tenant controller scope (DM seat): Olympus + SRS + scope tools', "You're running a mission live and need the controller's view"],
+        [<><Icon name="edit" /> Editor</>, 'Full mission editor + brief + kneeboard output', "You're authoring or fixing a .miz"],
+        [<><Icon name="clipboard" /> Plan</>, 'Planning-only: kneeboards + brief, no .miz writeback', "You just want plates / a brief from a mission you didn't build"],
+        [<><Icon name="radar" /> Live</>, 'Multi-tenant controller scope (DM seat): Olympus + SRS + scope tools', "You're running a mission live and need the controller's view"],
       ]} />
       <p>Switch modes from the dropdown in the editor header. Live mode can also be reached <i>without</i> a mission loaded via <Mono>?live=1</Mono> on the URL — useful when you only want to control an existing server.</p>
       <Callout>Ecosystem: DCS:OPT pairs with <b>DCS:OPT Ops Bot</b> (Discord bot for squadron utilities) and <b>DCS:OPT Ready Room</b> (squadron / pilot identity bridge). Tile links live on the landing page.</Callout>
@@ -73,9 +75,9 @@ const SECTIONS: Section[] = [
     <>
       <p>The Mode Switcher (top-left of the editor header) lets the same uploaded mission feed three different surfaces:</p>
       <Table headers={['Surface', 'Tabs shown', 'Can edit .miz?', 'Live tactical?']} rows={[
-        ['📝 Editor', 'All tabs', '✅ Yes', '—'],
-        ['📋 Plan', 'Map / SOP / Mission / Weather / Threats / Kneeboard / Brief / Edits', '⚠️ Plan-only (no writeback)', '—'],
-        ['📡 Live', 'Multi-tenant groups + Olympus profiles + LotATC scope', '—', '✅ Yes'],
+        [<><Icon name="edit" /> Editor</>, 'All tabs', <><Icon name="check-circle" style={{ color: '#3fb950' }} /> Yes</>, '—'],
+        [<><Icon name="clipboard" /> Plan</>, 'Map / SOP / Mission / Weather / Threats / Kneeboard / Brief / Edits', <><Icon name="warning" /> Plan-only (no writeback)</>, '—'],
+        [<><Icon name="radar" /> Live</>, 'Multi-tenant groups + Olympus profiles + LotATC scope', '—', <><Icon name="check-circle" style={{ color: '#3fb950' }} /> Yes</>],
       ]} />
       <p><b>Editor</b> is the full workshop: callsigns, loadouts, datalinks, triggers, scripts. Best for mission designers.</p>
       <p><b>Plan</b> is curated: it strips the writeback-capable tabs, keeps the read-only planning surfaces. Best when you fly someone else's mission and want kneeboards + a brief without risk of editing the original.</p>
@@ -103,83 +105,83 @@ const SECTIONS: Section[] = [
   ) },
   { id: 'editor-setup', title: 'SETUP Tabs', group: 'EDITOR', body: () => (
     <>
-      <SubHead>🗺 Map</SubHead>
+      <SubHead><MapIcon size={15} /> Map</SubHead>
       <p>Full-mission OpenLayers view. All groups, threat rings, airbases, waypoints, drawings, trigger zones overlaid. Filter by coalition, group type, visibility. Click any group → route + per-waypoint detail. Use the measure tool for range + bearing checks.</p>
 
-      <SubHead>📘 SOP</SubHead>
+      <SubHead><SopIcon size={15} /> SOP</SubHead>
       <p>Standing Operating Procedure library. An active SOP supplies defaults for callsigns, common frequencies (GCI / AAR / Tower / Approach / Guard), TACAN channels, ICLS, comm cards. The Active SOP propagates into Coalitions, Carriers, Loadout presets, Kneeboard cards. Build SOPs in the tab; export/import as JSON. The vision-based <i>extractor</i> can OCR a screenshot of a real SOP card and parse it into an editable form (BYOK Anthropic key required).</p>
 
-      <SubHead>✓ SOP Check</SubHead>
+      <SubHead><Icon name="check" /> SOP Check</SubHead>
       <p>Read-only comparison: where does the loaded mission disagree with the Active SOP? Flags wrong freqs, missing TACAN assignments, non-SOP callsigns. Use before downloading.</p>
 
-      <SubHead>⚔ Coalitions</SubHead>
+      <SubHead><CoalitionsIcon size={15} /> Coalitions</SubHead>
       <p>Country lists per side + bullseye coordinates per coalition + briefing text (DictKey-resolved for non-English missions). Note: changing bullseye here updates the LotATC Live scope's bullseye reference too.</p>
 
-      <SubHead>🔔 Mission</SubHead>
+      <SubHead><MissionIcon size={15} /> Mission</SubHead>
       <p>Cover-page data: sortie / mission name, date, start time (Zulu), description, blue/red task text, theatre. Editing here updates the brief's cover slide + the kneeboard mission-date line.</p>
 
-      <SubHead>🎖 Goals</SubHead>
+      <SubHead><GoalsIcon size={15} /> Goals</SubHead>
       <p>Squadron-style objective list with point values. Used by the brief tokens (<Mono>{'{{goals.red}}'}</Mono>, <Mono>{'{{goals.blue}}'}</Mono>, <Mono>{'{{goals.list}}'}</Mono>) and surfaced on the kneeboard Goals card.</p>
 
-      <SubHead>🌤 Weather</SubHead>
+      <SubHead><WeatherIcon size={15} /> Weather</SubHead>
       <p>QNH (inHg + hPa), surface temp, wind layers at surface / 2,000 m (FL066) / 8,000 m (FL263), cloud preset, visibility. Edits flow to the brief Weather slide and the kneeboard Weather card.</p>
     </>
   ) },
   { id: 'editor-entities', title: 'ENTITIES Tabs', group: 'EDITOR', body: () => (
     <>
-      <SubHead>⚓ Carriers</SubHead>
+      <SubHead><Icon name="anchor" /> Carriers</SubHead>
       <p>Carrier setup table — per-ship hull number / case recovery / TACAN / ICLS / spawn point. Selecting a carrier as a flight's launch platform auto-appends a Carrier Control trigger rule + the carrier recovery card data to that flight's kneeboards.</p>
 
-      <SubHead>📜 Scripts</SubHead>
+      <SubHead><ScriptsIcon size={15} /> Scripts</SubHead>
       <p>Embed framework Lua into the mission: <b>MOOSE</b>, <b>MIST</b>, plus mission-specific helpers (Carrier Control, TIC, AEGIS IADS). Each script you tick gets injected at download. Frameworks auto-update weekly via the GitHub Action.</p>
 
-      <SubHead>⚡ Triggers</SubHead>
+      <SubHead><TriggersIcon size={15} /> Triggers</SubHead>
       <p>The mission's trigger list, including ones auto-added by Carriers + Scripts. Sort by phase, filter by zone, edit conditions/actions. <b>Footgun:</b> Triggers comes after Carriers + Scripts on purpose — by the time you land here, framework rules are already queued; you're verifying, not authoring.</p>
     </>
   ) },
   { id: 'editor-planning', title: 'PLANNING Tabs', group: 'EDITOR', body: () => (
     <>
-      <SubHead>⚠ Threats</SubHead>
+      <SubHead><ThreatsIcon size={15} /> Threats</SubHead>
       <p>Surface threats (SAM / AAA) and enemy air picture, aggregated and ranked. Each threat has a tier (low/med/high), engagement / acquisition ranges in NM and km, and a bullseye reference. The brief's threat slide and the kneeboard threat card pull from here. AI-generated 2–4 sentence threat narrative available (BYOK key) — sits above the table on the brief slide.</p>
 
-      <SubHead>🎯 DMPI</SubHead>
+      <SubHead><DmpiIcon size={15} /> DMPI</SubHead>
       <p>Designated mean point of impact list. Name + lat/lon/elev + weapon-delivery note. Renders as a Kneeboard DMPI card; flows into brief tokens <Mono>{'{{dmpis.list}}'}</Mono> / <Mono>{'{{dmpis.coords}}'}</Mono> / <Mono>{'{{dmpis.names}}'}</Mono>.</p>
 
-      <SubHead>👁 Visibility</SubHead>
+      <SubHead><VisibilityIcon size={15} /> Visibility</SubHead>
       <p>Per-group intel filter: which groups appear in each flight lead's kneeboard map. Lets you fog-of-war specific opposing intel without changing the .miz unit picture. Three fidelity settings: full / realistic (default) / off.</p>
 
-      <SubHead>🎯 Range</SubHead>
+      <SubHead><Icon name="target" /> Range</SubHead>
       <p>Training range planner: define a range + targets + DMPIs + safety zones. Useful for Hornet School / weapons school scenarios where you're flying repeated profiles against a known target array.</p>
     </>
   ) },
   { id: 'editor-flights', title: 'FLIGHTS Tabs', group: 'EDITOR', body: () => (
     <>
-      <SubHead>👥 Roster</SubHead>
+      <SubHead><RosterIcon size={15} /> Roster</SubHead>
       <p>Player flight roster — per-slot callsign / pilot name / aircraft type. Bulk-import from CSV or XLSX (drag-drop). Useful for squadron events where a sign-up spreadsheet needs to flow into the mission slots.</p>
 
-      <SubHead>💣 Loadout</SubHead>
+      <SubHead><LoadoutIcon size={15} /> Loadout</SubHead>
       <p>Pylon table per flight. Preset menu (incl. Fett's <Chip>Double Ugly</Chip> = 2 tanks on 5+7) gives one-click common loadouts. Auto-validation against the airframe's pylon definition (no impossible combinations). Configured loadouts auto-inject matching weapon kneeboards on download.</p>
 
-      <SubHead>📡 Datalink</SubHead>
+      <SubHead><DatalinkIcon size={15} /> Datalink</SubHead>
       <p>Link-16 / TNDL config per flight: STN, callsign, donor / team membership graph. Visual graph view shows who's transmitting / receiving from whom. Has a per-airframe defaults pass that fills sensible values when the .miz left them blank.</p>
 
-      <SubHead>📻 Radio</SubHead>
+      <SubHead><RadioIcon size={15} /> Radio</SubHead>
       <p>Radio preset programming: per radio (1, 2, …), per channel (1–20), MHz + AM/FM + display name. Edit + auto-fill from active SOP. Generates a Radio Ladder kneeboard card.</p>
 
-      <SubHead>💾 DTC</SubHead>
+      <SubHead><DtcIcon size={15} /> DTC</SubHead>
       <p>F-16 DTC / F/A-18 NVRAM injection — laser codes, smartbomb assignments, JDAM target points. Reads + writes the per-aircraft sub-files inside the .miz cleanly.</p>
 
-      <SubHead>🎨 Livery</SubHead>
+      <SubHead><LiveryIcon size={15} /> Livery</SubHead>
       <p>Per-aircraft livery override. Pick from installed liveries; "Random" picks per flight at mission load.</p>
     </>
   ) },
   { id: 'editor-output', title: 'OUTPUT Tabs', group: 'EDITOR', body: () => (
     <>
-      <SubHead>📋 Kneeboard</SubHead>
+      <SubHead><KneeboardIcon size={15} /> Kneeboard</SubHead>
       <p>The card builder. Toggle which cards generate per flight + edit each card's notes. See the <Chip>Kneeboard Cards</Chip> section below for the full card catalogue.</p>
       <p>Theme: <Chip>Night</Chip> (dark default) or <Chip>Day</Chip> (white background for daylight / printed kneeboards). Setting flows to all cards via CSS variables.</p>
 
-      <SubHead>📝 Brief</SubHead>
+      <SubHead><BriefIcon size={15} /> Brief</SubHead>
       <p>PowerPoint brief generation. Two flows:</p>
       <ul style={{ marginLeft: 18 }}>
         <li><b>Build from mission</b> — auto-builds a 10–11-slide deck using the built-in dark template. Includes cover, theatre overview, scenario, commander's intent, threats (+ optional AI narrative), force composition, comms, mission flow, timeline, notes, and a Popup Attack appendix when profiles are defined.</li>
@@ -187,19 +189,19 @@ const SECTIONS: Section[] = [
       </ul>
       <p>Outputs: <Chip>PPTX</Chip> · <Chip>PDF</Chip> · <Chip>PNG ZIP</Chip> · <Chip>JPG ZIP</Chip>. PDF + image exports require LibreOffice on the server (already on Railway).</p>
 
-      <SubHead>✎ Edits</SubHead>
+      <SubHead><EditsIcon size={15} /> Edits</SubHead>
       <p>Read-only inventory of every edit queued for download. Group by tab / unit. Remove an edit by its index. The summary chip in the editor header shows how many edits are queued — turns amber when ≥10.</p>
     </>
   ) },
   { id: 'editor-util', title: 'UTIL Tabs', group: 'EDITOR', body: () => (
     <>
-      <SubHead>🔍 Debug</SubHead>
+      <SubHead><DebugIcon size={15} /> Debug</SubHead>
       <p>Parsed mission JSON viewer. Useful when an edit doesn't apply: inspect what the backend parser actually saw, compare against the .miz source.</p>
 
-      <SubHead>🔧 Tools</SubHead>
+      <SubHead><ToolsIcon size={15} /> Tools</SubHead>
       <p>Misc utilities: AI Settings (BYOK API key + model picker), kneeboard preview rebuild, framework re-injection.</p>
 
-      <SubHead>📁 Upload</SubHead>
+      <SubHead><UploadIcon size={15} /> Upload</SubHead>
       <p>Swap the loaded mission without leaving the editor. Picks up edits that don't depend on the previous .miz; flags edits that target unit IDs that no longer exist.</p>
     </>
   ) },
@@ -210,16 +212,16 @@ const SECTIONS: Section[] = [
       <p>Plan mode hides the writeback tabs and keeps the read-only planning surfaces. The intent: you're flying someone else's mission and want a clean kneeboard + brief without risk of editing the original.</p>
       <p>Switch via the mode dropdown in the editor header. The same uploaded .miz feeds both modes — switching mode doesn't reload the file.</p>
       <Table headers={['Surface', 'In Plan mode?']} rows={[
-        ['Map', '✅'],
-        ['SOP / SOP Check', '✅'],
-        ['Mission / Goals / Weather', '✅ (read-only display)'],
-        ['Threats / DMPI', '✅'],
-        ['Coalitions / Carriers / Scripts / Triggers', '❌ (hidden)'],
-        ['Roster / Loadout / Datalink / Radio / DTC / Livery', '❌ (hidden)'],
-        ['Kneeboard / Brief', '✅'],
-        ['Edits', '❌ (no edits possible)'],
-        ['Download .miz', '❌'],
-        ['Download Kneeboards / Brief', '✅'],
+        ['Map', <Icon name="check-circle" style={{ color: '#3fb950' }} />],
+        ['SOP / SOP Check', <Icon name="check-circle" style={{ color: '#3fb950' }} />],
+        ['Mission / Goals / Weather', <><Icon name="check-circle" style={{ color: '#3fb950' }} /> (read-only display)</>],
+        ['Threats / DMPI', <Icon name="check-circle" style={{ color: '#3fb950' }} />],
+        ['Coalitions / Carriers / Scripts / Triggers', <><Icon name="x-circle" style={{ color: '#d95050' }} /> (hidden)</>],
+        ['Roster / Loadout / Datalink / Radio / DTC / Livery', <><Icon name="x-circle" style={{ color: '#d95050' }} /> (hidden)</>],
+        ['Kneeboard / Brief', <Icon name="check-circle" style={{ color: '#3fb950' }} />],
+        ['Edits', <><Icon name="x-circle" style={{ color: '#d95050' }} /> (no edits possible)</>],
+        ['Download .miz', <Icon name="x-circle" style={{ color: '#d95050' }} />],
+        ['Download Kneeboards / Brief', <Icon name="check-circle" style={{ color: '#3fb950' }} />],
       ]} />
       <Callout>
         Plan mode is also the right call when a tester or guest pilot wants the brief for a mission they didn't author — they get the cards + slides without permission to change the file.
@@ -268,28 +270,28 @@ const SECTIONS: Section[] = [
     <>
       <p>The left tool rail in Live → Map is the complete controller-scope kit. From top to bottom:</p>
       <Table headers={['Icon', 'Tool', 'What it does']} rows={[
-        ['＋ －', 'Zoom in / out', 'Standard map zoom.'],
-        ['⊹', 'Pointer', 'Click a unit to select; shift-click to multi-select.'],
-        ['▦', 'Selection tool', 'Batch-select by control mode / type / coalition / search. canControl-gated.'],
-        ['📏', 'Measure', 'Click to drop range/bearing points along a path.'],
-        ['🧽', 'Clear measurements', 'Wipe the measure path.'],
-        ['📐', 'BRA tool', 'Click anchor → click target. Clicking a live unit captures alt + track for honest math. "FROM BE" shortcut appears when a bullseye is set.'],
-        ['✕', 'Clear BRA', 'Reset the BRA anchor + target.'],
-        ['◎', 'GCI ring', 'Drop a ring with the slider radius. Persisted.'],
-        ['🧹', 'Clear GCI rings', 'Wipe all rings.'],
-        ['🎯', 'Bullseye', 'Click to (re)set the bullseye reference. Auto-seeds from mission; "M" badge = manually placed.'],
-        ['↺', 'Reset BE', 'Revert to the mission BE (or clear if no mission).'],
-        ['📌', 'Marker', 'Drop a labelled coloured pin. Label + colour set in the floating panel.'],
-        ['🗑', 'Clear markers', 'Wipe all pins.'],
-        ['🛤', 'Trails', 'Cycle off / 30s / 60s / 120s. Drives BOTH breadcrumb tails and forward leader-lines.'],
-        ['🏷', 'Labels', '3-state: off / basic (callsign) / rich (CALLSIGN · ALT·HDG · KT · BE bearing/range).'],
-        ['📻', 'SRS Directory', 'Per-flight freq table with copy buttons. Live SRS-server pill when configured.'],
-        ['💬', 'Comms log', 'Text broadcast + audit log. Composer hidden when you lack the command cap.'],
-        ['📖', 'Brevity', '60 NATO/USN brevity words, searchable + collapsible.'],
-        ['📋', 'CAS 9-line', "Structured CAS check-in form. canCommand-gated; 'Send to comms' broadcasts."],
-        ['🐛', 'Debug', 'Inspect decoded unit JSON.'],
+        [<span style={{ whiteSpace: 'nowrap' }}><Icon name="plus" /> <Icon name="minus" /></span>, 'Zoom in / out', 'Standard map zoom.'],
+        [<Icon name="pointer" />, 'Pointer', 'Click a unit to select; shift-click to multi-select.'],
+        [<Icon name="grid" />, 'Selection tool', 'Batch-select by control mode / type / coalition / search. canControl-gated.'],
+        [<Icon name="ruler" />, 'Measure', 'Click to drop range/bearing points along a path.'],
+        [<Icon name="x" />, 'Clear measurements', 'Wipe the measure path.'],
+        [<Icon name="ruler" />, 'BRA tool', 'Click anchor → click target. Clicking a live unit captures alt + track for honest math. "FROM BE" shortcut appears when a bullseye is set.'],
+        [<Icon name="x" />, 'Clear BRA', 'Reset the BRA anchor + target.'],
+        [<Icon name="rings" />, 'GCI ring', 'Drop a ring with the slider radius. Persisted.'],
+        [<Icon name="x" />, 'Clear GCI rings', 'Wipe all rings.'],
+        [<Icon name="target" />, 'Bullseye', 'Click to (re)set the bullseye reference. Auto-seeds from mission; "M" badge = manually placed.'],
+        [<Icon name="reset" />, 'Reset BE', 'Revert to the mission BE (or clear if no mission).'],
+        [<Icon name="pin" />, 'Marker', 'Drop a labelled coloured pin. Label + colour set in the floating panel.'],
+        [<Icon name="trash" />, 'Clear markers', 'Wipe all pins.'],
+        [<Icon name="route" />, 'Trails', 'Cycle off / 30s / 60s / 120s. Drives BOTH breadcrumb tails and forward leader-lines.'],
+        [<Icon name="tag" />, 'Labels', '3-state: off / basic (callsign) / rich (CALLSIGN · ALT·HDG · KT · BE bearing/range).'],
+        [<Icon name="radio" />, 'SRS Directory', 'Per-flight freq table with copy buttons. Live SRS-server pill when configured.'],
+        [<Icon name="chat" />, 'Comms log', 'Text broadcast + audit log. Composer hidden when you lack the command cap.'],
+        [<Icon name="book" />, 'Brevity', '60 NATO/USN brevity words, searchable + collapsible.'],
+        [<Icon name="clipboard" />, 'CAS 9-line', "Structured CAS check-in form. canCommand-gated; 'Send to comms' broadcasts."],
+        [<Icon name="bug" />, 'Debug', 'Inspect decoded unit JSON.'],
       ]} />
-      <p>Picture-call panel (📡 PICTURE) lives in the bottom-right; toggles between BRAA and BULLSEYE relative modes.</p>
+      <p>Picture-call panel (<Icon name="radar" /> PICTURE) lives in the bottom-right; toggles between BRAA and BULLSEYE relative modes.</p>
     </>
   ) },
   { id: 'live-workflow-gci', title: 'Walkthrough: Run a CAP GCI', group: 'LIVE MODE', body: () => (
@@ -297,13 +299,13 @@ const SECTIONS: Section[] = [
       <p>Concrete sequence to use the scope as a fighter controller running a CAP / GCI shift.</p>
       <Steps items={[
         <><b>Connect.</b> Live terminal → group → select your Server Profile → Map. The status pill at top shows green when telemetry is flowing.</>,
-        <><b>Set / verify bullseye.</b> If you uploaded a .miz, BE auto-seeded. Otherwise click <Chip>🎯</Chip> and drop one. Status bar shows current BE lat/lon.</>,
-        <><b>Drop GCI station rings.</b> <Chip>◎</Chip> with the slider at 40 NM, click your CAP point. Drop a second 60 NM ring for the threat warning circle.</>,
-        <><b>Turn on track aids.</b> <Chip>🛤</Chip> to 60s — trails AND leader-lines. <Chip>🏷</Chip> twice for rich labels (CALLSIGN · ALT·HDG · KT · BE).</>,
-        <><b>Open the picture panel.</b> Click <Chip>📡 PICTURE</Chip> at bottom-right. Pick <Chip>BULLSEYE</Chip> mode. The panel updates live as bandits move; copy-to-clipboard gives you the radio-ready call.</>,
-        <><b>Run a BRA on a specific bandit.</b> <Chip>📐</Chip> → click own-ship / friendly track → click bandit. Chip shows BRA + the persistent readout in the status bar carries it. Click <Chip>FROM BE</Chip> to anchor on the bullseye for a bullseye call instead.</>,
-        <><b>Broadcast vectors.</b> Open <Chip>💬</Chip>. Type "UZI 1-1 vector 080, bullseye 350/40, 18K hot." Hit Send — every member's CommsLog shows it within ~1 s.</>,
-        <><b>Refresh the picture between merges.</b> Cycle <Chip>🛤</Chip> to clear trails on a quiet stretch, then back up to keep the picture clean.</>,
+        <><b>Set / verify bullseye.</b> If you uploaded a .miz, BE auto-seeded. Otherwise click <Chip><Icon name="target" /></Chip> and drop one. Status bar shows current BE lat/lon.</>,
+        <><b>Drop GCI station rings.</b> <Chip><Icon name="rings" /></Chip> with the slider at 40 NM, click your CAP point. Drop a second 60 NM ring for the threat warning circle.</>,
+        <><b>Turn on track aids.</b> <Chip><Icon name="route" /></Chip> to 60s — trails AND leader-lines. <Chip><Icon name="tag" /></Chip> twice for rich labels (CALLSIGN · ALT·HDG · KT · BE).</>,
+        <><b>Open the picture panel.</b> Click <Chip><Icon name="radar" /> PICTURE</Chip> at bottom-right. Pick <Chip>BULLSEYE</Chip> mode. The panel updates live as bandits move; copy-to-clipboard gives you the radio-ready call.</>,
+        <><b>Run a BRA on a specific bandit.</b> <Chip><Icon name="ruler" /></Chip> → click own-ship / friendly track → click bandit. Chip shows BRA + the persistent readout in the status bar carries it. Click <Chip>FROM BE</Chip> to anchor on the bullseye for a bullseye call instead.</>,
+        <><b>Broadcast vectors.</b> Open <Chip><Icon name="chat" /></Chip>. Type "UZI 1-1 vector 080, bullseye 350/40, 18K hot." Hit Send — every member's CommsLog shows it within ~1 s.</>,
+        <><b>Refresh the picture between merges.</b> Cycle <Chip><Icon name="route" /></Chip> to clear trails on a quiet stretch, then back up to keep the picture clean.</>,
       ]} />
       <Callout>The status bar at the bottom always shows: cursor lat/lon · BE lat/lon · current BRA call · group role · profile name. Use it as your sanity strip.</Callout>
     </>
@@ -312,12 +314,12 @@ const SECTIONS: Section[] = [
     <>
       <p>You're acting as JTAC / FAC(A) controller; a flight is checking in for a strike.</p>
       <Steps items={[
-        <><b>Set the target reference.</b> Drop a 📌 marker labelled <Mono>TGT</Mono> in the colour of choice at the target position. Drop a second marker <Mono>IP DELTA</Mono> at your chosen IP.</>,
-        <><b>Open the 9-line builder.</b> <Chip>📋</Chip> in the tool rail (canCommand-gated). The form previews the formatted call live as you type.</>,
+        <><b>Set the target reference.</b> Drop a <Icon name="pin" /> marker labelled <Mono>TGT</Mono> in the colour of choice at the target position. Drop a second marker <Mono>IP DELTA</Mono> at your chosen IP.</>,
+        <><b>Open the 9-line builder.</b> <Chip><Icon name="clipboard" /></Chip> in the tool rail (canCommand-gated). The form previews the formatted call live as you type.</>,
         <><b>Fill the fields:</b> IP "IP DELTA" · Heading 080 / offset L · Distance 6.5 NM · Tgt elev 320 · Tgt desc "3× BMP-2 in revetment" · Tgt loc "38T LB 12345 67890" · Mark "Sparkle" · Friendlies "None within 1 km" · Egress "S to IP DELTA" · Restrictions "FAH 060–120".</>,
         <><b>Send to comms.</b> <Chip>SEND TO COMMS</Chip> broadcasts the formatted block to every member; receipt chip confirms.</>,
-        <><b>Track the run-in.</b> Use <Chip>📐</Chip> from your marker → the running-in flight for BRA, watch the leader line on their track to predict release point.</>,
-        <><b>Cleared hot.</b> Open <Chip>💬</Chip> and type "ENFIELD 11, cleared hot." Quick lookup via <Chip>📖 BREVITY</Chip> if you forget the exact term.</>,
+        <><b>Track the run-in.</b> Use <Chip><Icon name="ruler" /></Chip> from your marker → the running-in flight for BRA, watch the leader line on their track to predict release point.</>,
+        <><b>Cleared hot.</b> Open <Chip><Icon name="chat" /></Chip> and type "ENFIELD 11, cleared hot." Quick lookup via <Chip><Icon name="book" /> BREVITY</Chip> if you forget the exact term.</>,
       ]} />
     </>
   ) },
@@ -391,7 +393,7 @@ const SECTIONS: Section[] = [
         ['Loft (Toss)', 'Pull-up + release climbing', 'Bomb arcs onto stand-off target'],
         ['Straight Dive', 'No popup; roll-in from cruise', 'Single dive from ingress to release'],
       ]} />
-      <p>Click <Chip>↺</Chip> next to the type picker to reset altitudes / angles to the type's defaults (preserves the scenario fields you've tuned).</p>
+      <p>Click <Chip><Icon name="reset" /></Chip> next to the type picker to reset altitudes / angles to the type's defaults (preserves the scenario fields you've tuned).</p>
       <p>Profiles persist to localStorage (<Mono>dcsopt.kneeboard.popupAttacks</Mono>) so they survive page reloads + mission re-uploads. <Chip>Clear all</Chip> in the editor header wipes the library.</p>
       <SubHead>On the brief</SubHead>
       <p>Configured popup-attack profiles automatically add a <b>POPUP ATTACK</b> slide section to the auto-built wing brief AND to each player flight's individual brief — same row layout with the side-profile thumbnail at right.</p>
@@ -455,9 +457,9 @@ const SECTIONS: Section[] = [
     <>
       <p>Three sibling apps wired together:</p>
       <Table headers={['Tool', 'What it does', 'Status']} rows={[
-        ['📋 Mizmaker (this tool)', 'Mission planner — editor / plan / live', 'Live'],
-        ['🤖 Ops Bot', 'Mee6-style Discord bot for squadron utilities, brief drops, mission distribution.', 'Live'],
-        ['🏠 Ready Room', 'Squadron / pilot identity bridge linking Discord ↔ DCS pilot name ↔ mission slots.', 'Live'],
+        [<><Icon name="clipboard" /> Mizmaker (this tool)</>, 'Mission planner — editor / plan / live', 'Live'],
+        [<><Icon name="bot" /> Ops Bot</>, 'Mee6-style Discord bot for squadron utilities, brief drops, mission distribution.', 'Live'],
+        [<><Icon name="home" /> Ready Room</>, 'Squadron / pilot identity bridge linking Discord ↔ DCS pilot name ↔ mission slots.', 'Live'],
       ]} />
       <p>Tile links on the landing page open each tool in a new tab. They share Discord login identity when you're logged in.</p>
     </>
@@ -497,7 +499,7 @@ const SECTIONS: Section[] = [
         ['"command" route returns 403', "Your group role doesn't include `command` cap", 'Admin can promote via Members tab → Edit role.'],
         ['SRS Directory shows freqs but no "● N on" pills', "SRS_SERVER_URL env var not set", "Set it on Railway (point at SRS-Server's Web Stats page)."],
         ['Edits not applying to the .miz on download', 'Surgical search window too small for a complex mission', 'Re-upload and try again; report the mission so the search window can be widened.'],
-        ['Bullseye not auto-loading', "Mission has no `coalition.blue.bullseye`", "Drop one manually via 🎯; it will persist."],
+        ['Bullseye not auto-loading', "Mission has no `coalition.blue.bullseye`", <>Drop one manually via <Icon name="target" />; it will persist.</>],
         ['Popup-attack profiles disappeared', 'Browser cleared localStorage', 'Profiles need to be re-added; no server backup.'],
         ['Custom template render: token not filling', "Token isn't in our 80-token catalogue", 'Open the Edits tab → see exactly which tokens scanned + were not resolved; override via the UI.'],
         ['Brief preview requires LibreOffice error', "LibreOffice missing on the server", 'Production has it (Dockerfile). Local dev needs LibreOffice + soffice on PATH.'],
@@ -526,7 +528,7 @@ const SECTIONS: Section[] = [
 // ---------------------------------------------------------------------------
 
 function SubHead({ children }: { children: ReactNode }) {
-  return <h3 style={{ margin: '18px 0 6px', color: C.amber, fontSize: 14, letterSpacing: 1, textTransform: 'uppercase' }}>{children}</h3>;
+  return <h3 style={{ margin: '20px 0 6px', color: C.text, fontSize: 14, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 7 }}>{children}</h3>;
 }
 
 function Chip({ children }: { children: ReactNode }) {

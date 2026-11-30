@@ -16,6 +16,7 @@ import { metersToFeet, feetToMeters } from '../../utils/conversions';
 import { TextInput } from '../../components/TextInput';
 import { Select } from '../../components/Select';
 import { DmpiMapPanel } from './DmpiMapPanel';
+import { Icon } from '../../ui/Icon';
 
 interface Props {
   /** Map-tab navigator. Set when the user starts picking on map so we
@@ -62,7 +63,7 @@ export function DmpiTab({ onPickOnMap }: Props = {}) {
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#9ba5b2' }}>
             Define target designation points for strike missions. Pick
             coordinates by clicking the map below — armed when you hit the
-            📍 button on a row. Threats + airbases + bullseye are shown for
+            <Icon name="pin" /> button on a row. Threats + airbases + bullseye are shown for
             reference.
           </p>
         </div>
@@ -210,11 +211,11 @@ export function DmpiTab({ onPickOnMap }: Props = {}) {
                         : {}),
                     }}
                   >
-                    📍
+                    <Icon name="pin" />
                   </button>
                 </td>
                 <td style={tdStyle}>
-                  <button onClick={() => remove(d.id)} style={xBtn}>×</button>
+                  <button onClick={() => remove(d.id)} style={xBtn}><Icon name="x" /></button>
                 </td>
               </tr>
             ))}
@@ -234,8 +235,8 @@ const tdStyle: React.CSSProperties = {
   padding: '4px 6px', verticalAlign: 'top',
 };
 const addBtn: React.CSSProperties = {
-  background: '#37414f', border: '1px solid #4a9eff', borderRadius: 6,
-  color: '#4a9eff', cursor: 'pointer', fontSize: 13, fontWeight: 600,
+  background: 'rgba(74, 158, 255, 0.12)', border: '1px solid rgba(74, 158, 255, 0.3)', borderRadius: 6,
+  color: '#7cb8ff', cursor: 'pointer', fontSize: 13, fontWeight: 600,
   padding: '6px 14px', fontFamily: 'inherit', whiteSpace: 'nowrap', flexShrink: 0, marginLeft: 16,
 };
 const xBtn: React.CSSProperties = {

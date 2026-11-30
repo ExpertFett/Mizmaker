@@ -12,6 +12,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { CommandersIntentEditor } from './commandersIntent';
+import { Icon, type IconName } from '../../ui/Icon';
 
 export interface BriefWizardProps {
   hasSession: boolean;
@@ -213,7 +214,7 @@ export function BriefWizard(p: BriefWizardProps) {
           ) : (
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-                <span style={{ fontSize: 20 }}>✅</span>
+                <span style={{ fontSize: 20 }}><Icon name="check-circle" /></span>
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 600 }}>
                     {p.brief?.mission_name || 'Mission'} is ready to brief.
@@ -230,7 +231,7 @@ export function BriefWizard(p: BriefWizardProps) {
                 <Stat label="Air threats" value={String(p.brief?.air_threats?.length ?? 0)} />
               </div>
               <button onClick={p.onBuild} disabled={p.building} style={{ ...miniBtn, marginTop: 8 }}>
-                {p.building ? 'Rebuilding…' : '↻ Re-read mission'}
+                {p.building ? 'Rebuilding…' : <><Icon name="refresh" /> Re-read mission</>}
               </button>
             </div>
           )}
@@ -301,7 +302,7 @@ export function BriefWizard(p: BriefWizardProps) {
                 ? `Write Scenario, Commander's Intent, Mission Flow and Notes from the story via ${p.aiProvider} (${p.aiModel}).`
                 : 'No AI key configured — click to set one up.'}
             >
-              {p.aiFullBusy ? 'Writing brief…' : p.aiKey ? '✨ Write the brief from this' : '✨ Set up AI'}
+              {p.aiFullBusy ? 'Writing brief…' : p.aiKey ? <><Icon name="sparkles" /> Write the brief from this</> : <><Icon name="sparkles" /> Set up AI</>}
             </button>
             {p.aiKey && (
               <span style={{ fontSize: 11, color: '#7d8795' }}>
@@ -359,7 +360,7 @@ export function BriefWizard(p: BriefWizardProps) {
           <div style={{ marginBottom: 12 }}>
             <button onClick={p.onAiIntent} disabled={p.aiIntentBusy} style={aiBtn(p.aiKey, p.aiIntentBusy)}
               title={p.aiKey ? `Generate via ${p.aiProvider} (${p.aiModel})` : 'No AI key configured — click to set one up.'}>
-              {p.aiIntentBusy ? 'Thinking…' : p.aiKey ? '✨ Generate with AI' : '✨ Set up AI'}
+              {p.aiIntentBusy ? 'Thinking…' : p.aiKey ? <><Icon name="sparkles" /> Generate with AI</> : <><Icon name="sparkles" /> Set up AI</>}
             </button>
           </div>
           {p.aiIntentNote && <Note color={ACCENT}>{p.aiIntentNote}</Note>}
@@ -385,7 +386,7 @@ export function BriefWizard(p: BriefWizardProps) {
           <div style={{ marginBottom: 10 }}>
             <button onClick={p.onAiThreat} disabled={p.aiThreatBusy} style={aiBtn(p.aiKey, p.aiThreatBusy)}
               title={p.aiKey ? `Write a 2–4 sentence threat brief via ${p.aiProvider} (${p.aiModel})` : 'No AI key configured — click to set one up.'}>
-              {p.aiThreatBusy ? 'Writing…' : p.aiKey ? '✨ Draft threat brief' : '✨ Set up AI'}
+              {p.aiThreatBusy ? 'Writing…' : p.aiKey ? <><Icon name="sparkles" /> Draft threat brief</> : <><Icon name="sparkles" /> Set up AI</>}
             </button>
           </div>
           {p.aiThreatNote && <Note color={ACCENT}>{p.aiThreatNote}</Note>}
@@ -443,15 +444,15 @@ export function BriefWizard(p: BriefWizardProps) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
             <DeliverCard
               sel={picks.has('wing')} onClick={() => togglePick('wing')}
-              title="Wing brief" icon="🗂️"
+              title="Wing brief" icon="folder"
               desc="One slide deck covering the whole package — theatre, threats, forces, timeline." />
             <DeliverCard
               sel={picks.has('package')} onClick={() => togglePick('package')}
-              title="Full package" icon="📦"
+              title="Full package" icon="box"
               desc="The wing brief plus one deck per blue flight, zipped together." />
             <DeliverCard
               sel={picks.has('pkt')} onClick={() => togglePick('pkt')}
-              title="Intel packet (PKT)" icon="🔎"
+              title="Intel packet (PKT)" icon="search"
               desc="Standalone intel doc: friendly OOB, A/A threat grid, and recognition cards with how-to-fight." />
           </div>
 
@@ -526,26 +527,26 @@ export function BriefWizard(p: BriefWizardProps) {
             {picks.has('wing') && (
               <button onClick={p.onPreview} disabled={p.previewLoading}
                 style={{ ...secondaryBtn, borderColor: p.previewOpen ? ACCENT : '#37414f', color: p.previewOpen ? ACCENT : '#c1c8d1' }}>
-                {p.previewLoading ? 'Rendering…' : p.previewOpen ? '↻ Refresh preview' : '👁 Preview wing'}
+                {p.previewLoading ? 'Rendering…' : p.previewOpen ? <><Icon name="refresh" /> Refresh preview</> : <><Icon name="eye" /> Preview wing</>}
               </button>
             )}
             {picks.has('wing') && (
               <button onClick={p.onRenderWing} disabled={p.rendering}
                 style={{ ...bigPrimary, opacity: p.rendering ? 0.5 : 1 }}>
-                {p.rendering ? 'Rendering…' : '⬇ Wing brief'}
+                {p.rendering ? 'Rendering…' : <><Icon name="download" /> Wing brief</>}
               </button>
             )}
             {picks.has('package') && (
               <button onClick={p.onRenderPackage} disabled={p.rendering || !pkgFormatOk}
                 style={{ ...bigPrimary, opacity: p.rendering || !pkgFormatOk ? 0.5 : 1 }}
                 title={!pkgFormatOk ? 'Package export is PowerPoint or PDF only' : ''}>
-                {p.rendering ? 'Rendering…' : '⬇ Package (.zip)'}
+                {p.rendering ? 'Rendering…' : <><Icon name="download" /> Package (.zip)</>}
               </button>
             )}
             {picks.has('pkt') && (
               <button onClick={p.onPkt} disabled={p.rendering}
                 style={{ ...bigPrimary, opacity: p.rendering ? 0.5 : 1 }}>
-                {p.rendering ? 'Rendering…' : '⬇ Intel packet'}
+                {p.rendering ? 'Rendering…' : <><Icon name="download" /> Intel packet</>}
               </button>
             )}
           </div>
@@ -562,7 +563,7 @@ export function BriefWizard(p: BriefWizardProps) {
               <button onClick={p.onAiSpeakerNotes} disabled={p.aiSpeakerBusy}
                 style={{ ...aiBtn(p.aiKey, p.aiSpeakerBusy), borderColor: p.aiKey ? '#7cc66f' : '#37414f', color: p.aiKey ? '#7cc66f' : '#c1c8d1', background: p.aiKey ? '#1f2a18' : '#1c222b' }}
                 title={p.aiKey ? `Write 1–4 sentences of speaker notes per slide into the PPTX notes pane via ${p.aiProvider} (${p.aiModel})` : 'No AI key configured — click to set one up.'}>
-                {p.aiSpeakerBusy ? 'Writing notes…' : p.aiKey ? '🎤 Add AI speaker notes' : '🎤 Set up AI for speaker notes'}
+                {p.aiSpeakerBusy ? 'Writing notes…' : p.aiKey ? <><Icon name="mic" /> Add AI speaker notes</> : <><Icon name="mic" /> Set up AI for speaker notes</>}
               </button>
               {p.aiSpeakerNote && <Note color="#7cc66f">{p.aiSpeakerNote}</Note>}
               <div style={{ fontSize: 11, color: '#6a7482', marginTop: 6 }}>
@@ -669,7 +670,7 @@ function AiError({ children }: { children: React.ReactNode }) {
   );
 }
 
-function DeliverCard({ sel, onClick, title, icon, desc }: { sel: boolean; onClick: () => void; title: string; icon: string; desc: string }) {
+function DeliverCard({ sel, onClick, title, icon, desc }: { sel: boolean; onClick: () => void; title: string; icon: IconName; desc: string }) {
   return (
     <button onClick={onClick} style={{
       textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit',
@@ -677,7 +678,7 @@ function DeliverCard({ sel, onClick, title, icon, desc }: { sel: boolean; onClic
       border: `2px solid ${sel ? ACCENT : BORDER}`, borderRadius: 8, padding: '14px 16px',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-        <span style={{ fontSize: 18 }}>{icon}</span>
+        <span style={{ fontSize: 18, color: sel ? '#4a9eff' : '#9ba5b2' }}><Icon name={icon} /></span>
         <span style={{ fontSize: 14, fontWeight: 600, color: sel ? ACCENT : '#e4e8ed' }}>{title}</span>
         <span style={{
           marginLeft: 'auto', width: 18, height: 18, borderRadius: 4,
@@ -712,11 +713,11 @@ const bigPrimary: React.CSSProperties = {
   padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 6,
 };
 const secondaryBtn: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', color: '#e4e8ed',
   padding: '9px 16px', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 6,
 };
 const miniBtn: React.CSSProperties = {
-  background: '#1c222b', border: '1px solid #37414f', color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', color: '#e4e8ed',
   padding: '4px 11px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit', borderRadius: 4,
 };
 const linkBtn: React.CSSProperties = {

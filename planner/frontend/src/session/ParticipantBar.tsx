@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useMissionStore } from '../store/missionStore';
+import { Icon } from '../ui/Icon';
 
 export function ParticipantBar() {
   const { sessionId, hostToken, role } = useMissionStore();
@@ -106,7 +107,7 @@ export function ParticipantBar() {
           color: sessionStatus === 'frozen' ? '#d29922' : sessionStatus === 'all_ready' ? '#3fb950' : '#4a9eff',
           fontWeight: 600, fontSize: 12, textTransform: 'uppercase',
         }}>
-          {sessionStatus === 'frozen' ? '🔒 FROZEN' : sessionStatus === 'all_ready' ? '✓ ALL READY' : '● LIVE'}
+          {sessionStatus === 'frozen' ? <><Icon name="lock" /> FROZEN</> : sessionStatus === 'all_ready' ? '✓ ALL READY' : '● LIVE'}
         </span>
 
         {/* Participants */}
@@ -167,6 +168,6 @@ export function ParticipantBar() {
 }
 
 const barBtnStyle: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #37414f', borderRadius: 4,
-  color: '#c1c8d1', cursor: 'pointer', fontSize: 12, padding: '4px 10px',
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 4,
+  color: '#e4e8ed', cursor: 'pointer', fontSize: 12, padding: '4px 10px',
 };

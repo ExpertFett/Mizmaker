@@ -34,6 +34,7 @@ import { generateSpeakerNotes, speakerNotesToBriefMap } from '../../ai/speakerNo
 import { generateTemplateMapping } from '../../ai/templateMapper';
 import { AiSettingsPanel } from '../../panels/AiSettingsPanel';
 import { BriefWizard } from './BriefWizard';
+import { Icon } from '../../ui/Icon';
 
 // ---------------------------------------------------------------------------
 // Types — mirror services/brief_builder.py WingBrief shape
@@ -1064,7 +1065,7 @@ export function BriefGenTab() {
               }}
               title="Render the brief as PNGs and show inline (~5s)"
             >
-              {previewLoading ? 'Rendering…' : previewOpen ? '↻ Refresh Preview' : 'Preview'}
+              {previewLoading ? 'Rendering…' : previewOpen ? <><Icon name="refresh" /> Refresh Preview</> : 'Preview'}
             </button>
             <span style={{ flex: 1 }} />
             <button onClick={() => setBrief(null)} style={btnDanger}>Discard</button>
@@ -1292,7 +1293,7 @@ export function BriefGenTab() {
                   padding: '6px 10px', borderTop: '1px solid #28303b',
                   fontSize: 11, color: '#7d8795',
                 }}>
-                  Click slide or hit Next ›  ·  Edit any section then ↻ Refresh Preview
+                  Click slide or hit Next ›  ·  Edit any section then <Icon name="refresh" /> Refresh Preview
                 </div>
               )}
             </div>
@@ -1469,7 +1470,7 @@ export function BriefGenTab() {
                           title="Clear — fall back to renderer default"
                           style={{ background: 'transparent', border: '1px solid #28303b', color: '#9ba5b2', padding: '3px 6px', fontSize: 11, cursor: 'pointer', borderRadius: 4 }}
                         >
-                          ×
+                          <Icon name="x" />
                         </button>
                       )}
                     </span>
@@ -1501,7 +1502,7 @@ export function BriefGenTab() {
                 })}
                 style={{ fontFamily: 'inherit', fontSize: 11, padding: '5px 12px', background: '#151920', border: '1px solid #28303b', color: '#c1c8d1', borderRadius: 4, cursor: 'pointer' }}
               >
-                🌑 Dark preset
+                <Icon name="moon" /> Dark preset
               </button>
               <button
                 onClick={() => set('theme_colors', {
@@ -1511,7 +1512,7 @@ export function BriefGenTab() {
                 })}
                 style={{ fontFamily: 'inherit', fontSize: 11, padding: '5px 12px', background: '#191e26', border: '1px solid #28303b', color: '#c1c8d1', borderRadius: 4, cursor: 'pointer' }}
               >
-                ☀ Light preset
+                <Icon name="sun" /> Light preset
               </button>
             </div>
           </Card>
@@ -1600,7 +1601,7 @@ export function BriefGenTab() {
                       <td style={{ padding: '1px 4px', color: '#9ba5b2', fontFamily: "'B612 Mono', monospace" }}>{cm.elevation}</td>
                       <td style={{ padding: '1px 4px' }}>
                         <button style={{ background: 'none', border: 'none', color: '#a55', cursor: 'pointer' }}
-                                onClick={() => set('control_measures', (brief.control_measures ?? []).filter((_, j) => j !== i))}>×</button>
+                                onClick={() => set('control_measures', (brief.control_measures ?? []).filter((_, j) => j !== i))}><Icon name="x" /></button>
                       </td>
                     </tr>
                   ))}
@@ -1648,7 +1649,7 @@ export function BriefGenTab() {
                       : 'No AI key configured. Click to open AI Settings.'
                   }
                 >
-                  {aiFullBusy ? 'Writing brief…' : aiKey ? '✨ Generate Full Brief' : '✨ Set up AI'}
+                  {aiFullBusy ? 'Writing brief…' : aiKey ? <><Icon name="sparkles" /> Generate Full Brief</> : <><Icon name="sparkles" /> Set up AI</>}
                 </button>
                 {aiKey && (
                   <button
@@ -1665,7 +1666,7 @@ export function BriefGenTab() {
                     }}
                     title={`Write 1-4 sentences of speaker notes per slide and embed them in the PPTX notes pane (via ${aiProvider} ${aiModel}). Independent of Generate Full Brief.`}
                   >
-                    {aiSpeakerBusy ? 'Writing notes…' : '🎤 Speaker notes'}
+                    {aiSpeakerBusy ? 'Writing notes…' : <><Icon name="mic" /> Speaker notes</>}
                   </button>
                 )}
               </div>
@@ -1750,8 +1751,8 @@ export function BriefGenTab() {
                   {aiBusy
                     ? 'Thinking…'
                     : aiKey
-                      ? '✨ Generate with AI'
-                      : '✨ Set up AI'}
+                      ? <><Icon name="sparkles" /> Generate with AI</>
+                      : <><Icon name="sparkles" /> Set up AI</>}
                 </button>
               </div>
             }
@@ -1850,7 +1851,7 @@ export function BriefGenTab() {
                     ? `Generate via ${aiProvider} (${aiModel}). Uses your BYOK key.`
                     : 'No AI key configured. Click to open AI Settings.'}
                 >
-                  {aiThreatBusy ? 'Thinking…' : aiKey ? '✨ Generate with AI' : '✨ Set up AI'}
+                  {aiThreatBusy ? 'Thinking…' : aiKey ? <><Icon name="sparkles" /> Generate with AI</> : <><Icon name="sparkles" /> Set up AI</>}
                 </button>
               </div>
             }
@@ -1904,7 +1905,7 @@ export function BriefGenTab() {
                       <td style={td}><input style={cellInput} value={t.location}
                           onChange={(e) => setRow('threats', i, { ...t, location: e.target.value })} /></td>
                       <td style={td}><button style={btnIcon}
-                          onClick={() => removeRow('threats', i)} title="Delete row">×</button></td>
+                          onClick={() => removeRow('threats', i)} title="Delete row"><Icon name="x" /></button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1943,7 +1944,7 @@ export function BriefGenTab() {
                           <option value="neutral">Neut</option>
                         </select></td>
                       <td style={td}><button style={btnIcon}
-                          onClick={() => removeRow('air_threats', i)} title="Delete row">×</button></td>
+                          onClick={() => removeRow('air_threats', i)} title="Delete row"><Icon name="x" /></button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1979,7 +1980,7 @@ export function BriefGenTab() {
                     <td style={td}><input style={cellInput} value={f.home_plate}
                         onChange={(e) => setRow('flights', i, { ...f, home_plate: e.target.value })} /></td>
                     <td style={td}><button style={btnIcon}
-                        onClick={() => removeRow('flights', i)} title="Delete row">×</button></td>
+                        onClick={() => removeRow('flights', i)} title="Delete row"><Icon name="x" /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -2044,7 +2045,7 @@ export function BriefGenTab() {
                         placeholder="— enter freq / set in SOP"
                         onChange={(e) => setRow('comms', i, { ...c, value: e.target.value })} /></td>
                     <td style={td}><button style={btnIcon}
-                        onClick={() => removeRow('comms', i)} title="Delete row">×</button></td>
+                        onClick={() => removeRow('comms', i)} title="Delete row"><Icon name="x" /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -2112,7 +2113,7 @@ export function BriefGenTab() {
                     <td style={td}><input style={cellInput} value={r.note}
                         onChange={(e) => setRow('timeline', i, { ...r, note: e.target.value })} /></td>
                     <td style={td}><button style={btnIcon}
-                        onClick={() => removeRow('timeline', i)} title="Delete row">×</button></td>
+                        onClick={() => removeRow('timeline', i)} title="Delete row"><Icon name="x" /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -2158,7 +2159,7 @@ export function BriefGenTab() {
                          onChange={(e) => setRoeCrit(i, { category: e.target.value })} />
                   <input style={{ ...cmCell, flex: 1 }} value={c.text} placeholder="criterion text"
                          onChange={(e) => setRoeCrit(i, { text: e.target.value })} />
-                  <button style={roeDel} onClick={() => setRoe({ hostile_criteria: brief.roe!.hostile_criteria.filter((_, j) => j !== i) })}>×</button>
+                  <button style={roeDel} onClick={() => setRoe({ hostile_criteria: brief.roe!.hostile_criteria.filter((_, j) => j !== i) })}><Icon name="x" /></button>
                 </div>
               ))}
               <button style={roeAdd} onClick={() => setRoe({ hostile_criteria: [...brief.roe!.hostile_criteria, { code: '', category: 'HOSTILE ACT', text: '' }] })}>+ criterion</button>
@@ -2168,7 +2169,7 @@ export function BriefGenTab() {
                 <div key={i} style={{ display: 'flex', gap: 4, marginBottom: 4 }}>
                   <input style={{ ...cmCell, flex: 1 }} value={nf}
                          onChange={(e) => { const arr = [...brief.roe!.nofire]; arr[i] = e.target.value; setRoe({ nofire: arr }); }} />
-                  <button style={roeDel} onClick={() => setRoe({ nofire: brief.roe!.nofire.filter((_, j) => j !== i) })}>×</button>
+                  <button style={roeDel} onClick={() => setRoe({ nofire: brief.roe!.nofire.filter((_, j) => j !== i) })}><Icon name="x" /></button>
                 </div>
               ))}
               <button style={roeAdd} onClick={() => setRoe({ nofire: [...brief.roe!.nofire, ''] })}>+ no-fire line</button>
@@ -2452,7 +2453,7 @@ function CustomTemplateFlow() {
                 }}
                 title="Ask AI to fill in any unmapped tokens by guessing from mission data. Review + edit the values before render."
               >
-                {aiMapBusy ? '✨ Thinking…' : '✨ AI-suggest mapping'}
+                {aiMapBusy ? <><Icon name="sparkles" /> Thinking…</> : <><Icon name="sparkles" /> AI-suggest mapping</>}
               </button>
             )}
             <button
@@ -2460,7 +2461,7 @@ function CustomTemplateFlow() {
               style={{ ...btnSecondary, marginLeft: aiKey ? 0 : 'auto' }}
               title="Re-resolve tokens against the current mission state"
             >
-              ↻ Rebuild
+              <Icon name="refresh" /> Rebuild
             </button>
             <span style={{ color: '#7d8795', fontSize: 11 }}>
               Last built:{' '}
@@ -2517,7 +2518,7 @@ function CustomTemplateFlow() {
               }}
               title="Render your template with the values above and show it inline (~5s)"
             >
-              {previewLoading ? 'Rendering…' : previewOpen ? '↻ Refresh Preview' : 'Preview'}
+              {previewLoading ? 'Rendering…' : previewOpen ? <><Icon name="refresh" /> Refresh Preview</> : 'Preview'}
             </button>
           </div>
 
@@ -2999,15 +3000,15 @@ const btnPrimary: React.CSSProperties = {
   fontFamily: 'inherit',
 };
 const btnSecondary: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed',
   padding: '6px 12px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnDanger: React.CSSProperties = {
-  background: 'transparent', border: '1px solid #5a3a3a', borderRadius: 6, color: '#d95050',
+  background: 'transparent', border: '1px solid rgba(217, 80, 80, 0.32)', borderRadius: 6, color: '#f08a84',
   padding: '6px 12px', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnSmall: React.CSSProperties = {
-  background: '#1c222b', border: '1px solid #37414f', borderRadius: 6, color: '#c1c8d1',
+  background: '#1f2630', border: '1px solid #37414f', borderRadius: 6, color: '#e4e8ed',
   padding: '3px 10px', fontSize: 11, cursor: 'pointer', fontFamily: 'inherit',
 };
 const btnIcon: React.CSSProperties = {

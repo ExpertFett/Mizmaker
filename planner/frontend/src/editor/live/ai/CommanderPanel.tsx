@@ -31,6 +31,7 @@ import type {
   CmdrAirbase, CmdrDbCategory, CmdrLatLng, CmdrUnit, CommanderEnv,
 } from './commanderTypes';
 import { LIVE } from '../../../theme/colors';
+import { Icon } from '../../../ui/Icon';
 
 export const COMMANDER_LABEL = 'AI COMMANDER';
 
@@ -365,7 +366,7 @@ export function CommanderPanel({
 
               {it.protectedNames.length > 0 && pending && (
                 <div style={{ marginTop: 4, fontSize: 10, color: C.amber }}>
-                  ⚠ Includes {it.protectedNames.length} Mission-Editor unit(s): {it.protectedNames.join(', ')}. Approving abandons their scripted mission.
+                  <Icon name="warning" /> Includes {it.protectedNames.length} Mission-Editor unit(s): {it.protectedNames.join(', ')}. Approving abandons their scripted mission.
                 </div>
               )}
 
@@ -418,7 +419,7 @@ export function CommanderPanel({
               disabled={busy}
               title={`Hold to talk (or hold ${pttLabel})`}
               style={{ background: listening ? 'rgba(224,85,79,0.3)' : C.accentDim, border: `1px solid ${listening ? C.red : C.accent}`, color: '#cfe6ff', padding: '3px 9px', fontSize: 10, fontWeight: 700, letterSpacing: 1, borderRadius: 4, cursor: busy ? 'not-allowed' : 'pointer', userSelect: 'none' }}>
-              {listening ? '● REC' : '🎙 MIC'}
+              {listening ? '● REC' : <><Icon name="mic" /> MIC</>}
             </button>
           )}
           <button onClick={() => (busy ? stop() : void send(input))}

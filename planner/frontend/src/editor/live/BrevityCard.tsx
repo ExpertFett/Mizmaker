@@ -13,6 +13,7 @@
 
 import { useMemo, useState } from 'react';
 import { LIVE } from '../../theme/colors';
+import { Icon } from '../../ui/Icon';
 
 const C = LIVE;
 
@@ -102,7 +103,7 @@ export function BrevityCard({ onClose }: { onClose?: () => void }) {
   return (
     <div style={{ background: C.bg, border: `1px solid ${C.border}`, borderRadius: 10, boxShadow: '0 6px 20px rgba(0,0,0,0.5)', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '7px 10px', background: C.accentDim, borderBottom: `1px solid ${C.border}`, fontSize: 11, fontWeight: 700, letterSpacing: 1, color: C.text }}>
-        <span>📖 BREVITY</span>
+        <span><Icon name="book" /> BREVITY</span>
         {onClose && <span onClick={onClose} style={{ cursor: 'pointer', color: C.textDim, fontWeight: 400 }}>×</span>}
       </div>
       <div style={{ padding: '7px 10px', borderBottom: `1px solid ${C.border}` }}>

@@ -7,7 +7,7 @@
  * still covers it. Opens the invite in a new tab.
  */
 
-const DISCORD_INVITE = 'https://discord.gg/C9qpA5FfrQ';
+export const DISCORD_INVITE = 'https://discord.gg/C9qpA5FfrQ';
 
 export function DiscordButton() {
   return (

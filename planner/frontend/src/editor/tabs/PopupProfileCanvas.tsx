@@ -38,6 +38,7 @@ import {
   validatePopupAttack, DEFAULT_POPUP_LIMITS,
   type PopupFinding, type PopupLimits,
 } from '../../utils/popupValidation';
+import { Icon } from '../../ui/Icon';
 
 const FT_PER_NM = 6076.115;
 
@@ -343,7 +344,7 @@ export function PopupFindingsList({ findings }: { findings: PopupFinding[] }) {
           display: 'flex', gap: 6,
         }}>
           <span style={{ fontWeight: 700, flexShrink: 0 }}>
-            {f.level === 'error' ? '✖' : '⚠'}
+            <Icon name={f.level === 'error' ? 'x-circle' : 'warning'} />
           </span>
           <span>{f.message}</span>
         </div>

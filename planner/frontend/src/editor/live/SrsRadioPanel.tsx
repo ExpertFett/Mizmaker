@@ -17,6 +17,7 @@
 // users to fall back to the native SRS client (matches the v1 decision).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { srsVoiceWsUrl } from '../../api/groups';
+import { Icon } from '../../ui/Icon';
 
 // --- SRS voice wire constants (mirror backend protocol.py) ------------------
 const SAMPLE_RATE = 16000;
@@ -169,7 +170,7 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
             if (m.state === 'connected') {
               setState('connected');
               setStatusMsg(loopbackRef.current
-                ? '🔁 LOOPBACK — hold PTT and you should hear yourself. Use headphones.'
+                ? 'LOOPBACK — hold PTT and you should hear yourself. Use headphones.'
                 : `On freq ${(curFreqRef.current / 1e6).toFixed(3)} ${curModRef.current === MOD_AM ? 'AM' : 'FM'} — ${cfgRef.current.coalition.toUpperCase()}`);
             } else if (m.state === 'error') {
               manualCloseRef.current = true;          // server said no — don't loop
@@ -341,11 +342,11 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', background: '#0a0c10', color: '#dee2e8', fontSize: 12 }}>
       <div style={{ display: 'flex', alignItems: 'center', padding: '6px 8px', borderBottom: '1px solid #1f2630', background: '#101319' }}>
-        <span style={{ fontWeight: 700, letterSpacing: 0.5, color: '#8fd0ff' }}>🎙 SRS VOICE</span>
+        <span style={{ fontWeight: 700, letterSpacing: 0.5, color: '#8fd0ff' }}><Icon name="mic" /> SRS VOICE</span>
         <span style={{ marginLeft: 8, fontSize: 10, color: connected ? '#5fd38a' : state === 'error' ? '#ff7a7a' : '#798391' }}>
           {connected ? '● LIVE' : busy ? '… connecting' : state === 'error' ? '● error' : '○ offline'}
         </span>
-        <button onClick={onClose} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: '#798391', cursor: 'pointer', fontSize: 14 }}>✕</button>
+        <button onClick={onClose} style={{ marginLeft: 'auto', background: 'transparent', border: 'none', color: '#798391', cursor: 'pointer', fontSize: 14 }}><Icon name="x" /></button>
       </div>
 
       {!supported ? (
@@ -395,7 +396,7 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
               <button onClick={() => connect(true)} disabled={busy}
                       title="Echo your own mic back through the full audio path — verifies your browser can capture, encode, round-trip, and play SRS voice with no server"
                       style={{ padding: '6px 0', background: 'transparent', border: '1px solid #3c4654', color: '#959fac', borderRadius: 6, cursor: busy ? 'default' : 'pointer', fontWeight: 600, fontSize: 11 }}>
-                🔁 Radio check (loopback)
+                <Icon name="repeat" /> Radio check (loopback)
               </button>
             </div>
           ) : (
@@ -414,7 +415,7 @@ export function SrsRadioPanel({ groupId, callsign, tuneRequest, onClose }: Props
                 </label>
               </div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-                <span style={{ color: '#959fac' }}>🔊</span>
+                <span style={{ color: '#959fac' }}><Icon name="volume" /></span>
                 <input type="range" min={0} max={1.5} step={0.05} value={volume} onChange={(e) => setVolume(parseFloat(e.target.value))} style={{ flex: 1 }} />
               </div>
               <button onClick={disconnect} style={{ padding: '6px 0', background: 'transparent', border: '1px solid #56616f', color: '#959fac', borderRadius: 6, cursor: 'pointer', fontWeight: 600 }}>DISCONNECT</button>

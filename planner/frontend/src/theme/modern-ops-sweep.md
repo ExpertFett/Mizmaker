@@ -90,6 +90,27 @@ old letter-spacing and default text rendering. Verified at the time: a
 card captured under the old stylesheet and under the new one is
 pixel-identical. Mount any new card host inside `.kb-surface`.
 
+## Second pass (v1.19.169): structure, not colour
+
+The first pass was a re-skin. What still read as "homemade" was
+structural, and this pass addressed it:
+
+- **Icons.** `ui/Icon.tsx` — one stroke icon set (16 grid, same idiom as
+  `icons/TabIcons.tsx`). Every emoji that stood in for an icon was
+  replaced: editor tabs, Live tool rail, Guide, weather presets, close
+  buttons. Icons default to `1.15em`, so they follow the text size.
+- **Home page.** `panels/UploadPanel.tsx` is an app start screen: top bar,
+  title, drop zone beside a recent-missions card (with an empty state),
+  resume banner, compact AI card, feature grid. The same component,
+  `embedded`, is the editor's Upload tab without the page chrome.
+- **Buttons.** The 80-odd named button style consts were normalised to
+  five looks; soft tinted fills replaced hard coloured outlines.
+- **Native controls.** `global.css` restyles select arrows, checkboxes
+  and radios (kneeboard surfaces excluded).
+- **Shared classes** added: `.card` / `.card-head`, `.badge`, `.icon-btn`,
+  `.list-row`, `.empty`, `.link-card`, `.spinner`, and the `.home-*`
+  page classes.
+
 ## Reverting
 
 There is no reverse sweep (the ramp is many-to-one). To go back, revert

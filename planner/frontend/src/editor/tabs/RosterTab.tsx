@@ -18,6 +18,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEditStore } from '../../store/editStore';
 import { parseRrLink, rosterUrl, rosterToRows, isSupportedRoster } from './readyRoomImport';
+import { Icon } from '../../ui/Icon';
 
 type Row = Record<string, string>;
 type ColKey = 'pilot' | 'callsign' | 'flight' | 'seat' | 'modex' | 'livery';
@@ -370,7 +371,7 @@ function SignupSheetRow() {
           ))}
         </div>
         <button onClick={download} disabled={!sessionId || busy} style={{ ...btn, opacity: !sessionId || busy ? 0.5 : 1, cursor: !sessionId || busy ? 'not-allowed' : 'pointer' }}>
-          {busy ? 'Generating…' : '⬇ Download'}
+          {busy ? 'Generating…' : <><Icon name="download" /> Download</>}
         </button>
       </div>
       {msg && <div style={{ fontSize: 11, marginTop: 6, color: msg.startsWith('✓') ? '#3fb950' : '#e0554f' }}>{msg}</div>}

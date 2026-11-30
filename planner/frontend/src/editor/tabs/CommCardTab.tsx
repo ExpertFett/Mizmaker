@@ -662,10 +662,10 @@ const inputStyle: React.CSSProperties = {
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#37414f',
-  border: '1px solid #4a9eff',
+  background: 'rgba(74, 158, 255, 0.12)',
+  border: '1px solid rgba(74, 158, 255, 0.3)',
   borderRadius: 6,
-  color: '#4a9eff',
+  color: '#7cb8ff',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 12px',
@@ -673,10 +673,10 @@ const btnStyle: React.CSSProperties = {
 };
 
 const applyBtnStyle: React.CSSProperties = {
-  background: '#d29922',
-  border: '1px solid #d29922',
+  background: '#4a9eff',
+  border: '1px solid #4a9eff',
   borderRadius: 6,
-  color: '#0e1116',
+  color: '#06121f',
   cursor: 'pointer',
   fontSize: 13,
   padding: '6px 14px',

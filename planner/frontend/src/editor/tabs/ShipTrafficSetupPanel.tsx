@@ -10,6 +10,7 @@
 import { useCallback, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { applyFrameworkTriggers, shipTrafficScriptForTheater } from './frameworkTriggers';
+import { Icon } from '../../ui/Icon';
 
 const SUPPORTED = [
   'Caucasus', 'Persian Gulf', 'Syria', 'Sinai', 'Mariana Islands',
@@ -56,7 +57,7 @@ export function ShipTrafficSetupPanel() {
 
       {/* One requirement (vs Civ Traffic's two — stock ships need no mod) */}
       <div style={{ ...card, background: 'rgba(210,153,34,0.06)', border: '1px solid rgba(210,153,34,0.3)' , borderRadius: 6,}}>
-        <div style={{ color: '#e0b24a', fontWeight: 600, marginBottom: 6 }}>⚠ One setup requirement</div>
+        <div style={{ color: '#e0b24a', fontWeight: 600, marginBottom: 6 }}><Icon name="warning" /> One setup requirement</div>
         <div>
           Country <b>EGYPT</b> placed in the <b>NEUTRALS</b> coalition — dynamic spawns join whatever coalition owns their spawn country. Set this in the Mission Editor's coalition setup. <b>No mods needed</b> — all vessels are stock DCS (bulkers, cargo ships, tankers incl. the Seawise Giant, Zvezdny boats).
         </div>

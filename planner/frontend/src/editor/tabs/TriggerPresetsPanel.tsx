@@ -39,6 +39,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTriggerStore } from '../../store/triggerStore';
 import type { TriggerRule, AudioFile } from '../../types/mission';
+import { Icon } from '../../ui/Icon';
 
 const PRESETS_LS_KEY = 'dcsopt.trigger.presets';
 const DM_HINTS_LS_KEY = 'dcsopt.editor.triggerDmFire';
@@ -248,7 +249,7 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
           color: '#cfe6ff', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit',
         }}
       >
-        <span>📦 Trigger Presets <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 6 }}>({presets.length} saved)</span></span>
+        <span><Icon name="box" /> Trigger Presets <span style={{ color: '#7d8795', fontWeight: 400, marginLeft: 6 }}>({presets.length} saved)</span></span>
         <span style={{ color: '#7d8795', fontSize: 11 }}>{open ? '▾ collapse' : '▸ expand'}</span>
       </button>
 
@@ -269,15 +270,15 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
             <button onClick={handleSaveCurrent}
                     title={`Save current ${rules.length} trigger(s) as a named preset (browser only)`}
                     style={btnPrimaryStyle}>
-              💾 Save current
+              <Icon name="save" /> Save current
             </button>
             <button onClick={handleExportCurrent}
                     title="Export current triggers to a .json file for sharing"
                     style={btnSecondaryStyle}>
-              ⬇ Export .json
+              <Icon name="download" /> Export .json
             </button>
             <label style={{ ...btnSecondaryStyle, padding: '5px 10px', cursor: 'pointer' }}>
-              ⬆ Import .json
+              <Icon name="upload" /> Import .json
               <input type="file" accept="application/json,.json" style={{ display: 'none' }}
                      onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleImport(f); e.target.value = ''; }} />
             </label>
@@ -310,7 +311,7 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
                       </div>
                       {missingAudio.length > 0 && (
                         <div style={{ color: '#d29922', fontSize: 11, marginTop: 4 }}>
-                          ⚠ {missingAudio.length} audio reference{missingAudio.length === 1 ? '' : 's'} not in current mission — those actions will load with a dangling audio path.
+                          <Icon name="warning" /> {missingAudio.length} audio reference{missingAudio.length === 1 ? '' : 's'} not in current mission — those actions will load with a dangling audio path.
                         </div>
                       )}
                     </div>
@@ -328,7 +329,7 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
                       <button onClick={() => handleExport(p)}
                               title="Download this preset as a .json file"
                               style={btnSecondaryStyle}>
-                        ⬇
+                        <Icon name="download" />
                       </button>
                       {confirmDelete === p.id ? (
                         <>
@@ -338,14 +339,14 @@ export function TriggerPresetsPanel({ onStatus }: Props) {
                           </button>
                           <button onClick={() => setConfirmDelete(null)}
                                   style={btnSecondaryStyle}>
-                            ×
+                            <Icon name="x" />
                           </button>
                         </>
                       ) : (
                         <button onClick={() => setConfirmDelete(p.id)}
                                 title="Remove this preset from your library"
                                 style={btnSubtleStyle}>
-                          🗑
+                          <Icon name="trash" />
                         </button>
                       )}
                     </div>
@@ -371,12 +372,12 @@ const fieldStyle: React.CSSProperties = {
 };
 const btnPrimaryStyle: React.CSSProperties = {
   padding: '5px 12px', fontSize: 12, fontWeight: 600,
-  background: 'rgba(74, 158, 255,0.15)', border: '1px solid #4a9eff',
-  borderRadius: 4, color: '#cfe6ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'rgba(74, 158, 255, 0.12)', border: '1px solid rgba(74, 158, 255, 0.3)',
+  borderRadius: 4, color: '#7cb8ff', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const btnSecondaryStyle: React.CSSProperties = {
   padding: '5px 10px', fontSize: 12, fontWeight: 500,
-  background: 'transparent', border: '1px solid #37414f',
+  background: '#1f2630', border: '1px solid #37414f',
   borderRadius: 4, color: '#9ba5b2', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const btnSubtleStyle: React.CSSProperties = {
@@ -385,8 +386,8 @@ const btnSubtleStyle: React.CSSProperties = {
 };
 const btnDangerStyle: React.CSSProperties = {
   padding: '5px 10px', fontSize: 12, fontWeight: 600,
-  background: 'rgba(224,85,79,0.15)', border: '1px solid #e0554f',
-  borderRadius: 4, color: '#ffb0ad', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
+  background: 'rgba(217, 80, 80, 0.1)', border: '1px solid rgba(217, 80, 80, 0.32)',
+  borderRadius: 4, color: '#f08a84', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap',
 };
 const presetRowStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'flex-start', gap: 10,

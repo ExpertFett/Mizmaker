@@ -45,6 +45,7 @@ import type { Weather } from '../utils/atmosphere';
 import type { AppMode } from '../plannerMode';
 import { resolveOptions, NOTES_FRACTION } from '../kneeboard/options';
 import { notifyError } from '../store/notifyStore';
+import { Icon } from '../ui/Icon';
 
 /** Mirrors the backend's EditResult shape returned in the X-Edit-Results header. */
 interface EditResult {
@@ -424,7 +425,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
       }
       if (dropped.length > 0) {
         const lines: string[] = [];
-        lines.push(`⚠️ ${dropped.length} edit${dropped.length !== 1 ? 's' : ''} were DROPPED:`);
+        lines.push(`${dropped.length} edit${dropped.length !== 1 ? 's' : ''} were DROPPED:`);
         for (const r of dropped.slice(0, 8)) {
           const tag = r.unitId ? `unit ${r.unitId}` : r.groupId ? `group ${r.groupId}` : '';
           lines.push(`  • ${r.field} ${tag} — ${r.reason || r.status}`);
@@ -456,8 +457,8 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
             own tabs. */}
         {mode === 'editing' && (
           <div style={{ display: 'flex', gap: 6 }}>
-            <button onClick={handleDownload} className="btn btn-primary" style={{ flex: 1 }}>
-              {isDirty ? 'Download .miz *' : 'Download .miz'}
+            <button onClick={handleDownload} className="btn btn-primary" style={{ flex: 1, minWidth: 0, padding: '6px 8px' }}>
+              <Icon name="download" /> {isDirty ? 'Download .miz *' : 'Download .miz'}
             </button>
             {/* v1.19.74 PREVIEW — Edits drawer chip beside Download.
                 Counts queued edits, opens an inline review panel. */}
@@ -466,7 +467,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
               title="Review the edit queue before download"
               className="btn"
               style={{
-                gap: 6,
+                gap: 6, padding: '6px 9px',
                 ...(edits.length > 0 ? { borderColor: 'rgba(210, 153, 34, 0.6)' } : { color: 'var(--text-2)' }),
               }}
             >
@@ -518,8 +519,9 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
           </div>
         )}
         <div style={{ display: 'flex', gap: 6 }}>
-          <button onClick={handleNewFile} className="btn btn-danger" style={{ flex: 1 }}>
-            New
+          <button onClick={handleNewFile} className="btn btn-ghost" style={{ flex: 1, fontSize: 12.5 }}
+            title="Close this mission and go back to the start page">
+            <Icon name="plus" /> New mission
           </button>
         </div>
       </div>

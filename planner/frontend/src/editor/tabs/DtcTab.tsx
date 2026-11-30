@@ -14,6 +14,7 @@ import {
   type FreqPresetPack, FREQ_PRESET_PACKS, DEFAULT_FUEL_BURN, HORNET_INTERNAL_FUEL,
   HORNET_BINGO_DEFAULT, BURN_PRESETS, type DtcTemplate, DTC_TEMPLATES,
 } from './dtc/dtcModel';
+import { Icon } from '../../ui/Icon';
 
 /* ------------------------------------------------------------------ */
 /* Main component                                                      */
@@ -224,7 +225,7 @@ export function DtcTab() {
     }
 
     setDtcData(next);
-    setSopApplyMsg(`⚡ Auto-Setup: ${did.join(' · ')}`);
+    setSopApplyMsg(`Auto-Setup: ${did.join(' · ')}`);
     setTemplateMsg('');
     setTimeout(() => setSopApplyMsg(''), 6000);
   }, [dtcData, activeSop]);
@@ -362,7 +363,7 @@ export function DtcTab() {
             style={{ ...btnStyle, background: '#191e26', borderColor: '#4a9eff', color: '#4a9eff' }}
             title="Copy this flight's full DTC (COMM, CMDS, waypoints, NAV) to the clipboard"
           >
-            📋 Copy DTC
+            <Icon name="clipboard" /> Copy DTC
           </button>
         )}
         {dtcData && dtcClipboard && dtcClipboard.sourceFlight !== selectedFlight && (
@@ -379,7 +380,7 @@ export function DtcTab() {
             style={{ ...btnStyle, background: '#191e26', borderColor: '#3fb950', color: '#3fb950' }}
             title={`Paste the DTC copied from "${dtcClipboard.sourceFlight}"`}
           >
-            📥 Paste DTC
+            <Icon name="download" /> Paste DTC
           </button>
         )}
         {clipboardMsg && (
@@ -430,7 +431,7 @@ export function DtcTab() {
               style={{ ...btnStyle, background: '#4a9eff', borderColor: '#4a9eff', color: '#06121f', fontWeight: 600 }}
               title="Fill COMM (from the active SOP, or a default pack), a balanced CMDS program, and switch on TACAN/ICLS — in one click. Merges over existing values; doesn't wipe your edits."
             >
-              ⚡ Auto-Setup DTC
+              <Icon name="bolt" /> Auto-Setup DTC
             </button>
             <span style={{ fontSize: 12, color: '#c1c8d1', flex: 1 }}>
               Fills COMM + CMDS and enables nav from{' '}
@@ -1356,7 +1357,7 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
                     color: belowBingo ? '#d95050' : nearBingo ? '#d29922' : '#3fb950',
                   }}>
                     {leg.fuelRemaining.toFixed(0)}
-                    {belowBingo && ' ⚠ BINGO'}
+                    {belowBingo && <> <Icon name="warning" /> BINGO</>}
                   </td>
                 </tr>
               );
@@ -1554,7 +1555,7 @@ function SaSubTab({ data, navPts, setDtcData }: {
                   <td style={{ padding: '4px 6px' }}><input type="number" style={numIn} value={m.threat_level} onChange={(e) => setMez(i, 'threat_level', Number(e.target.value))} /></td>
                   <td style={{ padding: '4px 6px' }}><input type="number" style={numIn} value={m.threat_ring_radius} onChange={(e) => setMez(i, 'threat_ring_radius', Number(e.target.value))} /></td>
                   <td style={{ padding: '4px 6px', color: '#7d8795', fontFamily: "'B612 Mono', monospace", fontSize: 11 }}>{Math.round(m.x)}, {Math.round(m.y)}</td>
-                  <td style={{ padding: '4px 6px' }}><button onClick={() => removeMez(i)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14 }}>×</button></td>
+                  <td style={{ padding: '4px 6px' }}><button onClick={() => removeMez(i)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14 }}><Icon name="x" /></button></td>
                 </tr>
               ))}
             </tbody>
@@ -1603,7 +1604,7 @@ function SaSubTab({ data, navPts, setDtcData }: {
                 <option value="Left">Left</option><option value="Right">Right</option>
               </select>
               <span style={{ fontSize: 11, color: '#7d8795', fontFamily: "'B612 Mono', monospace" }}>@ {Math.round(c.x)}, {Math.round(c.y)}</span>
-              <button onClick={() => removeCap(i)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14, marginLeft: 'auto' }}>×</button>
+              <button onClick={() => removeCap(i)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14, marginLeft: 'auto' }}><Icon name="x" /></button>
             </div>
           ))
         )}
@@ -1664,13 +1665,13 @@ function SaLineEditor({ title, addLabel, lines, idPrefix, navPts, onChange, empt
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6 }}>
               <input style={{ ...txtIn, flex: 1 }} value={c.note} onChange={(e) => setNote(ci, e.target.value)} placeholder="Name" />
               <span style={{ fontSize: 11, color: '#7d8795' }}>{c.points.length} pt{c.points.length === 1 ? '' : 's'}</span>
-              <button onClick={() => removeLine(ci)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14 }}>×</button>
+              <button onClick={() => removeLine(ci)} title="Remove" style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 14 }}><Icon name="x" /></button>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               {c.points.map((p, pi) => (
                 <span key={pi} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#191e26', border: '1px solid #28303b', borderRadius: 4, padding: '2px 6px', fontSize: 11, color: '#c1c8d1' }}>
                   {pi + 1}. {pointLabel(p)}
-                  <button onClick={() => removePt(ci, pi)} style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 12, padding: 0, lineHeight: 1 }}>×</button>
+                  <button onClick={() => removePt(ci, pi)} style={{ background: 'none', border: 'none', color: '#e0554f', cursor: 'pointer', fontSize: 12, padding: 0, lineHeight: 1 }}><Icon name="x" /></button>
                 </span>
               ))}
               <select value="" onChange={(e) => { if (e.target.value === '') return; const wi = Number(e.target.value); if (navPts[wi]) addPt(ci, navPts[wi]); }}
@@ -1706,9 +1707,9 @@ function ToolsSubTab({ waypoints, dtcData, setDtcData, selectedFlight }: {
       {/* Tool selector pills */}
       <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         {([
-          { key: 'bullseye', label: '◎ Bullseye Ref' },
-          { key: 'speedtime', label: '⏱ Speed/Time' },
-          { key: 'wingman', label: '✈ Copy to Wingman' },
+          { key: 'bullseye', label: 'Bullseye Ref' },
+          { key: 'speedtime', label: 'Speed/Time' },
+          { key: 'wingman', label: 'Copy to Wingman' },
         ] as { key: typeof toolSection; label: string }[]).map((t) => (
           <button
             key={t.key}
@@ -2366,10 +2367,10 @@ const selectStyle: React.CSSProperties = {
 };
 
 const btnStyle: React.CSSProperties = {
-  background: '#191e26',
+  background: '#1f2630',
   border: '1px solid #37414f',
   borderRadius: 6,
-  color: '#4a9eff',
+  color: '#e4e8ed',
   cursor: 'pointer',
   fontSize: 14,
   padding: '6px 14px',
