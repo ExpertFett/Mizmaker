@@ -49,8 +49,9 @@ import { UploadPanel } from '../panels/UploadPanel';
 import { MetarReadout } from '../panels/MetarReadout';
 import { LiveTerminal } from './live/LiveTerminal';
 import { AarView } from './aar/AarView';
+import { AtcView } from './atc/AtcView';
 import { LiveErrorBoundary } from './live/LiveErrorBoundary';
-import { LOCK_TO_PLANNING, loadInitialMode, saveMode, tabsForMode, type AppMode } from '../plannerMode';
+import { LOCK_TO_PLANNING, isStandaloneMode, loadInitialMode, saveMode, tabsForMode, type AppMode } from '../plannerMode';
 import { Icon } from '../ui/Icon';
 
 // Sidebar layout — workflow phases. Each tab is a top-level destination;
@@ -282,7 +283,7 @@ export function MissionEditor() {
   const switchMode = (m: AppMode) => {
     setModeState(m);
     saveMode(m);
-    if (m === 'live') return; // Live renders its own placeholder, no tabs
+    if (isStandaloneMode(m)) return; // Live / AAR / ATC render their own view, no tabs
     // If the current tab isn't available in the new mode, fall back to Map.
     const allow = tabsForMode(m);
     if (allow !== 'all' && !allow.has(activeTab)) selectTab('map');
@@ -293,14 +294,14 @@ export function MissionEditor() {
 
   // Live mode shows a placeholder (not the map), so treat it as non-map for
   // sidebar width / flight-picker / map-content gating.
-  const isMap = activeTab === 'map' && mode !== 'live' && mode !== 'aar';
+  const isMap = activeTab === 'map' && !isStandaloneMode(mode);
   // Only allow collapse on map page
   const isCollapsed = isMap && sidebarCollapsed;
   // One width for every tab (was 280 on Map / 140 elsewhere, so the whole
   // layout jumped on every tab switch and the footer buttons were clipped
   // on the narrow version). Live + AAR are self-contained views with no
   // editor tabs, so they get no sidebar at all.
-  const showSidebar = mode !== 'live' && mode !== 'aar';
+  const showSidebar = !isStandaloneMode(mode);
   const sidebarWidth = isCollapsed ? 44 : 240;
 
   return (
@@ -604,7 +605,9 @@ export function MissionEditor() {
             profile → terminal). Self-contained; doesn't touch Editor/Plan. */}
         {mode === 'live' && <LiveErrorBoundary><LiveTerminal /></LiveErrorBoundary>}
         {mode === 'aar' && <AarView />}
-        {mode !== 'live' && mode !== 'aar' && (
+        {/* ATC mode: switch the server's AI controllers on and off. */}
+        {mode === 'atc' && <AtcView onOpenLive={() => switchMode('live')} />}
+        {!isStandaloneMode(mode) && (
         <>
         {/* Map tab — map + floating panel */}
         {isMap && (

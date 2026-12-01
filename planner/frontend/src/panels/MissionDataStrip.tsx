@@ -86,7 +86,7 @@ const RESPONSIVE_CSS = `
 @media (max-width: 1180px) { .mds-low { display: none !important; } }
 `;
 
-type StripMode = 'editing' | 'planning' | 'live' | 'aar';
+type StripMode = 'editing' | 'planning' | 'live' | 'aar' | 'atc';
 
 interface ModeSegmentedProps {
   mode: StripMode;
@@ -99,6 +99,7 @@ function ModeSegmented({ mode, onChange }: ModeSegmentedProps) {
     { id: 'planning', label: 'Plan',   title: 'Planning mode (no .miz editing)' },
     { id: 'live', label: 'Live',       title: 'Live server / Olympus bridge' },
     { id: 'aar', label: 'AAR',         title: 'After-Action Review — post-mission debrief' },
+    { id: 'atc', label: 'ATC',         title: 'ATC — switch the server\'s AI controllers on and off' },
   ];
   return (
     <div className="seg" role="group" aria-label="App mode" style={{ flexShrink: 0 }}>

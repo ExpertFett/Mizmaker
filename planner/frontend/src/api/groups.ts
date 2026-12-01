@@ -55,6 +55,8 @@ export interface ServerProfile {
   /** v1.19.50 — Discord webhook configured? URL itself is never returned
    *  to the client; the backend has it encrypted. */
   hasDiscord?: boolean;
+  /** An ATC listener pairing key exists for this server (ATC tab). */
+  hasAtcKey?: boolean;
   updatedAt?: string;
 }
 
@@ -79,7 +81,7 @@ export class ApiError extends Error {
   }
 }
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
+export async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     cache: 'no-store',  // never serve a stale live feed from browser cache
     headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,

@@ -51,6 +51,7 @@ const SECTIONS: Section[] = [
         [<><Icon name="edit" /> Editor</>, 'Full mission editor + brief + kneeboard output', "You're authoring or fixing a .miz"],
         [<><Icon name="clipboard" /> Plan</>, 'Planning-only: kneeboards + brief, no .miz writeback', "You just want plates / a brief from a mission you didn't build"],
         [<><Icon name="radar" /> Live</>, 'Multi-tenant controller scope (DM seat): Olympus + SRS + scope tools', "You're running a mission live and need the controller's view"],
+        [<><Icon name="tower" /> ATC</>, "Switch the server's AI controllers on and off, by frequency or all at once", 'A human controller is taking a position, or you want the AI quiet'],
       ]} />
       <p>Switch modes from the dropdown in the editor header. Live mode can also be reached <i>without</i> a mission loaded via <Mono>?live=1</Mono> on the URL — useful when you only want to control an existing server.</p>
       <Callout>Ecosystem: DCS:OPT pairs with <b>DCS:OPT Ops Bot</b> (Discord bot for squadron utilities) and <b>DCS:OPT Ready Room</b> (squadron / pilot identity bridge). Tile links live on the landing page.</Callout>
@@ -343,6 +344,22 @@ const SECTIONS: Section[] = [
   ) },
 
   // ───────── KNEEBOARDS ─────────
+  { id: 'atc-mode', title: 'ATC: AI controllers on / off', group: 'LIVE MODE', body: () => (
+    <>
+      <p>The <b>ATC</b> mode (next to Editor / Plan / Live / AAR, or <Mono>?atc=1</Mono> with no mission loaded) switches your server's AI controllers on and off. It needs the DCS-ATC listener running beside the DCS server.</p>
+      <p><b>AI off</b> on a frequency means a human controller has it: the AI neither speaks nor answers there, and the mission stays quiet on it, until it is switched back on. Positions that share a frequency go together. ATIS keeps broadcasting. The name on the position is your Discord name.</p>
+      <Table headers={['Control', 'What it does']} rows={[
+        ['AI on / AI off (per frequency)', 'Hand one frequency to a human, or back to the AI.'],
+        ['AI off for this airfield', 'Every frequency at one airfield.'],
+        ['All AI off / All AI on', 'Every frequency on the server. All AI on also hands back positions other controllers hold; it asks first.'],
+        ['On freq', 'How many SRS radios are tuned there; hover for the names.'],
+        ['Log', 'The last few calls on that frequency, as the listener heard them.'],
+      ]} />
+      <p><b>Who can do what:</b> anyone in the group can watch. Game Master, Commander and ATC roles can switch. The Game Master pairs the listener.</p>
+      <p><b>Pairing (once per server):</b> the listener connects <i>out</i> to DCS:OPT, so no port is opened on the server. In the ATC mode press <b>Make a pairing key</b>, add the two lines it shows (<Mono>opt_url</Mono>, <Mono>opt_key</Mono>) to the listener's config file, and restart the listener. The key is shown once; making a new one stops the old one at once.</p>
+      <Callout>If the badge says <b>Listener offline</b>, the page shows what it last reported and the switches are disabled. A switch is never applied late: if the listener does not confirm it within a few seconds, nothing changes.</Callout>
+    </>
+  ) },
   { id: 'kb-overview', title: 'Kneeboard Overview', group: 'KNEEBOARDS', body: () => (
     <>
       <p>Per-flight cards rendered as PNG + injected into each player aircraft's <Mono>KNEEBOARD/&lt;aircraft&gt;/IMAGES</Mono> path on download. Cards are toggleable per mission; the active SOP feeds their defaults.</p>

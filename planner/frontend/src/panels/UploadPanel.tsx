@@ -223,6 +223,22 @@ export function UploadPanel({ onLoaded, embedded, onOpenGuide }: {
                 <Icon name="arrow-right" size={16} />
               </button>
             )}
+            {/* ATC without a .miz: a controller only needs the server. Adds
+                ?atc=1 to the URL; App.tsx routes to the ATC view. */}
+            {!embedded && (
+              <button
+                className="link-card"
+                onClick={() => { window.location.href = window.location.pathname + '?atc=1'; }}
+                title="Switch your server's AI controllers on and off without uploading a mission"
+              >
+                <span className="link-card-icon"><Icon name="tower" size={16} /></span>
+                <span>
+                  <b>ATC without a mission</b>
+                  <small>Switch your server's AI controllers on and off</small>
+                </span>
+                <Icon name="arrow-right" size={16} />
+              </button>
+            )}
           </div>
 
           {/* v1.19.73 — Recent missions list (IndexedDB). */}

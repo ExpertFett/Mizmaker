@@ -168,6 +168,8 @@ def _serialize_profile(p: dict) -> dict:
         # v1.19.50 — Discord webhook presence (URL itself is encrypted and
         # never returned to the client).
         "hasDiscord": bool(p.get("discord_webhook_enc")),
+        # ATC voice link (services/atc_link.py): is a listener pairing key set?
+        "hasAtcKey": bool(p.get("atc_key_hash")),
         "updatedAt": p.get("updated_at"),
     }
 

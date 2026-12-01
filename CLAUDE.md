@@ -202,6 +202,23 @@ commits.
    DCS orders kneeboard pages by filename. Inside `.kb-surface`
    `border-radius` is forced to 0, so draw squares, not dots. Card
    `.tsx` files export components only (lint) — helpers go in a `.ts`.
+10. **ATC mode (v1.19.172)**: a fifth app mode (`plannerMode.ts`
+   `AppMode` = `'atc'`; `isStandaloneMode()` covers Live / AAR / ATC)
+   in `editor/atc/AtcView.tsx`, also reachable with no mission via
+   `?atc=1`. It switches the server's AI controllers on and off. The
+   ATC listener (the DCS-ATC repo, `voice/opt_link.py`) dials OUT to
+   `POST /api/atc/agent/sync` with a pairing key, so no port is opened
+   on the DCS server; the browser reads state and queues switches
+   through `/api/groups/<gid>/profiles/<pid>/atc*`
+   (`backend/services/atc_link.py`). State and the switch queue live
+   in memory (one gevent worker); only the key's SHA-256 is stored
+   (`server_profiles.atc_key_hash`, `migrations/0006_atc_link.sql`).
+   Rules: the name on a hold is the Discord name, taken server-side;
+   a switch is never applied late (withdrawn if not picked up,
+   dropped after 30 s if not confirmed); `tools_atc` roles switch,
+   `manage` pairs. The wire format is shared with DCS-ATC: change
+   both repos together. Pure view helpers in `editor/atc/atcModel.ts`
+   (tested); backend tests in `tests/test_atc_link.py`.
 
 ## Test mission fixtures
 

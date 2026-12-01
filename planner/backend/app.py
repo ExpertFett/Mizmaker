@@ -258,6 +258,11 @@ register_auth_routes(app)
 from services.groups import register_group_routes
 register_group_routes(app)
 
+# ATC voice link: the group's ATC listener dials out to us (no port to open
+# on the DCS server); the ATC tab reads its state and queues AI on/off switches.
+from services.atc_link import register_atc_routes
+register_atc_routes(app)
+
 # Session storage. The dict + lock + helpers that lived here moved to
 # services.session_store as part of Phase 2 (Supabase migration). Step 1
 # of that plan is keeping the in-memory backend; Step 2 will swap in a

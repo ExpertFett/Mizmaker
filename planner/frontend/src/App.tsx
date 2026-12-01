@@ -9,6 +9,7 @@ import { JoinSession } from './session/JoinSession';
 import { PhoneKneeboard } from './session/PhoneKneeboard';
 import { DiscordButton } from './panels/DiscordButton';
 import { LiveTerminal } from './editor/live/LiveTerminal';
+import { AtcView } from './editor/atc/AtcView';
 import { LiveErrorBoundary } from './editor/live/LiveErrorBoundary';
 import { GuidePanel } from './panels/GuidePanel';
 import { HelpButton } from './panels/HelpButton';
@@ -73,6 +74,8 @@ export default function App() {
   // ?live=1 → go straight to LiveTerminal without a .miz (Olympus groups don't
   // need a mission). Honoured only when there's no editor session active.
   const liveStandalone = new URLSearchParams(window.location.search).get('live') === '1';
+  // ?atc=1 → the ATC tab without a .miz: a controller only needs the server.
+  const atcStandalone = new URLSearchParams(window.location.search).get('atc') === '1';
 
   // Pick the active view. The Discord button is rendered alongside ALL views
   // (below) so it's visible everywhere in the program.
@@ -91,6 +94,8 @@ export default function App() {
     view = <LandingPage authError={authError} authDetail={authDetail} />;
   } else if (!sessionId && liveStandalone) {
     view = <LiveStandalone />;
+  } else if (!sessionId && atcStandalone) {
+    view = <AtcStandalone />;
   } else if (!sessionId) {
     view = <UploadPanel onOpenGuide={() => setGuideOpen(true)} />;
     floatingButtons = false;
@@ -124,6 +129,28 @@ export default function App() {
       {floatingButtons && <HelpButton onClick={() => setGuideOpen(true)} />}
       {guideOpen && <GuidePanel onClose={() => setGuideOpen(false)} />}
     </>
+  );
+}
+
+/** The ATC tab with no mission loaded (?atc=1): same header as LiveStandalone. */
+function AtcStandalone() {
+  const go = (to: 'upload' | 'live') => {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('atc');
+    if (to === 'live') u.searchParams.set('live', '1');
+    window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+    window.location.reload();
+  };
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#0b0e12' }}>
+      <div style={{ padding: '10px 16px', borderBottom: '1px solid #1c222b', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+        <button onClick={() => go('upload')} style={{ background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1', padding: '6px 14px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, borderRadius: 6 }}>← Back to Upload</button>
+        <span style={{ fontSize: 13, color: '#7d8795' }}>ATC · no mission loaded</span>
+      </div>
+      <div style={{ flex: 1, minHeight: 0 }}>
+        <AtcView onOpenLive={() => go('live')} />
+      </div>
+    </div>
   );
 }
 
