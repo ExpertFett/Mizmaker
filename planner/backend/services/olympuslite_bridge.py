@@ -1,6 +1,6 @@
-"""OlympusLite relay core — server-side bridge to an OlympusLite GameGUI hook.
+"""Picket relay core (Picket was called OlympusLite before v0.3.0) — server-side bridge to a Picket GameGUI hook.
 
-OlympusLite (Claude Dump/OlympusLite) is a single-file LuaSocket hook that
+Picket (repo ExpertFett/OlympusLite, hook/Picket.lua) is a single-file LuaSocket hook that
 stands in for DCS Olympus. It serves the live picture as plain JSON and takes
 one JSON command object per POST, so there is no binary decoder here. A server
 profile with kind='olympuslite' routes through this module instead of
@@ -8,13 +8,13 @@ services/olympus_bridge.py; the browser keeps speaking the Olympus command
 vocabulary (spawnGroundUnits / setPath / setROE / deleteUnit / smoke / ...) and
 this module translates it.
 
-API (OlympusLite README, v0.2.0):
+API (Picket README, v0.2.0):
   GET  /health    no auth   {ok, version, features, installed, state, mission, modelTime}
   GET  /units     any role  {time, units:[...], statics:[...], role}
   GET  /airbases  any role  [{name, id, coalition, kind, lat, lon}]
   POST /command   gm/blue/red  {"command": ..., ...} -> {ok, ...} | 400 {ok:false, error}
                   ("flag" is gm-only, 0.2.0+: {"command":"flag","flag":N,"value":V})
-  Auth: "X-OLite-Key: <password>" (the password picks the role). Default port 4513.
+  Auth: "X-Picket-Key: <password>" (old hooks: "X-OLite-Key") (the password picks the role). Default port 4513.
 
 Like the Olympus bridge, connection params only ever come from a group's stored
 server profile (membership-gated in services/groups.py) — there is no open relay.
@@ -57,7 +57,7 @@ def _valid_host(host: Optional[str]) -> bool:
 
 def olite_request(host: str, port: int, password: str, method: str, path: str,
                   body: Optional[dict] = None) -> Tuple[int, Any]:
-    """One request to OlympusLite. Returns (status, parsed JSON). An HTTP 400
+    """One request to Picket. Returns (status, parsed JSON). An HTTP 400
     from /command carries a JSON {ok:false,error} body, which is returned rather
     than raised. Other HTTP errors / transport failures raise urllib.error.*."""
     if not _valid_host(host):
@@ -66,7 +66,9 @@ def olite_request(host: str, port: int, password: str, method: str, path: str,
     if path not in ("health", "units", "airbases", "command"):
         raise ValueError("bad path")
     url = f"http://{host}:{int(port or DEFAULT_PORT)}/{path}"
-    headers = {"X-OLite-Key": password or ""}
+    # Picket 0.3+ reads X-Picket-Key; 0.2.x hooks (still named OlympusLite
+    # on servers that have not upgraded) only read X-OLite-Key. Send both.
+    headers = {"X-Picket-Key": password or "", "X-OLite-Key": password or ""}
     data = None
     if body is not None:
         data = json.dumps(body).encode("utf-8")
@@ -88,25 +90,25 @@ def olite_request(host: str, port: int, password: str, method: str, path: str,
 def _err(e: Exception, host: str, port: int) -> dict:
     if isinstance(e, urllib.error.HTTPError):
         if e.code in (401, 403):
-            return {"ok": False, "error": "OlympusLite rejected the password (role auth)."}
-        return {"ok": False, "error": f"OlympusLite returned HTTP {e.code}."}
+            return {"ok": False, "error": "Picket rejected the password (role auth)."}
+        return {"ok": False, "error": f"Picket returned HTTP {e.code}."}
     if isinstance(e, ValueError) and str(e) == "bad host":
         return {"ok": False, "error": "Server host must be a bare hostname or IP (no http://, no path)."}
-    return {"ok": False, "error": f"Can't reach OlympusLite at {host}:{port or DEFAULT_PORT} ({e})."}
+    return {"ok": False, "error": f"Can't reach Picket at {host}:{port or DEFAULT_PORT} ({e})."}
 
 
 # --------------------------------------------------------------------------
-# Picture mapping: OlympusLite JSON -> the decoded-Olympus unit shape LiveMap uses
+# Picture mapping: Picket JSON -> the decoded-Olympus unit shape LiveMap uses
 # --------------------------------------------------------------------------
 _COALITION = {"neutral": 0, "red": 1, "blue": 2}
 _CATEGORY = {"air": "Aircraft", "helicopter": "Helicopter", "ground": "GroundUnit", "ship": "NavyUnit"}
 
 
 def map_unit(u: dict) -> dict:
-    """One OlympusLite unit -> the field names olympus_bridge.decode_units emits.
+    """One Picket unit -> the field names olympus_bridge.decode_units emits.
     olympusID is the DCS unit id (what commands then send back as ID). Heading
     goes degrees -> radians (Olympus convention). `controlled` marks units this
-    tool spawned (OLITE-* groups), the closest analogue to Olympus-controlled."""
+    tool spawned (PICKET-* groups; OLITE-* from old hooks), the closest analogue to Olympus-controlled."""
     life = u.get("life")
     hdg = u.get("heading")
     out = {
@@ -150,7 +152,7 @@ def map_airbases(rows: list) -> dict:
 
 
 # Last picture per server, so commands keyed by Olympus-style numeric ID can be
-# resolved to the group / unit NAMES OlympusLite commands take. Filled by every
+# resolved to the group / unit NAMES Picket commands take. Filled by every
 # units poll; a command for an unknown ID triggers one fresh fetch.
 _PICTURE: dict = {}
 _PICTURE_LOCK = threading.Lock()
@@ -185,7 +187,7 @@ def _lookup(host: str, port: int, password: str, uid) -> Optional[dict]:
 def fetch_telemetry(host: str, port: int, password: str, resource: str) -> dict:
     """Same contract as olympus_bridge.fetch_telemetry: {ok, data} | {ok:False, error}."""
     if not host:
-        return {"ok": False, "error": "No OlympusLite host configured."}
+        return {"ok": False, "error": "No Picket host configured."}
     try:
         if resource == "units":
             return {"ok": True, "data": [map_unit(u) for u in _fetch_units(host, port, password)]}
@@ -203,14 +205,14 @@ def fetch_telemetry(host: str, port: int, password: str, resource: str) -> dict:
     except Exception as e:
         return _err(e, host, port)
     if resource in ("bullseye", "logs", "markers", "drawings"):
-        return {"ok": True, "data": {}}  # not served by OlympusLite v0.1
+        return {"ok": True, "data": {}}  # not served by Picket v0.1
     return {"ok": False, "error": f"Unknown resource '{resource}'."}
 
 
 def status_check(host: str, port: int, password: str) -> dict:
     """Test Connection: /health (no auth) for reachability, then /units for auth."""
     if not host:
-        return {"ok": False, "reachable": False, "error": "No OlympusLite host configured."}
+        return {"ok": False, "reachable": False, "error": "No Picket host configured."}
     try:
         olite_request(host, port, password, "GET", "health")
     except Exception as e:
@@ -221,15 +223,15 @@ def status_check(host: str, port: int, password: str) -> dict:
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
             return {"ok": False, "reachable": True, "authOk": False,
-                    "error": "OlympusLite rejected the password (role auth)."}
-        return {"ok": False, "reachable": True, "authOk": None, "error": f"OlympusLite returned HTTP {e.code}."}
+                    "error": "Picket rejected the password (role auth)."}
+        return {"ok": False, "reachable": True, "authOk": None, "error": f"Picket returned HTTP {e.code}."}
     except Exception as e:
         return {"ok": False, "reachable": True, "authOk": None, "error": _err(e, host, port)["error"]}
     return {"ok": True, "reachable": True, "authOk": True}
 
 
 # --------------------------------------------------------------------------
-# Command translation: Olympus vocabulary -> OlympusLite command objects
+# Command translation: Olympus vocabulary -> Picket command objects
 # --------------------------------------------------------------------------
 _SPAWN_CAT = {"spawnAircrafts": "air", "spawnHelicopters": "helicopter",
               "spawnGroundUnits": "ground", "spawnNavyUnits": "ship"}
@@ -307,8 +309,8 @@ def translate_spawn(command: str, params: dict) -> dict:
 
 
 def translate(command: str, params: dict, resolve) -> list:
-    """Olympus (command, params) -> list of OlympusLite command bodies.
-    `resolve(ID)` returns the OlympusLite unit dict for an Olympus-style ID, or
+    """Olympus (command, params) -> list of Picket command bodies.
+    `resolve(ID)` returns the Picket unit dict for an Olympus-style ID, or
     None. Raises ValueError with a user-facing message on bad/unsupported input."""
     params = params or {}
     if command in _SPAWN_CAT:
@@ -325,11 +327,11 @@ def translate(command: str, params: dict, resolve) -> list:
         if ll is None:
             raise ValueError("explosion needs a location")
         intensity = _num(params.get("intensity")) or 50
-        # OlympusLite has plain HE only; explosionType (napalm/phosphorous/fire) is dropped.
+        # Picket has plain HE only; explosionType (napalm/phosphorous/fire) is dropped.
         return [{"command": "explosion", "lat": ll[0], "lon": ll[1],
                  "power": max(1.0, min(10000.0, intensity * 2))}]
     if command not in SUPPORTED:
-        raise ValueError(f"'{command}' isn't supported on an OlympusLite server yet.")
+        raise ValueError(f"'{command}' isn't supported on an Picket server yet.")
 
     uid = params.get("ID")
     u = resolve(uid) if uid is not None else None
@@ -352,7 +354,7 @@ def translate(command: str, params: dict, resolve) -> list:
         lat, lng = _num(last.get("lat")), _num(last.get("lng"))
         if lat is None or lng is None:
             raise ValueError("setPath point is invalid")
-        # OlympusLite v0.1 moves to ONE destination; multi-point paths go to the last point.
+        # Picket v0.1 moves to ONE destination; multi-point paths go to the last point.
         return [{"command": "move", "group": group, "lat": lat, "lon": lng}]
     if command == "setROE":
         v = _ROE.get(int(_num(params.get("ROE")) or -1))
@@ -375,14 +377,14 @@ def translate(command: str, params: dict, resolve) -> list:
             raise ValueError("emissionsCountermeasures must be 0..3")
         # 0 = Silent -> radar off; Attack/Defend/Free -> radar on.
         return [{"command": "options", "group": group, "emission": int(v) != 0}]
-    raise ValueError(f"'{command}' isn't supported on an OlympusLite server yet.")
+    raise ValueError(f"'{command}' isn't supported on an Picket server yet.")
 
 
 def send_command(host: str, port: int, password: str, command: str, params: dict) -> dict:
     """Translate an Olympus command and POST it (or its parts) to /command.
     Returns {ok, response} | {ok:False, error}, matching olympus_bridge."""
     if not host:
-        return {"ok": False, "error": "No OlympusLite host configured."}
+        return {"ok": False, "error": "No Picket host configured."}
     try:
         bodies = translate(command, params or {}, lambda uid: _lookup(host, port, password, uid))
     except ValueError as e:
@@ -400,13 +402,13 @@ def send_command(host: str, port: int, password: str, command: str, params: dict
             # The cosmetic explosion after a delete is best-effort (gm-only server-side).
             if body["command"] == "explosion" and command == "deleteUnit":
                 continue
-            return {"ok": False, "error": f"OlympusLite: {err or 'command failed'}"}
+            return {"ok": False, "error": f"Picket: {err or 'command failed'}"}
         responses.append(resp)
     return {"ok": True, "status": 200, "response": responses[-1] if len(responses) == 1 else responses}
 
 
 # --------------------------------------------------------------------------
-# Direct user flag (OlympusLite 0.2.0+, gm role only). Lets the DM fire a
+# Direct user flag (Picket 0.2.0+, gm role only). Lets the DM fire a
 # mission trigger with no dcsopt-dm-bridge.lua in the mission.
 # --------------------------------------------------------------------------
 FLAG_MIN_VERSION = (0, 2, 0)
@@ -443,7 +445,7 @@ def set_flag(host: str, port: int, password: str, flag: int, value=1) -> dict:
     Returns {ok, response} | {ok:False, error, unsupported?}. `unsupported` is
     True when the hook answered "unknown command" (older mission side)."""
     if not host:
-        return {"ok": False, "error": "No OlympusLite host configured."}
+        return {"ok": False, "error": "No Picket host configured."}
     try:
         status, resp = olite_request(host, port, password, "POST", "command",
                                      {"command": "flag", "flag": int(flag), "value": value})
@@ -452,14 +454,14 @@ def set_flag(host: str, port: int, password: str, flag: int, value=1) -> dict:
     if status == 200 and isinstance(resp, dict) and resp.get("ok"):
         return {"ok": True, "status": 200, "response": resp}
     err = resp.get("error") if isinstance(resp, dict) else None
-    out = {"ok": False, "error": f"OlympusLite: {err or 'flag command failed'}"}
+    out = {"ok": False, "error": f"Picket: {err or 'flag command failed'}"}
     if err and "unknown command" in err:
         out["unsupported"] = True
     return out
 
 
 # --------------------------------------------------------------------------
-# Unit-type database for the spawn picker (OlympusLite serves none) — built
+# Unit-type database for the spawn picker (Picket serves none) — built
 # from pydcs' type tables in the same {key: UnitDbEntry} shape Olympus serves.
 # --------------------------------------------------------------------------
 _DB_CACHE: dict = {}
@@ -521,8 +523,8 @@ def fetch_unit_database(_host: str, _port: int, _password: str, category: str) -
 
 
 def fetch_unit_image(*_a, **_k) -> dict:
-    return {"ok": False, "error": "OlympusLite serves no unit images."}
+    return {"ok": False, "error": "Picket serves no unit images."}
 
 
 def fetch_telemetry_hex(*_a, **_k) -> dict:
-    return {"ok": False, "error": "OlympusLite serves JSON; no binary feed to dump."}
+    return {"ok": False, "error": "Picket serves JSON; no binary feed to dump."}

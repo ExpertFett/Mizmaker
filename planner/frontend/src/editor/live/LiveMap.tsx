@@ -2391,7 +2391,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
             <div>
               <SectionLabel>Control mode</SectionLabel>
               <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                {(['human', 'olympus', 'dcs'] as const).map((k) => <Chip key={k} on={selFilter[k]} onClick={() => toggleSelFilter(k)}>{k === 'dcs' ? 'DCS' : k[0].toUpperCase() + k.slice(1)}</Chip>)}
+                {(['human', 'olympus', 'dcs'] as const).map((k) => <Chip key={k} on={selFilter[k]} onClick={() => toggleSelFilter(k)}>{k === 'dcs' ? 'DCS' : k === 'olympus' ? 'Commanded' : k[0].toUpperCase() + k.slice(1)}</Chip>)}
               </div>
             </div>
             <div>
@@ -2466,7 +2466,7 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
           </div>
           {(() => {
             const off = [
-              !showHuman && 'human', !showOlympus && 'OLYMPUS', !showDcs && 'dcs',
+              !showHuman && 'human', !showOlympus && 'commanded', !showDcs && 'dcs',
               !showRed && 'red', !showBlue && 'blue', !showNeutral && 'neutral',
               !showAircraft && 'aircraft', !showHelicopter && 'heli', !showSam && 'sam',
               !showGround && 'ground', !showNavy && 'navy', !showDead && 'dead',
@@ -3106,13 +3106,13 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
       <div style={{ width: 200, flexShrink: 0, background: C.bgSolid, borderLeft: `1px solid ${C.border}`, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column' }}>
         {canSpawn && (
           <>
-            <SidebarSection>Olympus</SidebarSection>
+            <SidebarSection>Command</SidebarSection>
             <SidebarBtn icon="pointer" label="Control mode" active={mode === 'select'}
                         onClick={() => { setMode('select'); setArmed(null); setTool('select'); handlePlace(null, ''); }}
                         hint="Click units to select / command them; the default" />
             <SidebarBtn icon="crosshair" label="Spawn mode" active={mode === 'spawn'}
                         onClick={() => { setMode('spawn'); setArmed(null); setTool('select'); }}
-                        hint="Browse Olympus's unit DB → click the map to spawn" />
+                        hint="Browse the server's unit DB → click the map to spawn" />
             <SidebarBtn icon="rings" label="IADS generator" active={mode === 'iads'}
                         onClick={() => { setMode('iads'); setArmed(null); setTool('select'); handlePlace(null, ''); }}
                         hint="Draw an area → spawn a layered air-defence net" />
@@ -3129,10 +3129,10 @@ export function LiveMap({ group, profile }: { group: GroupSummary; profile: Serv
         <SidebarSection>Filters · Controllers</SidebarSection>
         <SidebarBtn icon="user" label="Human units" active={showHuman} onClick={toggleHuman}
                     hint="Player-piloted (human) units" />
-        <SidebarBtn icon="signal" label="Olympus units" active={showOlympus} onClick={toggleOlympus}
+        <SidebarBtn icon="signal" label="Commanded units" active={showOlympus} onClick={toggleOlympus}
                     hint="Units spawned or commanded through this terminal" />
         <SidebarBtn icon="bot" label="DCS units" active={showDcs} onClick={toggleDcs}
-                    hint="Mission Editor AI not (yet) under Olympus control" />
+                    hint="Mission Editor AI not (yet) commanded from here" />
 
         <SidebarSection>Filters · Coalitions</SidebarSection>
         <SidebarBtn icon="dot" label="Red" active={showRed} onClick={toggleRed} hint="Red coalition units" />

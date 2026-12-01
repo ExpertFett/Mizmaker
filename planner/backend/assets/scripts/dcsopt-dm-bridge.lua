@@ -15,8 +15,8 @@
   signal at a REAL in-theatre point (an airbase from the live picture) and
   carries N one of two ways:
 
-    1. GROUP NAME (OlympusLite servers): the group is named "...DMFIRE-<N>..."
-       (OlympusLite prefixes "OLITE-"). Exact; used whenever the name matches.
+    1. GROUP NAME (Picket servers): the group is named "...DMFIRE-<N>..."
+       (Picket prefixes "PICKET-"; old OlympusLite hooks "OLITE-"). Exact; used whenever the name matches.
     2. OFFSET PAIR (DCS Olympus, which names groups itself): a 2-unit neutral
        Soldier M4 group. Unit 1 sits on the anchor, unit 2 is offset
          north = floor(N / 1000) × Q   and   east = (N mod 1000) × Q

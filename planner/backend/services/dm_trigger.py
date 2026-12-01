@@ -9,8 +9,8 @@ point (live test 2026-10-17: the soldier appeared at the map origin), so the
 signal now spawns at a REAL in-theatre anchor (an airbase from the live picture)
 and carries the flag one of two ways:
 
-  olympuslite  group name "DMFIRE-<flag>" (OlympusLite names groups from the
-               request; it prefixes "OLITE-"). One unit, exact.
+  olympuslite  group name "DMFIRE-<flag>" (Picket, formerly OlympusLite, names
+               groups from the request; it prefixes "PICKET-" / old "OLITE-"). One unit, exact.
   olympus      DCS Olympus names groups itself, so: a 2-unit group, unit 1 on the
                anchor, unit 2 offset north = flag // 1000 quanta and east =
                flag % 1000 quanta, quantum = 2e-5 deg of latitude (~2.2 m) and
@@ -43,7 +43,7 @@ def _num(v) -> Optional[float]:
 def pick_anchor(airbases_data) -> Optional[Tuple[float, float, str]]:
     """(lat, lng, name) of a land airbase from an Olympus-shaped airbases payload
     ({airbases: {k: {callsign, latitude, longitude, kind?}}}, which both relay
-    kinds return). When kinds are reported (OlympusLite) it takes an airdrome,
+    kinds return). When kinds are reported (Picket) it takes an airdrome,
     else a helipad, never a ship. Olympus reports no kind, so it takes the first
     entry in key order: DCS's world.getAirbases() order, map airdromes first."""
     bases = (airbases_data or {}).get("airbases") if isinstance(airbases_data, dict) else None
@@ -94,7 +94,7 @@ def decode_pair(lat1: float, lon1: float, lat2: float, lon2: float, tol: float =
 
 def spawn_params(kind: str, flag: int, anchor: Tuple[float, float]) -> dict:
     """spawnGroundUnits params for the profile kind. `groupName` is a DCS:OPT
-    extension the OlympusLite relay honours; real Olympus ignores it."""
+    extension the Picket relay honours; real Olympus ignores it."""
     lat, lng = anchor
     unit = {"unitType": SIGNAL_TYPE, "skill": "Average", "liveryID": ""}
     if kind == "olympuslite":

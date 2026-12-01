@@ -312,7 +312,7 @@ class TestSendCommand:
     def test_server_error_surfaced(self, fake):
         fake.fail_command = "smoke"
         r = olb.send_command("127.0.0.1", fake.port, GM, "smoke", {"location": {"lat": 1, "lng": 2}})
-        assert r == {"ok": False, "error": "OlympusLite: smoke refused"}
+        assert r == {"ok": False, "error": "Picket: smoke refused"}
 
     def test_failed_explosion_after_delete_still_ok(self, fake):
         fake.fail_command = "explosion"
@@ -395,7 +395,7 @@ class TestProfileKind:
         gid = self._group(client, monkeypatch)
         pid = self._lite(client, gid, fake.port)
         monkeypatch.setattr("services.olympus_bridge.fetch_telemetry",
-                            lambda *a: pytest.fail("Olympus bridge used for an OlympusLite profile"))
+                            lambda *a: pytest.fail("Olympus bridge used for a Picket profile"))
         r = client.get(f"/api/groups/{gid}/profiles/{pid}/telemetry/units")
         assert r.status_code == 200
         assert [u["olympusID"] for u in r.get_json()["data"]] == [101, 202, 303]

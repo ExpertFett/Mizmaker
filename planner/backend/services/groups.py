@@ -174,7 +174,8 @@ def _serialize_profile(p: dict) -> dict:
 
 # --- Server kinds ----------------------------------------------------------
 # A profile's `kind` picks the relay backend: 'olympus' (DCS Olympus, binary
-# feed, services/olympus_bridge) or 'olympuslite' (the single-file JSON hook,
+# feed, services/olympus_bridge) or 'olympuslite' (Picket, formerly OlympusLite:
+# the single-file JSON hook; the id keeps its old name so saved profiles load,
 # services/olympuslite_bridge). Column added by migrations/0005_profile_kind.sql
 # with default 'olympus'; rows read before that migration have no key and are
 # treated as Olympus. Both relays only ever reach the host stored on the
@@ -732,7 +733,7 @@ def register_group_routes(app) -> None:
     # catches the BIRTH, sets the user flag the trigger watches and despawns it.
     #
     # The signal spawns at a real airbase from the live picture and carries the
-    # flag in the group name (OlympusLite) or a 2-unit offset pair (Olympus) —
+    # flag in the group name (Picket) or a 2-unit offset pair (Olympus) —
     # see services/dm_trigger.py. (v1's off-map lat 89 + flag*1e-6 was clamped
     # by DCS, live test 2026-10-17, so the bridge never saw it.)
     # ----------------------------------------------------------------------
@@ -769,7 +770,7 @@ def register_group_routes(app) -> None:
         host, port = _conn(p)
         bridge = _bridge(p)
         kind = profile_kind(p)
-        # OlympusLite 0.2.0+ sets the user flag itself (gm role): no signal
+        # Picket 0.2.0+ sets the user flag itself (gm role): no signal
         # unit, no bridge script needed in the mission. An older hook, or one
         # whose mission side doesn't know "flag", falls through to the spawn.
         if kind == "olympuslite" and bridge.supports_flag(host, port, pw or ""):

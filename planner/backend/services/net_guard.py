@@ -1,7 +1,7 @@
 """SSRF guard for outbound connections to user-configured hosts.
 
 Group server profiles let users point the backend at an Olympus /
-OlympusLite / SRS host. Without a check, a profile could aim it at the
+Picket / SRS host. Without a check, a profile could aim it at the
 deployment's own private network or the cloud metadata endpoint. When
 deployed, refuse any host that resolves to a non-public address.
 

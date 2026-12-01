@@ -185,12 +185,12 @@ export function AarView() {
       </div>
 
       <TabHelp tabKey="aar">
-        The fourth step in the flow (<b>Editor → Plan → Live → AAR</b>). Two ways to fill the engagement log: it records automatically while you run the mission in <b>Live</b> (Olympus telemetry), or <b>Import a Tacview recording</b> (<code>.acmi</code> / <code>.zip.acmi</code>) for the complete flight log. Then <b>generate the debrief</b> as a spreadsheet, CSV, or Markdown, and post attendance + results to your squadron from the <b>Roster</b> tab's Ready Room row.
+        The fourth step in the flow (<b>Editor → Plan → Live → AAR</b>). Two ways to fill the engagement log: it records automatically while you run the mission in <b>Live</b> (live server telemetry), or <b>Import a Tacview recording</b> (<code>.acmi</code> / <code>.zip.acmi</code>) for the complete flight log. Then <b>generate the debrief</b> as a spreadsheet, CSV, or Markdown, and post attendance + results to your squadron from the <b>Roster</b> tab's Ready Room row.
       </TabHelp>
 
       {!sessionId ? (
         <div style={{ padding: '16px 18px', background: '#14181f', border: '1px solid #28303b', borderRadius: 8, fontSize: 13, color: '#ccd2da', lineHeight: 1.6 }}>
-          No mission session is loaded, so there's nothing to debrief yet. Upload a <b>.miz</b>, run it in <b>Live</b> mode (with an Olympus connection so kills/losses record), then come back here.
+          No mission session is loaded, so there's nothing to debrief yet. Upload a <b>.miz</b>, run it in <b>Live</b> mode (with a DCS Olympus or Picket connection so kills/losses record), then come back here.
         </div>
       ) : (
         <>
@@ -213,7 +213,7 @@ export function AarView() {
             <button style={btn} disabled={busy != null} onClick={() => generate('xlsx')}>{busy === 'xlsx' ? '…' : 'Spreadsheet'}</button>
             <button style={btn} disabled={busy != null} onClick={() => generate('csv')}>{busy === 'csv' ? '…' : 'CSV'}</button>
             <button style={btn} disabled={busy != null} onClick={() => generate('md')}>{busy === 'md' ? '…' : 'Markdown'}</button>
-            <button style={btnGhost} disabled={busy != null} onClick={load} title="Reload the Olympus event log"><Icon name="refresh" /> Refresh</button>
+            <button style={btnGhost} disabled={busy != null} onClick={load} title="Reload the live event log"><Icon name="refresh" /> Refresh</button>
           </div>
 
           {tvEvents && (
@@ -227,7 +227,7 @@ export function AarView() {
                   </span>
                 )}
                 <div style={{ flex: 1 }} />
-                <button style={{ ...btnGhost, padding: '3px 10px' }} onClick={() => { setTvEvents(null); setTvSummary(null); setTvTracks([]); setTvName(''); }}>Use Olympus log</button>
+                <button style={{ ...btnGhost, padding: '3px 10px' }} onClick={() => { setTvEvents(null); setTvSummary(null); setTvTracks([]); setTvName(''); }}>Use live log</button>
               </div>
               {tvSummary && (
                 <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', fontSize: 12, color: '#ccd2da', background: '#1b2029', border: '1px solid rgba(74, 158, 255,0.28)', borderTop: 'none', borderRadius: '0 0 4px 4px', padding: '8px 12px' }}>

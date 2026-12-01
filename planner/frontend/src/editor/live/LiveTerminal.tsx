@@ -44,7 +44,7 @@ function LoginPrompt({ name }: { name: string }) {
         <div style={{ fontSize: 32, marginBottom: 10 }}><Icon name="signal" /></div>
         <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>Live Server Terminal</h2>
         <p style={{ ...dim, lineHeight: 1.6, margin: '0 0 18px' }}>
-          The Live terminal connects to your group's DCS / Olympus server. Log in with
+          The Live terminal connects to your group's DCS server through DCS Olympus or Picket. Log in with
           Discord to access your group{name ? `, ${name}` : ''} and its servers.
         </p>
         <a href="/api/auth/discord/login" style={{ ...btnPrimary, display: 'inline-block', textDecoration: 'none' }}>
@@ -339,7 +339,7 @@ function ProfileForm({ gid, profile, onDone, onCancel }: {
                   up({ kind, olympusPort: port });
                 }}>
           <option value="olympus">DCS Olympus</option>
-          <option value="olympuslite">OlympusLite (single-file hook)</option>
+          <option value="olympuslite">Picket (single-file hook, formerly OlympusLite)</option>
         </select>
         <label style={lbl}>{f.kind === 'olympuslite' ? 'Host' : 'Olympus host'}</label>
         <input style={input} value={f.olympusHost} placeholder="IP or hostname (no http://)" onChange={(e) => up({ olympusHost: e.target.value })} />
@@ -347,7 +347,7 @@ function ProfileForm({ gid, profile, onDone, onCancel }: {
         <input style={{ ...input, width: 110 }} value={f.olympusPort} onChange={(e) => up({ olympusPort: e.target.value.replace(/[^0-9]/g, '') })} />
         <label style={lbl}>Role password</label>
         <input style={input} type="password" value={f.olympusPassword}
-               placeholder={isEdit ? '(unchanged — leave blank to keep)' : (f.kind === 'olympuslite' ? 'gm password (from Config/OlympusLite.lua)' : 'Game Master password')}
+               placeholder={isEdit ? '(unchanged — leave blank to keep)' : (f.kind === 'olympuslite' ? 'gm password (from Config/Picket.lua)' : 'Game Master password')}
                onChange={(e) => up({ olympusPassword: e.target.value })} />
         <label style={lbl}>LotATC URL</label>
         <input style={input} value={f.lotatcUrl} placeholder="(optional) JSON export URL" onChange={(e) => up({ lotatcUrl: e.target.value })} />
@@ -366,7 +366,7 @@ function ProfileForm({ gid, profile, onDone, onCancel }: {
       </div>
       <p style={{ ...dim, fontSize: 11, margin: '8px 0 0' }}>
         {f.kind === 'olympuslite'
-          ? <>OlympusLite listens on <strong>4513</strong> by default; set <code>bind = "0.0.0.0"</code> in its config to reach it from here, and keep it on a LAN/VPN. Use the <strong>gm</strong> password for full control.</>
+          ? <>Picket listens on <strong>4513</strong> by default; set <code>bind = "0.0.0.0"</code> in its config to reach it from here, and keep it on a LAN/VPN. Use the <strong>gm</strong> password for full control.</>
           : <>Olympus port is usually <strong>3000</strong> (the web port); host is just the IP/hostname.</>}
       </p>
       {err && <div style={errBox}>✗ {err}</div>}
