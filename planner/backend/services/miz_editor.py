@@ -880,6 +880,8 @@ _DIFFICULTY_SYNCABLE_KEYS = {
     "padlock", "permitCrash", "immortal", "fuel", "miniHUD",
     "easyFlight", "externalViews", "userMarks", "wakeTurbulence",
     "accidental_failures", "RBDAI", "easyRadar",
+    # the key DCS writes for easy comms, same spelling in both blocks
+    "easyCommunication",
     # added v0.9.4 — DCS ME's Forced Options dialog exposes these too.
     "weapons", "spectatorExternalViews", "helicopterSimplifiedFlightModel",
     # enums — only mirrored if existing difficulty value has matching type

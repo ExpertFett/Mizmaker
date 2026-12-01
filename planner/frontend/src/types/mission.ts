@@ -197,7 +197,10 @@ export interface TriggerZone {
   vertices?: [number, number][];  // lat/lon pairs for polygon zones
 }
 
-/** DCS Mission Options (forcedOptions from .miz) */
+/** DCS Mission Options: the mission's forcedOptions block and nothing else.
+ *  A key that is present is forced on every player; an absent key is each
+ *  player's own choice. Never fill this from the options/difficulty values
+ *  (`missionOptionDefaults`): whatever is in here gets written as forced. */
 export interface MissionOptions {
   // Booleans
   padlock?: boolean;
@@ -210,11 +213,11 @@ export interface MissionOptions {
   easyFlight?: boolean;
   externalViews?: boolean;
   spectatorExternalViews?: boolean;           // External views for MP spectators
-  birds?: boolean;
+  birds?: boolean;                            // a number in DCS (0 = off); the backend writes a number back
   userMarks?: boolean;
   wakeTurbulence?: boolean;
   accidental_failures?: boolean;
-  easyComms?: boolean;
+  easyCommunication?: boolean;                // DCS's key for easy comms ("easyComms" is not one)
   RBDAI?: boolean;
   helicopterSimplifiedFlightModel?: boolean;  // SFM toggle on helos
   // Enums / numbers (DCS sometimes ships these as string enums; backend
@@ -244,6 +247,9 @@ export interface UploadResponse {
   drawings: MissionDrawing[];
   triggerZones: TriggerZone[];
   missionOptions: MissionOptions;
+  /** options/difficulty values (the mission maker's own settings at save
+   *  time) for the options the mission does NOT force. Display only. */
+  missionOptionDefaults?: MissionOptions;
   clientUnits: ClientUnit[];
   allUnitsDonor: { unitId: number; name: string; type: string; groupName: string; coalition: string }[];
   pylonOptions: Record<string, Record<string, PylonInfo[]>>;

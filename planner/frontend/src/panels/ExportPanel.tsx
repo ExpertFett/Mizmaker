@@ -46,6 +46,7 @@ import type { AppMode } from '../plannerMode';
 import { resolveOptions, NOTES_FRACTION } from '../kneeboard/options';
 import { buildLeanFlightDeck, fetchLeanData, type LeanDeckCtx } from '../kneeboard/lean/leanDeck';
 import { notifyError } from '../store/notifyStore';
+import { changedMissionOptionKeys } from '../utils/missionOptions';
 import { Icon } from '../ui/Icon';
 
 /** Mirrors the backend's EditResult shape returned in the X-Edit-Results header. */
@@ -72,7 +73,7 @@ async function blobToBase64(blob: Blob): Promise<string> {
 
 export function ExportPanel({ mode }: { mode: AppMode }) {
   const [editsOpen, setEditsOpen] = useState(false);
-  const { sessionId, filename, clear, groups, overview, clientUnits, threats, airbases, missionOptions } = useMissionStore();
+  const { sessionId, filename, clear, groups, overview, clientUnits, threats, airbases, missionOptions, loadedMissionOptions } = useMissionStore();
   const { edits, isDirty, clearEdits, injectKneeboards, stripRequiredModules, setStripRequiredModules, kneeboardSettings } = useEditStore();
   // Active SOP — needed if the user has the SOP Comms kneeboard card
   // enabled and wants it injected into the .miz on download.
@@ -97,8 +98,12 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
       'type' in e && typeof e.type === 'string' && e.type.startsWith('waypoint');
     const unitEdits = edits.filter((e) => !isWaypointEdit(e));
 
-    // Always include forcedOptions so mission options changes are saved
-    if (Object.keys(missionOptions).length > 0) {
+    // Mission options go along only when one differs from what the mission
+    // was loaded with. They used to be sent on every download, and the
+    // backend then rewrote the whole forcedOptions block: options the
+    // mission maker had left to each player came back forced for everyone.
+    // (v1.19.173)
+    if (changedMissionOptionKeys(loadedMissionOptions, missionOptions).length > 0) {
       unitEdits.push({ field: 'forcedOptions', value: missionOptions });
     }
 

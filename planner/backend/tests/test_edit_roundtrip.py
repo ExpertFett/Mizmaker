@@ -110,7 +110,248 @@ class TestBriefing:
                 f"isn't resolving against l10n/DEFAULT/dictionary"
 
 
+# A forcedOptions block exactly as the DCS Mission Editor writes it: tabs,
+# a number for `birds`, string enums, a nested plugin table. Its values
+# deliberately disagree with the fixture's options/difficulty block
+# (labels, permitCrash) so an unwanted mirror into `options` shows up.
+_ME_FORCED_BLOCK = (
+    '["forcedOptions"] = \n'
+    '\t{\n'
+    '\t\t["fuel"] = false,\n'
+    '\t\t["geffect"] = "realistic",\n'
+    '\t\t["Supercarrier"] = \n'
+    '\t\t{\n'
+    '\t\t\t["deck_crew"] = true,\n'
+    '\t\t}, -- end of ["Supercarrier"]\n'
+    '\t\t["easyCommunication"] = false,\n'
+    '\t\t["civTraffic"] = "",\n'
+    '\t\t["userMarks"] = true,\n'
+    '\t\t["birds"] = 0,\n'
+    '\t\t["externalViews"] = true,\n'
+    '\t\t["permitCrash"] = false,\n'
+    '\t\t["immortal"] = false,\n'
+    '\t\t["weapons"] = false,\n'
+    '\t\t["optionsView"] = "optview_onlyallies",\n'
+    '\t\t["labels"] = 3,\n'
+    '\t}'
+)
+
+
+def _forced_block(mission_text: str) -> str:
+    """The forcedOptions entry, key to closing brace, exactly as written."""
+    m = re.search(r'\["forcedOptions"\]\s*=\s*\n?\s*\{', mission_text)
+    assert m, "forcedOptions block missing from mission"
+    depth = 0
+    for i in range(m.end() - 1, len(mission_text)):
+        if mission_text[i] == "{":
+            depth += 1
+        elif mission_text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return mission_text[m.start():i + 1]
+    raise AssertionError("forcedOptions block never closes")
+
+
+def _upload_original(client, miz_bytes: bytes, forced_block: str | None = None):
+    """Upload the fixture, optionally with its forcedOptions block swapped.
+
+    Returns (upload JSON, original mission text, original options text).
+    """
+    import io
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(miz_bytes)) as zin:
+        entries = {i.filename: zin.read(i.filename) for i in zin.infolist()}
+    mission = entries["mission"].decode("utf-8")
+    if forced_block is not None:
+        mission = mission.replace(_forced_block(mission), forced_block)
+        entries["mission"] = mission.encode("utf-8")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zout:
+            for name, data in entries.items():
+                zout.writestr(name, data)
+        miz_bytes = buf.getvalue()
+    resp = client.post(
+        "/api/upload",
+        data={"file": (io.BytesIO(miz_bytes), "simple.miz")},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 200, f"upload failed: {resp.status_code} {resp.data!r}"
+    return resp.get_json(), mission, entries["options"].decode("utf-8")
+
+
+def _changed_lines(before: str, after: str) -> tuple[list[str], list[str]]:
+    """(lines only in `before`, lines only in `after`), order kept."""
+    b, a = before.splitlines(), after.splitlines()
+    return [l for l in b if l not in a], [l for l in a if l not in b]
+
+
 class TestForcedOptions:
+    @pytest.mark.parametrize("forced_block", [None, _ME_FORCED_BLOCK],
+                             ids=["fixture-block", "mission-editor-block"])
+    def test_untouched_download_changes_nothing(self, client, simple_miz_bytes, forced_block):
+        """The options the client was given, sent straight back, must leave
+        the mission and the options file exactly as they were. This used to
+        rewrite the block: keys sorted, every options/difficulty value added
+        as a forced option, `birds` turned from a number into a boolean.
+        It also stamped every forced value into options/difficulty."""
+        up, mission, options = _upload_original(client, simple_miz_bytes, forced_block)
+        edit = {"field": "forcedOptions", "value": up["missionOptions"]}
+        files = download_edited(client, up["sessionId"], [edit])
+        assert _forced_block(files["mission"]) == _forced_block(mission)
+        assert files["mission"] == mission
+        assert files["options"] == options
+
+    def test_download_without_option_edit_changes_nothing(self, client, simple_miz_bytes):
+        """What the app sends when no option was changed: no forcedOptions
+        edit at all. Mission and options file come back as uploaded."""
+        up, mission, options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        files = download_edited(client, up["sessionId"], [])
+        assert files["mission"] == mission
+        assert files["options"] == options
+
+    def test_upload_reports_only_what_the_mission_forces(self, client, simple_miz_bytes):
+        """missionOptions is the forcedOptions block and nothing else: a key
+        the mission leaves to each player must not appear in it. The mission
+        maker's own difficulty settings ride separately, for display."""
+        up, _mission, _options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = up["missionOptions"]
+        assert set(mo) == {
+            "fuel", "geffect", "Supercarrier", "easyCommunication", "civTraffic",
+            "userMarks", "birds", "externalViews", "permitCrash", "immortal",
+            "weapons", "optionsView", "labels",
+        }
+        defaults = up["missionOptionDefaults"]
+        assert defaults["wakeTurbulence"] is True
+        assert defaults["padlock"] is True
+        assert not set(defaults) & set(mo), "a forced key was repeated as a default"
+
+    def test_changing_one_option_writes_only_that_key(self, client, simple_miz_bytes):
+        up, mission, options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = dict(up["missionOptions"])
+        mo["labels"] = 1
+        files = download_edited(client, up["sessionId"], [{"field": "forcedOptions", "value": mo}])
+        gone, new = _changed_lines(mission, files["mission"])
+        assert gone == ['\t\t["labels"] = 3,']
+        assert new == ['\t\t["labels"] = 1,']
+        # ...and only that key is mirrored into options/difficulty. The
+        # block's other values differ from difficulty (permitCrash,
+        # optionsView) and must not be stamped in along with it.
+        gone, new = _changed_lines(options, files["options"])
+        assert [l.strip() for l in gone] == ['["labels"] = 0,']
+        assert [l.strip() for l in new] == ['["labels"] = 1,']
+
+    def test_refused_value_leaves_the_block_alone(self, client, simple_miz_bytes):
+        """A value that cannot be written in the mission's own type is
+        reported as skipped; nothing else in the edit is applied either."""
+        up, mission, _options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = dict(up["missionOptions"])
+        mo["geffect"] = 2          # the mission stores "realistic"
+        mo["labels"] = 1
+        resp = client.post("/api/download", json={
+            "sessionId": up["sessionId"],
+            "unitEdits": [{"field": "forcedOptions", "value": mo}],
+        })
+        assert resp.status_code == 200
+        import base64, io, json, zipfile
+        results = json.loads(base64.b64decode(resp.headers["X-Edit-Results"]))["results"]
+        assert results[0]["status"] == "skipped"
+        assert "geffect" in results[0]["reason"]
+        with zipfile.ZipFile(io.BytesIO(resp.data)) as zf:
+            assert zf.read("mission").decode("utf-8") == mission
+
+    def test_adding_one_option_appends_only_that_key(self, client, simple_miz_bytes):
+        up, mission, _options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = dict(up["missionOptions"])
+        mo["wakeTurbulence"] = False
+        files = download_edited(client, up["sessionId"], [{"field": "forcedOptions", "value": mo}])
+        gone, new = _changed_lines(mission, files["mission"])
+        assert gone == []
+        assert new == ['\t\t["wakeTurbulence"] = false,']
+        # Inside the block, not after it.
+        assert '["wakeTurbulence"] = false,' in _forced_block(files["mission"])
+
+    def test_unsetting_one_option_removes_only_that_key(self, client, simple_miz_bytes):
+        """A key missing from the edit is no longer forced."""
+        up, mission, _options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = dict(up["missionOptions"])
+        del mo["userMarks"]
+        files = download_edited(client, up["sessionId"], [{"field": "forcedOptions", "value": mo}])
+        gone, new = _changed_lines(mission, files["mission"])
+        assert gone == ['\t\t["userMarks"] = true,']
+        assert new == []
+
+    def test_birds_keeps_its_type(self, client, simple_miz_bytes):
+        """DCS stores `birds` as a number. The client sees a boolean, so a
+        changed value has to be written back as a number, not `true`."""
+        up, mission, _options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = dict(up["missionOptions"])
+        assert mo["birds"] is False
+        mo["birds"] = True
+        files = download_edited(client, up["sessionId"], [{"field": "forcedOptions", "value": mo}])
+        gone, new = _changed_lines(mission, files["mission"])
+        assert gone == ['\t\t["birds"] = 0,']
+        assert new == ['\t\t["birds"] = 1,']
+
+    def test_string_enum_keeps_its_type(self, client, simple_miz_bytes):
+        """optionsView reaches the client as a number; a changed value goes
+        back as the DCS string, not as a bare integer."""
+        up, mission, _options = _upload_original(client, simple_miz_bytes)
+        mo = dict(up["missionOptions"])
+        assert mo["optionsView"] == 2          # "optview_onlymap"
+        mo["optionsView"] = 0
+        files = download_edited(client, up["sessionId"], [{"field": "forcedOptions", "value": mo}])
+        gone, new = _changed_lines(mission, files["mission"])
+        assert gone == ['        ["optionsView"] = "optview_onlymap",']
+        assert new == ['        ["optionsView"] = "optview_all",']
+
+    def test_nested_plugin_option_change(self, client, simple_miz_bytes):
+        up, mission, _options = _upload_original(client, simple_miz_bytes, _ME_FORCED_BLOCK)
+        mo = dict(up["missionOptions"])
+        mo["Supercarrier"] = {"deck_crew": False}
+        files = download_edited(client, up["sessionId"], [{"field": "forcedOptions", "value": mo}])
+        gone, new = _changed_lines(mission, files["mission"])
+        assert gone == ['\t\t\t["deck_crew"] = true,']
+        assert new == ['\t\t\t["deck_crew"] = false,']
+        # The result still parses and every other key is as it was.
+        from services.miz_parser import parse_mission_text
+        forced = parse_mission_text(files["mission"])["forcedOptions"]
+        assert forced["Supercarrier"] == {"deck_crew": False}
+        assert forced["birds"] == 0 and forced["labels"] == 3
+
+    def test_block_is_created_when_the_mission_has_none(self, client, simple_miz_bytes):
+        up, mission, _options = _upload_original(client, simple_miz_bytes)
+        from services.unit_editor import _replace_forced_options
+        bare = mission.replace(_forced_block(mission) + ', -- end of ["forcedOptions"]\n    ', "")
+        assert '["forcedOptions"]' not in bare
+        out = _replace_forced_options(bare, {"padlock": False, "labels": 2})
+        from services.miz_parser import parse_mission_text
+        assert parse_mission_text(out)["forcedOptions"] == {"padlock": False, "labels": 2}
+        assert _replace_forced_options(bare, {}) == bare
+
+    def test_crlf_block_keeps_its_line_endings(self):
+        from services.miz_parser import parse_mission_text
+        from services.unit_editor import _replace_forced_options
+        text = ('mission = \r\n{\r\n\t["forcedOptions"] = \r\n\t{\r\n\t\t["fuel"] = false,\r\n'
+                '\t\t["birds"] = 0,\r\n\t}, -- end of ["forcedOptions"]\r\n} -- end of mission\r\n')
+        assert _replace_forced_options(text, {"fuel": False, "birds": False}) is text
+        out = _replace_forced_options(text, {"fuel": True, "birds": False, "padlock": True})
+        assert "\n" not in out.replace("\r\n", ""), "a bare LF was written into a CRLF file"
+        assert parse_mission_text(out)["forcedOptions"] == {"fuel": True, "birds": 0, "padlock": True}
+        out = _replace_forced_options(text, {"fuel": False})
+        assert out == text.replace('\t\t["birds"] = 0,\r\n', "")
+
+    def test_single_line_block(self):
+        """A hand-written block: one line, no comma after the last entry."""
+        from services.miz_parser import parse_mission_text
+        from services.unit_editor import _replace_forced_options
+        text = 'mission = {\n    ["forcedOptions"] = { ["fuel"] = false, ["labels"] = 2 },\n}\n'
+        assert _replace_forced_options(text, {"fuel": False, "labels": 2}) is text
+        for wanted in ({"fuel": False, "labels": 2, "padlock": True},
+                       {"labels": 2}, {"fuel": False}, {"fuel": True, "labels": 0}, {}):
+            out = _replace_forced_options(text, wanted)
+            assert (parse_mission_text(out)["forcedOptions"] or {}) == wanted
+
     def test_padlock_applies_to_both_files(self, client, uploaded_session):
         """forcedOptions must sync to options/difficulty too — DCS ME reads from there."""
         sid = uploaded_session["sessionId"]

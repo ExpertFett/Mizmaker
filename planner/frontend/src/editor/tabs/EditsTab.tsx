@@ -27,6 +27,7 @@ import { useGoalsStore } from '../../store/goalsStore';
 import { useDmpiStore } from '../../store/dmpiStore';
 import { useVisibilityStore } from '../../store/visibilityStore';
 import { Button } from '../../components/Button';
+import { changedMissionOptionKeys } from '../../utils/missionOptions';
 import type { UnitEdit, WaypointEdit, MissionGroup } from '../../types/mission';
 
 type AnyEdit = UnitEdit | WaypointEdit;
@@ -148,6 +149,7 @@ const CLASSIC_ONLY_CARDS = new Set([
 export function EditsTab() {
   const groups = useMissionStore((s) => s.groups);
   const missionOptions = useMissionStore((s) => s.missionOptions);
+  const loadedMissionOptions = useMissionStore((s) => s.loadedMissionOptions);
   const edits = useEditStore((s) => s.edits);
   const removeEditAt = useEditStore((s) => s.removeEditAt);
   const clearEdits = useEditStore((s) => s.clearEdits);
@@ -208,7 +210,12 @@ export function EditsTab() {
       && (kneeboardDeck === 'lean' ? !CLASSIC_ONLY_CARDS.has(k) : !k.startsWith('lean'))).length,
     [kneeboardCards, kneeboardDeck],
   );
-  const missionOptionsCount = Object.keys(missionOptions).length;
+  // Options are written only when one was changed since load — the same
+  // test ExportPanel applies before it adds the forcedOptions edit.
+  const missionOptionsCount = useMemo(
+    () => changedMissionOptionKeys(loadedMissionOptions, missionOptions).length,
+    [loadedMissionOptions, missionOptions],
+  );
 
   type AutoAttachRow = {
     label: string;
@@ -220,7 +227,7 @@ export function EditsTab() {
     if (missionOptionsCount > 0) {
       out.push({
         label: 'Mission options',
-        detail: `${missionOptionsCount} option${missionOptionsCount !== 1 ? 's' : ''} customized — forcedOptions block written`,
+        detail: `${missionOptionsCount} option${missionOptionsCount !== 1 ? 's' : ''} changed → forcedOptions (only those keys)`,
         accent: '#4a9eff',
       });
     }

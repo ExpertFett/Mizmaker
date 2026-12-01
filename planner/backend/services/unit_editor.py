@@ -2797,66 +2797,369 @@ def _update_coalitions_id_table(text: str, changes: dict) -> str:
     return text
 
 
-def _replace_forced_options(text: str, options: dict) -> str:
-    """Replace or create the forcedOptions block in the mission Lua text.
+# ---------------------------------------------------------------------------
+# forcedOptions
+# ---------------------------------------------------------------------------
+#
+# A forcedOptions edit carries the COMPLETE set of options the client wants
+# forced, in the form upload hands out (miz_parser.normalise_forced_options:
+# on/off keys as booleans, optionsView / civTraffic as numbers). It is
+# applied as a difference against the block already in the mission:
+#
+#   - a key whose value is unchanged is not touched, byte for byte;
+#   - a changed key gets a new value in place, in the Lua type the mission
+#     already uses for it (`birds` stays a number, `optionsView` a string);
+#   - a new key is appended as one line; a dropped key loses its line.
+#
+# Before v1.19.173 the whole block was regenerated from the edit on every
+# download, sorted, in the client's types. With the client sending the set
+# back unasked, that re-typed `birds`, and (with the options/difficulty
+# top-up the parser did then) forced the mission maker's personal settings
+# on every player.
 
-    `options` is a flat dict of key→value pairs, e.g.:
-    {"padlock": True, "labels": 0, "externalViews": False}
+# One key at the top level of the table: ["key"] = | [1] = | key =
+_FORCED_KEY_RE = re.compile(
+    r'\[\s*"' + _LUA_STR_VALUE + r'"\s*\]\s*=\s*'
+    r'|\[\s*(-?\d+)\s*\]\s*=\s*'
+    r'|([A-Za-z_]\w*)\s*=\s*'
+)
+
+
+def _lua_table_end(text: str, open_idx: int) -> int:
+    """Index of the `}` closing the `{` at open_idx. Skips string literals
+    and `--` line comments. Raises ValueError if the table never closes."""
+    depth = 0
+    i = open_idx
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == '"':
+            i += 1
+            while i < n and text[i] != '"':
+                i += 2 if text[i] == '\\' else 1
+        elif ch == '-' and text.startswith('--', i):
+            nl = text.find('\n', i)
+            if nl < 0:
+                break
+            i = nl
+        elif ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    raise ValueError("forcedOptions: table never closes")
+
+
+def _forced_options_span(text: str):
+    """(key_start, open_brace, close_brace) of the forcedOptions table, or
+    None when the mission has none."""
+    m = re.search(r'\["forcedOptions"\]\s*=\s*\{', text)
+    if not m:
+        return None
+    open_idx = m.end() - 1
+    return m.start(), open_idx, _lua_table_end(text, open_idx)
+
+
+def _forced_option_entries(text: str, open_idx: int, close_idx: int) -> list:
+    """The table's top-level entries, in file order.
+
+    Each is a dict: key; vs/ve = the value literal; start/end = everything
+    to cut when the entry is removed (its whole line or lines when it has
+    them to itself); indent = its leading whitespace, None when it shares
+    a line; comma = whether a separator follows it.
     """
-    import re
+    entries = []
+    i = open_idx + 1
+    while True:
+        while i < close_idx:
+            if text[i] in ' \t\r\n,;':
+                i += 1
+            elif text.startswith('--', i):
+                nl = text.find('\n', i, close_idx)
+                i = close_idx if nl < 0 else nl + 1
+            else:
+                break
+        if i >= close_idx:
+            return entries
 
-    # Serialize options dict to DCS Lua format
-    from services.miz_editor import _serialize_lua_value
-
-    lines = []
-    for k, v in sorted(options.items()):
-        if isinstance(v, bool):
-            lua_val = "true" if v else "false"
-        elif isinstance(v, (int, float)):
-            lua_val = str(int(v)) if isinstance(v, float) and v == int(v) else str(v)
-        elif isinstance(v, str):
-            lua_val = f'"{_lua_str_escape(v)}"'
+        m = _FORCED_KEY_RE.match(text, i, close_idx)
+        if not m:
+            raise ValueError(f"forcedOptions: cannot read the block near {text[i:i + 30]!r}")
+        if m.group(1) is not None:
+            key = _lua_str_unescape(m.group(1))
         else:
-            # Nested structures (lists, dicts) — serialize as Lua tables
-            lua_val = _serialize_lua_value(v, "        ")
-        lines.append(f'        ["{_lua_str_escape(str(k))}"] = {lua_val},')
-    inner = "\n".join(lines)
-    new_block = f'["forcedOptions"] =\n    {{\n{inner}\n    }}'
+            key = m.group(2) if m.group(2) is not None else m.group(3)
 
-    # Try to find and replace existing forcedOptions block
-    # Use brace-matching to handle nested structures (e.g. optionsViewExtended)
-    fo_match = re.search(r'\["forcedOptions"\]\s*=\s*\n?\s*\{', text)
-    if fo_match:
-        fo_open = fo_match.end() - 1  # position of {
-        depth = 0
-        fi = fo_open
-        in_str = False
-        while fi < len(text):
-            ch = text[fi]
-            if ch == '"' and (fi == 0 or text[fi-1] != '\\'):
-                in_str = not in_str
-            elif not in_str:
-                if ch == '{': depth += 1
-                elif ch == '}':
-                    depth -= 1
-                    if depth == 0: break
-            fi += 1
-        text = text[:fo_match.start()] + new_block + text[fi + 1:]
+        vs = m.end()
+        if vs >= close_idx:
+            raise ValueError(f"forcedOptions: [{key}] has no value")
+        if text[vs] == '{':
+            ve = _lua_table_end(text, vs) + 1
+        elif text[vs] == '"':
+            j = vs + 1
+            while j < close_idx and text[j] != '"':
+                j += 2 if text[j] == '\\' else 1
+            ve = j + 1
+        else:
+            j = vs
+            while j < close_idx and text[j] not in ',;\r\n' and not text.startswith('--', j):
+                j += 1
+            ve = j
+            while ve > vs and text[ve - 1] in ' \t':
+                ve -= 1
+            if ve == vs:
+                raise ValueError(f"forcedOptions: [{key}] has no value")
+
+        # Separator, then the rest of the line (a `-- end of [..]` comment).
+        j = ve
+        while j < close_idx and text[j] in ' \t':
+            j += 1
+        comma = j < close_idx and text[j] in ',;'
+        if comma:
+            j += 1
+        k = j
+        while k < close_idx and text[k] in ' \t':
+            k += 1
+        if text.startswith('--', k):
+            nl = text.find('\n', k, close_idx)
+            k = close_idx if nl < 0 else nl
+        if text.startswith('\r\n', k):
+            k += 1
+        line_end = k + 1 if k < close_idx and text[k] == '\n' else None
+
+        ls = m.start()
+        while ls > open_idx + 1 and text[ls - 1] in ' \t':
+            ls -= 1
+        own_line = text[ls - 1] == '\n' and line_end is not None
+
+        entries.append({
+            "key": key, "vs": vs, "ve": ve, "comma": comma,
+            "start": ls if own_line else m.start(),
+            "end": line_end if own_line else j,
+            "indent": text[ls:m.start()] if own_line else None,
+        })
+        i = j
+
+
+def _same_json(a, b) -> bool:
+    """Equality for values that came through JSON. Unlike `==`, a boolean
+    never equals a number (Python has True == 1)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_same_json(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(_same_json(x, y) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
+
+
+def forced_options_changes(text: str, options: dict):
+    """What a forcedOptions edit would change in the mission `text`.
+
+    Returns (to_set, to_remove): the keys whose value is new or differs
+    from the block, and the keys the block has that the edit leaves out.
+    Both empty means the edit is a no-op. A None value reads as "not
+    forced", the same as leaving the key out.
+
+    The block is read back through the same code upload uses, so a client
+    that returns what it was given changes nothing.
+    """
+    if not isinstance(options, dict):
+        raise ValueError("forcedOptions: value must be an object")
+    wanted = {str(k): v for k, v in options.items() if v is not None}
+
+    baseline: dict = {}
+    span = _forced_options_span(text)
+    if span:
+        from slpp import SLPP
+        from services.miz_parser import _normalize_slpp_keys, normalise_forced_options
+        _key_start, open_idx, close_idx = span
+        # Fresh SLPP per parse: the module-level one keeps state.
+        parsed = _normalize_slpp_keys(SLPP().decode(text[open_idx:close_idx + 1]))
+        baseline = normalise_forced_options(parsed if isinstance(parsed, dict) else {})
+
+    to_set = {k: v for k, v in wanted.items()
+              if k not in baseline or not _same_json(baseline[k], v)}
+    to_remove = [k for k in baseline if k not in wanted]
+    return to_set, to_remove
+
+
+def _lua_number(value) -> str:
+    if isinstance(value, float):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError("forcedOptions: not a finite number")
+        return str(int(value)) if value == int(value) else repr(value)
+    return str(value)
+
+
+def _forced_lua_value(value, indent: str, nl: str) -> str:
+    """Any JSON value as Lua. Tables open on the current line and close
+    at `indent`, which is how DCS lays out a nested option table."""
+    if value is None:
+        return "nil"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return _lua_number(value)
+    if isinstance(value, str):
+        return '"' + _lua_str_escape(value).replace('\r', '\\r') + '"'
+    if isinstance(value, dict):
+        items = [(f'["{_lua_str_escape(str(k))}"]', v) for k, v in value.items()]
+    elif isinstance(value, (list, tuple)):
+        items = [(f'[{n + 1}]', v) for n, v in enumerate(value)]
     else:
-        # No existing block — insert before the closing of the mission table
-        # Look for the last "} -- end of mission" or just before final closing
-        # Insert right before the end of the mission root table
-        # The mission Lua typically ends with: } -- end of mission
-        insert_pattern = re.compile(r'(\n\} -- end of mission)', re.IGNORECASE)
-        if insert_pattern.search(text):
-            text = insert_pattern.sub(f'\n    {new_block},\\1', text)
-        else:
-            # Fallback: insert before the very last closing brace
-            last_brace = text.rfind("}")
-            if last_brace > 0:
-                text = text[:last_brace] + f'    {new_block},\n' + text[last_brace:]
+        raise ValueError(f"forcedOptions: cannot write a {type(value).__name__}")
+    if not items:
+        return "{}"
+    inner = indent + ("    " if indent.startswith(" ") else "\t")
+    lines = ["{"]
+    lines += [f'{inner}{k} = {_forced_lua_value(v, inner, nl)},' for k, v in items]
+    lines.append(indent + "}")
+    return nl.join(lines)
 
+
+def _forced_option_literal(key: str, value, existing: str | None, indent: str, nl: str) -> str:
+    """The Lua text for one option's value.
+
+    `existing` is the literal the mission has for this key now (None for a
+    new key). The client's view is not DCS's: `birds` is a number shown as
+    on/off, optionsView and civTraffic are strings shown as numbers. When
+    the mission already has the key, the new value is written in the SAME
+    Lua type, converted where the conversion is known; a value that cannot
+    be converted is refused (the edit is reported as skipped) rather than
+    written in the wrong type.
+    """
+    from services.miz_editor import _lua_literal_kind
+    from services.miz_parser import FORCED_ENUM_INT_TO_STR
+
+    kind = _lua_literal_kind(existing) if existing is not None else None
+    if kind in ("int", "float"):
+        kind = "number"
+    if kind == "other":      # a table: nothing scalar to preserve
+        kind = None
+
+    if isinstance(value, bool):
+        if kind == "number":
+            return "1" if value else "0"
+        if kind == "string":
+            raise ValueError(f"forcedOptions.{key} is a string in this mission; got {value!r}")
+        return "true" if value else "false"
+
+    if isinstance(value, (int, float)):
+        if kind == "bool":
+            return "true" if value else "false"
+        if kind == "string" or (kind is None and key in FORCED_ENUM_INT_TO_STR):
+            name = FORCED_ENUM_INT_TO_STR.get(key, {}).get(value)
+            if name is not None:
+                return f'"{name}"'
+            if kind == "string":
+                raise ValueError(
+                    f"forcedOptions.{key} is a string in this mission and "
+                    f"{value!r} has no known DCS name")
+        return _lua_number(value)
+
+    if isinstance(value, str) and kind in ("bool", "number"):
+        raise ValueError(f"forcedOptions.{key} is a {kind} in this mission; got {value!r}")
+
+    return _forced_lua_value(value, indent, nl)
+
+
+def _replace_forced_options(text: str, options: dict) -> str:
+    """Apply a forcedOptions edit to the mission Lua text.
+
+    `options` is the complete set of options to force, e.g.
+    {"padlock": True, "labels": 0, "externalViews": False}. Only what
+    differs from the block already in `text` is written; see the notes
+    above. Returns `text` itself when nothing differs.
+    """
+    to_set, to_remove = forced_options_changes(text, options)
+    if not to_set and not to_remove:
+        return text
+
+    nl = "\r\n" if "\r\n" in text else "\n"
+    span = _forced_options_span(text)
+    if span is None:
+        return _insert_forced_options_block(text, to_set, nl)
+
+    key_start, open_idx, close_idx = span
+    entry_list = _forced_option_entries(text, open_idx, close_idx)
+    entries = {e["key"]: e for e in entry_list}
+
+    # Where the closing brace sits, and the indentation to give new lines.
+    close_ls = close_idx
+    while close_ls > open_idx + 1 and text[close_ls - 1] in ' \t':
+        close_ls -= 1
+    close_own_line = text[close_ls - 1] == '\n'
+    key_ls = text.rfind('\n', 0, key_start) + 1
+    base_indent = text[key_ls:key_start] if not text[key_ls:key_start].strip() else ""
+    entry_indent = next((e["indent"] for e in entry_list if e["indent"] is not None), None)
+    if entry_indent is None:
+        entry_indent = base_indent + ("    " if base_indent.startswith(" ") else "\t")
+
+    # Every piece of new text is worked out before anything is spliced, so
+    # a value that is refused leaves the mission untouched.
+    ops = []        # (start, end, replacement)
+    for key in to_remove:
+        e = entries.get(key)
+        if e is None:
+            raise ValueError(f"forcedOptions: cannot locate [{key}] in the block")
+        ops.append((e["start"], e["end"], ""))
+
+    new_lines = []
+    for key in sorted(to_set):
+        e = entries.get(key)
+        if e is not None:
+            indent = e["indent"] if e["indent"] is not None else entry_indent
+            literal = _forced_option_literal(key, to_set[key], text[e["vs"]:e["ve"]], indent, nl)
+            ops.append((e["vs"], e["ve"], literal))
+        else:
+            literal = _forced_option_literal(key, to_set[key], None, entry_indent, nl)
+            new_lines.append(f'{entry_indent}["{_lua_str_escape(key)}"] = {literal},{nl}')
+
+    if new_lines:
+        # A last entry written without a trailing comma needs one now.
+        kept = [e for e in entry_list if e["key"] not in to_remove]
+        if kept and not kept[-1]["comma"]:
+            ops.append((kept[-1]["ve"], kept[-1]["ve"], ","))
+        if close_own_line:
+            ops.append((close_ls, close_ls, "".join(new_lines)))
+        else:
+            ops.append((close_idx, close_idx, nl + "".join(new_lines) + base_indent))
+
+    for start, end, replacement in sorted(ops, key=lambda o: (o[0], o[1]), reverse=True):
+        text = text[:start] + replacement + text[end:]
     return text
+
+
+def _insert_forced_options_block(text: str, options: dict, nl: str) -> str:
+    """Add a forcedOptions table to a mission that has none, as the last
+    entry of the mission table, laid out the way DCS writes it."""
+    if not options:
+        return text
+
+    end_m = re.search(r'\n\} -- end of mission', text, re.IGNORECASE)
+    insert_at = end_m.start() + 1 if end_m else text.rfind("}")
+    if insert_at <= 0:
+        raise ValueError("forcedOptions: cannot find the end of the mission table")
+
+    # Indent like the line above the insertion point.
+    prev_ls = text.rfind('\n', 0, max(insert_at - 1, 0)) + 1
+    top = re.match(r'[ \t]*', text[prev_ls:insert_at]).group(0) or "    "
+    inner = top + ("    " if top.startswith(" ") else "\t")
+
+    lines = [f'{top}["forcedOptions"] = ', f'{top}{{']
+    for key in sorted(options):
+        literal = _forced_option_literal(key, options[key], None, inner, nl)
+        lines.append(f'{inner}["{_lua_str_escape(key)}"] = {literal},')
+    lines.append(f'{top}}}, -- end of ["forcedOptions"]')
+    block = nl.join(lines) + nl
+    if end_m is None and not text[:insert_at].endswith('\n'):
+        block = nl + block
+    return text[:insert_at] + block + text[insert_at:]
 
 
 def _replace_mission_goals(text: str, goals: list) -> str:

@@ -442,12 +442,9 @@ def extract_full_mission_data(
     itself reports.
 
     `options_text` is the raw Lua text from the .miz's `options` file (if
-    available). When supplied, missionOptions falls back to the
-    options/difficulty block for any keys missing from mission/forcedOptions.
-    DCS ME writes both, but some hand-edited or third-party-modified
-    missions only have the difficulty block — without this fallback those
-    options would render as "Not Set" (gray) when the user has actually
-    forced them off.
+    available). When supplied, `missionOptionDefaults` carries the
+    options/difficulty value of every option the mission does not force,
+    for display. `missionOptions` is only ever what the mission forces.
 
     Returns dict with: overview, groups[], units[], threats[], ewRadars[], airbases[]
     """
@@ -530,7 +527,8 @@ def extract_full_mission_data(
 
     drawings = _extract_drawings(mission_dict, theater, has_projection)
     trigger_zones = _extract_trigger_zones(mission_dict, theater, has_projection)
-    mission_options = _extract_mission_options(mission_dict, options_text)
+    mission_options = _extract_mission_options(mission_dict)
+    mission_option_defaults = _extract_mission_option_defaults(mission_options, options_text)
 
     return {
         "overview": overview,
@@ -542,6 +540,7 @@ def extract_full_mission_data(
         "drawings": drawings,
         "triggerZones": trigger_zones,
         "missionOptions": mission_options,
+        "missionOptionDefaults": mission_option_defaults,
     }
 
 
@@ -717,69 +716,72 @@ def _extract_overview(d: dict, theater: str) -> dict:
     }
 
 
-def _extract_mission_options(d: dict, options_text: str | None = None) -> dict:
-    """Extract forcedOptions and mission-level options from the mission dict.
+# forcedOptions keys the client sees as on/off. `birds` is a NUMBER in DCS
+# (0 = off) and is shown as on/off here; the writer puts a number back
+# (unit_editor._forced_option_literal).
+FORCED_BOOL_KEYS = [
+    "padlock", "permitCrash", "immortal", "fuel",
+    "miniHUD", "easyRadar", "easyFlight",
+    "externalViews", "birds", "userMarks", "wakeTurbulence",
+    "accidental_failures", "easyComms", "RBDAI",
+    # Added in v0.9.4 — common DCS ME forcedOptions absent from the
+    # original list. weapons = "Unlimited Weapons" force toggle.
+    # spectatorExternalViews = let MP spectators use external views.
+    # helicopterSimplifiedFlightModel = the SFM/PFM toggle on helos.
+    "weapons", "spectatorExternalViews", "helicopterSimplifiedFlightModel",
+    # The key DCS itself writes for easy comms. `easyComms` above is not
+    # a DCS key; it stays listed only because older downloads from this
+    # app wrote it into forcedOptions.
+    "easyCommunication",
+]
+# Integer/enum fields. NOTE: optionsView and civTraffic accept BOTH
+# numeric and string forms in DCS; the string normalisation below
+# converts strings to numbers so a numeric enum select renders them.
+FORCED_ENUM_KEYS = [
+    "labels", "civTraffic", "geffect", "optionsView",
+]
+# String enum fields, carried through as-is.
+FORCED_STRING_ENUM_KEYS = [
+    "iconsTheme",  # "nato" / "russian" / "generic"
+]
 
-    DCS forcedOptions controls what players can/cannot do:
-    - labels, padlock, externalViews, birds, civTraffic, easyFlight, etc.
-    These are set in the ME under 'Mission Options'.
+# DCS uses both "optview_*" strings (newer .miz) and 0-3 ints (older).
+# Normalised to ints for the client, which uses numeric enum keys.
+OPTIONS_VIEW_STR_TO_INT = {
+    "optview_all":         0,
+    "optview_myallies":    1,
+    "optview_onlymap":     2,
+    "optview_myaircraft":  3,
+}
+# civTraffic similarly: "off" / "low" / "medium" / "high" → 0..3.
+CIV_TRAFFIC_STR_TO_INT = {
+    "off": 0, "low": 1, "medium": 2, "high": 3,
+}
+# The way back, for writing a changed value into a mission that stores
+# the string form. Only the names that are both in the maps above and in
+# DCS's own list of values; a number with no entry here is refused by
+# the writer instead of being written as a guess.
+FORCED_ENUM_INT_TO_STR = {
+    "optionsView": {0: "optview_all", 2: "optview_onlymap", 3: "optview_myaircraft"},
+    "civTraffic": {1: "low", 2: "medium", 3: "high"},
+}
 
-    When `options_text` is supplied, falls back to options/difficulty for
-    any keys not present in mission/forcedOptions. DCS writes both blocks
-    when the user toggles in the ME, but hand-edited / third-party miz
-    files sometimes only carry the difficulty block; without this
-    fallback those forced options would render as "Not Set" (gray) in
-    the planner UI even though they're actually forced off.
+
+def normalise_forced_options(forced: dict) -> dict:
+    """A forcedOptions table as the client sees it: flat key → value, with
+    on/off keys as booleans and the string enums above as numbers.
+
+    The writer (unit_editor._replace_forced_options) compares an incoming
+    edit against this same view of the block on disk, so the two must not
+    drift apart: a key whose normalised value is unchanged is never
+    rewritten, which is what keeps `birds = 0` a number.
     """
-    forced = d.get("forcedOptions", {})
-    if not isinstance(forced, dict):
-        forced = {}
-
-    # DCS stores these as nested dicts; flatten to simple key-value pairs.
-    # Boolean fields (true/false).
-    bool_keys = [
-        "padlock", "permitCrash", "immortal", "fuel",
-        "miniHUD", "easyRadar", "easyFlight",
-        "externalViews", "birds", "userMarks", "wakeTurbulence",
-        "accidental_failures", "easyComms", "RBDAI",
-        # Added in v0.9.4 — common DCS ME forcedOptions absent from the
-        # original list. weapons = "Unlimited Weapons" force toggle.
-        # spectatorExternalViews = let MP spectators use external views.
-        # helicopterSimplifiedFlightModel = the SFM/PFM toggle on helos.
-        "weapons", "spectatorExternalViews", "helicopterSimplifiedFlightModel",
-    ]
-    # Integer/enum fields. NOTE: optionsView and civTraffic accept BOTH
-    # numeric and string forms in DCS; the string normalisation below
-    # converts strings to numbers so the frontend EnumSelect (which
-    # keys on numbers) renders the value correctly.
-    enum_keys = [
-        "labels", "civTraffic", "geffect", "optionsView",
-    ]
-    # String enum fields. Carried through as-is — frontend handles
-    # rendering via a separate OPTION_DEFS entry with format='strenum'.
-    string_enum_keys = [
-        "iconsTheme",  # "nato" / "russian" / "generic"
-    ]
-
-    # DCS uses both "optview_*" strings (newer .miz) and 0-3 ints (older).
-    # Normalise to ints for the frontend, which uses numeric enum keys.
-    OPTIONS_VIEW_STR_TO_INT = {
-        "optview_all":         0,
-        "optview_myallies":    1,
-        "optview_onlymap":     2,
-        "optview_myaircraft":  3,
-    }
-    # civTraffic similarly: "off" / "low" / "medium" / "high" → 0..3.
-    CIV_TRAFFIC_STR_TO_INT = {
-        "off": 0, "low": 1, "medium": 2, "high": 3,
-    }
-
     result: dict = {}
-    for k in bool_keys:
+    for k in FORCED_BOOL_KEYS:
         v = forced.get(k)
         if v is not None:
             result[k] = bool(v)
-    for k in enum_keys:
+    for k in FORCED_ENUM_KEYS:
         v = forced.get(k)
         if v is None:
             continue
@@ -792,7 +794,7 @@ def _extract_mission_options(d: dict, options_text: str | None = None) -> dict:
                 result[k] = CIV_TRAFFIC_STR_TO_INT[v.lower()]
                 continue
         result[k] = v
-    for k in string_enum_keys:
+    for k in FORCED_STRING_ENUM_KEYS:
         v = forced.get(k)
         if v is not None:
             result[k] = v
@@ -802,34 +804,47 @@ def _extract_mission_options(d: dict, options_text: str | None = None) -> dict:
         if k not in result:
             result[k] = v
 
-    # Fallback: scan options/difficulty for any keys we still don't have.
-    # We only handle simple scalar values here (bool / int / float /
-    # string) — enum strings like "realistic" stay as-is so the frontend
-    # at least shows a non-undefined value rather than gray.
-    if options_text:
-        diff_extras = _parse_options_difficulty(options_text)
-        # Translate difficulty key names back to forcedOptions key names.
-        # Only one rename today: easyCommunication ↔ easyComms.
-        renames = {"easyCommunication": "easyComms"}
-        for d_key, val in diff_extras.items():
-            fo_key = renames.get(d_key, d_key)
-            if fo_key in result:
-                continue  # forcedOptions wins
-            if fo_key in bool_keys:
-                # difficulty might store booleans as strings ("true"/"false")
-                if isinstance(val, bool):
-                    result[fo_key] = val
-                elif isinstance(val, str) and val.lower() in ("true", "false"):
-                    result[fo_key] = (val.lower() == "true")
-                elif isinstance(val, (int, float)):
-                    result[fo_key] = bool(val)
-            elif fo_key in enum_keys:
-                if isinstance(val, (int, float)):
-                    result[fo_key] = int(val)
-                # Skip string enum values (older missions store geffect as
-                # "realistic"/"none" — frontend expects ints, would break).
-
     return result
+
+
+def _extract_mission_options(d: dict) -> dict:
+    """The options this mission FORCES on every player, and nothing else.
+
+    DCS forcedOptions controls what players can/cannot do:
+    - labels, padlock, externalViews, birds, civTraffic, easyFlight, etc.
+    These are set in the ME under 'Mission Options'. A key that is present
+    is enforced; an absent key is each player's own choice.
+
+    This used to be topped up from the `options` file's difficulty block
+    (v0.5.2), so an unforced key showed a value instead of "Not Set". The
+    download then wrote the whole set back, which turned the mission
+    maker's personal settings into forced options for everyone. Those
+    values now travel separately: see _extract_mission_option_defaults.
+    """
+    forced = d.get("forcedOptions", {})
+    if not isinstance(forced, dict):
+        forced = {}
+    return normalise_forced_options(forced)
+
+
+def _extract_mission_option_defaults(forced: dict, options_text: str | None) -> dict:
+    """options/difficulty values for the keys the mission does NOT force.
+
+    Display only. The `options` file in a .miz is the mission maker's own
+    settings at save time: a hint at what an unforced key is likely to be,
+    never something to write into forcedOptions.
+
+    `forced` is the result of _extract_mission_options. Keys use the
+    forcedOptions spelling, which is the difficulty spelling too.
+    """
+    if not options_text:
+        return {}
+    known = set(FORCED_BOOL_KEYS) | set(FORCED_ENUM_KEYS) | set(FORCED_STRING_ENUM_KEYS)
+    wanted = {
+        k: v for k, v in _parse_options_difficulty(options_text).items()
+        if k in known and k not in forced
+    }
+    return normalise_forced_options(wanted)
 
 
 # Match `["key"] = value` pairs inside the difficulty block. Captures the
@@ -842,8 +857,8 @@ _DIFFICULTY_KV_RE = re.compile(
 def _parse_options_difficulty(options_text: str) -> dict:
     """Extract scalar `["key"] = value` pairs from the options/difficulty block.
 
-    Returns a dict mapping key → bool / int / float / str. Used as a
-    fallback when mission/forcedOptions doesn't carry the value.
+    Returns a dict mapping key → bool / int / float / str. Feeds
+    missionOptionDefaults (display only).
     """
     diff_match = re.search(r'\["difficulty"\]\s*=\s*\n?\s*\{', options_text)
     if not diff_match:

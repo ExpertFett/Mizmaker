@@ -29,6 +29,10 @@ interface MissionState {
   drawings: MissionDrawing[];
   triggerZones: TriggerZone[];
   missionOptions: MissionOptions;
+  /** The forced options exactly as the mission arrived with them. The
+   *  download sends a forcedOptions edit only when `missionOptions` has
+   *  moved away from this (utils/missionOptions.ts). */
+  loadedMissionOptions: MissionOptions;
   clientUnits: ClientUnit[];
   laserCapableUnits: LaserCapableUnit[];
   allUnitsDonor: { unitId: number; name: string; type: string; groupName: string; coalition: string }[];
@@ -89,6 +93,7 @@ export const useMissionStore = create<MissionState>((set, get) => ({
   drawings: [],
   triggerZones: [],
   missionOptions: {},
+  loadedMissionOptions: {},
   clientUnits: [],
   laserCapableUnits: [],
   allUnitsDonor: [],
@@ -141,6 +146,7 @@ export const useMissionStore = create<MissionState>((set, get) => ({
       drawings: data.drawings || [],
       triggerZones: data.triggerZones || [],
       missionOptions: data.missionOptions || {},
+      loadedMissionOptions: data.missionOptions || {},
       clientUnits: [...(data.clientUnits || [])].sort((a, b) => a.groupName.localeCompare(b.groupName)),
       laserCapableUnits: [...((data as any).laserCapableUnits || [])].sort((a: LaserCapableUnit, b: LaserCapableUnit) => a.groupName.localeCompare(b.groupName)),
       allUnitsDonor: [...(data.allUnitsDonor || [])].sort((a, b) => a.groupName.localeCompare(b.groupName)),
@@ -185,7 +191,7 @@ export const useMissionStore = create<MissionState>((set, get) => ({
     set({
       sessionId: null, hostToken: null, sessionToken: null, assignedGroup: null,
       role: 'mission_maker' as const, filename: null, theater: null, overview: null,
-      groups: [], units: [], threats: [], ewRadars: [], airbases: [], drawings: [], triggerZones: [], missionOptions: {},
+      groups: [], units: [], threats: [], ewRadars: [], airbases: [], drawings: [], triggerZones: [], missionOptions: {}, loadedMissionOptions: {},
       clientUnits: [], laserCapableUnits: [], allUnitsDonor: [], pylonOptions: {}, suggestions: [],
       allGroupsRenamer: [], liveryData: [], laserClsids: [], dtcFlights: [],
       countries: [],

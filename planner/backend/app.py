@@ -65,7 +65,7 @@ from services.miz_editor import (
     apply_forced_options_to_options_file,
     set_waypoint_orbit, clear_waypoint_orbit,
 )
-from services.unit_editor import apply_unit_edits
+from services.unit_editor import apply_unit_edits, forced_options_changes
 from services.trigger_editor import (
     extract_triggers,
     list_audio_files,
@@ -795,9 +795,9 @@ def upload():
 
     try:
         # Planner map data (groups with waypoints, units, threats, airbases, drawings)
-        # Pass options text so missionOptions can fall back to options/difficulty
-        # when the mission/forcedOptions block is missing keys (some hand-edited
-        # missions only carry the difficulty block).
+        # Pass options text so the response can carry missionOptionDefaults:
+        # the options/difficulty value of each option the mission does NOT
+        # force (display only; missionOptions is the forced set alone).
         try:
             options_text_for_parse = extract_options_from_miz(miz_bytes)
         except Exception:
@@ -1564,16 +1564,23 @@ def download():
         # 4. forcedOptions is mirrored in the top-level `options` file's
         # ["difficulty"] block — that's what DCS ME displays. Keep the two
         # in sync so the user's option toggles are visible in the ME.
+        # Only the keys the edit CHANGES are mirrored, measured against the
+        # mission as it was before this download: a client that sends the
+        # options back untouched must leave the options file alone too.
         new_options_text = None
         forced_options_edits = [e for e in unit_edits if e.get("field") == "forcedOptions"]
         if forced_options_edits:
-            current_options = extract_options_from_miz(session["miz_bytes"])
+            try:
+                # Each edit is a complete set, so the last one decides.
+                changed, _removed = forced_options_changes(
+                    session.get("mission_text", session["original_mission_text"]),
+                    forced_options_edits[-1].get("value") or {},
+                )
+            except Exception:
+                changed = {}  # the edit itself is reported via X-Edit-Results
+            current_options = extract_options_from_miz(session["miz_bytes"]) if changed else None
             if current_options is not None:
-                # Later forcedOptions edits win
-                merged: dict = {}
-                for e in forced_options_edits:
-                    merged.update(e.get("value") or {})
-                new_options_text = apply_forced_options_to_options_file(current_options, merged)
+                new_options_text = apply_forced_options_to_options_file(current_options, changed)
 
         miz_bytes = repack_miz(
             session["miz_bytes"], mission_text,
