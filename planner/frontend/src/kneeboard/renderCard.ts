@@ -9,9 +9,7 @@ import { createRoot } from 'react-dom/client';
 import html2canvas from 'html2canvas';
 import type { ReactElement } from 'react';
 import { applyKbTheme, type KneeboardTheme, type KbVarMap } from './cardStyles';
-
-const CARD_W = 600;
-const CARD_H = 850;
+import { CARD_H, CARD_W, type ExportScale } from './exportScale';
 
 /**
  * Capture a visible DOM element as a PNG blob.
@@ -37,11 +35,16 @@ export async function captureElementToBlob(element: HTMLElement): Promise<Blob> 
  * Render a React element into a real DOM node and capture as PNG blob.
  * The container is placed in a clipped wrapper so it's in the document
  * flow (html2canvas needs computed styles) but not visible to the user.
+ *
+ * `scale` is the pixel density of the PNG (exportScale.ts): 1 gives the
+ * 600 x 850 page, 2 the same layout at 1200 x 1700. The card itself is
+ * always laid out at 600 x 850.
  */
 export async function renderCardToBlob(
   element: ReactElement,
   theme: KneeboardTheme = 'night',
   customThemeVars?: KbVarMap,
+  scale: ExportScale = 1,
 ): Promise<Blob> {
   // Position off-screen but fully visible — html2canvas needs computed styles
   // and skips elements that are clipped/hidden/zero-opacity
@@ -82,7 +85,7 @@ export async function renderCardToBlob(
       // Backdrop behind the card (rarely visible — the card fills the
       // frame). Match it to the theme so any gap reads correctly.
       backgroundColor: theme === 'day' ? '#ffffff' : '#0a1520',
-      scale: 1,
+      scale,
       logging: false,
       useCORS: true,
       // Tell html2canvas to scroll to where our element is

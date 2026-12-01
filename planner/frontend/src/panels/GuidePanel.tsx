@@ -364,6 +364,7 @@ const SECTIONS: Section[] = [
     <>
       <p>Per-flight cards rendered as PNG + injected into each player aircraft's <Mono>KNEEBOARD/&lt;aircraft&gt;/IMAGES</Mono> path on download. Cards are toggleable per mission; the active SOP feeds their defaults.</p>
       <p>Theme: <Chip>Night</Chip> (dark, default) or <Chip>Day</Chip> (white for daylight printing). The colour scheme drives every card via CSS variables.</p>
+      <p><b>Page size</b> (under the inject checkbox): <Chip>Standard</Chip> exports each page at 600 × 850. <Chip>Sharp</Chip> exports the same layout at 1200 × 1700 for high-resolution and VR displays; files are about three times larger.</p>
       <p>Two card sets, switched at the top of the Kneeboard tab. <Chip>Lean</Chip> (default) packs each flight into three or four pages and leaves out any page with nothing on it. <Chip>Classic</Chip> prints one topic per card. Pages are numbered in deck order, and DCS shows them in that order.</p>
     </>
   ) },

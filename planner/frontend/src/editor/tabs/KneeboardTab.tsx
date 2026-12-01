@@ -46,6 +46,7 @@ import { PopupAttackCard } from '../../kneeboard/PopupAttackCard';
 import type { PopupAttackInput } from '../../utils/popupAttack';
 import { PopupAttackEditor } from './PopupAttackEditor';
 import { renderCardToBlob, downloadBlob } from '../../kneeboard/renderCard';
+import { exportScaleOf, exportSizeLabel } from '../../kneeboard/exportScale';
 import { kbThemeStyle, type KneeboardTheme } from '../../kneeboard/cardStyles';
 import { KneeboardThemeCustomizer } from './KneeboardThemeCustomizer';
 import { useSopStore } from '../../sop/sopStore';
@@ -224,6 +225,10 @@ export function KneeboardTab() {
   // Forwarded to every kbThemeStyle / applyKbTheme call so the live
   // preview + the PNG render see the same colours. (v1.19.37)
   const customThemeVars = kneeboardSettings.customThemeVars;
+  // Page size on export (v1.19.175). Every PNG this tab makes goes through
+  // renderPng, so the .zip download cannot miss the setting on one card.
+  const exportScale = exportScaleOf(kneeboardSettings.exportScale);
+  const renderPng: typeof renderCardToBlob = (el, th, vars) => renderCardToBlob(el, th, vars, exportScale);
 
   // Card set (v1.19.170). Lean is the default; classic stays available.
   const lean = (kneeboardSettings.deck ?? 'lean') === 'lean';
@@ -310,7 +315,7 @@ export function KneeboardTab() {
     if (lean) {
       const fetched = await fetchLeanData(leanCtx, g, cards);
       for (const e of buildLeanFlightDeck(leanCtx, g, cards, fetched)) {
-        results.push({ name: e.file, blob: await renderCardToBlob(e.element, theme, themeVars) });
+        results.push({ name: e.file, blob: await renderPng(e.element, theme, themeVars) });
       }
     }
 
@@ -318,14 +323,14 @@ export function KneeboardTab() {
     // one page now carries route + crew + stores + TOLD.
     if (!lean && (cards.flight || cards.lineup)) {
       const el = createElement(FlightCard, { opts, group: g, clientUnits, laserCodeBase: activeSop?.laserCodeBase, overview: overview || undefined, notes: cardNotes.flight, fuelOverride: fuelOverrides[g.groupName], flightDataOverride: flightDataOverrides[g.groupName], weather: wx, coordFormat, speedRef, machThreshold });
-      results.push({ name: `${safeName}_Flight.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_Flight.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (!lean && (cards.stationLoadout)) {
       const el = createElement(StationLoadoutCard, { opts,
         group: g, clientUnits, overview: overview || undefined,
         laserCodeBase: activeSop?.laserCodeBase, notes: cardNotes.stationLoadout,
       });
-      results.push({ name: `${safeName}_Stations.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_Stations.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (!lean && (cards.routeProfile)) {
       // Terrain has to be in hand before the card is rasterised — html2canvas
@@ -335,7 +340,7 @@ export function KneeboardTab() {
       const el = createElement(RouteProfileCard, { opts,
         group: g, samples, overview: overview || undefined, notes: cardNotes.routeProfile,
       });
-      results.push({ name: `${safeName}_Profile.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_Profile.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (cards.camelot) {
       const el = createElement(CamelotCard, {
@@ -346,7 +351,7 @@ export function KneeboardTab() {
         flightDataOverride: flightDataOverrides[g.groupName],
         notes: cardNotes.camelot,
       });
-      results.push({ name: `${safeName}_Camelot.png`, blob: await renderCardToBlob(el, theme, customThemeVars) });
+      results.push({ name: `${safeName}_Camelot.png`, blob: await renderPng(el, theme, customThemeVars) });
     }
     if (!lean && (cards.airfieldDiagram)) {
       const fields = airfieldsForFlight(g, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields);
@@ -360,17 +365,17 @@ export function KneeboardTab() {
         });
         results.push({
           name: pages > 1 ? `${safeName}_Fields_${pg + 1}.png` : `${safeName}_Fields.png`,
-          blob: await renderCardToBlob(el, theme, themeVars),
+          blob: await renderPng(el, theme, themeVars),
         });
       }
     }
     if (!lean && (cards.comms)) {
       const el = createElement(CommsCard, { group: g, allGroups: groups, overview: overview || undefined, notes: cardNotes.comms, airbases, sopComms: activeSop?.comms });
-      results.push({ name: `${safeName}_Comms.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_Comms.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (!lean && (cards.routeDetail)) {
       const el = createElement(RouteDetailCard, { group: g, threats, overview: overview || undefined, notes: cardNotes.routeDetail, coordFormat, drawings });
-      results.push({ name: `${safeName}_RouteDetail.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_RouteDetail.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (!lean && (cards.stripMap)) {
       const sheets = stripMapPageCount(g, opts.nav.waypointsPerStripPage);
@@ -382,7 +387,7 @@ export function KneeboardTab() {
         });
         results.push({
           name: sheets > 1 ? `${g.groupName}_StripMap_${sp + 1}.png` : `${g.groupName}_StripMap.png`,
-          blob: await renderCardToBlob(el, theme, themeVars),
+          blob: await renderPng(el, theme, themeVars),
         });
       }
     }
@@ -392,16 +397,16 @@ export function KneeboardTab() {
       const acType = g.units[0]?.type || '';
       if (cards.radioPresets && activeSop?.commPlan?.maps.some((m) => m.aircraft === acType)) {
         const el = createElement(RadioPresetCard, { aircraft: acType, plan: activeSop.commPlan, overview: overview || undefined });
-        results.push({ name: `RadioPresets_${acType}.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: `RadioPresets_${acType}.png`, blob: await renderPng(el, theme, themeVars) });
       }
     }
     if (!lean && (cards.fuelLadder)) {
       const el = createElement(FuelLadderCard, { opts, group: g, clientUnits, overview: overview || undefined, notes: cardNotes.fuelLadder, fuelOverride: fuelOverrides[g.groupName] });
-      results.push({ name: `${safeName}_Fuel.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_Fuel.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (!lean && (cards.homePlate)) {
       const el = createElement(HomePlateCard, { opts, group: g, airbases, allGroups: groups, overview: overview || undefined, coordFormat });
-      results.push({ name: `${safeName}_HomePlate.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: `${safeName}_HomePlate.png`, blob: await renderPng(el, theme, themeVars) });
     }
     if (cards.weaponsAuto) {
       // Auto-inject one weapon-employment card per matched store from this
@@ -413,7 +418,7 @@ export function KneeboardTab() {
       const ids = matchWeaponsToLoadout(pylonNames);
       for (const id of ids) {
         const el = createElement(WeaponCard, { weaponIds: [id], page: 0, overview: overview || undefined });
-        results.push({ name: `${safeName}_W_${id}.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: `${safeName}_W_${id}.png`, blob: await renderPng(el, theme, themeVars) });
       }
     }
     return inDeckOrder(results);
@@ -427,18 +432,18 @@ export function KneeboardTab() {
       for (let p = 0; p < pageCount; p++) {
         const fname = pageCount === 1 ? 'Support_Assets.png' : `Support_Assets_${p + 1}.png`;
         const el = createElement(SupportAssetsCard, { opts, presets: presetsForUnits(clientUnits), groups, coalition, overview: overview || undefined, page: p, notes: cardNotes.supportAssets });
-        results.push({ name: fname, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: fname, blob: await renderPng(el, theme, themeVars) });
       }
     }
     if (!lean && cards.radioLadder) {
       const el = createElement(RadioLadderCard, { opts, groups, coalition, group: selectedGroup, airbases, sopComms: activeSop?.comms, presets: presetsForUnits(clientUnits), order: radioLadderOrder, overview: overview || undefined, notes: cardNotes.radioLadder });
-      results.push({ name: 'Radio_Ladder.png', blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: 'Radio_Ladder.png', blob: await renderPng(el, theme, themeVars) });
     }
     // v1.19.136 — Airbase Reference retired: its ILS/elevation columns moved
     // onto the Home Plate / Divert card, which already carried the rest.
     if (!lean && cards.bullseyeRef && overview) {
       const el = createElement(BullseyeRefCard, { overview, airbases, groups, threats, coalition, notes: cardNotes.bullseyeRef, coordFormat });
-      results.push({ name: 'Bullseye_Ref.png', blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: 'Bullseye_Ref.png', blob: await renderPng(el, theme, themeVars) });
     }
     // Lean: no enemy air defence, no Threats page.
     if (cards.threatCard && (!lean || threats.some((t) => t.coalition !== coalition && t.lat != null && t.lon != null))) {
@@ -446,12 +451,12 @@ export function KneeboardTab() {
       for (let p = 0; p < pageCount; p++) {
         const fname = pageCount === 1 ? 'Threat_Card.png' : `Threat_Card_${p + 1}.png`;
         const el = createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean });
-        results.push({ name: fname, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: fname, blob: await renderPng(el, theme, themeVars) });
       }
     }
     if (!lean && cards.weatherBrief && overview) {
       const el = createElement(WeatherBriefCard, { opts, overview, notes: cardNotes.weatherBrief });
-      results.push({ name: 'Weather_Brief.png', blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: 'Weather_Brief.png', blob: await renderPng(el, theme, themeVars) });
     }
     // SOP Comms card — only generated if a SOP is currently active.
     // No-op when the user has the toggle on but no SOP loaded; we don't
@@ -466,7 +471,7 @@ export function KneeboardTab() {
           notes: cardNotes.reconImagery,
         });
         const safe = rg.groupName.replace(/[^A-Za-z0-9]+/g, '_');
-        results.push({ name: `Recon_${safe}.png`, blob: await renderCardToBlob(el, theme, customThemeVars) });
+        results.push({ name: `Recon_${safe}.png`, blob: await renderPng(el, theme, customThemeVars) });
       }
     }
     if (cards.sopComms && activeSop) {
@@ -476,14 +481,14 @@ export function KneeboardTab() {
         const el = createElement(SopCommsCard, { sop: activeSop, overview: overview || undefined, page: p });
         results.push({
           name: pages > 1 ? `SOP_Comms_${p + 1}.png` : 'SOP_Comms.png',
-          blob: await renderCardToBlob(el, theme, themeVars),
+          blob: await renderPng(el, theme, themeVars),
         });
       }
     }
     // Transponder card — only when the active SOP carries a transponder plan.
     if (cards.transponder && activeSop?.transponder?.assignments?.length) {
       const el = createElement(TransponderCard, { transponder: activeSop.transponder, squadron: activeSop.squadron, overview: overview || undefined });
-      results.push({ name: 'Transponder.png', blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: 'Transponder.png', blob: await renderPng(el, theme, themeVars) });
     }
     // Lean never emits an empty page: no DMPIs, no DMPI list.
     if (cards.dmpiCard && (!lean || dmpis.length > 0)) {
@@ -493,7 +498,7 @@ export function KneeboardTab() {
         overview: overview || undefined,
         coordFormat,
       });
-      results.push({ name: 'DMPI_List.png', blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: 'DMPI_List.png', blob: await renderPng(el, theme, themeVars) });
     }
     if (cards.targetImagery && dmpis.length > 0) {
       const valid = dmpis.filter((d) => d.name.trim() && (d.lat !== 0 || d.lon !== 0));
@@ -504,7 +509,7 @@ export function KneeboardTab() {
           squadron: activeSop?.squadron, groups,
         });
         const safe = (valid[i].name || `Target_${i + 1}`).replace(/\s+/g, '_');
-        results.push({ name: `Target_${i + 1}_${safe}.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: `Target_${i + 1}_${safe}.png`, blob: await renderPng(el, theme, themeVars) });
         // Per-DMPI "Detail zoom" — a second, much closer print of the same
         // aim point (max tile zoom, ~0.3 NM frame).
         if (valid[i].detailZoom) {
@@ -513,7 +518,7 @@ export function KneeboardTab() {
             overview: overview || undefined, coordFormat,
             squadron: activeSop?.squadron, groups, detail: true,
           });
-          results.push({ name: `Target_${i + 1}_${safe}_Detail.png`, blob: await renderCardToBlob(det, theme, themeVars) });
+          results.push({ name: `Target_${i + 1}_${safe}_Detail.png`, blob: await renderPng(det, theme, themeVars) });
         }
       }
     }
@@ -524,13 +529,13 @@ export function KneeboardTab() {
         squadron: activeSop?.squadron,
         overview: overview || undefined,
       });
-      results.push({ name: 'Mission_Notes.png', blob: await renderCardToBlob(el, theme, themeVars) });
+      results.push({ name: 'Mission_Notes.png', blob: await renderPng(el, theme, themeVars) });
     }
     if (cards.weaponsRef && weaponIds.length > 0) {
       const pageCount = weaponCardPageCount(weaponIds);
       for (let p = 0; p < pageCount; p++) {
         const el = createElement(WeaponCard, { weaponIds, page: p, overview: overview || undefined });
-        results.push({ name: `Weapon_${p + 1}.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: `Weapon_${p + 1}.png`, blob: await renderPng(el, theme, themeVars) });
       }
     }
     if (cards.popupAttack && popupAttacks.length > 0) {
@@ -538,7 +543,7 @@ export function KneeboardTab() {
       for (let i = 0; i < total; i++) {
         const el = createElement(PopupAttackCard, { input: popupAttacks[i], overview: overview || undefined, index: i + 1, total });
         const safe = (popupAttacks[i].name || `Attack_${i + 1}`).replace(/\s+/g, '_');
-        results.push({ name: `Popup_${i + 1}_${safe}.png`, blob: await renderCardToBlob(el, theme, themeVars) });
+        results.push({ name: `Popup_${i + 1}_${safe}.png`, blob: await renderPng(el, theme, themeVars) });
       }
     }
     return inDeckOrder(results);
@@ -873,6 +878,22 @@ export function KneeboardTab() {
             />
             Inject selected cards into .miz on download
           </label>
+          {/* Page size (v1.19.175): Standard unless the planner asks for Sharp.
+              Covers the .zip download and the .miz injection. */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 13, color: '#e4e8ed' }}>Page size</span>
+            <div className="seg" role="group" aria-label="Kneeboard page size">
+              <button type="button" aria-pressed={exportScale === 1} onClick={() => setKneeboardSettings({ exportScale: 1 })}
+                      title={`${exportSizeLabel(1)} pixels`}>Standard</button>
+              <button type="button" aria-pressed={exportScale === 2} onClick={() => setKneeboardSettings({ exportScale: 2 })}
+                      title={`${exportSizeLabel(2)} pixels`}>Sharp</button>
+            </div>
+            <span style={{ fontSize: 11, color: '#7d8795' }}>
+              {exportScale === 2
+                ? `${exportSizeLabel(2)} px: crisper text, files about three times larger. Try one mission in DCS before using it for an event.`
+                : `${exportSizeLabel(1)} px. Sharp doubles it for high-resolution and VR displays.`}
+            </span>
+          </div>
         </div>
       </div>
 

@@ -199,7 +199,10 @@ commits.
    empty sections. Page-fit pixel budgets live in `lean/leanLayout.ts`;
    data builders in `lean/leanData.ts` (pure, tested in
    `lean/lean.test.ts`). Filenames are numbered (`_01_Flight`) because
-   DCS orders kneeboard pages by filename. Inside `.kb-surface`
+   DCS orders kneeboard pages by filename. Export size is a setting
+   (`kneeboardSettings.exportScale`, `kneeboard/exportScale.ts`): cards
+   are always LAID OUT at 600 x 850, and scale 2 only raises the PNG's
+   pixel density, so never size a card from the export size. Inside `.kb-surface`
    `border-radius` is forced to 0, so draw squares, not dots. Card
    `.tsx` files export components only (lint) — helpers go in a `.ts`.
 10. **ATC mode (v1.19.172)**: a fifth app mode (`plannerMode.ts`

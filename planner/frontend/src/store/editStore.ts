@@ -102,6 +102,11 @@ export interface KneeboardSettings {
    *  route to fly or as a steerpoint list. Absent = decide from the route
    *  (see classifyRoute). */
   routeModes?: Record<string, 'route' | 'list'>;
+  /** Page size on export (v1.19.175): 1 = Standard 600 x 850 (default),
+   *  2 = Sharp 1200 x 1700, same layout, about three times the file size.
+   *  Applies to the .zip download and the .miz injection alike.
+   *  Read it through exportScaleOf() (kneeboard/exportScale.ts). */
+  exportScale?: 1 | 2;
   coordFormat: 'mgrs' | 'latlon';
   speedRef: 'auto' | 'cas' | 'tas' | 'gs' | 'mach';
   machThreshold: number;

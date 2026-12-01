@@ -37,6 +37,7 @@ import { TransponderCard } from '../kneeboard/TransponderCard';
 import { DmpiCard } from '../kneeboard/DmpiCard';
 import { NotesCard } from '../kneeboard/NotesCard';
 import { renderCardToBlob } from '../kneeboard/renderCard';
+import { exportScaleOf } from '../kneeboard/exportScale';
 import { useSopStore } from '../sop/sopStore';
 import { useGoalsStore } from '../store/goalsStore';
 import { useDmpiStore } from '../store/dmpiStore';
@@ -182,7 +183,8 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
       };
 
       const addCard = async (aircraftType: string, filename: string, el: React.ReactElement) => {
-        const blob = await renderCardToBlob(el, theme, customThemeVars);
+        // Same page size as the Kneeboard tab's own download. (v1.19.175)
+        const blob = await renderCardToBlob(el, theme, customThemeVars, exportScaleOf(kneeboardSettings.exportScale));
         kneeboards.push({ aircraft_type: aircraftType, filename, data: await blobToBase64(blob) });
       };
 
