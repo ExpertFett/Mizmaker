@@ -187,6 +187,21 @@ commits.
    Exceptions that stay text: the map-canvas labels in
    `map/layers/unitLayer.ts` / `RoutePlayback`, and the co-editor
    group name in `InviteManager` (it is data sent to the server).
+9. **Kneeboard card sets (v1.19.170)**: `kneeboardSettings.deck` is
+   `'lean'` (default) or `'classic'`. The lean pages (Flight + comms,
+   Route / Steerpoints, Diverts + weather, one-page Threats) are built
+   ONCE in `kneeboard/lean/leanDeck.ts` (`buildLeanFlightDeck`) and
+   taken by all three callers: the preview carousel, the .zip download
+   (both in `KneeboardTab.tsx`) and the .miz injection
+   (`ExportPanel.tsx`). Add or change a lean page there, not in three
+   places — the classic set is built three times and has drifted.
+   Lean rules: never emit an empty page, print each number once, hide
+   empty sections. Page-fit pixel budgets live in `lean/leanLayout.ts`;
+   data builders in `lean/leanData.ts` (pure, tested in
+   `lean/lean.test.ts`). Filenames are numbered (`_01_Flight`) because
+   DCS orders kneeboard pages by filename. Inside `.kb-surface`
+   `border-radius` is forced to 0, so draw squares, not dots. Card
+   `.tsx` files export components only (lint) — helpers go in a `.ts`.
 
 ## Test mission fixtures
 

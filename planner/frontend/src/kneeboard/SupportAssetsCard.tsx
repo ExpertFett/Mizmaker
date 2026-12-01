@@ -8,6 +8,7 @@ import type { MissionGroup, MissionOverviewData, RadioPresetRadio } from '../typ
 import { presetLabel } from './radioPresets';
 import { metersToFeet, msToKnots } from '../utils/conversions';
 import { DEFAULT_OPTIONS, type KneeboardOptions } from './options';
+import { shortTypeOf } from './supportTypes';
 
 interface SupportAssetsCardProps {
   groups: MissionGroup[];
@@ -72,28 +73,6 @@ export function supportAssetsPageCount(props: Pick<SupportAssetsCardProps, 'grou
 function formatFreq(freq: number, mod: number): string {
   if (!(freq > 0)) return '—';
   return mod === 0 ? freq.toFixed(3) : `${freq.toFixed(3)} FM`;
-}
-
-/** DCS type ids are long enough to overflow the column ("KC135MPRS" wanted
- *  125px in 84). Map the common support airframes to what a briefer says. */
-// Short enough to fit the column beside the frequency, channel and TACAN.
-// "KC-135M" keeps the MPRS distinction — the M is the drogue variant, which
-// is the half a Hornet driver actually needs.
-const TYPE_SHORT: [RegExp, string][] = [
-  [/^KC[-_]?135.*MPRS/i, 'KC-135M'],
-  [/^KC[-_]?135/i, 'KC-135'],
-  [/^KC[-_]?130/i, 'KC-130'],
-  [/^S[-_]?3B?/i, 'S-3B'],
-  [/^E[-_]?2/i, 'E-2C'],
-  [/^E[-_]?3/i, 'E-3A'],
-  [/^A[-_]?50/i, 'A-50'],
-  [/^IL[-_]?78/i, 'IL-78'],
-  [/^C[-_]?130/i, 'C-130'],
-];
-
-function shortTypeOf(acType: string): string {
-  for (const [re, label] of TYPE_SHORT) if (re.test(acType)) return label;
-  return acType.replace(/[_-]/g, ' ').split(' ').slice(0, 2).join(' ');
 }
 
 function formatAlt(wp: { altitude_m: number }): string {

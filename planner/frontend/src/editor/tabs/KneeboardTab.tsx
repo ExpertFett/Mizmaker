@@ -54,6 +54,10 @@ import type { Weather } from '../../utils/atmosphere';
 import { isPlayerGroup } from '../../utils/groups';
 import { resolveOptions, NOTES_FRACTION, type KneeboardOptions } from '../../kneeboard/options';
 import { notifyError, notifyInfo } from '../../store/notifyStore';
+import {
+  buildLeanFlightDeck, fetchLeanData, leanRouteKind,
+  type LeanDeckCtx, type LeanFetched,
+} from '../../kneeboard/lean/leanDeck';
 import { Icon } from '../../ui/Icon';
 
 const PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: string }[] = [
@@ -110,6 +114,33 @@ const NOTE_CARDS: { key: keyof KneeboardCards; label: string; perFlight: boolean
   { key: 'bullseyeRef', label: 'Bullseye Reference', perFlight: false },
   { key: 'threatCard', label: 'Threat Card', perFlight: false },
   { key: 'weatherBrief', label: 'Weather Briefing', perFlight: false },
+];
+
+/** Lean set (v1.19.170): three packed per-flight pages. The squadron card,
+ *  presets and weapon cards have no lean counterpart, so they stay as they
+ *  are and can ride along with either set. */
+const LEAN_PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: string }[] = [
+  { key: 'leanFlight', label: 'Flight + comms', desc: 'Crew, fuel, home plate, stores and every frequency once' },
+  { key: 'leanRoute', label: 'Route', desc: 'Map and one table with course, time, safe altitude and fuel, or a steerpoint list. Skipped when no route is planned' },
+  { key: 'leanDiverts', label: 'Diverts + weather', desc: 'Home plate and the nearest fields with a bullseye call, plus the weather numbers' },
+  ...PER_FLIGHT_CARDS.filter((c) => c.key === 'camelot' || c.key === 'radioPresets' || c.key === 'weaponsAuto'),
+];
+
+const LEAN_SHARED_KEEP: (keyof KneeboardCards)[] = [
+  'sopComms', 'transponder', 'dmpiCard', 'targetImagery', 'notesCard', 'weaponsRef', 'popupAttack',
+];
+const LEAN_SHARED_CARDS: { key: keyof KneeboardCards; label: string; desc: string }[] = [
+  { key: 'threatCard', label: 'Threats', desc: 'One page: threat map and expected resistance' },
+  ...SHARED_CARDS.filter((c) => LEAN_SHARED_KEEP.includes(c.key)),
+];
+
+const LEAN_NOTE_CARDS: { key: keyof KneeboardCards; label: string; perFlight: boolean }[] = [
+  { key: 'leanFlight', label: 'Flight + comms', perFlight: true },
+  { key: 'leanRoute', label: 'Route', perFlight: true },
+  { key: 'leanDiverts', label: 'Diverts + weather', perFlight: true },
+  { key: 'camelot', label: 'Camelot Kneeboards', perFlight: true },
+  { key: 'reconImagery', label: 'Recon Imagery', perFlight: false },
+  { key: 'threatCard', label: 'Threats', perFlight: false },
 ];
 
 export function KneeboardTab() {
@@ -194,6 +225,30 @@ export function KneeboardTab() {
   // preview + the PNG render see the same colours. (v1.19.37)
   const customThemeVars = kneeboardSettings.customThemeVars;
 
+  // Card set (v1.19.170). Lean is the default; classic stays available.
+  const lean = (kneeboardSettings.deck ?? 'lean') === 'lean';
+  const perFlightList = lean ? LEAN_PER_FLIGHT_CARDS : PER_FLIGHT_CARDS;
+  const sharedList = lean ? LEAN_SHARED_CARDS : SHARED_CARDS;
+  const noteList = lean ? LEAN_NOTE_CARDS : NOTE_CARDS;
+  // Everything the lean deck builder reads, in one stable object: the
+  // preview, the .zip download and the route-mode hint all take the same
+  // pages from it. Memoised on the stores it is derived from so the
+  // preview's terrain fetch does not refire on every render.
+  const leanCtx = useMemo<LeanDeckCtx>(() => ({
+    groups, clientUnits, airbases, drawings,
+    overview: overview || undefined,
+    opts: resolveOptions(kneeboardSettings.options),
+    coordFormat: kneeboardSettings.coordFormat,
+    sopComms: activeSop?.comms,
+    laserCodeBase: activeSop?.laserCodeBase,
+    cardNotes: kneeboardSettings.cardNotes ?? {},
+    fuelOverrides: kneeboardSettings.fuelOverrides ?? {},
+    flightDataOverrides: kneeboardSettings.flightDataOverrides ?? {},
+    radioLadderOrder: kneeboardSettings.radioLadderOrder ?? [],
+    routeModes: kneeboardSettings.routeModes ?? {},
+  }), [groups, clientUnits, airbases, drawings, overview, kneeboardSettings, activeSop]);
+  const routeModes = leanCtx.routeModes;
+
   const playerGroups = groups.filter(isPlayerGroup);
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(
     playerGroups[0]?.groupId ?? null,
@@ -211,7 +266,11 @@ export function KneeboardTab() {
 
   // Auto-select first player group when groups load
   useEffect(() => {
-    if (selectedGroupId === null && playerGroups.length > 0) {
+    // Also when the selection is not a player flight in THIS mission: the
+    // tab stays mounted across missions, so an id carried over from the
+    // last one can land on an AI group here and preview cards for it.
+    const stale = selectedGroupId !== null && !playerGroups.some((g) => g.groupId === selectedGroupId);
+    if ((selectedGroupId === null || stale) && playerGroups.length > 0) {
       setSelectedGroupId(playerGroups[0].groupId);
     }
   }, [playerGroups, selectedGroupId]);
@@ -246,20 +305,29 @@ export function KneeboardTab() {
     // drop the popup card without changing what the strikers get. (v1.19.126)
     const cards = cardsFor(g.groupName);
 
+    // Lean set: the deck builder decides which pages this flight gets and
+    // names the files so they sort in deck order.
+    if (lean) {
+      const fetched = await fetchLeanData(leanCtx, g, cards);
+      for (const e of buildLeanFlightDeck(leanCtx, g, cards, fetched)) {
+        results.push({ name: e.file, blob: await renderCardToBlob(e.element, theme, themeVars) });
+      }
+    }
+
     // v1.19.136 — the old Route Card ('lineup') merged into the Flight Card:
     // one page now carries route + crew + stores + TOLD.
-    if (cards.flight || cards.lineup) {
+    if (!lean && (cards.flight || cards.lineup)) {
       const el = createElement(FlightCard, { opts, group: g, clientUnits, laserCodeBase: activeSop?.laserCodeBase, overview: overview || undefined, notes: cardNotes.flight, fuelOverride: fuelOverrides[g.groupName], flightDataOverride: flightDataOverrides[g.groupName], weather: wx, coordFormat, speedRef, machThreshold });
       results.push({ name: `${safeName}_Flight.png`, blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.stationLoadout) {
+    if (!lean && (cards.stationLoadout)) {
       const el = createElement(StationLoadoutCard, { opts,
         group: g, clientUnits, overview: overview || undefined,
         laserCodeBase: activeSop?.laserCodeBase, notes: cardNotes.stationLoadout,
       });
       results.push({ name: `${safeName}_Stations.png`, blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.routeProfile) {
+    if (!lean && (cards.routeProfile)) {
       // Terrain has to be in hand before the card is rasterised — html2canvas
       // captures whatever is on screen at that instant, so an in-flight fetch
       // would export an empty profile.
@@ -280,7 +348,7 @@ export function KneeboardTab() {
       });
       results.push({ name: `${safeName}_Camelot.png`, blob: await renderCardToBlob(el, theme, customThemeVars) });
     }
-    if (cards.airfieldDiagram) {
+    if (!lean && (cards.airfieldDiagram)) {
       const fields = airfieldsForFlight(g, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields);
       // One elevation request for all the fields rather than one each.
       const elevs = await fetchFieldElevations(fields);
@@ -296,15 +364,15 @@ export function KneeboardTab() {
         });
       }
     }
-    if (cards.comms) {
+    if (!lean && (cards.comms)) {
       const el = createElement(CommsCard, { group: g, allGroups: groups, overview: overview || undefined, notes: cardNotes.comms, airbases, sopComms: activeSop?.comms });
       results.push({ name: `${safeName}_Comms.png`, blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.routeDetail) {
+    if (!lean && (cards.routeDetail)) {
       const el = createElement(RouteDetailCard, { group: g, threats, overview: overview || undefined, notes: cardNotes.routeDetail, coordFormat, drawings });
       results.push({ name: `${safeName}_RouteDetail.png`, blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.stripMap) {
+    if (!lean && (cards.stripMap)) {
       const sheets = stripMapPageCount(g, opts.nav.waypointsPerStripPage);
       for (let sp = 0; sp < sheets; sp++) {
         const el = createElement(StripMapCard, { opts,
@@ -327,11 +395,11 @@ export function KneeboardTab() {
         results.push({ name: `RadioPresets_${acType}.png`, blob: await renderCardToBlob(el, theme, themeVars) });
       }
     }
-    if (cards.fuelLadder) {
+    if (!lean && (cards.fuelLadder)) {
       const el = createElement(FuelLadderCard, { opts, group: g, clientUnits, overview: overview || undefined, notes: cardNotes.fuelLadder, fuelOverride: fuelOverrides[g.groupName] });
       results.push({ name: `${safeName}_Fuel.png`, blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.homePlate) {
+    if (!lean && (cards.homePlate)) {
       const el = createElement(HomePlateCard, { opts, group: g, airbases, allGroups: groups, overview: overview || undefined, coordFormat });
       results.push({ name: `${safeName}_HomePlate.png`, blob: await renderCardToBlob(el, theme, themeVars) });
     }
@@ -354,7 +422,7 @@ export function KneeboardTab() {
   /** Render enabled shared cards. */
   const renderSharedCards = async (): Promise<{ name: string; blob: Blob }[]> => {
     const results: { name: string; blob: Blob }[] = [];
-    if (cards.supportAssets) {
+    if (!lean && cards.supportAssets) {
       const pageCount = supportAssetsPageCount({ groups, coalition });
       for (let p = 0; p < pageCount; p++) {
         const fname = pageCount === 1 ? 'Support_Assets.png' : `Support_Assets_${p + 1}.png`;
@@ -362,25 +430,26 @@ export function KneeboardTab() {
         results.push({ name: fname, blob: await renderCardToBlob(el, theme, themeVars) });
       }
     }
-    if (cards.radioLadder) {
+    if (!lean && cards.radioLadder) {
       const el = createElement(RadioLadderCard, { opts, groups, coalition, group: selectedGroup, airbases, sopComms: activeSop?.comms, presets: presetsForUnits(clientUnits), order: radioLadderOrder, overview: overview || undefined, notes: cardNotes.radioLadder });
       results.push({ name: 'Radio_Ladder.png', blob: await renderCardToBlob(el, theme, themeVars) });
     }
     // v1.19.136 — Airbase Reference retired: its ILS/elevation columns moved
     // onto the Home Plate / Divert card, which already carried the rest.
-    if (cards.bullseyeRef && overview) {
+    if (!lean && cards.bullseyeRef && overview) {
       const el = createElement(BullseyeRefCard, { overview, airbases, groups, threats, coalition, notes: cardNotes.bullseyeRef, coordFormat });
       results.push({ name: 'Bullseye_Ref.png', blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.threatCard) {
-      const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts });
+    // Lean: no enemy air defence, no Threats page.
+    if (cards.threatCard && (!lean || threats.some((t) => t.coalition !== coalition && t.lat != null && t.lon != null))) {
+      const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts, fidelity: threatFidelity });
       for (let p = 0; p < pageCount; p++) {
         const fname = pageCount === 1 ? 'Threat_Card.png' : `Threat_Card_${p + 1}.png`;
-        const el = createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat });
+        const el = createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean });
         results.push({ name: fname, blob: await renderCardToBlob(el, theme, themeVars) });
       }
     }
-    if (cards.weatherBrief && overview) {
+    if (!lean && cards.weatherBrief && overview) {
       const el = createElement(WeatherBriefCard, { opts, overview, notes: cardNotes.weatherBrief });
       results.push({ name: 'Weather_Brief.png', blob: await renderCardToBlob(el, theme, themeVars) });
     }
@@ -416,7 +485,8 @@ export function KneeboardTab() {
       const el = createElement(TransponderCard, { transponder: activeSop.transponder, squadron: activeSop.squadron, overview: overview || undefined });
       results.push({ name: 'Transponder.png', blob: await renderCardToBlob(el, theme, themeVars) });
     }
-    if (cards.dmpiCard) {
+    // Lean never emits an empty page: no DMPIs, no DMPI list.
+    if (cards.dmpiCard && (!lean || dmpis.length > 0)) {
       const el = createElement(DmpiCard, {
         dmpis,
         squadron: activeSop?.squadron,
@@ -447,7 +517,7 @@ export function KneeboardTab() {
         }
       }
     }
-    if (cards.notesCard) {
+    if (cards.notesCard && (!lean || notesText.trim().length > 0)) {
       const el = createElement(NotesCard, {
         text: notesText,
         title: notesTitle,
@@ -474,8 +544,8 @@ export function KneeboardTab() {
     return inDeckOrder(results);
   };
 
-  const enabledPerFlightCount = PER_FLIGHT_CARDS.filter((c) => cards[c.key]).length;
-  const enabledSharedCount = SHARED_CARDS.filter((c) => cards[c.key]).length;
+  const enabledPerFlightCount = perFlightList.filter((c) => cards[c.key]).length;
+  const enabledSharedCount = sharedList.filter((c) => cards[c.key]).length;
   const noCardsSelected = enabledPerFlightCount === 0 && enabledSharedCount === 0;
 
   const handleDownloadOne = async () => {
@@ -726,11 +796,15 @@ export function KneeboardTab() {
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
           <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>Card Types</span>
-          <div style={{ display: 'flex', gap: 8 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <div className="seg" role="group" aria-label="Card set" style={{ marginRight: 6 }}>
+              <button type="button" aria-pressed={lean} onClick={() => setKneeboardSettings({ deck: 'lean' })}>Lean</button>
+              <button type="button" aria-pressed={!lean} onClick={() => setKneeboardSettings({ deck: 'classic' })}>Classic</button>
+            </div>
             <button
               onClick={() => {
                 const all: Partial<KneeboardCards> = {};
-                [...PER_FLIGHT_CARDS, ...SHARED_CARDS].forEach((c) => { all[c.key] = true; });
+                [...perFlightList, ...sharedList].forEach((c) => { all[c.key] = true; });
                 setKneeboardSettings({ cards: { ...kneeboardSettings.cards, ...all } });
               }}
               style={{ ...btnStyle, padding: '2px 8px', fontSize: 11 }}
@@ -738,7 +812,7 @@ export function KneeboardTab() {
             <button
               onClick={() => {
                 const none: Partial<KneeboardCards> = {};
-                [...PER_FLIGHT_CARDS, ...SHARED_CARDS].forEach((c) => { none[c.key] = false; });
+                [...perFlightList, ...sharedList].forEach((c) => { none[c.key] = false; });
                 setKneeboardSettings({ cards: { ...kneeboardSettings.cards, ...none } });
               }}
               style={{ ...btnStyle, padding: '2px 8px', fontSize: 11 }}
@@ -746,11 +820,17 @@ export function KneeboardTab() {
           </div>
         </div>
 
+        <div style={{ fontSize: 12, color: '#7d8795', margin: '-4px 0 10px' }}>
+          {lean
+            ? 'Lean packs each flight into three or four pages and leaves out any page with nothing on it.'
+            : 'Classic prints one topic per card.'}
+        </div>
+
         <div style={{ fontSize: 11, color: '#5a8a6a', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 }}>
           Per-Flight ({playerGroups.length} flight{playerGroups.length !== 1 ? 's' : ''})
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '6px 24px', marginBottom: 12 }}>
-          {PER_FLIGHT_CARDS.map((card) => (
+          {perFlightList.map((card) => (
             <label key={card.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e4e8ed', cursor: 'pointer', padding: '3px 0' }}>
               <input
                 type="checkbox"
@@ -768,7 +848,7 @@ export function KneeboardTab() {
           Shared (Mission-wide)
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '6px 24px', marginBottom: 10 }}>
-          {SHARED_CARDS.map((card) => (
+          {sharedList.map((card) => (
             <label key={card.key} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e4e8ed', cursor: 'pointer', padding: '3px 0' }}>
               <input
                 type="checkbox"
@@ -814,7 +894,7 @@ export function KneeboardTab() {
         </div>
 
         {(() => {
-          const enabled = NOTE_CARDS.filter((c) => cards[c.key]);
+          const enabled = noteList.filter((c) => cards[c.key]);
           if (enabled.length === 0) {
             return (
               <div style={{ fontSize: 12, color: '#7d8795', fontStyle: 'italic', padding: '6px 0' }}>
@@ -904,7 +984,7 @@ export function KneeboardTab() {
               )}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '2px 10px' }}>
-              {PER_FLIGHT_CARDS.map((c) => {
+              {perFlightList.map((c) => {
                 const on = effective[c.key] ?? false;
                 const differs = c.key in ovr;
                 return (
@@ -919,6 +999,37 @@ export function KneeboardTab() {
                 );
               })}
             </div>
+            {/* Lean Route page: fly it, or list it. Some missions load a
+                flight with its theatre's steerpoints as waypoints; those
+                read better as a list than as a 4,000 NM route. */}
+            {lean && effective.leanRoute && (() => {
+              const kind = leanRouteKind(leanCtx, selectedGroup);
+              const mode = (routeModes[gName] as 'route' | 'list' | undefined) ?? 'auto';
+              return (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8, fontSize: 11.5, color: '#c1c8d1' }}>
+                  <span>Route page</span>
+                  <select
+                    value={mode}
+                    onChange={(e) => {
+                      const map = { ...routeModes };
+                      if (e.target.value === 'auto') delete map[gName];
+                      else map[gName] = e.target.value as 'route' | 'list';
+                      setKneeboardSettings({ routeModes: map });
+                    }}
+                    style={{ ...selectStyle, fontSize: 11.5, padding: '2px 22px 2px 6px' }}
+                  >
+                    <option value="auto">Auto</option>
+                    <option value="route">Route to fly</option>
+                    <option value="list">Steerpoint list</option>
+                  </select>
+                  <span style={{ color: '#7d8795' }}>
+                    {kind === 'none'
+                      ? 'No route planned, so no page.'
+                      : mode === 'auto' ? `Auto picked ${kind === 'list' ? 'a steerpoint list' : 'a route'}.` : ''}
+                  </span>
+                </div>
+              );
+            })()}
           </div>
         );
       })()}
@@ -1016,7 +1127,7 @@ export function KneeboardTab() {
 
       {/* Radio Ladder rung order — drag to override the derived phase order
           before the card renders. (v1.19.119) */}
-      {cards.radioLadder && (() => {
+      {(lean ? cards.leanFlight : cards.radioLadder) && (() => {
         const rows = applyLadderOrder(
           buildRadioLadder({
             group: selectedGroup, allGroups: groups, coalition,
@@ -1045,7 +1156,7 @@ export function KneeboardTab() {
           Joker / Bingo (absolute lbs) instead of the loadout-fuel + 35%/20%
           defaults. Only shows when the Fuel Ladder card is enabled and a
           player flight is selected. (v1.19.108) */}
-      {cards.fuelLadder && selectedGroup && isPlayerGroup(selectedGroup) && (() => {
+      {(lean ? (cards.leanFlight || cards.leanRoute) : cards.fuelLadder) && selectedGroup && isPlayerGroup(selectedGroup) && (() => {
         const gName = selectedGroup.groupName;
         const ovr = fuelOverrides[gName] ?? {};
         const rep = clientUnits.find((cu) => cu.groupName === gName);
@@ -1130,7 +1241,7 @@ export function KneeboardTab() {
           IFF codes live only here (DCS doesn't store them in the .miz); TACAN
           & ICLS also have a real editor in the TACAN tab that sets them in the
           jet — these overrides only fill the card. (v1.19.109) */}
-      {cards.flight && selectedGroup && isPlayerGroup(selectedGroup) && (() => {
+      {(lean ? cards.leanFlight : cards.flight) && selectedGroup && isPlayerGroup(selectedGroup) && (() => {
         const gName = selectedGroup.groupName;
         const ovr = flightDataOverrides[gName] ?? {};
         const autoTacan = selectedGroup.tacan
@@ -1388,6 +1499,8 @@ export function KneeboardTab() {
         }}>
         <CardCarousel
         key={rebuildAt}
+        lean={lean}
+        leanCtx={leanCtx}
         selectedGroup={selectedGroup}
         playerGroups={playerGroups}
         cards={cards}
@@ -1431,7 +1544,13 @@ export function KneeboardTab() {
 /* Card Carousel                                                       */
 /* ------------------------------------------------------------------ */
 
+/** Stable empty value, so "nothing fetched yet" does not rebuild the deck. */
+const NOTHING_FETCHED: LeanFetched = {};
+
 interface CarouselProps {
+  /** Lean set on: the per-flight pages come from the deck builder. */
+  lean: boolean;
+  leanCtx: LeanDeckCtx;
   selectedGroup: ReturnType<typeof useMissionStore.getState>['groups'][number] | undefined;
   playerGroups: ReturnType<typeof useMissionStore.getState>['groups'];
   cards: KneeboardCards;
@@ -1476,6 +1595,7 @@ interface CardEntry {
 }
 
 function CardCarousel({
+  lean, leanCtx,
   selectedGroup, cards, groups, clientUnits, threats, drawings,
   airbases, theater, overview, coalition, wx, coordFormat, speedRef, machThreshold,
   threatFidelity,
@@ -1500,7 +1620,7 @@ function CardCarousel({
   // line immediately and the ground fills in when the samples land.
   const [profileSamples, setProfileSamples] = useState<RouteSample[]>([]);
   useEffect(() => {
-    if (!cards.routeProfile || !selectedGroup) { setProfileSamples([]); return; }
+    if (lean || !cards.routeProfile || !selectedGroup) { setProfileSamples([]); return; }
     const base = sampleRoute(selectedGroup.waypoints);
     setProfileSamples(base);
     let live = true;
@@ -1510,14 +1630,14 @@ function CardCarousel({
       if (live) setProfileSamples(withTerrain);
     });
     return () => { live = false; };
-  }, [cards.routeProfile, selectedGroup]);
+  }, [lean, cards.routeProfile, selectedGroup]);
 
   // Airfields for the diagram set, and their elevations. Same late-resolve
   // guard as the profile: switching flights mid-fetch must not paint the
   // previous flight's numbers onto the new one.
   const diagramFields = useMemo(
-    () => (cards.airfieldDiagram ? airfieldsForFlight(selectedGroup, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields) : []),
-    [cards.airfieldDiagram, selectedGroup, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields]);
+    () => (cards.airfieldDiagram && !lean ? airfieldsForFlight(selectedGroup, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields) : []),
+    [lean, cards.airfieldDiagram, selectedGroup, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields]);
   const [fieldElevations, setFieldElevations] = useState<(number | null)[]>([]);
   useEffect(() => {
     if (diagramFields.length === 0) { setFieldElevations([]); return; }
@@ -1525,6 +1645,29 @@ function CardCarousel({
     fetchFieldElevations(diagramFields).then((e) => { if (live) setFieldElevations(e); });
     return () => { live = false; };
   }, [diagramFields]);
+
+  // Terrain for the lean pages: MSA under the route, and elevations for
+  // fields with none on file. The pages draw at once and fill these in
+  // when they land. Same late-resolve guard as above.
+  // The result is kept WITH the flight and context it was fetched for, and
+  // only used while both still match — so switching flights mid-fetch can
+  // never paint the last flight's terrain onto this one, and nothing has
+  // to be cleared by hand.
+  const [leanFetchedFor, setLeanFetchedFor] = useState<{
+    ctx: LeanDeckCtx; group: CarouselProps['selectedGroup']; data: LeanFetched;
+  } | null>(null);
+  const wantLeanRoute = cards.leanRoute;
+  const wantLeanDiverts = cards.leanDiverts;
+  useEffect(() => {
+    if (!lean || !selectedGroup) return;
+    let live = true;
+    fetchLeanData(leanCtx, selectedGroup, { leanFlight: false, leanRoute: wantLeanRoute, leanDiverts: wantLeanDiverts })
+      .then((data) => { if (live) setLeanFetchedFor({ ctx: leanCtx, group: selectedGroup, data }); });
+    return () => { live = false; };
+  }, [lean, leanCtx, selectedGroup, wantLeanRoute, wantLeanDiverts]);
+  const leanFetched = leanFetchedFor && leanFetchedFor.ctx === leanCtx && leanFetchedFor.group === selectedGroup
+    ? leanFetchedFor.data
+    : NOTHING_FETCHED;
 
   // Build pilot list for the Tactical C/S selector (units in selected group)
   const pilots = useMemo(() => {
@@ -1544,14 +1687,19 @@ function CardCarousel({
     const list: CardEntry[] = [];
 
     if (selectedGroup) {
+      if (lean) {
+        for (const e of buildLeanFlightDeck(leanCtx, selectedGroup, cards, leanFetched, selectedPilotId ?? undefined)) {
+          list.push({ key: e.key, label: e.label, element: e.element });
+        }
+      }
       // v1.19.136 — Route Card merged into the Flight Card (one page).
-      if (cards.flight || cards.lineup) {
+      if (!lean && (cards.flight || cards.lineup)) {
         list.push({
           key: 'flight', label: 'Flight Card',
           element: createElement(FlightCard, { opts, group: selectedGroup, clientUnits, laserCodeBase: activeSop?.laserCodeBase, overview: overview || undefined, highlightUnitId: selectedPilotId ?? undefined, notes: cardNotes.flight, fuelOverride: fuelOverrides[selectedGroup.groupName], flightDataOverride: flightDataOverrides[selectedGroup.groupName], weather: wx, coordFormat, speedRef, machThreshold }),
         });
       }
-      if (cards.airfieldDiagram) {
+      if (!lean && (cards.airfieldDiagram)) {
         const pages = airfieldCardCount(diagramFields.length);
         for (let pg = 0; pg < pages; pg++) {
           list.push({
@@ -1564,7 +1712,7 @@ function CardCarousel({
           });
         }
       }
-      if (cards.routeProfile) {
+      if (!lean && (cards.routeProfile)) {
         list.push({
           key: 'routeProfile', label: 'Route Profile',
           element: createElement(RouteProfileCard, { opts,
@@ -1586,7 +1734,7 @@ function CardCarousel({
           }),
         });
       }
-      if (cards.stationLoadout) {
+      if (!lean && (cards.stationLoadout)) {
         list.push({
           key: 'stationLoadout', label: 'Station Loadout',
           element: createElement(StationLoadoutCard, { opts,
@@ -1595,19 +1743,19 @@ function CardCarousel({
           }),
         });
       }
-      if (cards.comms) {
+      if (!lean && (cards.comms)) {
         list.push({
           key: 'comms', label: 'Comms Card',
           element: createElement(CommsCard, { group: selectedGroup, allGroups: groups, overview: overview || undefined, notes: cardNotes.comms, airbases, sopComms: activeSop?.comms }),
         });
       }
-      if (cards.routeDetail) {
+      if (!lean && (cards.routeDetail)) {
         list.push({
           key: 'routeDetail', label: 'Route Detail',
           element: createElement(RouteDetailCard, { group: selectedGroup, threats, overview: overview || undefined, notes: cardNotes.routeDetail, coordFormat, drawings }),
         });
       }
-      if (cards.stripMap) {
+      if (!lean && (cards.stripMap)) {
         list.push({
           key: 'stripMap', label: 'Strip Map',
           element: createElement(StripMapCard, { opts,
@@ -1625,13 +1773,13 @@ function CardCarousel({
           });
         }
       }
-      if (cards.fuelLadder) {
+      if (!lean && (cards.fuelLadder)) {
         list.push({
           key: 'fuelLadder', label: 'Fuel Ladder',
           element: createElement(FuelLadderCard, { opts, group: selectedGroup, clientUnits, overview: overview || undefined, notes: cardNotes.fuelLadder, fuelOverride: fuelOverrides[selectedGroup.groupName] }),
         });
       }
-      if (cards.homePlate) {
+      if (!lean && (cards.homePlate)) {
         list.push({
           key: 'homePlate', label: 'Home Plate / Divert',
           element: createElement(HomePlateCard, { opts, group: selectedGroup, airbases, allGroups: groups, overview: overview || undefined, coordFormat }),
@@ -1653,7 +1801,7 @@ function CardCarousel({
     }
 
     // Shared cards
-    if (cards.supportAssets) {
+    if (!lean && cards.supportAssets) {
       const pageCount = supportAssetsPageCount({ groups, coalition });
       for (let p = 0; p < pageCount; p++) {
         const suffix = pageCount === 1 ? '' : ` (${p + 1}/${pageCount})`;
@@ -1663,30 +1811,31 @@ function CardCarousel({
         });
       }
     }
-    if (cards.radioLadder) {
+    if (!lean && cards.radioLadder) {
       list.push({
         key: 'radioLadder', label: 'Radio Ladder',
         element: createElement(RadioLadderCard, { opts, groups, coalition, group: selectedGroup, airbases, sopComms: activeSop?.comms, presets: presetsForUnits(clientUnits), order: radioLadderOrder, overview: overview || undefined, notes: cardNotes.radioLadder }),
       });
     }
     // v1.19.136 — Airbase Reference retired (merged into Home Plate / Divert).
-    if (cards.bullseyeRef && overview) {
+    if (!lean && cards.bullseyeRef && overview) {
       list.push({
         key: 'bullseyeRef', label: 'Bullseye Reference',
         element: createElement(BullseyeRefCard, { overview, airbases, groups, threats, coalition, notes: cardNotes.bullseyeRef, coordFormat }),
       });
     }
-    if (cards.threatCard) {
-      const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts });
+    // Lean: no enemy air defence, no Threats page.
+    if (cards.threatCard && (!lean || threats.some((t) => t.coalition !== coalition && t.lat != null && t.lon != null))) {
+      const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts, fidelity: threatFidelity });
       for (let p = 0; p < pageCount; p++) {
         const suffix = pageCount === 1 ? '' : ` (${p + 1}/${pageCount})`;
         list.push({
-          key: `threatCard-${p}`, label: `Threat Card${suffix}`,
-          element: createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat }),
+          key: `threatCard-${p}`, label: `${lean ? 'Threats' : 'Threat Card'}${suffix}`,
+          element: createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean }),
         });
       }
     }
-    if (cards.weatherBrief && overview) {
+    if (!lean && cards.weatherBrief && overview) {
       list.push({
         key: 'weatherBrief', label: 'Weather Briefing',
         element: createElement(WeatherBriefCard, { opts, overview, notes: cardNotes.weatherBrief }),
@@ -1721,7 +1870,7 @@ function CardCarousel({
         element: createElement(TransponderCard, { transponder: activeSop.transponder, squadron: activeSop.squadron, overview: overview || undefined }),
       });
     }
-    if (cards.dmpiCard) {
+    if (cards.dmpiCard && (!lean || dmpis.length > 0)) {
       list.push({
         key: 'dmpiCard', label: 'DMPI List',
         element: createElement(DmpiCard, {
@@ -1752,7 +1901,7 @@ function CardCarousel({
         }
       });
     }
-    if (cards.notesCard) {
+    if (cards.notesCard && (!lean || notesText.trim().length > 0)) {
       list.push({
         key: 'notesCard', label: 'Mission Notes',
         element: createElement(NotesCard, {
@@ -1799,7 +1948,7 @@ function CardCarousel({
   // waypoints" with a fully planned route; Fett report 2026-08-23) and left
   // airfield diagrams without elevations. Every value the card elements
   // close over must be here or the stale element keeps rendering.
-  }, [selectedGroup, cards, groups, clientUnits, threats, airbases, theater, overview, coalition, wx, coordFormat, speedRef, machThreshold, threatFidelity, threatMapVisible, activeSop, dmpis, notesText, notesTitle, cardNotes, fuelOverrides, flightDataOverrides, weaponIds, popupAttacks, profileSamples, fieldElevations, diagramFields, opts, drawings, radioLadderOrder, camelotOverrides, reconGroupIds, selectedPilotId]);
+  }, [selectedGroup, cards, groups, clientUnits, threats, airbases, theater, overview, coalition, wx, coordFormat, speedRef, machThreshold, threatFidelity, threatMapVisible, activeSop, dmpis, notesText, notesTitle, cardNotes, fuelOverrides, flightDataOverrides, weaponIds, popupAttacks, profileSamples, fieldElevations, diagramFields, opts, drawings, radioLadderOrder, camelotOverrides, reconGroupIds, selectedPilotId, lean, leanCtx, leanFetched]);
 
   // Clamp index when list changes
   useEffect(() => {
@@ -1818,7 +1967,13 @@ function CardCarousel({
     );
   }
 
-  const current = cardList[cardIndex];
+  // The clamp above runs in an effect, i.e. AFTER this render. Reading
+  // cardList[cardIndex] directly gave undefined for one render whenever the
+  // list got shorter (a card unticked, another mission opened) while the
+  // last card was showing, and `current.label` below took the whole app
+  // down with it.
+  const shownIndex = Math.min(cardIndex, cardList.length - 1);
+  const current = cardList[shownIndex];
 
   const arrowBtn: React.CSSProperties = {
     background: '#191e26',
@@ -1872,8 +2027,8 @@ function CardCarousel({
 
         <button
           onClick={() => setCardIndex((i) => Math.max(0, i - 1))}
-          disabled={cardIndex === 0}
-          style={cardIndex === 0 ? arrowDisabled : arrowBtn}
+          disabled={shownIndex === 0}
+          style={shownIndex === 0 ? arrowDisabled : arrowBtn}
         >
           ‹
         </button>
@@ -1882,13 +2037,13 @@ function CardCarousel({
             {current.label}
           </div>
           <div style={{ fontSize: 11, color: '#9ba5b2' }}>
-            {cardIndex + 1} / {cardList.length}
+            {shownIndex + 1} / {cardList.length}
           </div>
         </div>
         <button
           onClick={() => setCardIndex((i) => Math.min(cardList.length - 1, i + 1))}
-          disabled={cardIndex === cardList.length - 1}
-          style={cardIndex === cardList.length - 1 ? arrowDisabled : arrowBtn}
+          disabled={shownIndex === cardList.length - 1}
+          style={shownIndex === cardList.length - 1 ? arrowDisabled : arrowBtn}
         >
           ›
         </button>
@@ -1916,11 +2071,11 @@ function CardCarousel({
             onClick={() => setCardIndex(i)}
             title={c.label}
             style={{
-              width: i === cardIndex ? 20 : 8,
+              width: i === shownIndex ? 20 : 8,
               height: 8,
               borderRadius: 6,
               border: 'none',
-              background: i === cardIndex ? '#4a9eff' : '#28303b',
+              background: i === shownIndex ? '#4a9eff' : '#28303b',
               cursor: 'pointer',
               transition: 'width 0.15s, background 0.15s',
               padding: 0,

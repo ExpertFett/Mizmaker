@@ -10,7 +10,11 @@ import { TileMap, createProjection } from './TileMap';
 import { metersToNm } from '../utils/conversions';
 import { clusterThreatSites } from './threatSites';
 import { lookupAirDefense } from '../data/airDefense';
-import { DEFAULT_OPTIONS, DENSITY_ROWS, type KneeboardOptions } from './options';
+import { DEFAULT_OPTIONS, DENSITY_ROWS, NOTES_FRACTION, type KneeboardOptions } from './options';
+import { leanRoot, tile, tileLabel, tileValue, tileSub, INNER_W, BODY_H } from './lean/leanStyles';
+import { LeanHeader, LeanSection, LeanFooter } from './lean/LeanParts';
+import { missionLine } from './lean/leanData';
+import { notesH, SEC_H, TILE_H } from './lean/leanLayout';
 
 /** How much of the threat picture to reveal on the kneeboard. Used as
  *  a "difficulty" slider — full intelligence for a teaching mission,
@@ -52,6 +56,9 @@ interface ThreatCardProps {
   coordFormat?: CoordFormat;
   /** Flight lead controls — threat floor, clustering, density. */
   opts?: KneeboardOptions;
+  /** Lean-set layout: one-line header, a larger map, and in realistic
+   *  fidelity a row of count tiles that doubles as the legend. */
+  lean?: boolean;
 }
 
 /** First-page inventory has the map above it, so it fits fewer rows
@@ -92,8 +99,12 @@ function threatRows(
 }
 
 export function threatCardPageCount(
-  props: Pick<ThreatCardProps, 'threats' | 'playerCoalition'> & { opts?: KneeboardOptions },
+  props: Pick<ThreatCardProps, 'threats' | 'playerCoalition' | 'fidelity'> & { opts?: KneeboardOptions },
 ): number {
+  // Realistic fidelity prints no inventory table, so there is nothing to
+  // continue onto a second page. Counting rows anyway produced pages 2-4
+  // that were copies of page 1 without the map.
+  if (props.fidelity === 'realistic') return 1;
   const o = props.opts ?? DEFAULT_OPTIONS;
   const { page1, pageN } = DENSITY_ROWS[o.layout.density];
   const rows = threatRows(props.threats, props.playerCoalition, o);
@@ -132,7 +143,7 @@ const CAT_COLORS: Record<string, string> = {
 
 export function ThreatCard({
   threats, playerCoalition, overview, page = 0, fidelity = 'full',
-  mapVisible = true, notes, coordFormat = 'mgrs', opts = DEFAULT_OPTIONS,
+  mapVisible = true, notes, coordFormat = 'mgrs', opts = DEFAULT_OPTIONS, lean = false,
 }: ThreatCardProps) {
   // One row per emplacement, not per vehicle. 44 raw units on Kola M4 were
   // 7 systems; paginating the raw list produced 2nd and 3rd cards that
@@ -146,7 +157,7 @@ export function ThreatCard({
   const pageStart = isFirstPage ? 0 : PAGE1_ROWS + (page - 1) * PAGEN_ROWS;
   const pageEnd = isFirstPage ? PAGE1_ROWS : pageStart + PAGEN_ROWS;
   const pageRows = enriched.slice(pageStart, pageEnd);
-  const totalPages = enriched.length <= PAGE1_ROWS
+  const totalPages = fidelity === 'realistic' || enriched.length <= PAGE1_ROWS
     ? 1
     : 1 + Math.ceil((enriched.length - PAGE1_ROWS) / PAGEN_ROWS);
 
@@ -204,11 +215,26 @@ export function ThreatCard({
     }
   }
 
-  const MAP_W = CARD_W - 32;
-  const MAP_H = 300;
+  const MAP_W = lean ? INNER_W - 2 : CARD_W - 32;
+  // The lean realistic page has only the count tiles under the map, so the
+  // map takes everything that is left.
+  const leanNotesH = notesH(notes, Math.round(850 * NOTES_FRACTION[opts.layout.notesSize]));
+  const MAP_H = lean && fidelity === 'realistic'
+    ? Math.max(240, BODY_H - 10 - SEC_H - TILE_H - 8 - 26 - (leanNotesH ? leanNotesH + SEC_H : 0))
+    : 300;
 
   return (
-    <div style={{ ...cardRoot, position: 'relative' }}>
+    <div style={{ ...(lean ? leanRoot : cardRoot), position: 'relative' }}>
+      {lean ? (
+        <LeanHeader
+          title="THREATS"
+          kind={fidelity === 'operational' ? 'OPERATIONAL' : totalPages > 1 ? `${page + 1}/${totalPages}` : undefined}
+          line1={missionLine(overview)}
+          line2={fidelity === 'realistic'
+            ? 'Positions withheld (training realism)'
+            : `${enriched.length} hostile system${enriched.length !== 1 ? 's' : ''}`}
+        />
+      ) : (
       <div style={headerStyle}>
         <div style={titleStyle}>
           THREAT CARD
@@ -231,6 +257,7 @@ export function ThreatCard({
         </div>
         {overview && <MissionDateLine date={overview.date} startTime={overview.start_time} theater={overview.theater} showTheater />}
       </div>
+      )}
 
       {/* Threat map */}
       {hasMap && (
@@ -244,6 +271,7 @@ export function ThreatCard({
           maxLon={maxLon}
           fidelity={fidelity}
           opts={opts}
+          flush={lean}
         />
       )}
 
@@ -282,7 +310,9 @@ export function ThreatCard({
           see the threat picture without the briefing. 'full' is the
           original behaviour. */}
       {fidelity === 'realistic' ? (
-        <RealisticInventorySummary categories={categories} />
+        lean
+          ? <LeanResistance categories={categories} />
+          : <RealisticInventorySummary categories={categories} />
       ) : (
         <>
           <div style={sectionTitle}>
@@ -362,7 +392,8 @@ export function ThreatCard({
         </div>
       )}
 
-      {/* Legend */}
+      {/* Legend — on the lean realistic page the count tiles are the legend. */}
+      {!(lean && fidelity === 'realistic') && (
       <div style={{ padding: '4px 16px', display: 'flex', gap: 10, flexWrap: 'wrap', borderTop: `1px solid ${BORDER}`, flexShrink: 0 }}>
         {[
           { label: 'STRAT', color: '#f85149' },
@@ -380,6 +411,7 @@ export function ThreatCard({
           GDE: Guidance | RNG: Range | ALT: Max alt
         </div>
       </div>
+      )}
 
       {/* Notes */}
       {/* Notes only when typed (v1.19.136) — no empty box. */}
@@ -397,7 +429,9 @@ export function ThreatCard({
         </div>
       </>)}
 
-      <div style={footerStyle}>Generated by DCS:OPT | VMFA-224(AW)</div>
+      {lean
+        ? <LeanFooter right={totalPages > 1 ? `THREATS · ${page + 1} / ${totalPages}` : 'THREATS'} />
+        : <div style={footerStyle}>Generated by DCS:OPT | VMFA-224(AW)</div>}
     </div>
   );
 }
@@ -407,8 +441,10 @@ export function ThreatCard({
 /* ------------------------------------------------------------------ */
 
 function ThreatMap({
-  threats, mapW, mapH, minLat, maxLat, minLon, maxLon, fidelity, opts,
+  threats, mapW, mapH, minLat, maxLat, minLon, maxLon, fidelity, opts, flush = false,
 }: {
+  /** No side padding or rule — the lean page already has its own gutters. */
+  flush?: boolean;
   opts: KneeboardOptions;
   threats: (ThreatRing & { info: SamInfo | null })[];
   mapW: number;
@@ -429,7 +465,9 @@ function ThreatMap({
   const clusters = fidelity === 'realistic' ? clusterThreats(threats) : [];
 
   return (
-    <div style={{ padding: '4px 16px', borderBottom: `1px solid ${BORDER}` }}>
+    <div style={flush
+      ? { marginTop: 8, border: `1px solid ${BORDER}`, flexShrink: 0 }
+      : { padding: '4px 16px', borderBottom: `1px solid ${BORDER}` }}>
       <TileMap width={mapW} height={mapH} minLat={minLat} maxLat={maxLat} minLon={minLon} maxLon={maxLon}>
         <svg width={mapW} height={mapH} style={{ display: 'block' }}>
           {fidelity === 'realistic' ? (
@@ -724,6 +762,48 @@ function RealisticInventorySummary({ categories }: { categories: Map<string, num
           Specific positions and system designations are withheld for
           training realism. Plan as if exact intelligence is unavailable.
         </div>
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Lean realistic summary — count tiles that double as the map legend  */
+/* ------------------------------------------------------------------ */
+
+const LEAN_CATS: Record<string, [string, string]> = {
+  strategic: ['STRAT', 'long range'],
+  medium: ['MED', 'medium SAM'],
+  short: ['SHORT', 'short SAM'],
+  shorad: ['SHORAD', 'IR / gun-missile'],
+  manpad: ['MANPAD', 'shoulder-fired'],
+  aaa: ['AAA', 'guns'],
+  unknown: ['UNK', 'unidentified'],
+};
+
+function LeanResistance({ categories }: { categories: Map<string, number> }) {
+  const rows = CATEGORY_PRIORITY
+    .map((cat) => ({ cat, n: categories.get(cat) || 0 }))
+    .filter((r) => r.n > 0);
+  // The card's own "no hostile systems" line covers the empty case.
+  if (rows.length === 0) return null;
+  return (
+    <>
+      <LeanSection title="EXPECTED RESISTANCE" note="zones are approximate" />
+      <div style={{ display: 'grid', gap: 6, gridTemplateColumns: `repeat(${rows.length}, 1fr)`, flexShrink: 0 }}>
+        {rows.map((r) => (
+          <div key={r.cat} style={{ ...tile, height: TILE_H }}>
+            <div style={tileLabel}>
+              <span style={{
+                display: 'inline-block', width: 10, height: 10, marginRight: 6,
+                background: CAT_COLORS[r.cat] || DIM,
+              }} />
+              {LEAN_CATS[r.cat]?.[0] ?? r.cat.toUpperCase()}
+            </div>
+            <div style={{ ...tileValue, fontSize: 20, lineHeight: '24px' }}>× {r.n}</div>
+            <div style={tileSub}>{LEAN_CATS[r.cat]?.[1] ?? ''}</div>
+          </div>
+        ))}
       </div>
     </>
   );

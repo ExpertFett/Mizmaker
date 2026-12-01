@@ -44,6 +44,7 @@ import { useVisibilityStore } from '../store/visibilityStore';
 import type { Weather } from '../utils/atmosphere';
 import type { AppMode } from '../plannerMode';
 import { resolveOptions, NOTES_FRACTION } from '../kneeboard/options';
+import { buildLeanFlightDeck, fetchLeanData, type LeanDeckCtx } from '../kneeboard/lean/leanDeck';
 import { notifyError } from '../store/notifyStore';
 import { Icon } from '../ui/Icon';
 
@@ -157,6 +158,23 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
         '--kb-notes-max-h': `${Math.round(850 * NOTES_FRACTION[opts.layout.notesSize])}px`,
       };
       const coalition = playerGroups[0]?.coalition || 'blue';
+      // Card set (v1.19.170). The lean pages come from the same deck builder
+      // the Kneeboard tab previews with, so the injected .miz matches it.
+      const lean = (kneeboardSettings.deck ?? 'lean') === 'lean';
+      const leanCtx: LeanDeckCtx = {
+        groups, clientUnits, airbases,
+        drawings: useMissionStore.getState().drawings,
+        overview: overview || undefined,
+        opts,
+        coordFormat: kneeboardSettings.coordFormat,
+        sopComms: activeSop?.comms,
+        laserCodeBase: activeSop?.laserCodeBase,
+        cardNotes,
+        fuelOverrides: kneeboardSettings.fuelOverrides ?? {},
+        flightDataOverrides: kneeboardSettings.flightDataOverrides ?? {},
+        radioLadderOrder: kneeboardSettings.radioLadderOrder ?? [],
+        routeModes: kneeboardSettings.routeModes ?? {},
+      };
 
       const addCard = async (aircraftType: string, filename: string, el: React.ReactElement) => {
         const blob = await renderCardToBlob(el, theme, customThemeVars);
@@ -170,25 +188,31 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
         const aircraftType = g.units[0]?.type || 'unknown';
         const safeName = g.groupName.replace(/\s+/g, '_');
         try {
+          if (lean) {
+            const fetched = await fetchLeanData(leanCtx, g, cards);
+            for (const e of buildLeanFlightDeck(leanCtx, g, cards, fetched)) {
+              await addCard(aircraftType, e.file, e.element);
+            }
+          }
           // v1.19.136 — Route Card merged into the Flight Card (one page).
-          if (cards.flight || cards.lineup)
+          if (!lean && (cards.flight || cards.lineup))
             await addCard(aircraftType, `${safeName}_Flight.png`,
               createElement(FlightCard, { opts, group: g, clientUnits, notes: cardNotes.flight,
                 laserCodeBase: activeSop?.laserCodeBase, weather: wx,
                 coordFormat: kneeboardSettings.coordFormat,
                 speedRef: kneeboardSettings.speedRef as any,
                 machThreshold: kneeboardSettings.machThreshold }));
-          if (cards.stationLoadout)
+          if (!lean && cards.stationLoadout)
             await addCard(aircraftType, `${safeName}_Stations.png`,
               createElement(StationLoadoutCard, { opts, group: g, clientUnits,
                 notes: cardNotes.stationLoadout, laserCodeBase: activeSop?.laserCodeBase }));
-          if (cards.routeProfile) {
+          if (!lean && cards.routeProfile) {
             const samples = await fetchRouteTerrain(sampleRoute(g.waypoints));
             await addCard(aircraftType, `${safeName}_Profile.png`,
               createElement(RouteProfileCard, { opts, group: g, samples,
                 notes: cardNotes.routeProfile }));
           }
-          if (cards.airfieldDiagram) {
+          if (!lean && cards.airfieldDiagram) {
             const fields = airfieldsForFlight(g, airbases, coalition, opts.diverts.count, opts.diverts.enemyFields);
             const elevs = await fetchFieldElevations(fields);
             const fieldPages = airfieldCardCount(fields.length);
@@ -201,13 +225,13 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
                   notes: cardNotes.airfieldDiagram,
                 }));
           }
-          if (cards.comms)
+          if (!lean && cards.comms)
             await addCard(aircraftType, `${safeName}_Comms.png`,
               createElement(CommsCard, { group: g, allGroups: groups, notes: cardNotes.comms }));
-          if (cards.routeDetail)
+          if (!lean && cards.routeDetail)
             await addCard(aircraftType, `${safeName}_RouteDetail.png`,
               createElement(RouteDetailCard, { group: g, threats, notes: cardNotes.routeDetail, coordFormat: kneeboardSettings.coordFormat }));
-          if (cards.stripMap)
+          if (!lean && cards.stripMap)
             await addCard(aircraftType, `${safeName}_StripMap.png`,
               createElement(StripMapCard, { opts, group: g, overview: overview ?? undefined, notes: cardNotes.stripMap }));
           // v1.19.77 — radio preset card from the SOP comm plan. Per
@@ -219,7 +243,7 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
             await addCard(aircraftType, `RadioPresets_${aircraftType}.png`,
               createElement(RadioPresetCard, { aircraft: aircraftType, plan: activeSop.commPlan, overview: overview ?? undefined }));
           }
-          if (cards.fuelLadder)
+          if (!lean && cards.fuelLadder)
             await addCard(aircraftType, `${safeName}_Fuel.png`,
               createElement(FuelLadderCard, { opts, group: g, clientUnits, notes: cardNotes.fuelLadder }));
 
@@ -246,14 +270,14 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
       // Shared cards — inject into KNEEBOARD/IMAGES/ (no aircraft type subfolder)
       try {
         const sharedType = '_SHARED_';
-        if (cards.supportAssets) {
+        if (!lean && cards.supportAssets) {
           const pageCount = supportAssetsPageCount({ groups, coalition });
           for (let p = 0; p < pageCount; p++) {
             const fname = pageCount === 1 ? 'Support_Assets.png' : `Support_Assets_${p + 1}.png`;
             await addCard(sharedType, fname, createElement(SupportAssetsCard, { opts, presets: presetsForUnits(clientUnits), groups, coalition, page: p, notes: cardNotes.supportAssets }));
           }
         }
-        if (cards.radioLadder)
+        if (!lean && cards.radioLadder)
           await addCard(sharedType, 'Radio_Ladder.png', createElement(RadioLadderCard, { opts,
             groups, coalition,
             // Shared card: no flight is "selected" in a bulk export, so
@@ -263,21 +287,22 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
             order: kneeboardSettings.radioLadderOrder,
             notes: cardNotes.radioLadder }));
         // v1.19.136 — Airbase Reference retired (merged into Home Plate).
-        if (cards.bullseyeRef && overview)
+        if (!lean && cards.bullseyeRef && overview)
           await addCard(sharedType, 'Bullseye_Ref.png', createElement(BullseyeRefCard, { overview, airbases, groups, threats, coalition, notes: cardNotes.bullseyeRef, coordFormat: kneeboardSettings.coordFormat }));
-        if (cards.threatCard) {
-          const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts });
+        // Lean: no enemy air defence, no Threats page.
+        if (cards.threatCard && (!lean || threats.some((t) => t.coalition !== coalition && t.lat != null && t.lon != null))) {
+          const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts, fidelity: kneeboardSettings.threatFidelity ?? 'full' });
           for (let p = 0; p < pageCount; p++) {
             const fname = pageCount === 1 ? 'Threat_Card.png' : `Threat_Card_${p + 1}.png`;
             await addCard(sharedType, fname, createElement(ThreatCard, { opts,
               threats, playerCoalition: coalition, page: p,
               fidelity: kneeboardSettings.threatFidelity ?? 'full',
               mapVisible: kneeboardSettings.threatMapVisible !== false,
-              notes: cardNotes.threatCard, coordFormat: kneeboardSettings.coordFormat,
+              notes: cardNotes.threatCard, coordFormat: kneeboardSettings.coordFormat, lean,
             }));
           }
         }
-        if (cards.weatherBrief && overview)
+        if (!lean && cards.weatherBrief && overview)
           await addCard(sharedType, 'Weather_Brief.png', createElement(WeatherBriefCard, { opts, overview, notes: cardNotes.weatherBrief }));
         // SOP Comms — only injected when an SOP is active. The carousel
         // already shows a "select SOP" hint if the toggle is on but no
@@ -296,13 +321,13 @@ export function ExportPanel({ mode }: { mode: AppMode }) {
         if (cards.transponder && activeSop?.transponder?.assignments?.length)
           await addCard(sharedType, 'Transponder.png',
             createElement(TransponderCard, { transponder: activeSop.transponder, squadron: activeSop.squadron, overview: overview || undefined }));
-        if (cards.dmpiCard)
+        if (cards.dmpiCard && (!lean || dmpis.length > 0))
           await addCard(sharedType, 'DMPI_List.png',
             createElement(DmpiCard, { dmpis, squadron: activeSop?.squadron, overview: overview || undefined, coordFormat: kneeboardSettings.coordFormat }));
         // Mission Notes — free-text planner card (v0.9.69). Emitted
         // when the toggle is on; the card shows an empty-state notice
         // if no text was typed, same as Goals/DMPI.
-        if (cards.notesCard)
+        if (cards.notesCard && (!lean || (kneeboardSettings.notesText ?? '').trim().length > 0))
           await addCard(sharedType, 'Mission_Notes.png',
             createElement(NotesCard, {
               text: kneeboardSettings.notesText ?? '',

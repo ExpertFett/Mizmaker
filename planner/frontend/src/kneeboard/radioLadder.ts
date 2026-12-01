@@ -75,14 +75,22 @@ function nmBetween(aLat: number, aLon: number, bLat: number, bLon: number): numb
 /** The airfield a waypoint sits on, if any. */
 function fieldAt(airbases: Airbase[], lat?: number, lon?: number): Airbase | undefined {
   if (lat == null || lon == null) return undefined;
-  let best: Airbase | undefined;
-  let bestDist = 5; // nm — beyond this it is not "at" the field
-  for (const a of airbases) {
-    if (a.lat == null || a.lon == null) continue;
-    const d = nmBetween(lat, lon, a.lat, a.lon);
-    if (d < bestDist) { bestDist = d; best = a; }
-  }
-  return best;
+  // Theater data carries a second, bare record for many fields — an
+  // ICAO-keyed stub with no ATC — and it can sit nearer the ramp than the
+  // real one. Everything the ladder wants from a field is its radio, so
+  // look among the records that have one first. (Balad on Iraq lost its
+  // tower rungs to the stub.)
+  const nearest = (pool: Airbase[]): Airbase | undefined => {
+    let best: Airbase | undefined;
+    let bestDist = 5; // nm — beyond this it is not "at" the field
+    for (const a of pool) {
+      if (a.lat == null || a.lon == null) continue;
+      const d = nmBetween(lat, lon, a.lat, a.lon);
+      if (d < bestDist) { bestDist = d; best = a; }
+    }
+    return best;
+  };
+  return nearest(airbases.filter((a) => a.atc_radio)) ?? nearest(airbases);
 }
 
 export function buildRadioLadder(input: BuildInput): LadderRow[] {

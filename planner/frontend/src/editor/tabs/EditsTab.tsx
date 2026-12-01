@@ -137,6 +137,14 @@ function targetLabel(e: AnyEdit, groupsById: Map<number, MissionGroup>): string 
   return 'Mission';
 }
 
+/** Card flags the lean set replaces — or that belong to cards retired
+ *  long ago — and so are not built when the lean set is on. */
+const CLASSIC_ONLY_CARDS = new Set([
+  'lineup', 'flight', 'comms', 'routeDetail', 'fuelLadder', 'homePlate',
+  'supportAssets', 'radioLadder', 'airbaseRef', 'bullseyeRef', 'weatherBrief',
+  'goalsCard', 'stationLoadout', 'routeProfile', 'airfieldDiagram', 'stripMap',
+]);
+
 export function EditsTab() {
   const groups = useMissionStore((s) => s.groups);
   const missionOptions = useMissionStore((s) => s.missionOptions);
@@ -192,9 +200,13 @@ export function EditsTab() {
       .map((gid) => groupsById.get(gid)?.groupName ?? `[id ${gid}]`)
       .sort((a, b) => a.localeCompare(b));
   }, [hiddenForParticipants, groupsById]);
+  // Count only the set that will actually be built: the lean and classic
+  // sets keep separate flags, and both stay ticked in the background.
+  const kneeboardDeck = useEditStore((s) => s.kneeboardSettings.deck ?? 'lean');
   const enabledKneeboardCount = useMemo(
-    () => Object.values(kneeboardCards).filter(Boolean).length,
-    [kneeboardCards],
+    () => Object.entries(kneeboardCards).filter(([k, on]) => on
+      && (kneeboardDeck === 'lean' ? !CLASSIC_ONLY_CARDS.has(k) : !k.startsWith('lean'))).length,
+    [kneeboardCards, kneeboardDeck],
   );
   const missionOptionsCount = Object.keys(missionOptions).length;
 

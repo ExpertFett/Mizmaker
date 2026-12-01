@@ -347,10 +347,19 @@ const SECTIONS: Section[] = [
     <>
       <p>Per-flight cards rendered as PNG + injected into each player aircraft's <Mono>KNEEBOARD/&lt;aircraft&gt;/IMAGES</Mono> path on download. Cards are toggleable per mission; the active SOP feeds their defaults.</p>
       <p>Theme: <Chip>Night</Chip> (dark, default) or <Chip>Day</Chip> (white for daylight printing). The colour scheme drives every card via CSS variables.</p>
+      <p>Two card sets, switched at the top of the Kneeboard tab. <Chip>Lean</Chip> (default) packs each flight into three or four pages and leaves out any page with nothing on it. <Chip>Classic</Chip> prints one topic per card. Pages are numbered in deck order, and DCS shows them in that order.</p>
     </>
   ) },
   { id: 'kb-cards', title: 'Card Catalogue', group: 'KNEEBOARDS', body: () => (
     <>
+      <p><b>Lean set</b></p>
+      <Table headers={['Page', 'What it shows', 'Replaces']} rows={[
+        ['Flight + comms', 'Crew with STN and laser codes, fuel, home plate, stores, and every frequency once. Tankers carry type, altitude and speed; ones the jet cannot refuel from are dimmed.', 'Flight, Station Loadout, Comms, Radio Ladder, Support Assets'],
+        ['Route', 'A map and one table: course, distance, altitude, safe altitude, time and fuel at each waypoint. Printed as a steerpoint list when the waypoints are reference points, not a route (set per flight). No page when no route is planned.', 'Route Detail, Fuel Ladder, Route Profile, Strip Map'],
+        ['Diverts + weather', 'Home plate and the nearest fields, each with bearing and distance from home and a bullseye call, then the weather numbers.', 'Home Plate, Airfield Diagrams, Bullseye Reference, Weather Brief'],
+        ['Threats', 'One page: the threat map and expected resistance.', 'Threat Card'],
+      ]} />
+      <p><b>Classic set</b>, and the cards both sets share (SOP Comms, DMPI, Notes, Weapons, Popup Attack)</p>
       <Table headers={['Card', 'What it shows', 'When useful']} rows={[
         ['Lineup', 'Mission name, date, time, flight callsigns, slot table', 'Always — first card every flight gets.'],
         ['Flight', "This flight's specific callsign / freq / TACAN / aircraft / home plate / divert.", 'Per-flight bookmark.'],

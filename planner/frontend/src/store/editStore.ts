@@ -80,9 +80,28 @@ export interface KneeboardCards {
    *  plan from the active SOP's transponder block. Reference only;
    *  silently skipped when the SOP carries no transponder plan. */
   transponder: boolean;
+  /** Lean set (v1.19.170) — Flight + comms page: crew, fuel, home plate,
+   *  stores and every frequency once. Replaces Flight Card, Station Loadout,
+   *  Comms Card, Radio Ladder and Support Assets. */
+  leanFlight: boolean;
+  /** Lean set — Route page (map + one table with course, time, MSA and
+   *  fuel), or a Steerpoints list when the waypoints are reference points.
+   *  Emitted only when the flight has a route. */
+  leanRoute: boolean;
+  /** Lean set — Diverts + weather page. Replaces Home Plate / Divert,
+   *  Airfield Diagrams, Bullseye Reference and Weather Briefing. */
+  leanDiverts: boolean;
 }
 
 export interface KneeboardSettings {
+  /** Which card set is built. 'lean' packs a flight into three or four
+   *  pages and never emits an empty one; 'classic' is the original
+   *  one-topic-per-card set. Absent = lean. (v1.19.170) */
+  deck?: 'lean' | 'classic';
+  /** Lean Route page, per flight by group name: print the waypoints as a
+   *  route to fly or as a steerpoint list. Absent = decide from the route
+   *  (see classifyRoute). */
+  routeModes?: Record<string, 'route' | 'list'>;
   coordFormat: 'mgrs' | 'latlon';
   speedRef: 'auto' | 'cas' | 'tas' | 'gs' | 'mach';
   machThreshold: number;
@@ -303,6 +322,7 @@ export const useEditStore = create<EditState>((set) => ({
   injectKneeboards: false,
   stripRequiredModules: true,  // squadron-friendly default (v0.9.32)
   kneeboardSettings: {
+    deck: 'lean', routeModes: {},
     coordFormat: 'mgrs', speedRef: 'auto', machThreshold: 18000,
     // Default to 'realistic' fog-of-war so a fresh setup never
     // spoils a training mission. Mission designers / instructors
@@ -341,6 +361,7 @@ export const useEditStore = create<EditState>((set) => ({
       // Transponder card defaults ON — self-skips when the active SOP
       // has no transponder plan, so it costs nothing without one.
       transponder: true,
+      leanFlight: true, leanRoute: true, leanDiverts: true,
     },
   },
 
@@ -375,7 +396,16 @@ export const useEditStore = create<EditState>((set) => ({
         edits: restored,
         isDirty: restored.length > 0,
         ...(restoredSettings
-          ? { kneeboardSettings: { ...s.kneeboardSettings, ...restoredSettings } }
+          ? {
+            kneeboardSettings: {
+              ...s.kneeboardSettings,
+              ...restoredSettings,
+              // The card flags are their own object, so the spread above
+              // replaces them whole — and a blob saved before a card type
+              // existed would switch that card off.
+              cards: { ...s.kneeboardSettings.cards, ...(restoredSettings.cards ?? {}) },
+            },
+          }
           : {}),
       };
     }),
