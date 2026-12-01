@@ -46,6 +46,32 @@ export function receiverKind(acType: string): ReceiverKind | null {
 }
 
 /**
+ * Airframes that cannot take fuel in the air at all: every helicopter, the
+ * transports, the trainers and warbirds, and the jets that have no probe or
+ * receptacle in DCS. For these a tanker's frequency is not information.
+ *
+ * Deliberately a list of what is known. A type that is on neither this list
+ * nor receiverKind's is "don't know", and keeps its tanker rows.
+ */
+const NO_AAR = /^(UH-1|UH-60|Mi-8|Mi-24|Ka-50|AH-64|OH-?58|CH-47|SA342|C-130|Yak-52|TF-51|P-51|P-47|Spitfire|Bf-109|FW-190|I-16|Mosquito|Christen|F-86|F-5E|MiG-15|MiG-19|MiG-21|MiG-29|Su-25|Su-27|J-11|L-39|C-101|MB-339|AJS37)/i;
+
+export function cannotRefuel(acType: string, category?: string): boolean {
+  return category === 'helicopter' || NO_AAR.test(acType);
+}
+
+/**
+ * Airframes with no use for a laser code: they can neither designate nor
+ * drop anything that follows a spot. The crew table leaves the LASER column
+ * off for these instead of briefing a code to a Huey. Anything not listed
+ * keeps its code, since a clean jet may still be asked to buddy-lase.
+ */
+const NO_LASER = /^(UH-1|UH-60|Mi-8|Mi-24|CH-47|C-130|Yak-52|TF-51|P-51|P-47|Spitfire|Bf-109|FW-190|I-16|Mosquito|Christen|F-86|F-15C|MiG-15|MiG-19|MiG-21|MiG-29|Su-27|Su-33|J-11|L-39|C-101|MB-339|AJS37)/i;
+
+export function usesLaserCode(acType: string): boolean {
+  return !NO_LASER.test(acType);
+}
+
+/**
  * Can this receiver take fuel from this tanker?
  *
  * Returns null when either type is unknown — the caller should treat that as

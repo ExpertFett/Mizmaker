@@ -12,9 +12,10 @@ import type {
 } from '../../types/mission';
 import { buildRadioLadder, applyLadderOrder, type LadderRow } from '../radioLadder';
 import { presetLabel } from '../radioPresets';
-import { shortTypeOf, tankerUsable, tankerKind } from '../supportTypes';
+import { shortTypeOf, tankerUsable, tankerKind, cannotRefuel } from '../supportTypes';
 import {
-  getAircraftPerf, computeJokerBingo, computeFuelLegs, type FuelLeg, type FuelRuleOptions,
+  getAircraftPerf, hasAircraftPerf, computeJokerBingo, computeFuelLegs,
+  type FuelLeg, type FuelRuleOptions,
 } from '../fuelModel';
 import { bearing, distNm, rankFields } from '../fields';
 import { metersToFeet, msToKnots } from '../../utils/conversions';
@@ -105,11 +106,15 @@ const STORES_EST_LBS = 2000;
 
 export interface FlightFuel {
   startLbs: number;
-  grossLbs: number;
+  /** Null when we carry no empty weight for the airframe. */
+  grossLbs: number | null;
   joker: number;
   bingo: number;
   /** False for a flight with no loadout fuel on record. */
   hasFuel: boolean;
+  /** False when the burn model has no figures for the airframe, so fuel
+   *  along a route would be another aircraft's numbers. */
+  modelled: boolean;
 }
 
 export function flightFuel(
@@ -118,19 +123,43 @@ export function flightFuel(
   fuelOverride: { start?: number; joker?: number; bingo?: number } | undefined,
   fuelOpts: FuelRuleOptions,
 ): FlightFuel {
-  const perf = getAircraftPerf(group.units[0]?.type || '');
-  // Loadout fuel is KG in the .miz, or a 0–1 fraction of internal.
+  const unitType = group.units[0]?.type || '';
+  const modelled = hasAircraftPerf(unitType);
+  const perf = getAircraftPerf(unitType);
+  // Loadout fuel is KG in the .miz, or a 0–1 fraction of internal — and a
+  // fraction of an unknown tank is not a number.
   const raw = rep?.fuel ?? 0;
-  const loadoutLbs = raw <= 1 ? Math.round(raw * perf.maxFuelLbs) : Math.round(raw * 2.20462);
+  const loadoutLbs = raw <= 1
+    ? (modelled ? Math.round(raw * perf.maxFuelLbs) : 0)
+    : Math.round(raw * 2.20462);
   const startLbs = fuelOverride?.start ?? loadoutLbs;
   const { joker, bingo } = computeJokerBingo(startLbs, fuelOverride, fuelOpts);
   return {
     startLbs,
-    grossLbs: Math.round(perf.emptyLbs + startLbs + STORES_EST_LBS),
+    grossLbs: modelled ? Math.round(perf.emptyLbs + startLbs + STORES_EST_LBS) : null,
     joker,
     bingo,
     hasFuel: startLbs > 0,
+    modelled,
   };
+}
+
+/* ------------------------------------------------------------------ crew */
+
+/**
+ * What to call one aircraft in the crew table.
+ *
+ * Link 16 jets carry a voice callsign ("BL 11"). Everything else (a Tomcat,
+ * a Huey, a C-130) has none, and the column printed blank. Those fall back
+ * to the name the mission maker gave the aircraft, with the group/ship
+ * separator tidied: "Victory-1-1" reads "Victory 1-1".
+ */
+export function crewCallsign(
+  cu: Pick<ClientUnit, 'name' | 'voiceCallsignLabel' | 'voiceCallsignNumber'>,
+): string {
+  const voice = `${cu.voiceCallsignLabel ?? ''} ${cu.voiceCallsignNumber ?? ''}`.trim();
+  if (voice) return voice;
+  return (cu.name || '').trim().replace(/^(.*\D)[-_ ](\d+)-(\d+)$/, '$1 $2-$3');
 }
 
 /* ---------------------------------------------------------------- stores */
@@ -147,7 +176,8 @@ export function storesSummary(rep?: ClientUnit): StoresSummary {
   const counts = new Map<string, number>();
   for (const p of rep.pylons ?? []) {
     const name = p.shortName || p.name;
-    if (!name) continue;
+    // DCS marks a deliberately bare station "<CLEAN>": a pylon, not a store.
+    if (!name || /^<.*>$/.test(name.trim())) continue;
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   const weapons = [...counts.entries()].map(([name, n]) => `${n}× ${name}`);
@@ -245,13 +275,17 @@ export function buildCommsGroups(input: CommsInput): CommsGroup[] {
   // VHF into the tower row.
   const twr = ladder.find((r) => r.id === 'twr');
   const twrV = ladder.find((r) => r.id === 'twr-v');
+  const receiver = group.units[0]?.type || '';
+  // A Huey or a C-130 cannot take fuel in the air, so its page has no use
+  // for the tanker block (dimming five rows would still print five rows).
+  const noAar = cannotRefuel(receiver, group.category);
   const folded: LadderRow[] = ladder.filter((r) => {
     if (r.id === 'gnd' && twr && twr.freqMhz === r.freqMhz) return false;
     if (r.id === 'twr-v' && twr) return false;
+    if (noAar && r.phase === 'TANKER') return false;
     return true;
   });
 
-  const receiver = group.units[0]?.type || '';
   const byId = new Map(allGroups.map((g) => [g.groupId, g]));
   const supportOf = (id: string): MissionGroup | undefined => {
     const m = /^(?:tkr|awacs|rec-cv)-(\d+)/.exec(id);
@@ -418,6 +452,9 @@ export function routeKindFor(
   const wps = group.waypoints || [];
   const unitType = group.units[0]?.type || '';
   const fuel = flightFuel(group, rep, fuelOverride, fuelOpts);
+  // No burn figures for the airframe: judge the route on its shape alone,
+  // rather than on what a generic jet would burn flying it.
+  if (!fuel.modelled) return classifyRoute(wps, 0, 0, override);
   const legs = computeFuelLegs(wps, {
     startFuelLbs: fuel.startLbs,
     emptyLbs: getAircraftPerf(unitType).emptyLbs,

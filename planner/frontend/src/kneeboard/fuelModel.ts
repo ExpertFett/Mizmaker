@@ -276,6 +276,18 @@ export function getAircraftPerf(aircraftType: string): AircraftPerf {
   return AIRCRAFT_DB[aircraftType] || DEFAULT_PERF;
 }
 
+/**
+ * Do we carry real figures for this airframe?
+ *
+ * The fallback is a generic twin-engine jet. It keeps the burn maths from
+ * falling over, but its numbers are not the aircraft's: printed as-is, a
+ * UH-1H came out with a 28,000 lb gross weight. Anything shown to a pilot
+ * (gross weight, fuel remaining along the route) should ask this first.
+ */
+export function hasAircraftPerf(aircraftType: string): boolean {
+  return Object.prototype.hasOwnProperty.call(AIRCRAFT_DB, aircraftType);
+}
+
 // ── Per-waypoint fuel ladder ─────────────────────────────────────────────
 
 /** One waypoint's worth of the fuel ladder. */
@@ -406,8 +418,19 @@ export function computeJokerBingo(
   const margin = opts.jokerMarginLbs ?? JOKER_MARGIN_LBS;
 
   const rawBingo = override?.bingo ?? Math.round(startFuelLbs * (opts.bingoPct ?? 0.20));
-  const bingo = Math.max(floor, rawBingo);
   const rawJoker = override?.joker ?? Math.round(startFuelLbs * (opts.jokerPct ?? 0.35));
+
+  // The floor and the margin are fast-jet numbers. A UH-1H takes off with
+  // about 1,400 lb, and a 4,000 lb bingo is a fuel state it can never be in.
+  // When the floor is not below takeoff fuel the percentages stand alone,
+  // with the joker gap scaled to the tank. Every flight that takes off with
+  // more than the floor computes exactly as before.
+  if (startFuelLbs > 0 && floor >= startFuelLbs) {
+    const gap = Math.min(margin, Math.round(startFuelLbs * 0.10));
+    return { joker: Math.max(rawBingo + gap, rawJoker), bingo: rawBingo, bingoFloored: false };
+  }
+
+  const bingo = Math.max(floor, rawBingo);
   const joker = Math.max(bingo + margin, rawJoker);
   return { joker, bingo, bingoFloored: bingo > rawBingo };
 }

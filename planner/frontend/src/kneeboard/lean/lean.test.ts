@@ -2,13 +2,15 @@ import { describe, it, expect } from 'vitest';
 import {
   airframeName, missionLine, fmtAlt, fmtClock, fmtWpAlt, classifyRoute, routeGeometry,
   buildRouteRows, buildCommsGroups, storesSummary, summariseWeather, bullseyeCall,
+  flightFuel, crewCallsign, routeKindFor,
   type FlightFuel,
 } from './leanData';
 import {
   routePlan, steerPageCount, flightPagePlan, ROUTE_ROWS_PER_PAGE, STEER_ROWS_PER_COL,
 } from './leanLayout';
-import { tankerUsable, shortTypeOf } from '../supportTypes';
+import { tankerUsable, shortTypeOf, cannotRefuel, usesLaserCode } from '../supportTypes';
 import { buildRadioLadder } from '../radioLadder';
+import { computeJokerBingo } from '../fuelModel';
 
 /* ---------------------------------------------------------------- fixtures */
 
@@ -70,7 +72,7 @@ const commsInput = {
   airbases: [BALAD_STUB, BALAD, MOSUL],
 };
 
-const FUEL: FlightFuel = { startLbs: 10000, grossLbs: 38000, joker: 5000, bingo: 4000, hasFuel: true };
+const FUEL: FlightFuel = { startLbs: 10000, grossLbs: 38000, joker: 5000, bingo: 4000, hasFuel: true, modelled: true };
 
 /* ------------------------------------------------------------------ text */
 
@@ -195,6 +197,87 @@ describe('buildCommsGroups', () => {
     expect(guard.callsign).toBe('Guard');
     expect(guard.freq).toBe('243.000');
   });
+
+  it('leaves the tanker block off for an aircraft that cannot refuel in the air', () => {
+    const huey = grp({
+      groupName: 'Dustoff-1', category: 'helicopter', frequency: 305,
+      units: [{ unitId: 9, type: 'UH-1H' }], waypoints: [wp(0, 33.933, 44.357)],
+    });
+    const hercules = grp({ ...huey, groupName: 'Raider-1', category: 'plane', units: [{ unitId: 8, type: 'C-130J-30' }] });
+    for (const g of [huey, hercules]) {
+      const uses = buildCommsGroups({ ...commsInput, group: g, allGroups: [g, ARCO, SHELL, AWACS] }).map((c) => c.use);
+      expect(uses).not.toContain('TANKER');
+      expect(uses).toContain('AWACS');
+    }
+  });
+});
+
+/* ------------------------------------------------- airframes that are not jets */
+
+describe('airframes the fuel model has no figures for', () => {
+  const huey = grp({ groupName: 'Dustoff-1', category: 'helicopter', units: [{ unitId: 9, type: 'UH-1H' }] });
+  const hornet = grp({ groupName: 'Bengal-1', units: [{ unitId: 1, type: 'FA-18C_hornet' }] });
+  // Loadout fuel is kilograms in the .miz: 631 kg is the Huey's 1,391 lb.
+  const hueyFuel = flightFuel(huey, { fuel: 631 } as never, undefined, {});
+  const hornetFuel = flightFuel(hornet, { fuel: 4900 } as never, undefined, {});
+
+  it('keeps joker and bingo below what the aircraft took off with', () => {
+    expect(hueyFuel.startLbs).toBe(1391);
+    expect(hueyFuel.bingo).toBe(278);
+    expect(hueyFuel.joker).toBe(487);
+    expect(hueyFuel.joker).toBeLessThan(hueyFuel.startLbs);
+  });
+
+  it('prints no gross weight it would have to make up', () => {
+    expect(hueyFuel.grossLbs).toBeNull();
+    expect(hueyFuel.modelled).toBe(false);
+  });
+
+  it('leaves a jet it knows exactly as it was', () => {
+    expect(hornetFuel).toMatchObject({ startLbs: 10803, grossLbs: 38443, joker: 5000, bingo: 4000, modelled: true });
+  });
+
+  it('applies the fast-jet floor whenever takeoff fuel is above it', () => {
+    expect(computeJokerBingo(6000)).toMatchObject({ bingo: 4000, joker: 5000, bingoFloored: true });
+    expect(computeJokerBingo(43413)).toMatchObject({ bingo: 8683, joker: 15195 });
+    // No fuel on record: unchanged, so an empty card still shows the SOP numbers.
+    expect(computeJokerBingo(0)).toMatchObject({ bingo: 4000, joker: 5000 });
+  });
+
+  it('honours a bingo the flight lead typed, even on a small tank', () => {
+    expect(computeJokerBingo(1391, { bingo: 400 })).toMatchObject({ bingo: 400, joker: 539 });
+  });
+
+  it('judges the route on its shape alone, not on a generic jet burn', () => {
+    const outAndBack = [wp(0, 37, 35.4), wp(1, 36, 35.2), wp(2, 37, 35.4)];
+    expect(routeKindFor({ ...huey, waypoints: outAndBack }, { fuel: 631 } as never, undefined, {})).toBe('route');
+  });
+
+  it('names an aircraft that has no voice callsign', () => {
+    expect(crewCallsign({ name: 'Victory-1-1', voiceCallsignLabel: '', voiceCallsignNumber: '' })).toBe('Victory 1-1');
+    expect(crewCallsign({ name: 'Dustoff-1-1', voiceCallsignLabel: '', voiceCallsignNumber: '' })).toBe('Dustoff 1-1');
+    expect(crewCallsign({ name: 'Pilot #001', voiceCallsignLabel: '', voiceCallsignNumber: '' })).toBe('Pilot #001');
+  });
+
+  it('keeps the voice callsign where the jet has one', () => {
+    expect(crewCallsign({ name: 'Bengal-1-1', voiceCallsignLabel: 'BL', voiceCallsignNumber: '11' })).toBe('BL 11');
+  });
+
+  it('knows which aircraft cannot tank and which have no use for a laser code', () => {
+    expect(cannotRefuel('UH-1H', 'helicopter')).toBe(true);
+    expect(cannotRefuel('C-130J-30', 'plane')).toBe(true);
+    expect(cannotRefuel('AH-64D_BLK_II', 'helicopter')).toBe(true);
+    expect(cannotRefuel('FA-18C_hornet', 'plane')).toBe(false);
+    expect(cannotRefuel('F-14B', 'plane')).toBe(false);
+    // Unknown is "don't know", not "cannot".
+    expect(cannotRefuel('SomeModJet', 'plane')).toBe(false);
+
+    expect(usesLaserCode('UH-1H')).toBe(false);
+    expect(usesLaserCode('C-130J-30')).toBe(false);
+    expect(usesLaserCode('FA-18C_hornet')).toBe(true);
+    expect(usesLaserCode('F-14B')).toBe(true);
+    expect(usesLaserCode('AH-64D_BLK_II')).toBe(true);
+  });
 });
 
 /* ------------------------------------------------------------------ route */
@@ -281,6 +364,14 @@ describe('storesSummary', () => {
 
   it('has nothing to say for a flight with no loadout', () => {
     expect(storesSummary(undefined)).toEqual({ weapons: [], expendables: [] });
+  });
+
+  it('does not count a bare station as a store', () => {
+    const s = storesSummary({
+      chaff: 0, flare: 0, gun: 0,
+      pylons: [{ name: '<CLEAN>', shortName: '<CLEAN>' }, { name: '<CLEAN>', shortName: '' }, { name: 'FPU-8A Fuel Tank', shortName: 'FPU-8A' }],
+    } as never);
+    expect(s.weapons).toEqual(['1× FPU-8A']);
   });
 });
 

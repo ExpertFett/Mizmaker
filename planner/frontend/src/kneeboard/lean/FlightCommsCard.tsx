@@ -28,9 +28,10 @@ import {
 } from './leanStyles';
 import { LeanHeader, LeanSection, LeanStrip, LeanNotes, LeanFooter } from './LeanParts';
 import {
-  airframeName, sizeLabel, missionLine, flightFuel, storesSummary,
+  airframeName, sizeLabel, missionLine, flightFuel, storesSummary, crewCallsign,
   buildCommsGroups, homeCarrier, summariseWeather, type CommsGroup,
 } from './leanData';
+import { usesLaserCode } from '../supportTypes';
 import { TILE_H } from './leanLayout';
 
 export interface FlightCommsCardProps {
@@ -155,6 +156,9 @@ export function FlightCommsCard({
   const fuel = flightFuel(group, rep, fuelOverride, opts.fuel);
   const stores = storesSummary(rep);
   const hasStn = flightUnits.some((u) => u.stnL16);
+  // A code the mission actually loads always prints; a briefing assignment
+  // only where the airframe could ever use one.
+  const hasLaser = usesLaserCode(unitType) || flightUnits.some((u) => u.laserCode != null);
   const wx = overview?.weather ? summariseWeather(overview.weather, opts.weather) : null;
 
   // Flight data the mission or the planner actually supplied.
@@ -191,18 +195,24 @@ export function FlightCommsCard({
     plate.push(['SFC WIND', wx.surfaceWind]);
   }
 
+  // Gross weight only for an airframe we carry a weight for: three tiles
+  // then, with takeoff fuel across the top when they sit two abreast.
+  const fuelCells: [string, number, string][] = [
+    ['T/O', fuel.startLbs, TEXT_BRIGHT],
+    ...(fuel.grossLbs != null ? [['GROSS WT', fuel.grossLbs, TEXT_BRIGHT] as [string, number, string]] : []),
+    ['JOKER', fuel.joker, ACCENT],
+    ['BINGO', fuel.bingo, DANGER],
+  ];
   const fuelTiles = fuel.hasFuel ? (
     <div style={{
       display: 'grid', gap: 6,
-      gridTemplateColumns: n >= 3 ? '1fr 1fr' : 'repeat(4, 1fr)',
+      gridTemplateColumns: n >= 3 ? '1fr 1fr' : `repeat(${fuelCells.length}, 1fr)`,
     }}>
-      {([
-        ['T/O', fuel.startLbs, TEXT_BRIGHT],
-        ['GROSS WT', fuel.grossLbs, TEXT_BRIGHT],
-        ['JOKER', fuel.joker, ACCENT],
-        ['BINGO', fuel.bingo, DANGER],
-      ] as [string, number, string][]).map(([k, v, color]) => (
-        <div key={k} style={{ ...tile, height: TILE_H }}>
+      {fuelCells.map(([k, v, color], i) => (
+        <div key={k} style={{
+          ...tile, height: TILE_H,
+          gridColumn: n >= 3 && fuelCells.length === 3 && i === 0 ? '1 / -1' : undefined,
+        }}>
           <div style={tileLabel}>{k}</div>
           <div style={{ ...tileValue, color }}>{v.toLocaleString('en-US')}</div>
         </div>
@@ -217,21 +227,23 @@ export function FlightCommsCard({
           <th style={{ ...lth, width: 32 }}>#</th>
           <th style={lth}>CALLSIGN</th>
           {hasStn && <th style={lth}>STN</th>}
-          <th style={lth}>LASER</th>
+          {hasLaser && <th style={lth}>LASER</th>}
         </tr>
       </thead>
       <tbody>
         {flightUnits.map((cu, i) => (
           <tr key={cu.unitId} style={highlightUnitId === cu.unitId ? { background: 'rgba(74, 143, 212, 0.18)' } : undefined}>
             <td style={{ ...ltd, textAlign: 'center' }}>{i + 1}</td>
-            <td style={{ ...ltd, fontWeight: 'bold', color: TEXT_BRIGHT }}>{cu.voiceCallsignLabel} {cu.voiceCallsignNumber}</td>
+            <td style={{ ...ltd, fontWeight: 'bold', color: TEXT_BRIGHT }}>{crewCallsign(cu)}</td>
             {hasStn && <td style={{ ...ltd, textAlign: 'center' }}>{cu.stnL16 || '—'}</td>}
             {/* Every jet gets a code — a clean jet may still be asked to
                 buddy-lase. A code loaded in the mission reads bright, a
                 briefing assignment normal. */}
-            <td style={{ ...ltd, textAlign: 'center', color: cu.laserCode != null ? TEXT_BRIGHT : TEXT }}>
-              {laserCodes.get(cu.unitId) ?? '—'}
-            </td>
+            {hasLaser && (
+              <td style={{ ...ltd, textAlign: 'center', color: cu.laserCode != null ? TEXT_BRIGHT : TEXT }}>
+                {laserCodes.get(cu.unitId) ?? '—'}
+              </td>
+            )}
           </tr>
         ))}
       </tbody>

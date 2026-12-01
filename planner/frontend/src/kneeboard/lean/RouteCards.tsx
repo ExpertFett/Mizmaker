@@ -241,6 +241,10 @@ export function LeanRouteCard({
   const unitType = group.units[0]?.type || '';
   const rep = clientUnits.find((cu) => cu.groupName === group.groupName);
   const fuel = flightFuel(group, rep, fuelOverride, opts.fuel);
+  // Fuel along the route comes from the burn model. With no figures for the
+  // airframe the column and the landing-fuel tiles are left off: the Flight
+  // page still carries takeoff fuel, joker and bingo.
+  const showFuel = fuel.hasFuel && fuel.modelled;
   const legs = computeFuelLegs(wps, {
     startFuelLbs: fuel.startLbs,
     emptyLbs: getAircraftPerf(unitType).emptyLbs,
@@ -267,7 +271,7 @@ export function LeanRouteCard({
   const kind = isMapPage ? 'ROUTE MAP'
     : plan.tablePages > 1 ? `ROUTE ${tablePage + 1}/${plan.tablePages}` : 'ROUTE';
 
-  const summary = fuel.hasFuel ? (
+  const summary = showFuel ? (
     <div style={{ display: 'grid', gap: 6, gridTemplateColumns: 'repeat(4, 1fr)', marginTop: 8, flexShrink: 0 }}>
       {([
         ['T/O FUEL', fuel.startLbs, TEXT_BRIGHT, ''],
@@ -301,13 +305,13 @@ export function LeanRouteCard({
       {!isMapPage && (
         <>
           <div style={{ height: 8, flexShrink: 0 }} />
-          <RouteTable rows={pageRows} showMsa={hasTerrain} showFuel={fuel.hasFuel} />
+          <RouteTable rows={pageRows} showMsa={hasTerrain} showFuel={showFuel} />
           {lastTablePage && summary}
           {lastTablePage && (
             <div style={{ fontSize: 12, color: DIM, marginTop: 5, whiteSpace: 'nowrap', overflow: 'hidden', flexShrink: 0 }}>
               TC = true course
               {hasTerrain ? ` · MSA = highest ground within ${opts.nav.msaCorridorNm} NM + ${opts.nav.msaBufferFt.toLocaleString('en-US')} ft` : ''}
-              {fuel.hasFuel ? ' · fuel is a level-cruise estimate' : ''}
+              {showFuel ? ' · fuel is a level-cruise estimate' : ''}
             </div>
           )}
           {lastTablePage && <LeanNotes text={notes} />}

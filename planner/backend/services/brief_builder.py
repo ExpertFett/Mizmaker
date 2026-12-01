@@ -826,6 +826,214 @@ def _short_callsign(group_name: Optional[str]) -> str:
     return base.strip() or str(group_name or "")
 
 
+def _flight_name(group: dict) -> str:
+    """A flight's name as the kneeboards print it: the group name.
+
+    The brief used the lead unit's name, which carries DCS's unit index
+    ("Victory-1-1") or whatever the unit was left called ("Texaco 1 Pilot
+    #1"). The group name is what the mission maker called the flight and what
+    every kneeboard page is headed with, so the two now agree.
+    """
+    name = str(group.get("groupName") or "").strip()
+    if name:
+        return name
+    first = (group.get("units") or [{}])[0].get("name")
+    return _brief_callsign(first)
+
+
+# What a pilot calls the jet, not what DCS calls the module. Mirrors
+# AIRFRAME_NAMES in the kneeboard's lean/leanData.ts: keep the two in step.
+_AIRFRAME_NAMES: List[Tuple[str, str]] = [
+    (r"^FA-18C", "F/A-18C"),
+    (r"^F-16C", "F-16C"),
+    (r"^A-10C_2", "A-10C II"),
+    (r"^A-10C", "A-10C"),
+    (r"^F-14A", "F-14A"),
+    (r"^F-14B", "F-14B"),
+    (r"^F-15ESE", "F-15E"),
+    (r"^AV8BNA", "AV-8B"),
+    (r"^AH-64D", "AH-64D"),
+    (r"^F-4E", "F-4E"),
+    (r"^F-5E", "F-5E"),
+    (r"^Ka-50", "Ka-50"),
+    (r"^OH58D", "OH-58D"),
+    (r"^CH-47F", "CH-47F"),
+    (r"^AJS37", "AJS 37"),
+    (r"^Mi-8MT", "Mi-8"),
+    (r"^SA342", "SA342"),
+]
+
+
+def _airframe_name(dcs_type: Any) -> str:
+    """'FA-18C_hornet' -> 'F/A-18C'. Unknown types lose their underscores."""
+    t = str(dcs_type or "")
+    for pattern, label in _AIRFRAME_NAMES:
+        if re.match(pattern, t, re.IGNORECASE):
+            return label
+    return t.replace("_", " ").strip()
+
+
+def _same_id(a: Any, b: Any) -> bool:
+    try:
+        return int(a) == int(b)
+    except (TypeError, ValueError):
+        return False
+
+
+def _home_plate(group: dict, groups: List[dict], airbases: List[dict]) -> str:
+    """Where a flight starts: the ship it is parked on, else the nearest field.
+
+    A deck-launched flight used to get the nearest AIRFIELD to the carrier
+    (Akrotiri for a boat off Cyprus) while its kneeboard said the carrier.
+    The first waypoint's link_unit names the ship, the same test the
+    kneeboard's homeCarrier() uses.
+    """
+    wps = group.get("waypoints") or []
+    link = wps[0].get("link_unit") if wps else None
+    if link is not None:
+        for g in groups:
+            if g.get("category") != "ship":
+                continue
+            if any(_same_id(u.get("unitId"), link) for u in (g.get("units") or [])):
+                return str(g.get("groupName") or "").strip() or _nearest_airbase(group, airbases)
+    return _nearest_airbase(group, airbases)
+
+
+# Who can take fuel from whom. Mirrors kneeboard/supportTypes.ts (cannotRefuel,
+# tankerKind, receiverKind, tankerUsable): keep the two in step.
+_NO_AAR_RE = re.compile(
+    r"^(UH-1|UH-60|Mi-8|Mi-24|Ka-50|AH-64|OH-?58|CH-47|SA342|C-130|Yak-52|TF-51|P-51|P-47|"
+    r"Spitfire|Bf-109|FW-190|I-16|Mosquito|Christen|F-86|F-5E|MiG-15|MiG-19|MiG-21|MiG-29|"
+    r"Su-25|Su-27|J-11|L-39|C-101|MB-339|AJS37)", re.IGNORECASE)
+
+
+def _lead_type(group: dict) -> str:
+    return str(((group.get("units") or [{}])[0]).get("type") or "")
+
+
+def _cannot_refuel(group: dict) -> bool:
+    """True for an aircraft with no way to take fuel in the air."""
+    return group.get("category") == "helicopter" or bool(_NO_AAR_RE.match(_lead_type(group)))
+
+
+def _tanker_kind(ac_type: str) -> Optional[str]:
+    if re.match(r"^KC[-_]?135.*MPRS", ac_type, re.IGNORECASE):
+        return "drogue"
+    if re.match(r"^KC[-_]?135", ac_type, re.IGNORECASE):
+        return "boom"
+    if re.match(r"^KC[-_]?10", ac_type, re.IGNORECASE):
+        return "both"
+    if re.match(r"^KC[-_]?130|^S[-_]?3B|^IL[-_]?78|^A6E|^KA[-_]?6", ac_type, re.IGNORECASE):
+        return "drogue"
+    return None
+
+
+def _receiver_kind(ac_type: str) -> Optional[str]:
+    if re.match(r"^(A-10|F-16|F-15|F-4E|B-1|B-52|F-22)", ac_type, re.IGNORECASE):
+        return "boom"
+    if re.match(r"^(FA-18|F/A-18|F-14|AV8B|AV-8B|M-2000|Mirage|JF-17|Su-33|Tornado|A-4E|EA-6|S-3B)",
+                ac_type, re.IGNORECASE):
+        return "probe"
+    return None
+
+
+def _tanker_usable(receiver_type: str, tanker_type: str) -> Optional[bool]:
+    """Can this receiver take fuel from this tanker? None = don't know."""
+    rx, tk = _receiver_kind(receiver_type), _tanker_kind(tanker_type)
+    if not rx or not tk:
+        return None
+    if tk == "both":
+        return True
+    return tk == "boom" if rx == "boom" else tk == "drogue"
+
+
+def _half_up(x: float) -> int:
+    """Round like the frontend's Math.round, so both print the same number."""
+    return int(x // 1 + (1 if x % 1 >= 0.5 else 0))
+
+
+# Same policy as the kneeboard's computeJokerBingo (kneeboard/fuelModel.ts) at
+# its default settings: 35 % / 20 % of takeoff fuel, a 4,000 lb bingo floor and
+# a 1,000 lb joker gap, with the fast-jet floor dropped for a tank it does not
+# fit under.
+_BINGO_FLOOR_LBS = 4000
+_JOKER_MARGIN_LBS = 1000
+
+
+def _joker_bingo(start_lbs: float) -> Tuple[int, int]:
+    raw_bingo = _half_up(start_lbs * 0.20)
+    raw_joker = _half_up(start_lbs * 0.35)
+    if start_lbs > 0 and _BINGO_FLOOR_LBS >= start_lbs:
+        gap = min(_JOKER_MARGIN_LBS, _half_up(start_lbs * 0.10))
+        return max(raw_bingo + gap, raw_joker), raw_bingo
+    bingo = max(_BINGO_FLOOR_LBS, raw_bingo)
+    return max(bingo + _JOKER_MARGIN_LBS, raw_joker), bingo
+
+
+# ---------------------------------------------------------------------------
+# Weather readers shared by the METAR line, the WX tiles and the prose, so the
+# three cannot disagree with each other or with the kneeboards.
+# ---------------------------------------------------------------------------
+
+def _wind_from_deg(stored_dir: float) -> int:
+    """DCS stores the direction the wind blows TOWARD. A METAR, a briefer and
+    the kneeboards all give where it comes FROM (north reads 360)."""
+    frm = int(round(float(stored_dir) + 180)) % 360
+    return 360 if frm == 0 else frm
+
+
+# DCS 2.7+ cloud presets: coverage and precipitation are fixed by the preset,
+# and the mission's separate density field is usually left at 0. Mirrors
+# CLOUD_PRESETS in the frontend's utils/cloudPresets.ts: keep the two in step.
+# name -> (coverage, rain, storm)
+_CLOUD_PRESETS: Dict[str, Tuple[str, bool, bool]] = {
+    **{f"Preset{n}": ("FEW", False, False) for n in range(1, 5)},
+    **{f"Preset{n}": ("SCT", False, False) for n in range(5, 10)},
+    **{f"Preset{n}": ("BKN", False, False) for n in range(10, 17)},
+    "Preset17": ("BKN", True, False),
+    **{f"Preset{n}": ("OVC", False, False) for n in range(18, 21)},
+    **{f"Preset{n}": ("OVC", True, False) for n in range(21, 26)},
+    "Preset26": ("OVC", True, True),
+    "Preset27": ("OVC", True, True),
+    "RainyPreset1": ("OVC", True, False),
+    "RainyPreset2": ("OVC", True, False),
+    "RainyPreset3": ("OVC", True, True),
+}
+
+
+def _resolve_clouds(wx: dict) -> Tuple[str, bool, bool]:
+    """(coverage, rain, storm) for a mission's weather. Coverage is one of
+    CLR / FEW / SCT / BKN / OVC. The preset wins; the legacy 0-10 density
+    scale is read only when no preset is set."""
+    preset = str(wx.get("clouds_preset") or "").strip()
+    if preset:
+        return _CLOUD_PRESETS.get(preset, ("SCT", False, False))
+    try:
+        density = float(wx.get("clouds_density") or 0)
+    except (TypeError, ValueError):
+        density = 0.0
+    precip = wx.get("clouds_precipitation")
+    rain, storm = precip in (1, 2), precip == 2
+    if density <= 0:
+        return ("CLR", False, False)
+    if density <= 2:
+        return ("FEW", rain, storm)
+    if density <= 4:
+        return ("SCT", rain, storm)
+    if density <= 7:
+        return ("BKN", rain, storm)
+    return ("OVC", rain, storm)
+
+
+def _cloud_base_ft(wx: dict) -> int:
+    """Cloud base to the nearest hundred feet (the .miz stores metres, so a
+    4,500 m base came out as 14,764 ft)."""
+    base = wx.get("clouds_base_m")
+    if not isinstance(base, (int, float)) or base <= 0:
+        return 0
+    return int(round(base * 3.28084 / 100.0)) * 100
+
+
 def _join_prose(items: List[str]) -> str:
     items = [i for i in items if i]
     if not items:
@@ -846,23 +1054,31 @@ def _narrate_weather(wx: Optional[dict], start_seconds: Optional[float]) -> str:
     except (TypeError, ValueError):
         temp = None
     vis_km = (wx.get("visibility_m") or 0) / 1000.0
-    base_ft = (wx.get("clouds_base_m") or 0) * 3.28084
-    preset = str(wx.get("clouds_preset") or "")
-    rain = bool(re.search(r"rain|storm", preset, re.IGNORECASE))
-    storm = bool(re.search(r"storm", preset, re.IGNORECASE))
-    overcast = bool(re.search(r"rainy|overcast|preset1[0-9]|preset2[0-7]",
-                              preset, re.IGNORECASE))
+    # Coverage from the same table the kneeboard weather block reads. This
+    # used to call any mission with a cloud base "broken to scattered", even a
+    # clear one, and any preset from 10 up "overcast".
+    cover, rain, storm = _resolve_clouds(wx)
+    base_ft = _cloud_base_ft(wx)
+    at = f" around {base_ft:,} ft" if base_ft > 0 else ""
+    instrument = " Plan for an instrument recovery and brief the approach."
 
     if storm:
-        out.append(f"Thunderstorms with a ceiling near {base_ft:,.0f} ft. "
-                   "Expect turbulence, poor visibility in the cells and a real "
+        out.append("Thunderstorms"
+                   + (f" with a ceiling near {base_ft:,} ft" if base_ft > 0 else "") +
+                   ". Expect turbulence, poor visibility in the cells and a real "
                    "chance the recovery goes to the alternate.")
-    elif rain or overcast:
-        out.append(f"Overcast around {base_ft:,.0f} ft"
-                   + (" with rain" if rain else "") +
-                   ". Plan for an instrument recovery and brief the approach.")
-    elif base_ft > 0:
-        out.append(f"Broken to scattered around {base_ft:,.0f} ft — workable.")
+    elif cover == "OVC":
+        out.append(f"Overcast{at}" + (" with rain" if rain else "") + "." + instrument)
+    elif cover == "BKN":
+        # A broken layer is a ceiling. Under 3,000 ft (or raining) it is an
+        # instrument day, the same line the kneeboard draws for MVFR.
+        low = rain or 0 < base_ft < 3000
+        out.append(f"Broken{at}" + (" with rain" if rain else "")
+                   + ("." + instrument if low else " — workable."))
+    elif cover == "SCT":
+        out.append(f"Scattered{at} — workable.")
+    elif cover == "FEW":
+        out.append(f"Few clouds{at}.")
     else:
         out.append("Clear.")
 
@@ -1384,13 +1600,13 @@ def _build_flights(groups: List[dict], airbases: List[dict]) -> List[Dict[str, A
             t = g["tacan"]
             tacan = f"{t.get('channel', '')}{t.get('band', '')}"
         out.append(FlightRow(
-            callsign=first.get("name") or g.get("groupName", ""),
-            aircraft=first.get("type", ""),
+            callsign=_flight_name(g),
+            aircraft=_airframe_name(first.get("type", "")),
             count=len(units),
             role=_infer_role_from_task(g.get("task", "")),
             frequency=_format_freq(g.get("frequency")),
             tacan=tacan,
-            home_plate=_nearest_airbase(g, airbases),
+            home_plate=_home_plate(g, groups, airbases),
         ))
     return [asdict(f) for f in out]
 
@@ -1909,8 +2125,7 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
             continue
         if g.get("coalition") != "blue":
             continue  # only friendly tankers on the brief
-        cs = (g.get("units") or [{}])[0].get("name") or g.get("groupName", "")
-        label = f"TANKER — {_brief_callsign(cs)}"
+        label = f"TANKER — {_flight_name(g)}"
         if label in seen_labels:
             continue
         # Freq + TACAN (mirrors the carrier row) — the tanker's TACAN is how
@@ -1934,8 +2149,7 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
             continue
         if g.get("coalition") != "blue":
             continue
-        cs = (g.get("units") or [{}])[0].get("name") or g.get("groupName", "")
-        label = f"AWACS — {_brief_callsign(cs)}"
+        label = f"AWACS — {_flight_name(g)}"
         if label in seen_labels:
             continue
         f = _format_freq(g.get("frequency"))
@@ -1953,7 +2167,6 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
                 and "TRUMAN" not in utype and "FORRESTAL" not in utype \
                 and "TARAWA" not in utype:
             continue
-        cs = (g.get("units") or [{}])[0].get("name") or g.get("groupName", "")
         info_bits = []
         if g.get("frequency"):
             f = _format_freq(g.get("frequency"))
@@ -1964,7 +2177,7 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
         if g.get("icls"):
             info_bits.append(f"ICLS {g['icls'].get('channel','')}")
         if info_bits:
-            out.append({"label": f"CARRIER — {_brief_callsign(cs)}", "value": "  ·  ".join(info_bits)})
+            out.append({"label": f"CARRIER — {_flight_name(g)}", "value": "  ·  ".join(info_bits)})
 
     # SOP-required slots — placeholder rows the mission maker fills in.
     # These are universal in any squadron brief; they just don't live in
@@ -2003,8 +2216,7 @@ def _collect_tankers(groups: List[dict]) -> List[Dict[str, Any]]:
                                      + str(w.get("waypoint_action") or ""),
                                      re.IGNORECASE)), None)
         anchor = anchor or next((w for w in wps if w.get("lat") is not None), None)
-        cs = (g.get("units") or [{}])[0].get("name") or g.get("groupName", "")
-        callsign = _brief_callsign(cs)
+        callsign = _flight_name(g)
         if not callsign or callsign in seen:
             continue
         seen.add(callsign)
@@ -2019,17 +2231,22 @@ def _collect_tankers(groups: List[dict]) -> List[Dict[str, Any]]:
             "tacan": tac,
             "lat": anchor.get("lat") if anchor else None,
             "lon": anchor.get("lon") if anchor else None,
+            # Airframe, for the boom / drogue match in the auto-assignment.
+            "type": _lead_type(g),
         })
     return out
 
 
 def _build_tanker_assignments(groups: List[dict]) -> List[Dict[str, str]]:
-    """Auto-suggest a tanker per blue player flight — the nearest track.
+    """Auto-suggest a tanker per blue player flight — the nearest track it
+    can actually use.
 
     For each flight we take the tanker whose orbit anchor its route passes
-    closest to (min distance over the flight's waypoints). One row per flight;
-    the planner can override the tanker in the editor. Empty when no tankers
-    have a positioned orbit anchor. (v1.19.153)
+    closest to (min distance over the flight's waypoints), skipping tankers
+    the airframe cannot take fuel from (a boom tanker for a Hornet). A flight
+    that cannot refuel in the air at all (a Huey, a C-130) gets no row. The
+    planner can override the tanker in the editor. Empty when no tankers have
+    a positioned orbit anchor. (v1.19.153)
     """
     tankers = [t for t in _collect_tankers(groups)
                if t.get("lat") is not None and t.get("lon") is not None]
@@ -2042,10 +2259,14 @@ def _build_tanker_assignments(groups: List[dict]) -> List[Dict[str, str]]:
         wps = [w for w in (g.get("waypoints") or []) if w.get("lat") is not None]
         if not wps:
             continue
-        fcs = (g.get("units") or [{}])[0].get("name") or g.get("groupName", "")
-        flight = _brief_callsign(fcs)
+        if _cannot_refuel(g):
+            continue
+        flight = _flight_name(g)
+        rx_type = _lead_type(g)
         best, best_km = None, float("inf")
         for tk in tankers:
+            if _tanker_usable(rx_type, tk.get("type") or "") is False:
+                continue
             d = min(_haversine_km(w["lat"], w["lon"], tk["lat"], tk["lon"]) for w in wps)
             if d < best_km:
                 best_km, best = d, tk
@@ -2133,15 +2354,15 @@ def build_flight_briefs(
             continue
         units = g.get("units") or []
         first = units[0] if units else {}
-        callsign = first.get("name") or g.get("groupName", "Unknown")
-        aircraft = first.get("type", "Unknown")
+        callsign = _flight_name(g) or "Unknown"
+        aircraft = _airframe_name(first.get("type", "Unknown"))
 
         tacan = ""
         if g.get("tacan"):
             t = g["tacan"]
             tacan = f"{t.get('channel', '')}{t.get('band', '')}"
         icls = str(g.get("icls", {}).get("channel", "")) if g.get("icls") else ""
-        home_plate = _nearest_airbase(g, airbases)
+        home_plate = _home_plate(g, groups, airbases)
 
         # Best-effort divert: nearest airbase to last waypoint that isn't home plate
         divert = ""
@@ -2194,17 +2415,14 @@ def build_flight_briefs(
                 f"Divert: {divert}" if divert else (home_plate or "Recovery")))
         flight_timeline = [asdict(r) for r in ft_rows]
 
-        # Real T/O fuel from the lead unit's loadout (DCS payload fuel is kg);
-        # Joker/Bingo/RTB derive from it (35 / 20 / 13 %) like the kneeboard
-        # fuel ladder. Placeholders only when the loadout carries no fuel value.
+        # Real T/O fuel from the lead unit's loadout (DCS payload fuel is kg).
+        # Joker and bingo follow the kneeboard's rule (_joker_bingo), so the
+        # flight deck and the Flight kneeboard page print the same pair. RTB
+        # stays 13 % of takeoff fuel, a placeholder when none is on record.
         _lead_kg = units[0].get("fuel_kg") if units else None
-        if _lead_kg:
-            _fuel_start = round(_lead_kg * 2.20462)
-            _fuel_joker = round(_fuel_start * 0.35)
-            _fuel_bingo = round(_fuel_start * 0.20)
-            _fuel_rtb = round(_fuel_start * 0.13)
-        else:
-            _fuel_start, _fuel_joker, _fuel_bingo, _fuel_rtb = 0, 4500, 3500, 2500
+        _fuel_start = _half_up(_lead_kg * 2.20462) if _lead_kg else 0
+        _fuel_joker, _fuel_bingo = _joker_bingo(_fuel_start)
+        _fuel_rtb = round(_fuel_start * 0.13) if _fuel_start else 2500
 
         brief = FlightBrief(
             mission_name=str(mission_name),
@@ -2295,16 +2513,18 @@ def _build_metar(overview: dict, mission_name: str, theater: str) -> str:
     spd, dr = g.get("speed"), g.get("dir")
     if isinstance(spd, (int, float)) and isinstance(dr, (int, float)):
         kt = round(spd * 1.94384)
-        parts.append("00000KT" if kt == 0 else f"{int(round(dr)) % 360:03d}{kt:02d}KT")
+        parts.append("00000KT" if kt == 0 else f"{_wind_from_deg(dr):03d}{kt:02d}KT")
 
     vis = wx.get("visibility_m")
     if isinstance(vis, (int, float)) and vis:
         parts.append("9999" if vis >= 9999 else f"{int(vis):04d}")
 
-    base, dens = wx.get("clouds_base_m"), wx.get("clouds_density")
-    if isinstance(base, (int, float)) and isinstance(dens, (int, float)) and dens:
-        cover = "FEW" if dens <= 2 else "SCT" if dens <= 4 else "BKN" if dens <= 7 else "OVC"
-        parts.append(f"{cover}{int(round(base * 3.28084 / 100)):03d}")
+    cover, _rain, _storm = _resolve_clouds(wx)
+    base_ft = _cloud_base_ft(wx)
+    if cover == "CLR":
+        parts.append("SKC")
+    elif base_ft > 0:
+        parts.append(f"{cover}{base_ft // 100:03d}")
 
     t = wx.get("temperature_c")
     if isinstance(t, (int, float)):
@@ -2385,18 +2605,19 @@ def _build_weather_stats(overview: dict) -> List[Dict[str, str]]:
         if kt == 0:
             cards.append({"label": "WIND", "value": "CALM"})
         elif isinstance(dr, (int, float)):
-            cards.append({"label": "WIND", "value": f"{int(round(dr)) % 360:03d}° / {kt} kt"})
+            cards.append({"label": "WIND", "value": f"{_wind_from_deg(dr):03d}° / {kt} kt"})
 
     vis = wx.get("visibility_m")
     if isinstance(vis, (int, float)) and vis:
         cards.append({"label": "VISIBILITY",
                       "value": "10+ km" if vis >= 9999 else f"{vis / 1000:.0f} km"})
 
-    base, dens = wx.get("clouds_base_m"), wx.get("clouds_density")
-    if isinstance(base, (int, float)) and isinstance(dens, (int, float)) and dens:
-        cover = "FEW" if dens <= 2 else "SCT" if dens <= 4 else "BKN" if dens <= 7 else "OVC"
-        cards.append({"label": "CLOUD",
-                      "value": f"{cover} {int(round(base * 3.28084)):,} ft"})
+    cover, _rain, _storm = _resolve_clouds(wx)
+    base_ft = _cloud_base_ft(wx)
+    if cover == "CLR":
+        cards.append({"label": "CLOUD", "value": "CLEAR"})
+    elif base_ft > 0:
+        cards.append({"label": "CLOUD", "value": f"{cover} {base_ft:,} ft"})
 
     t = wx.get("temperature_c")
     if isinstance(t, (int, float)):
@@ -2523,7 +2744,10 @@ def _build_control_measures(
         anchor = anchor or next((w for w in wps if w.get("lat") is not None), None)
         if anchor:
             alt_m = anchor.get("altitude_m")
-            alt_ft = round(alt_m * 3.28084) if isinstance(alt_m, (int, float)) and alt_m else None
+            # To the nearest hundred, as the kneeboard prints it: a 5,181 m
+            # track is 17,000 ft, not 16,998.
+            alt_ft = (int(round(alt_m * 3.28084 / 100.0)) * 100
+                      if isinstance(alt_m, (int, float)) and alt_m else None)
             _add("TANKER TRACK", g.get("groupName") or "TANKER",
                  anchor.get("lat"), anchor.get("lon"), own_ft=alt_ft, is_alt=True)
 
