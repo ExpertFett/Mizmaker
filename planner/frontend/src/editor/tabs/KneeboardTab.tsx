@@ -47,6 +47,7 @@ import type { PopupAttackInput } from '../../utils/popupAttack';
 import { PopupAttackEditor } from './PopupAttackEditor';
 import { renderCardToBlob, downloadBlob } from '../../kneeboard/renderCard';
 import { exportScaleOf, exportSizeLabel } from '../../kneeboard/exportScale';
+import { isSharedCardKey, missingSharedCards } from '../../kneeboard/sharedCards';
 import { kbThemeStyle, type KneeboardTheme } from '../../kneeboard/cardStyles';
 import { KneeboardThemeCustomizer } from './KneeboardThemeCustomizer';
 import { useSopStore } from '../../sop/sopStore';
@@ -851,6 +852,9 @@ export function KneeboardTab() {
 
         <div style={{ fontSize: 11, color: '#5a8a6a', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 }}>
           Shared (Mission-wide)
+          <span style={{ textTransform: 'none', letterSpacing: 0, color: '#7d8795', marginLeft: 8 }}>
+            every flight gets these · preview them with the Mission-wide button above the card
+          </span>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '6px 24px', marginBottom: 10 }}>
           {sharedList.map((card) => (
@@ -1976,14 +1980,43 @@ function CardCarousel({
     if (cardIndex >= cardList.length) setCardIndex(Math.max(0, cardList.length - 1));
   }, [cardList.length, cardIndex]);
 
+  // Ticked mission-wide cards with nothing to show are left out of the deck
+  // (Lean), or need something set up first. Say which, and why, instead of
+  // leaving the planner to wonder where the card went. (v1.19.176)
+  const missing = missingSharedCards({
+    lean, cards,
+    hasEnemyThreats: threats.some((t) => t.coalition !== coalition && t.lat != null && t.lon != null),
+    hasSop: !!activeSop,
+    sopHasTransponder: !!activeSop?.transponder?.assignments?.length,
+    dmpiCount: dmpis.length,
+    dmpiPlaced: dmpis.filter((d) => d.name.trim() && (d.lat !== 0 || d.lon !== 0)).length,
+    notesFilled: notesText.trim().length > 0,
+    weaponCount: weaponIds.length,
+    popupCount: popupAttacks.length,
+  });
+  const missingNote = missing.length > 0 && (
+    <div style={{
+      width: 600, boxSizing: 'border-box', marginTop: 12, padding: '8px 12px', textAlign: 'left',
+      background: '#14181f', border: '1px solid #28303b', borderRadius: 8, fontSize: 12, color: '#9ba5b2',
+    }}>
+      <div style={{ color: '#c1c8d1', fontWeight: 600, marginBottom: 4 }}>Ticked, but not in the deck yet</div>
+      {missing.map((m) => (
+        <div key={m.key}><span style={{ color: '#e4e8ed' }}>{m.label}</span>: {m.reason}</div>
+      ))}
+    </div>
+  );
+
   if (cardList.length === 0) {
     return (
-      <div style={{
-        width: 600, height: 400, border: '1px dashed #37414f', borderRadius: 8,
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: '#9ba5b2', fontSize: 15,
-      }}>
-        {!selectedGroup ? 'Select a flight to preview' : 'No card types selected'}
+      <div>
+        <div style={{
+          width: 600, height: 400, border: '1px dashed #37414f', borderRadius: 8,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: '#9ba5b2', fontSize: 15,
+        }}>
+          {!selectedGroup ? 'Select a flight to preview' : 'No card types selected'}
+        </div>
+        {missingNote}
       </div>
     );
   }
@@ -1995,6 +2028,15 @@ function CardCarousel({
   // down with it.
   const shownIndex = Math.min(cardIndex, cardList.length - 1);
   const current = cardList[shownIndex];
+
+  // One deck, two kinds of card: this flight's own pages, and the mission-wide
+  // cards every flight gets. The switch above the card jumps to the first of
+  // either kind; paging with the arrows still runs through the whole deck.
+  const firstFlight = cardList.findIndex((c) => !isSharedCardKey(c.key));
+  const firstShared = cardList.findIndex((c) => isSharedCardKey(c.key));
+  const sharedCount = cardList.filter((c) => isSharedCardKey(c.key)).length;
+  const flightCount = cardList.length - sharedCount;
+  const onShared = isSharedCardKey(current.key);
 
   const arrowBtn: React.CSSProperties = {
     background: '#191e26',
@@ -2020,6 +2062,17 @@ function CardCarousel({
 
   return (
     <div>
+      {/* Which part of the deck: this flight's pages or the mission-wide cards. */}
+      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 8 }}>
+        <div className="seg" role="group" aria-label="Cards to preview">
+          <button type="button" aria-pressed={!onShared} disabled={flightCount === 0}
+                  title="This flight's own pages"
+                  onClick={() => setCardIndex(firstFlight)}>This flight · {flightCount}</button>
+          <button type="button" aria-pressed={onShared} disabled={sharedCount === 0}
+                  title={sharedCount === 0 ? 'No mission-wide card has anything to show yet' : 'Cards every flight gets: threats, SOP comms, DMPI list, notes...'}
+                  onClick={() => setCardIndex(firstShared)}>Mission-wide · {sharedCount}</button>
+        </div>
+      </div>
       {/* Nav bar */}
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -2104,6 +2157,7 @@ function CardCarousel({
           />
         ))}
       </div>
+      {missingNote}
     </div>
   );
 }
