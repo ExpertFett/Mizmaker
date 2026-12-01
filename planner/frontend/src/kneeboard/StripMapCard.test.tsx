@@ -4,7 +4,7 @@
  * The card is mostly layout — what's worth testing is that it doesn't
  * crash on degenerate inputs (zero/one waypoint, missing coords) and
  * that the doghouse data is rendered into the output SVG so a future
- * refactor doesn't silently strip MC/DIST/TIME/ALT.
+ * refactor doesn't silently strip TC/DIST/TIME/ALT.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -67,8 +67,13 @@ describe('StripMapCard', () => {
     expect(html).toContain('BENGAL-1');
     // SVG present
     expect(html).toContain('<svg');
-    // Doghouses include MC + DIST + TIME + ALT labels
-    expect(html).toContain('MC');
+    // Doghouses include TC + DIST + TIME + ALT labels. The course is TRUE
+    // (the leg bearing is a great-circle bearing; there is no magnetic
+    // variation table), so the card must not call it magnetic.
+    expect(html).toContain('>TC</text>');
+    expect(html).toContain('true course');
+    expect(html).not.toContain('>MC<');
+    expect(html).not.toContain('magnetic');
     expect(html).toContain('DIST');
     expect(html).toContain('TIME');
     expect(html).toContain('ALT');

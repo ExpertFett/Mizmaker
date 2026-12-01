@@ -8,9 +8,13 @@ renderer's auto-dark / auto-light defaults.
 
 These tests verify the override layer works without parsing the actual
 PPTX colours back out (which is fiddly with python-pptx). Instead we
-check the render is byte-stable for default palettes and DIFFERS when a
+check the slides are the same for default palettes and DIFFER when a
 non-default colour is set — that's enough to lock down that the
 overrides actually flow through.
+
+Every comparison goes through _slides_xml(), never raw bytes: the zip
+container carries timestamps, so raw bytes made "same" checks fail at
+random and let "different" checks pass for the wrong reason.
 """
 
 from __future__ import annotations
@@ -67,20 +71,20 @@ def test_theme_colors_unset_renders_baseline(minimal_brief):
     out = render_wing_brief(minimal_brief)
     # Sanity: it produced a non-empty PPTX.
     assert len(out) > 1000
-    # Re-rendering with the same input should be byte-identical.
+    # Re-rendering with the same input should give the same slides.
     out2 = render_wing_brief(minimal_brief)
-    assert out == out2
+    assert _slides_xml(out) == _slides_xml(out2)
 
 
 def test_theme_colors_change_render(minimal_brief):
-    """A non-default accent colour should produce different bytes than
+    """A non-default accent colour should produce different slides than
     the baseline render."""
     pytest.importorskip("pptx")
     from services.brief_renderer import render_wing_brief
     baseline = render_wing_brief(minimal_brief)
     minimal_brief["theme_colors"] = {"accent": "#00ff00"}
     themed = render_wing_brief(minimal_brief)
-    assert themed != baseline, "theme_colors override must change PPTX bytes"
+    assert _slides_xml(themed) != _slides_xml(baseline), "theme_colors override must change the slides"
 
 
 def test_invalid_hex_falls_through_to_default(minimal_brief):
@@ -101,7 +105,7 @@ def test_short_hex_works(minimal_brief):
     short = render_wing_brief(minimal_brief)
     minimal_brief["theme_colors"] = {"accent": "#ff8800"}
     long = render_wing_brief(minimal_brief)
-    assert short == long
+    assert _slides_xml(short) == _slides_xml(long)
 
 
 def test_empty_value_falls_through(minimal_brief):

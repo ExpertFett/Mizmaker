@@ -65,7 +65,7 @@ export interface KneeboardCards {
    *  + parameter table + reference points. Defaults OFF. (v1.17.x) */
   popupAttack: boolean;
   /** Strip Map Card (v1.19.72, task #50) — north-up route map with a
-   *  per-leg doghouse showing MC / DIST / TIME / ALT. One card per
+   *  per-leg doghouse showing TC / DIST / TIME / ALT. One card per
    *  player flight. Renders to PNG via SVG → renderCardToBlob. Tier
    *  B follow-up (route rotation, fuel/threat doghouse fields) is
    *  task #50's deferred section. */

@@ -70,7 +70,7 @@ const PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: string
   { key: 'camelot', label: 'Camelot Kneeboards', desc: 'Squadron-format flight card: crew/IFF/laser grid, comms, flight plan, tanker line' },
   { key: 'comms', label: 'Comms Card', desc: 'Radio presets, mission phase flow' },
   { key: 'routeDetail', label: 'Route Detail', desc: 'Map with route, threats, terrain' },
-  { key: 'stripMap', label: 'Strip Map', desc: 'North-up route map with per-leg doghouse (MC / DIST / TIME / ALT)' },
+  { key: 'stripMap', label: 'Strip Map', desc: 'North-up route map with per-leg doghouse (TC / DIST / TIME / ALT)' },
   { key: 'radioPresets', label: 'Radio Presets', desc: 'Per-airframe preset button card from the SOP comm plan (skipped when the active SOP has no map for the airframe)' },
   { key: 'fuelLadder', label: 'Fuel Ladder', desc: 'Fuel burn per leg, joker/bingo' },
   { key: 'homePlate', label: 'Home Plate / Divert', desc: 'Departure field + nearest diverts' },

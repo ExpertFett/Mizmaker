@@ -1,7 +1,7 @@
 /**
  * Strip Map Card (v1.19.72, task #50) — per-flight kneeboard card
  * with a north-up route map and a "doghouse" annotation at each leg
- * midpoint carrying MC / DIST / TIME / ALT. Modelled on the
+ * midpoint carrying TC / DIST / TIME / ALT. Modelled on the
  * combatflite strip-map output but Tier A scope: north-up only (no
  * route rotation), single page per flight, no fuel/threat annotation
  * yet — those are Tier B follow-ups for once testers tell us what
@@ -105,7 +105,10 @@ function abbreviate(name: string): string {
   return clean.slice(0, 4);
 }
 
-function fmtMc(deg?: number): string {
+/** Leg course. `leg_bearing_deg` is a TRUE great-circle bearing (backend
+ *  waypoint_service._bearing); the app has no magnetic-variation table, so
+ *  the card says TC. It was labelled MC until v1.19.174. */
+function fmtCourse(deg?: number): string {
   if (deg == null) return '---';
   return `${Math.round(deg).toString().padStart(3, '0')}°`;
 }
@@ -459,11 +462,11 @@ export function StripMapCard({
                   {/* Doghouse contents — four rows */}
                   <text transform={upright(boxX + 6, boxY + 14)} x={boxX + 6} y={boxY + 14}
                         fontFamily="'B612 Mono', 'Consolas', monospace"
-                        fontSize={11} fill={TEXT_MUTED}>MC</text>
+                        fontSize={11} fill={TEXT_MUTED}>TC</text>
                   <text transform={upright(boxX + boxW - 6, boxY + 14)} x={boxX + boxW - 6} y={boxY + 14}
                         fontFamily="'B612 Mono', 'Consolas', monospace"
                         fontSize={13} fontWeight="bold" fill={TEXT_BRIGHT}
-                        textAnchor="end">{fmtMc(wp.leg_bearing_deg)}</text>
+                        textAnchor="end">{fmtCourse(wp.leg_bearing_deg)}</text>
 
                   <text transform={upright(boxX + 6, boxY + 28)} x={boxX + 6} y={boxY + 28}
                         fontFamily="'B612 Mono', 'Consolas', monospace"
@@ -571,7 +574,7 @@ export function StripMapCard({
           textAlign: 'center',
           marginBottom: 4,
         }}>
-          Leg boxes: <span style={{ color: TEXT_BRIGHT }}>MC</span> magnetic course ·{' '}
+          Leg boxes: <span style={{ color: TEXT_BRIGHT }}>TC</span> true course ·{' '}
           <span style={{ color: TEXT_BRIGHT }}>DIST</span> leg distance (nm) ·{' '}
           <span style={{ color: TEXT_BRIGHT }}>TIME</span> leg time at planned speed ·{' '}
           <span style={{ color: TEXT_BRIGHT }}>ALT</span> at next WP ·{' '}
