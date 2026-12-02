@@ -33,6 +33,34 @@ export interface SopTanker {
   notes?: string;
 }
 
+/* ──────────────────────────────────────────────────────────────────────
+ * Tanker speed table (v1.19.177).  A group's sheet of "the speed to give
+ * a tanker at each altitude": one column per kind of customer (the
+ * vCSG-3 sheet has Fast Boom, Basket and Slow Boom), one row per altitude.
+ * Speeds are knots as the Mission Editor shows them. A column may be
+ * sparse (a few altitudes only). SOP Check holds the mission's tankers to
+ * it: see sop/tankerSpeeds.ts.
+ * ────────────────────────────────────────────────────────────────────── */
+export type TankerSpeedMethod = 'boom' | 'basket';
+
+export interface SopTankerSpeedColumn {
+  id: string;
+  /** As on the sheet: "Fast Boom", "Basket". */
+  name: string;
+  /** Which tankers the column is for. A boom tanker is held to the boom
+   *  columns (any one of them), a basket tanker to the basket columns. */
+  method: TankerSpeedMethod;
+  /** Knots by altitude in feet. */
+  speeds: Record<number, number>;
+}
+
+export interface SopTankerSpeeds {
+  columns: SopTankerSpeedColumn[];
+  /** DCS tanker types the table is not for (e.g. "KC130", which cannot
+   *  reach the jet-tanker speeds up high). */
+  exemptTypes?: string[];
+}
+
 /** An AWACS/JTAC/other support asset. */
 export interface SopSupportAsset {
   callsign: string;
@@ -170,6 +198,8 @@ export interface SOP {
   flights: SopFlightCallsign[];
 
   tankers?: SopTanker[];
+  /** Speed to give a tanker at each altitude. Optional. */
+  tankerSpeeds?: SopTankerSpeeds;
   supportAssets?: SopSupportAsset[];
 
   /** Named comm frequencies (used as deconflict pool base).

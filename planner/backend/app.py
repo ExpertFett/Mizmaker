@@ -334,6 +334,12 @@ def _participant_id(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()[:12]
 
 
+# Mission compare: what differs between two versions of a mission.
+from services.compare_routes import register_compare_routes
+from services.kneeboard_pages import list_kneeboard_pages
+register_compare_routes(app, lambda sid: _session_auth(sid))
+
+
 def _public_participants(session):
     # Kneeboard viewers aren't planners — keep them out of the participant
     # bar and ready checks.
@@ -906,6 +912,9 @@ def upload():
             "hostToken": host_token,
             "filename": f.filename,
             "theater": theater,
+            # Kneeboard pages already in the mission, per folder, for the
+            # "what each aircraft gets" list. (v1.19.177)
+            "kneeboardPages": list_kneeboard_pages(miz_bytes),
             # Planner map data
             **data,
             # 856-equivalent data
@@ -1303,6 +1312,7 @@ def session_join(sid):
             "filename": session["filename"],
             "theater": theater,
             "participants": _public_participants(session),
+            "kneeboardPages": list_kneeboard_pages(session["miz_bytes"]),
             **data,
             "clientUnits": client_units,
             "allUnitsDonor": all_units_donor,

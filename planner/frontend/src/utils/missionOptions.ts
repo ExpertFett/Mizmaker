@@ -3,7 +3,7 @@ import type { MissionOptions } from '../types/mission';
 /** JSON with object keys in a fixed order, so two option values compare
  *  equal whatever order their keys arrived in (some values are nested
  *  tables, e.g. `Supercarrier`). */
-function canon(v: unknown): string {
+export function canon(v: unknown): string {
   if (v === undefined) return 'undefined';
   if (v === null || typeof v !== 'object') return JSON.stringify(v);
   if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;

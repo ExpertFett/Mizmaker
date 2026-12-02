@@ -12,6 +12,11 @@
  * src/sop/discrepancy.ts so it can be unit-tested without mounting
  * React. This file is just the UI layer over it.
  *
+ * v1.19.177 — two more checks from sop/complianceChecks.ts (radio preset
+ * buttons against the comm plan; forced options against a preset named as
+ * the standard) and a Copy report button. Tanker speeds against the SOP's
+ * speed table come from sop/tankerSpeeds.ts.
+ *
  * History: pre-v1.19.57 this was a separate top-level "SOP Check" tab
  * sibling to SOP. Fett folded it back as a sub-tab under SOP since
  * "checking against SOP" is a SOP-tab activity.
@@ -23,6 +28,11 @@ import { useSopStore } from '../../sop/sopStore';
 import { useEditStore } from '../../store/editStore';
 import { buildReport, type DiscrepancyRow, type Severity } from '../../sop/discrepancy';
 import { runAutoSetup } from '../../sop/autoSetup';
+import { checkForcedOptions, checkRadioPresets, reportText, stagedRadioPresets } from '../../sop/complianceChecks';
+import { TANKER_SPEED_CATEGORY, checkTankerSpeeds, tankersChecked } from '../../sop/tankerSpeeds';
+import { useOptionPresetStore, standardPreset } from '../../store/optionPresetStore';
+import { stagedForcedOptions, withForcedOptions } from '../../utils/forcedOptions';
+import { notifyError, notifyInfo } from '../../store/notifyStore';
 
 /* ------------------------------------------------------------------ */
 /* UI                                                                  */
@@ -62,6 +72,13 @@ export function SopCheckTab() {
   const sops = useSopStore((s) => s.sops);
   const activeSopId = useSopStore((s) => s.activeId);
   const addEdit = useEditStore((s) => s.addEdit);
+  const edits = useEditStore((s) => s.edits);
+  const filename = useMissionStore((s) => s.filename);
+  const forcedLoaded = useMissionStore((s) => s.forcedOptionsRaw);
+  const presets = useOptionPresetStore((s) => s.presets);
+  const standardId = useOptionPresetStore((s) => s.standardId);
+  const setStandardId = useOptionPresetStore((s) => s.setStandardId);
+  const standard = useMemo(() => standardPreset({ presets, standardId }), [presets, standardId]);
   const activeSop = useMemo(
     () => (activeSopId ? sops.find((s) => s.id === activeSopId) ?? null : null),
     [activeSopId, sops],
@@ -118,8 +135,39 @@ export function SopCheckTab() {
 
   const rows = useMemo(() => {
     if (!activeSop) return [];
-    return buildReport(groups, activeSop, laserCapableUnits);
-  }, [groups, activeSop, laserCapableUnits]);
+    // v1.19.177 — two more checks. Both look at edits already staged, so
+    // a row goes away as soon as its fix is queued.
+    const forcedNow = forcedLoaded ? stagedForcedOptions(edits) ?? forcedLoaded : null;
+    return [
+      ...buildReport(groups, activeSop, laserCapableUnits),
+      ...checkRadioPresets(clientUnits, activeSop, stagedRadioPresets(edits, groups)),
+      ...checkTankerSpeeds(groups, activeSop),
+      ...(standard && forcedNow ? checkForcedOptions(forcedNow, standard.name, standard.table) : []),
+    ];
+  }, [groups, activeSop, laserCapableUnits, clientUnits, edits, forcedLoaded, standard]);
+
+  const forcedRows = useMemo(() => rows.filter((r) => r.category.startsWith('Forced options')).length, [rows]);
+  // Tanker speeds: how many tankers the SOP's table was held against, how
+  // many are off it, how many fly above or below the altitudes it covers.
+  const hasSpeedTable = (activeSop?.tankerSpeeds?.columns.length ?? 0) > 0;
+  const tankerCount = useMemo(() => (activeSop ? tankersChecked(groups, activeSop) : 0), [groups, activeSop]);
+  const tankerOff = useMemo(() => rows.filter((r) => r.category === TANKER_SPEED_CATEGORY && r.severity === 'yellow').length, [rows]);
+  const tankerOutside = useMemo(() => rows.filter((r) => r.category === TANKER_SPEED_CATEGORY && r.severity === 'gray').length, [rows]);
+  const applyStandard = useCallback(() => {
+    if (!standard || !forcedLoaded) return;
+    const store = useEditStore.getState();
+    store.replaceEdits(withForcedOptions(store.edits, forcedLoaded, standard.table));
+    notifyInfo(`Forced options set to \u201c${standard.name}\u201d. Written when you download the mission.`);
+  }, [standard, forcedLoaded]);
+  const copyReport = useCallback(async () => {
+    if (!activeSop) return;
+    try {
+      await navigator.clipboard.writeText(reportText(rows, filename || 'mission', activeSop.name));
+      notifyInfo('Report copied.');
+    } catch {
+      notifyError('Could not copy: the browser refused access to the clipboard.');
+    }
+  }, [rows, filename, activeSop]);
 
   // Group rows by category for visual scanning. JS Map preserves insert
   // order so the report sections come out in checkPlayerFlightFreqs →
@@ -253,6 +301,44 @@ export function SopCheckTab() {
         >
           {applyBusy ? 'Applying…' : 'Apply SOP'}
         </button>
+        <button className="btn" onClick={() => { void copyReport(); }} title="Copy the whole report as text, to paste into Discord or a mission log">
+          Copy report
+        </button>
+      </div>
+
+      {/* v1.19.177 — forced options are held to a preset the user names
+          as the standard (presets are made on Mission → Options). */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 14px', flexWrap: 'wrap', fontSize: 12, color: '#9ba5b2' }}>
+        <label htmlFor="sop-check-standard">Forced options standard</label>
+        <select id="sop-check-standard" value={standard?.id ?? ''} disabled={presets.length === 0}
+                onChange={(e) => setStandardId(e.target.value || null)} style={{ minWidth: 220 }}>
+          <option value="">{presets.length === 0 ? 'No presets yet' : 'None: do not check forced options'}</option>
+          {presets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        {presets.length === 0 && <span>Save one on Mission → Options, then choose it here.</span>}
+        {standard && !forcedLoaded && <span>Upload the mission again to check its forced options.</span>}
+        {standard && forcedLoaded && forcedRows === 0 && <span style={{ color: '#3fb950' }}>Forced options match.</span>}
+        {standard && forcedRows > 0 && (
+          <button className="btn" onClick={applyStandard} title="Stage the standard preset as this mission's forced options">
+            Set the {forcedRows} forced option{forcedRows === 1 ? '' : 's'} to the standard
+          </button>
+        )}
+      </div>
+      {/* v1.19.177 — tanker speeds against the SOP's speed table. Reported
+          only: nothing stages an orbit speed, it is set in the Mission Editor. */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 14px', flexWrap: 'wrap', fontSize: 12, color: '#9ba5b2' }}>
+        <span>Tanker speeds</span>
+        {!hasSpeedTable && <span>No speed table in this SOP. Add one under Tanker speeds on the SOP tab to have them checked.</span>}
+        {hasSpeedTable && tankerCount === 0 && <span>No tanker in this mission the table applies to.</span>}
+        {hasSpeedTable && tankerCount > 0 && tankerOff === 0 && tankerOutside === 0 && (
+          <span style={{ color: '#3fb950' }}>{tankerCount === 1 ? 'The tanker is' : `All ${tankerCount} tankers are`} on the table.</span>
+        )}
+        {hasSpeedTable && (tankerOff > 0 || tankerOutside > 0) && (
+          <span style={{ color: tankerOff > 0 ? '#d29922' : '#9ba5b2' }}>
+            {tankerCount} checked: {tankerOff} off the table{tankerOutside > 0 ? `, ${tankerOutside} outside its altitudes` : ''}.
+            {' '}Listed below; set the speed in the tanker's own task (Orbit or Recovery Tanker) in the Mission Editor.
+          </span>
+        )}
       </div>
       {applyNote && (
         <div style={{
@@ -335,7 +421,7 @@ export function SopCheckTab() {
                 <tr style={{ background: '#14181f', color: '#9ba5b2' }}>
                   <th style={thStyle}>Field</th>
                   <th style={thStyle}>Mission has</th>
-                  <th style={thStyle}>SOP says</th>
+                  <th style={thStyle}>Should be</th>
                   <th style={{ ...thStyle, width: 70, textAlign: 'center' }}>Severity</th>
                 </tr>
               </thead>

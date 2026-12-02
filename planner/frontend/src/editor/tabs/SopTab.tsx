@@ -19,6 +19,7 @@ import { extractSopFromImages, mergePartialIntoSop } from '../../ai/sopExtractor
 import { AiSettingsPanel } from '../../panels/AiSettingsPanel';
 import { TabHelp } from '../components/TabHelp';
 import { Icon } from '../../ui/Icon';
+import { TankerSpeedsEditor } from '../components/TankerSpeedsEditor';
 
 export function SopTab() {
   const sops = useSopStore((s) => s.sops);
@@ -834,6 +835,7 @@ function SopDetail({
           <div>
             <FlightsEditor sop={sop} onUpdate={onUpdate} />
             <TankersEditor sop={sop} onUpdate={onUpdate} />
+            <TankerSpeedsEditor sop={sop} onUpdate={onUpdate} />
             <SupportAssetsEditor sop={sop} onUpdate={onUpdate} />
             <CommsEditor sop={sop} onUpdate={onUpdate} />
             <TacansEditor sop={sop} onUpdate={onUpdate} />
@@ -866,6 +868,7 @@ function SopDetail({
           <div>
             <FlightsEditor sop={sop} onUpdate={onUpdate} />
             <TankersEditor sop={sop} onUpdate={onUpdate} />
+            <TankerSpeedsEditor sop={sop} onUpdate={onUpdate} />
             <SupportAssetsEditor sop={sop} onUpdate={onUpdate} />
           </div>
           <div>

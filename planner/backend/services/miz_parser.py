@@ -20,6 +20,8 @@ from slpp import SLPP
 logger = logging.getLogger(__name__)
 
 from services.projection import dcs_to_latlon, THEATERS
+from services.forced_options import raw_forced_options as _raw_forced
+from services.magvar import model_for as _mag_model_for
 
 from reference.loader import get_sam_threat_ranges, get_ewr_ranges, get_airbases, get_lotatc_airbases
 
@@ -541,6 +543,14 @@ def extract_full_mission_data(
         "triggerZones": trigger_zones,
         "missionOptions": mission_options,
         "missionOptionDefaults": mission_option_defaults,
+        # IGRF-12 coefficients for the mission's month and year: the model
+        # DCS evaluates for magnetic variation. The client evaluates it per
+        # point (utils/magvar.ts). None when the mission has no usable date.
+        "magModel": _mag_model_for((mission_dict.get("date") or {}).get("Year"),
+                                   (mission_dict.get("date") or {}).get("Month", 1)),
+        # The forcedOptions table exactly as stored (types untouched).
+        # For the Options panel.
+        "forcedOptionsRaw": _raw_forced(mission_dict),
     }
 
 

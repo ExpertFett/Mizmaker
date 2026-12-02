@@ -23,9 +23,10 @@ import {
 } from './leanStyles';
 import { LeanHeader, LeanNotes, LeanFooter } from './LeanParts';
 import {
-  airframeName, missionLine, flightFuel, buildRouteRows, fmtEnroute, fmtWpAlt,
+  airframeName, missionLine, flightFuel, buildRouteRows, routeCourseRef, fmtEnroute, fmtWpAlt,
   type RouteRow,
 } from './leanData';
+import { variationText, type MagModel } from '../../utils/magvar';
 import {
   routePlan, ROUTE_ROWS_PER_PAGE, STEER_ROWS_PER_COL, STEER_ROW_H, steerPerPage, TILE_H,
 } from './leanLayout';
@@ -175,7 +176,9 @@ const FUEL_COLOR: Record<RouteRow['fuelState'], string> = {
   ok: TEXT, joker: ACCENT, bingo: DANGER, none: DIM,
 };
 
-function RouteTable({ rows, showMsa, showFuel }: { rows: RouteRow[]; showMsa: boolean; showFuel: boolean }) {
+function RouteTable({ rows, showMsa, showFuel, courseLabel }: {
+  rows: RouteRow[]; showMsa: boolean; showFuel: boolean; courseLabel: 'TC' | 'MC';
+}) {
   const td = { ...ltd, fontSize: 17, padding: '3px 5px' };
   const r = { ...td, textAlign: 'right' as const };
   return (
@@ -184,7 +187,7 @@ function RouteTable({ rows, showMsa, showFuel }: { rows: RouteRow[]; showMsa: bo
         <tr>
           <th style={{ ...lth, width: 30 }}>WP</th>
           <th style={lth}>NAME</th>
-          <th style={{ ...lth, width: 46 }}>TC</th>
+          <th style={{ ...lth, width: 46 }}>{courseLabel}</th>
           <th style={{ ...lth, width: 56 }}>NM</th>
           <th style={{ ...lth, width: 86 }}>ALT</th>
           {showMsa && <th style={{ ...lth, width: 60 }}>MSA</th>}
@@ -198,7 +201,7 @@ function RouteTable({ rows, showMsa, showFuel }: { rows: RouteRow[]; showMsa: bo
           <tr key={row.wp}>
             <td style={{ ...td, textAlign: 'center' }}>{row.wp}</td>
             <td style={{ ...td, fontWeight: 'bold', color: TEXT_BRIGHT, textOverflow: 'ellipsis' }}>{row.name}</td>
-            <td style={{ ...td, textAlign: 'center' }}>{row.tc}</td>
+            <td style={{ ...td, textAlign: 'center' }}>{row.crs}</td>
             <td style={r}>{row.nm}</td>
             <td style={r}>{row.alt}</td>
             {showMsa && <td style={r}>{row.msa}</td>}
@@ -227,6 +230,9 @@ export interface LeanRouteCardProps {
   samples?: RouteSample[];
   drawings?: MissionDrawing[];
   notes?: string;
+  /** Variation model for the mission date. With it the course column is
+   *  magnetic (MC); without it, true (TC). */
+  magModel?: MagModel | null;
   /** 0-based page within this card's own pages (see routePlan). */
   routePage?: number;
   page?: number;
@@ -235,7 +241,7 @@ export interface LeanRouteCardProps {
 
 export function LeanRouteCard({
   group, clientUnits, overview, opts = DEFAULT_OPTIONS, fuelOverride,
-  samples, drawings = [], notes, routePage = 0, page = 1, pages = 1,
+  samples, drawings = [], notes, magModel, routePage = 0, page = 1, pages = 1,
 }: LeanRouteCardProps) {
   const wps = group.waypoints || [];
   const unitType = group.units[0]?.type || '';
@@ -253,7 +259,10 @@ export function LeanRouteCard({
   });
   const hasTerrain = !!samples?.some((s) => s.corridorFt != null || s.terrainFt != null);
   const msa = hasTerrain ? msaPerLeg(samples!, opts.nav.msaBufferFt) : null;
-  const rows = buildRouteRows(wps, legs, msa, fuel);
+  const rows = buildRouteRows(wps, legs, msa, fuel, magModel);
+  // What the HSI shows is magnetic. The column says which it is, and the
+  // footnote gives the variation used so the true course can be had back.
+  const courseRef = routeCourseRef(wps, magModel);
   const plan = routePlan(rows.length);
 
   const totalNm = wps.reduce((s, w) => s + (w.leg_distance_nm || 0), 0);
@@ -305,11 +314,13 @@ export function LeanRouteCard({
       {!isMapPage && (
         <>
           <div style={{ height: 8, flexShrink: 0 }} />
-          <RouteTable rows={pageRows} showMsa={hasTerrain} showFuel={showFuel} />
+          <RouteTable rows={pageRows} showMsa={hasTerrain} showFuel={showFuel} courseLabel={courseRef.label} />
           {lastTablePage && summary}
           {lastTablePage && (
             <div style={{ fontSize: 12, color: DIM, marginTop: 5, whiteSpace: 'nowrap', overflow: 'hidden', flexShrink: 0 }}>
-              TC = true course
+              {courseRef.variationDeg != null
+                ? `MC = magnetic (var ${variationText(courseRef.variationDeg)})`
+                : 'TC = true course'}
               {hasTerrain ? ` · MSA = highest ground within ${opts.nav.msaCorridorNm} NM + ${opts.nav.msaBufferFt.toLocaleString('en-US')} ft` : ''}
               {showFuel ? ' · fuel is a level-cruise estimate' : ''}
             </div>

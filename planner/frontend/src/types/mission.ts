@@ -250,6 +250,19 @@ export interface UploadResponse {
   /** options/difficulty values (the mission maker's own settings at save
    *  time) for the options the mission does NOT force. Display only. */
   missionOptionDefaults?: MissionOptions;
+  /** The forcedOptions table exactly as the mission stores it (DCS's own
+   *  types: geffect is a name, birds a number). The Options panel works on
+   *  this; `missionOptions` above is the older, simplified view. Absent in
+   *  sessions parsed before v1.19.177. */
+  forcedOptionsRaw?: Record<string, unknown>;
+  /** IGRF-12 coefficients for the mission date, the model DCS uses for
+   *  magnetic variation (utils/magvar.ts evaluates it). Absent in sessions
+   *  parsed before v1.19.177 and for missions with no date. */
+  magModel?: import('../utils/magvar').MagModel | null;
+  /** Kneeboard pages already in the .miz: `shared` is KNEEBOARD/IMAGES
+   *  (every aircraft), `byType` is KNEEBOARD/<type>/IMAGES. File names,
+   *  in the order DCS shows them. Absent before v1.19.177. */
+  kneeboardPages?: { shared: string[]; byType: Record<string, string[]> };
   clientUnits: ClientUnit[];
   allUnitsDonor: { unitId: number; name: string; type: string; groupName: string; coalition: string }[];
   pylonOptions: Record<string, Record<string, PylonInfo[]>>;
@@ -380,6 +393,7 @@ export type UnitEditField =
   | 'coalitionReassign'
   | 'findReplace'
   | 'forcedOptions'
+  | 'forcedOptionsExact'
   | 'missionGoals'
   | 'plannerDmpis'
   | 'plannerHiddenGroups'

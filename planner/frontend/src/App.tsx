@@ -10,6 +10,7 @@ import { PhoneKneeboard } from './session/PhoneKneeboard';
 import { DiscordButton } from './panels/DiscordButton';
 import { LiveTerminal } from './editor/live/LiveTerminal';
 import { AtcView } from './editor/atc/AtcView';
+import { CampaignView } from './editor/campaign/CampaignView';
 import { LiveErrorBoundary } from './editor/live/LiveErrorBoundary';
 import { GuidePanel } from './panels/GuidePanel';
 import { HelpButton } from './panels/HelpButton';
@@ -76,6 +77,8 @@ export default function App() {
   const liveStandalone = new URLSearchParams(window.location.search).get('live') === '1';
   // ?atc=1 → the ATC tab without a .miz: a controller only needs the server.
   const atcStandalone = new URLSearchParams(window.location.search).get('atc') === '1';
+  // ?campaign=1 → the Campaign workspace without a .miz: it brings its own missions.
+  const campaignStandalone = new URLSearchParams(window.location.search).get('campaign') === '1';
 
   // Pick the active view. The Discord button is rendered alongside ALL views
   // (below) so it's visible everywhere in the program.
@@ -96,6 +99,8 @@ export default function App() {
     view = <LiveStandalone />;
   } else if (!sessionId && atcStandalone) {
     view = <AtcStandalone />;
+  } else if (!sessionId && campaignStandalone) {
+    view = <CampaignStandalone />;
   } else if (!sessionId) {
     view = <UploadPanel onOpenGuide={() => setGuideOpen(true)} />;
     floatingButtons = false;
@@ -129,6 +134,27 @@ export default function App() {
       {floatingButtons && <HelpButton onClick={() => setGuideOpen(true)} />}
       {guideOpen && <GuidePanel onClose={() => setGuideOpen(false)} />}
     </>
+  );
+}
+
+/** The Campaign workspace with no mission loaded (?campaign=1). */
+function CampaignStandalone() {
+  const back = () => {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('campaign');
+    window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+    window.location.reload();
+  };
+  return (
+    <div style={{ height: '100vh', display: 'flex', flexDirection: 'column', background: '#0b0e12' }}>
+      <div style={{ padding: '10px 16px', borderBottom: '1px solid #1c222b', display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+        <button onClick={back} style={{ background: 'transparent', border: '1px solid #37414f', color: '#c1c8d1', padding: '6px 14px', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, borderRadius: 6 }}>← Back to Upload</button>
+        <span style={{ fontSize: 13, color: '#7d8795' }}>Campaign · no mission loaded</span>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+        <CampaignView />
+      </div>
+    </div>
   );
 }
 

@@ -22,6 +22,7 @@ import { metersToFeet, msToKnots } from '../../utils/conversions';
 import { formatMissionTime } from '../cardStyles';
 import { resolveClouds } from '../../utils/cloudPresets';
 import { contrailBand, toFlightLevel } from '../contrails';
+import { declination, toMagnetic, type MagModel } from '../../utils/magvar';
 
 /* ------------------------------------------------------------ small text */
 
@@ -465,11 +466,36 @@ export function routeKindFor(
   return classifyRoute(wps, fuel.startLbs, burn, override);
 }
 
+/** What the course column is measured from. */
+export interface CourseRef {
+  /** "MC" when the mission's variation model is known, else "TC". */
+  label: 'TC' | 'MC';
+  /** Variation where the route starts, east positive. Null for true. */
+  variationDeg: number | null;
+}
+
+/**
+ * Magnetic or true for a route's courses.
+ *
+ * Magnetic needs the variation model for the mission date (the same IGRF
+ * set DCS evaluates, sent with the mission). Without one, or with one that
+ * does not evaluate, the courses stay true and say so.
+ */
+export function routeCourseRef(wps: Waypoint[], magModel?: MagModel | null): CourseRef {
+  const start = positioned(wps)[0];
+  if (magModel && start) {
+    const v = declination(magModel, start.lat, start.lon);
+    if (Number.isFinite(v)) return { label: 'MC', variationDeg: v };
+  }
+  return { label: 'TC', variationDeg: null };
+}
+
 export interface RouteRow {
   wp: number;
   name: string;
-  /** True course to this waypoint, "181". */
-  tc: string;
+  /** Course to this waypoint, "181": magnetic when the mission's variation
+   *  model is known, true otherwise (see routeCourseRef). */
+  crs: string;
   nm: string;
   alt: string;
   msa: string;
@@ -498,10 +524,25 @@ export function buildRouteRows(
   legs: FuelLeg[],
   msa: Map<number, number> | null,
   fuel: FlightFuel,
+  magModel?: MagModel | null,
 ): RouteRow[] {
+  const magnetic = routeCourseRef(wps, magModel).label === 'MC';
   let posIdx = -1;
+  let legStart: { lat: number; lon: number } | null = null;
   return wps.map((wp, i) => {
-    if (wp.lat != null && wp.lon != null) posIdx++;
+    // Variation is taken where the leg begins: the course to set leaving
+    // the previous waypoint.
+    const from: { lat: number; lon: number } | null = legStart;
+    if (wp.lat != null && wp.lon != null) {
+      posIdx++;
+      legStart = { lat: wp.lat, lon: wp.lon };
+    }
+    const at = from ?? legStart;
+    let course = wp.leg_bearing_deg;
+    if (course != null && magnetic && at) {
+      const m = toMagnetic(course, magModel, at.lat, at.lon);
+      if (Number.isFinite(m)) course = m;
+    }
     const first = i === 0;
     const prevEta = i > 0 ? (wps[i - 1].cumulative_eta || 0) : 0;
     const legSec = (wp.cumulative_eta || 0) - prevEta;
@@ -516,7 +557,7 @@ export function buildRouteRows(
     return {
       wp: wp.waypoint_number,
       name: (wp.waypoint_name || (first ? 'START' : '—')).slice(0, 9),
-      tc: first || wp.leg_bearing_deg == null ? '—' : String(Math.round(wp.leg_bearing_deg) % 360).padStart(3, '0'),
+      crs: first || course == null ? '—' : String(Math.round(course) % 360).padStart(3, '0'),
       nm: first || !wp.leg_distance_nm ? '—' : wp.leg_distance_nm.toFixed(1),
       alt: fmtWpAlt(wp),
       msa: legMsa != null ? legMsa.toLocaleString('en-US') : '—',

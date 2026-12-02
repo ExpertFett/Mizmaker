@@ -10,6 +10,7 @@ import html2canvas from 'html2canvas';
 import type { ReactElement } from 'react';
 import { applyKbTheme, type KneeboardTheme, type KbVarMap } from './cardStyles';
 import { CARD_H, CARD_W, type ExportScale } from './exportScale';
+import { tilesSettled } from './tileBake';
 
 /**
  * Capture a visible DOM element as a PNG blob.
@@ -77,6 +78,10 @@ export async function renderCardToBlob(
 
   // Wait for React to flush and browser to compute styles
   await new Promise((r) => setTimeout(r, 300));
+  // A grey map tile is not on the page until it has been redrawn through a
+  // canvas (tileBake.ts). Capturing before that leaves holes in the map on
+  // the first export of a session.
+  await tilesSettled();
 
   try {
     const canvas = await html2canvas(container, {

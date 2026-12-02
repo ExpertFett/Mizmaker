@@ -113,7 +113,7 @@ const SECTIONS: Section[] = [
       <p>Standing Operating Procedure library. An active SOP supplies defaults for callsigns, common frequencies (GCI / AAR / Tower / Approach / Guard), TACAN channels, ICLS, comm cards. The Active SOP propagates into Coalitions, Carriers, Loadout presets, Kneeboard cards. Build SOPs in the tab; export/import as JSON. The vision-based <i>extractor</i> can OCR a screenshot of a real SOP card and parse it into an editable form (BYOK Anthropic key required).</p>
 
       <SubHead><Icon name="check" /> SOP Check</SubHead>
-      <p>Read-only comparison: where does the loaded mission disagree with the Active SOP? Flags wrong freqs, missing TACAN assignments, non-SOP callsigns. Use before downloading.</p>
+      <p>Where does the loaded mission disagree with the Active SOP? Flags wrong freqs, missing TACAN assignments, non-SOP callsigns. <b>Radio presets</b>: every button the comm plan defines for an airframe is compared with the same button in the mission's aircraft; flights that share a wrong button make one row. <b>Forced options</b>: choose a preset as the <i>Forced options standard</i> (presets are made on Mission → Options) and each departure from it is listed, with one button to set them all. <b>Tanker speeds</b>: when the SOP carries a speed table (SOP tab → <i>Tanker speeds</i>: copy the table out of your sheet and paste it in), each tanker's speed is compared with the table at the altitude it works at, a boom tanker against the boom columns and a basket tanker against the basket columns. The speed read is the one inside the tanker's Orbit task (or Recovery Tanker task), because that is the one DCS flies: the waypoint's own speed only gets the tanker to its track. Tanker speeds are reported, not fixed: set them in the Mission Editor. <Chip>Apply SOP</Chip> stages the fixes it can; <Chip>Copy report</Chip> puts the whole report on the clipboard as text for Discord or a mission log. Use before downloading.</p>
 
       <SubHead><CoalitionsIcon size={15} /> Coalitions</SubHead>
       <p>Country lists per side + bullseye coordinates per coalition + briefing text (DictKey-resolved for non-English missions). Note: changing bullseye here updates the LotATC Live scope's bullseye reference too.</p>
@@ -208,6 +208,44 @@ const SECTIONS: Section[] = [
   ) },
 
   // ───────── PLAN MODE ─────────
+  { id: 'editor-options', title: 'Forced options and presets', group: 'EDITOR', body: () => (
+    <>
+      <p><b>Mission maker → Mission → Options</b> lists the options the mission forces on every player, as DCS stores them. Each option is either <b>forced</b> to a value or left to the <b>player's choice</b> (then it is not written into the mission at all).</p>
+      <Table headers={['Part', 'What it does']} rows={[
+        ['The option list', 'Every option DCS 2.9 can force, under the names of DCS\u2019s own Mission Options panel. A changed row is marked and says what it was.'],
+        ['Worth a look', 'Entries DCS would not write itself: a key DCS does not have (can be removed), or a value of the wrong kind (set it with the option\u2019s control).'],
+        ['Presets', 'Save the options shown under a name. Apply sets a mission to exactly that set. Differences is the check: it lists where the mission departs from the preset.'],
+        ['Import / Export', 'Presets are kept in this browser. Export writes them to a small file another mission maker can import.'],
+      ]} />
+      <Callout>Nothing changes until you download the mission. Only the forced-options table is rewritten, and a mission that already forces exactly that set is left byte for byte as it was. Use Compare to confirm what a download changed.</Callout>
+    </>
+  ) },
+  { id: 'editor-compare', title: 'Compare two versions', group: 'EDITOR', body: () => (
+    <>
+      <p><b>Mission maker → Compare</b> shows what differs between the loaded mission and another <Mono>.miz</Mono>. Choose the other file and say whether it is the older or the newer version.</p>
+      <Table headers={['Section', 'What it reports']} rows={[
+        ['Mission settings', 'Map, date, start time, weather, required modules, bullseye, drawings'],
+        ['Forced options', 'Options added, removed or changed, shown as DCS stores them (so 0 → false is visible)'],
+        ['Groups', 'Groups added and removed; for a changed group, each waypoint that moved or changed altitude, speed or name, each unit that changed type, skill, livery, stores or radio presets'],
+        ['Triggers and zones', 'Rules and zones added, removed, changed, moved'],
+        ['Scripts and other files', 'Every file in the archive that was added, removed or changed, with lines added and removed for scripts'],
+        ['Kneeboard pages', 'Pages added to or removed from the mission'],
+      ]} />
+      <Callout>A mission that was only re-saved (same data, different text) reports no differences. Neither file is modified. The loaded mission is compared as uploaded: edits waiting for a download are not included, so download first if you want to compare your edits.</Callout>
+    </>
+  ) },
+  { id: 'editor-campaign', title: 'Campaign: several missions at once', group: 'EDITOR', body: () => (
+    <>
+      <p><b>Campaign</b> makes the same change to several missions. Open it from the start page (<i>Change several missions at once</i>, no mission needed) or from <b>Mission maker → Campaign</b>.</p>
+      <Steps items={[
+        <><b>Add the missions</b>: <Mono>.miz</Mono> files from your computer, or from the recent missions kept in this browser.</>,
+        <><b>Choose the change</b>: forced options set to a preset, the active SOP applied (as the Apply SOP button does), find and replace in group and unit names, required modules removed. Any combination.</>,
+        <><b>Run</b>. Missions are processed one at a time. Each comes back with a report of exactly what changed in it (the same report as Compare).</>,
+        <><b>Download</b> each file, or all changed files as one zip.</>,
+      ]} />
+      <Callout>The files you add are never modified: results are new files. A changed file gets the next version in its name (<Mono>_v1.14</Mono> becomes <Mono>_v1.15</Mono>; a name without a version is kept). A mission the change does not touch is reported as such and left out of the zip.</Callout>
+    </>
+  ) },
   { id: 'plan-mode', title: 'Plan Mode', group: 'PLAN MODE', body: () => (
     <>
       <p>Plan mode hides the writeback tabs and keeps the read-only planning surfaces. The intent: you're flying someone else's mission and want a clean kneeboard + brief without risk of editing the original.</p>
@@ -366,6 +404,9 @@ const SECTIONS: Section[] = [
       <p>Theme: <Chip>Night</Chip> (dark, default) or <Chip>Day</Chip> (white for daylight printing). The colour scheme drives every card via CSS variables.</p>
       <p><b>Page size</b> (under the inject checkbox): <Chip>Standard</Chip> exports each page at 600 × 850. <Chip>Sharp</Chip> exports the same layout at 1200 × 1700 for high-resolution and VR displays; files are about three times larger.</p>
       <p><b>Previewing:</b> the preview holds the selected flight's pages followed by the mission-wide cards (Threats, SOP Comms, Transponder, DMPI List, Mission Notes...). The <Chip>This flight</Chip> / <Chip>Mission-wide</Chip> switch above the card jumps to either part. If a ticked mission-wide card has nothing to show yet, a note under the preview says which and why.</p>
+      <p><b>What each aircraft gets</b> (a card on the Kneeboard tab): DCS keeps mission kneeboards per aircraft <i>type</i>, so every Hornet pilot sees the pages of all Hornet flights plus the pages meant for everyone. The card lists, per type, the pages already in the mission and the pages this download adds, in the order DCS shows them, with the total. A long deck is easier to spot here than in the jet.</p>
+      <p><b>Courses:</b> route pages print magnetic courses (MC) when the mission has a date, using the variation model DCS itself uses (IGRF-12 for the mission's month and year, evaluated at the leg). The map's measure tool shows both: <Mono>045°T 040°M</Mono>.</p>
+      <p><b>Phone kneeboard</b> (the QR link): shows the Lean pages, the same ones as in the jet, with a <Chip>Classic</Chip> switch. It uses the standard options: notes and fuel figures typed on the Kneeboard tab are not sent to the phone.</p>
       <p>Two card sets, switched at the top of the Kneeboard tab. <Chip>Lean</Chip> (default) packs each flight into three or four pages and leaves out any page with nothing on it. <Chip>Classic</Chip> prints one topic per card. Pages are numbered in deck order, and DCS shows them in that order.</p>
     </>
   ) },

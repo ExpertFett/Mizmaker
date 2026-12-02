@@ -222,6 +222,68 @@ commits.
    `manage` pairs. The wire format is shared with DCS-ATC: change
    both repos together. Pure view helpers in `editor/atc/atcModel.ts`
    (tested); backend tests in `tests/test_atc_link.py`.
+11. **Mission compare (v1.19.177)**: `backend/services/mission_compare.py`
+   (`compare_miz(before, after)`, routes in `services/compare_routes.py`,
+   `POST /api/compare`) and the Compare tab (`editor/tabs/CompareTab.tsx`).
+   It compares PARSED tables, not text: a re-saved mission must report
+   nothing, groups and units are matched by name. Read-only on both
+   files. Use it (or the function) before claiming what a build or a
+   download changed in a mission.
+12. **Forced options, exact path (v1.19.177)**: the Options panel
+   (`editor/tabs/ForcedOptionsTab.tsx`, Mission → Options) works on
+   `forcedOptionsRaw`, the table as DCS stores it, and stages ONE
+   `forcedOptionsExact` edit holding the whole table to force.
+   `backend/services/forced_options.py` `replace_exact` returns the text
+   untouched when the mission already forces exactly that, and otherwise
+   rewrites only that table. The list of enforceable options and their
+   types is in two places that must stay in step: `SPEC` there and
+   `OPTION_GROUPS` in `frontend/src/utils/forcedOptions.ts` (source: the
+   install's `MissionEditor/modules/Options/optionsDb.lua`). The app ships
+   no presets: groups differ (CSG-3's templates force 23 options on
+   purpose). The older `forcedOptions` edit and `missionOptions` view
+   remain for old clients; nothing in the UI stages them any more.
+   DCS's Mission Editor reads forced options from the mission file only
+   (`me_mission.lua`: `OptionsData.setForcedOptions(mission.forcedOptions)`),
+   so the exact path does not touch the `.miz`'s `options` file.
+13. **Injected kneeboard pages are listed in ONE place (v1.19.177)**:
+   `kneeboard/injectedCards.ts` `forEachInjectedCard(env, addCard, list?)`.
+   The download (`ExportPanel`) renders what it is handed; the "What
+   each aircraft gets" card (`editor/components/PilotPagesPanel.tsx`,
+   `kneeboard/pilotPages.ts`) only lists it, with the pages already in
+   the .miz (`kneeboardPages` from `backend/services/kneeboard_pages.py`).
+   Add or change an injected card THERE, not in ExportPanel. Mission
+   kneeboards are per aircraft TYPE: every pilot of a type sees all
+   flights of that type.
+14. **Magnetic variation (v1.19.177)**: DCS has no per-map figure. It
+   evaluates IGRF-12 for the mission's month and year
+   (`magvar.init(Month, Year)`, `Data/MagVar/COF_IGRF/IGRF12.COF`).
+   `backend/services/magvar.py` sends that date's coefficients as
+   `magModel`; `frontend/src/utils/magvar.ts` evaluates them per point
+   (`declination`, `toMagnetic`). Tested against published WMM2015 check
+   values. A course printed without a model must be labelled true.
+15. **Campaign workspace (v1.19.177)**: `editor/campaign/CampaignView.tsx`
+   (`?campaign=1` or Mission maker → Campaign), `utils/campaign.ts`,
+   `api/campaign.ts`. Each mission is a short session of its own
+   (upload → `planEdits` → download → `/api/compare` → close), one at a
+   time, so a run never holds more than one of the server's session
+   slots. It builds on the ordinary edit path: no batch-only backend code.
+16. **SOP Check, second set (v1.19.177)**: `sop/complianceChecks.ts`
+   (radio preset buttons vs the comm plan; forced options vs the preset
+   chosen as the standard, `store/optionPresetStore.ts`; `reportText`).
+   Both look at staged edits, so a row goes when its fix is queued.
+   Find and replace: the backend now reads `useRegex` (what the Renamer
+   sends) as well as `regex`, and follows the preview's rules
+   (case-insensitive, `$1` groups).
+17. **Tanker speeds (v1.19.177)**: `SOP.tankerSpeeds` is a speed-by-altitude
+   table, each column marked boom or basket (editor:
+   `editor/components/TankerSpeedsEditor.tsx`, filled by pasting a sheet).
+   `sop/tankerSpeeds.ts` `checkTankerSpeeds` reads the speed a tanker
+   gives gas at from its Orbit / RecoveryTanker task params, NOT from the
+   waypoint: DCS flies the task's speed, and the Mission Editor copies the
+   waypoint speed into the task only while the task's panel is open and
+   `speedEdited` is unset (`me_action_param_panels.lua`). `tankerFlight(g)`
+   is the one place that knows this. Report only: no edit stages an orbit
+   speed.
 
 ## Test mission fixtures
 

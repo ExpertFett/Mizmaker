@@ -3811,7 +3811,14 @@ def _find_replace_names(text: str, find: str, replace: str, use_regex: bool,
         import regex as _regex
         if len(find) > 500:
             raise ValueError("Find pattern is too long")
-        rx = _regex.compile(find)
+        # Same rules as the on-screen preview (JavaScript, flags `gi`):
+        # case-insensitive, and `$1` / `$&` / `$$` in the replacement.
+        # Python's own `\1` and `\g<1>` keep working. (v1.19.177)
+        rx = _regex.compile(find, _regex.IGNORECASE)
+        replace = re.sub(r"\$(\$|&|\d{1,2})",
+                         lambda m: "$" if m.group(1) == "$" else
+                         (r"\g<0>" if m.group(1) == "&" else rf"\g<{m.group(1)}>"),
+                         replace)
     else:
         rx = None
 
@@ -3890,6 +3897,11 @@ def apply_unit_edits(text: str, edits: list) -> tuple[str, list[dict]]:
             # Mission-level edits (no unitId needed)
             if field == "forcedOptions":
                 text = _replace_forced_options(text, value)
+            elif field == "forcedOptionsExact":
+                # The Options panel and its presets: `value` is the table the
+                # mission should force, in DCS's own types. (v1.19.177)
+                from services.forced_options import replace_exact
+                text = replace_exact(text, value)
             elif field == "briefing":
                 text = _replace_briefing_fields(text, value)
             elif field == "coalitionReassign":
@@ -3919,7 +3931,7 @@ def apply_unit_edits(text: str, edits: list) -> tuple[str, list[dict]]:
             elif field == "findReplace":
                 text, _ = _find_replace_names(
                     text, value["find"], value["replace"],
-                    value.get("regex", False),
+                    bool(value.get("regex") or value.get("useRegex")),
                     value.get("inUnits", True), value.get("inGroups", True),
                 )
             # Group-level edits

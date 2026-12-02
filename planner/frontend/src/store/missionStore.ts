@@ -33,6 +33,17 @@ interface MissionState {
    *  download sends a forcedOptions edit only when `missionOptions` has
    *  moved away from this (utils/missionOptions.ts). */
   loadedMissionOptions: MissionOptions;
+  /** The forcedOptions table exactly as the mission stores it, for the
+   *  Options panel (utils/forcedOptions.ts). null when the session was
+   *  parsed before the table was sent: the panel then offers nothing to
+   *  edit, because writing from an empty table would unforce everything. */
+  forcedOptionsRaw: Record<string, unknown> | null;
+  /** Magnetic model for the mission date (utils/magvar.ts). null = not
+   *  known: courses then stay true and must be labelled true. */
+  magModel: import('../utils/magvar').MagModel | null;
+  /** Kneeboard pages already in the uploaded .miz, per folder. null =
+   *  not known (session parsed before v1.19.177). */
+  kneeboardPages: { shared: string[]; byType: Record<string, string[]> } | null;
   clientUnits: ClientUnit[];
   laserCapableUnits: LaserCapableUnit[];
   allUnitsDonor: { unitId: number; name: string; type: string; groupName: string; coalition: string }[];
@@ -94,6 +105,9 @@ export const useMissionStore = create<MissionState>((set, get) => ({
   triggerZones: [],
   missionOptions: {},
   loadedMissionOptions: {},
+  forcedOptionsRaw: null,
+  magModel: null,
+  kneeboardPages: null,
   clientUnits: [],
   laserCapableUnits: [],
   allUnitsDonor: [],
@@ -147,6 +161,9 @@ export const useMissionStore = create<MissionState>((set, get) => ({
       triggerZones: data.triggerZones || [],
       missionOptions: data.missionOptions || {},
       loadedMissionOptions: data.missionOptions || {},
+      forcedOptionsRaw: data.forcedOptionsRaw && typeof data.forcedOptionsRaw === 'object' ? data.forcedOptionsRaw : null,
+      magModel: data.magModel && Array.isArray(data.magModel.g) ? data.magModel : null,
+      kneeboardPages: data.kneeboardPages && Array.isArray(data.kneeboardPages.shared) ? data.kneeboardPages : null,
       clientUnits: [...(data.clientUnits || [])].sort((a, b) => a.groupName.localeCompare(b.groupName)),
       laserCapableUnits: [...((data as any).laserCapableUnits || [])].sort((a: LaserCapableUnit, b: LaserCapableUnit) => a.groupName.localeCompare(b.groupName)),
       allUnitsDonor: [...(data.allUnitsDonor || [])].sort((a, b) => a.groupName.localeCompare(b.groupName)),
@@ -191,7 +208,7 @@ export const useMissionStore = create<MissionState>((set, get) => ({
     set({
       sessionId: null, hostToken: null, sessionToken: null, assignedGroup: null,
       role: 'mission_maker' as const, filename: null, theater: null, overview: null,
-      groups: [], units: [], threats: [], ewRadars: [], airbases: [], drawings: [], triggerZones: [], missionOptions: {}, loadedMissionOptions: {},
+      groups: [], units: [], threats: [], ewRadars: [], airbases: [], drawings: [], triggerZones: [], missionOptions: {}, loadedMissionOptions: {}, forcedOptionsRaw: null, magModel: null, kneeboardPages: null,
       clientUnits: [], laserCapableUnits: [], allUnitsDonor: [], pylonOptions: {}, suggestions: [],
       allGroupsRenamer: [], liveryData: [], laserClsids: [], dtcFlights: [],
       countries: [],

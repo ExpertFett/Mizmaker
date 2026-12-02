@@ -6,7 +6,7 @@ import {
   RosterIcon, LoadoutIcon, RadioIcon, DtcIcon,
   KneeboardIcon, BriefIcon,
   VisibilityIcon,
-  DebugIcon, ToolsIcon, UploadIcon,
+  DebugIcon, ToolsIcon, UploadIcon, CompareIcon, CampaignIcon,
 } from '../icons/TabIcons';
 import { useMissionStore } from '../store/missionStore';
 import { useSopStore } from '../sop/sopStore';
@@ -29,6 +29,8 @@ import { KneeboardTab } from './tabs/KneeboardTab';
 import { WeatherTab } from './tabs/WeatherTab';
 import { MissionEditTab } from './tabs/MissionEditTab';
 import { ToolsTab } from './tabs/ToolsTab';
+import { CompareTab } from './tabs/CompareTab';
+import { CampaignView } from './campaign/CampaignView';
 import { ThreatLibraryTab } from './tabs/ThreatLibraryTab';
 import { MissionDebugTab } from './tabs/MissionDebugTab';
 // v1.19.57 — SopTab + SopCheckTab live behind SopTabContainer now (sub-
@@ -143,6 +145,10 @@ const SIDEBAR: SidebarItem[] = [
   { kind: 'section', label: 'MISSION MAKER' },
   { kind: 'tab', id: 'visibility',  label: 'Visibility',  icon: <VisibilityIcon /> },
   { kind: 'tab', id: 'tools',       label: 'Tools',       icon: <ToolsIcon /> },
+  // What differs between this mission and another version of it. (v1.19.177)
+  { kind: 'tab', id: 'compare',     label: 'Compare',     icon: <CompareIcon /> },
+  // One change across several missions. Also at ?campaign=1 with no mission loaded.
+  { kind: 'tab', id: 'campaign',    label: 'Campaign',    icon: <CampaignIcon /> },
   { kind: 'tab', id: 'debug',       label: 'Debug',       icon: <DebugIcon /> },
   // Mission (Briefing + Commanders) sits near the end — the in-game briefing
   // is the last thing you write, once the mission is otherwise built.
@@ -693,6 +699,16 @@ export function MissionEditor() {
             {visitedTabs.has('visibility') && (
               <div style={{ display: activeTab === 'visibility' ? 'block' : 'none' }}>
                 <VisibilityTab />
+              </div>
+            )}
+            {visitedTabs.has('campaign') && (
+              <div style={{ display: activeTab === 'campaign' ? 'block' : 'none' }}>
+                <CampaignView />
+              </div>
+            )}
+            {visitedTabs.has('compare') && (
+              <div style={{ display: activeTab === 'compare' ? 'block' : 'none' }}>
+                <CompareTab />
               </div>
             )}
             {visitedTabs.has('tools') && (

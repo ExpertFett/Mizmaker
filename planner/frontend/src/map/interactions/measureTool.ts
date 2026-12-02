@@ -14,6 +14,18 @@ import type { Feature } from 'ol';
 
 import { haversineDistance, bearing } from '../../utils/navmath';
 import { metersToNm } from '../../utils/conversions';
+import { toMagnetic } from '../../utils/magvar';
+import { useMissionStore } from '../../store/missionStore';
+
+const deg3 = (d: number) => String(Math.round(d) % 360).padStart(3, '0');
+
+/** "045\u00b0T 040\u00b0M": true, and magnetic at the middle of the segment for the
+ *  mission's date (DCS's own model). True only when the model is not known. */
+export function bearingLabel(brg: number, lat: number, lon: number): string {
+  const model = useMissionStore.getState().magModel;
+  const t = `${deg3(brg)}\u00B0T`;
+  return model ? `${t} ${deg3(toMagnetic(brg, model, lat, lon))}\u00B0M` : t;
+}
 
 /**
  * Build measure styles for a LineString geometry.
@@ -74,7 +86,7 @@ function buildMeasureStyles(feature: Feature | any): Style[] {
       new Style({
         geometry: new Point([midX, midY]),
         text: new Text({
-          text: `${metersToNm(dist).toFixed(1)} nm / ${Math.round(brg)}\u00B0`,
+          text: `${metersToNm(dist).toFixed(1)} nm / ${bearingLabel(brg, (lat1 + lat2) / 2, (lon1 + lon2) / 2)}`,
           font: 'bold 13px monospace',
           fill: new Fill({ color: '#ffcc00' }),
           stroke: new Stroke({ color: '#000', width: 3 }),

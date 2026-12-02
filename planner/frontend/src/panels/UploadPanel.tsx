@@ -239,6 +239,22 @@ export function UploadPanel({ onLoaded, embedded, onOpenGuide }: {
                 <Icon name="arrow-right" size={16} />
               </button>
             )}
+            {/* Campaign: one change across several missions. Adds
+                ?campaign=1 to the URL; App.tsx routes to the workspace. */}
+            {!embedded && (
+              <button
+                className="link-card"
+                onClick={() => { window.location.href = window.location.pathname + '?campaign=1'; }}
+                title="Make the same change to several missions and download them as a set"
+              >
+                <span className="link-card-icon"><Icon name="layers" size={16} /></span>
+                <span>
+                  <b>Change several missions at once</b>
+                  <small>Campaign: one change, every mission, new versions</small>
+                </span>
+                <Icon name="arrow-right" size={16} />
+              </button>
+            )}
           </div>
 
           {/* v1.19.73 — Recent missions list (IndexedDB). */}

@@ -2,9 +2,10 @@ import { describe, it, expect } from 'vitest';
 import {
   airframeName, missionLine, fmtAlt, fmtClock, fmtWpAlt, classifyRoute, routeGeometry,
   buildRouteRows, buildCommsGroups, storesSummary, summariseWeather, bullseyeCall,
-  flightFuel, crewCallsign, routeKindFor,
+  flightFuel, crewCallsign, routeKindFor, routeCourseRef,
   type FlightFuel,
 } from './leanData';
+import { declination, toMagnetic, type MagModel } from '../../utils/magvar';
 import {
   routePlan, steerPageCount, flightPagePlan, ROUTE_ROWS_PER_PAGE, STEER_ROWS_PER_COL,
 } from './leanLayout';
@@ -73,6 +74,9 @@ const commsInput = {
 };
 
 const FUEL: FlightFuel = { startLbs: 10000, grossLbs: 38000, joker: 5000, bingo: 4000, hasFuel: true, modelled: true };
+
+/** The dipole terms of IGRF for 2015: enough of a field to have a variation. */
+const DIPOLE: MagModel = { year: 2015, nmax: 1, g: [-29442, -1501], h: [0, 4797] };
 
 /* ------------------------------------------------------------------ text */
 
@@ -330,12 +334,43 @@ describe('buildRouteRows', () => {
   const rows = buildRouteRows(wps, legs, new Map([[0, 1400], [1, 1300]]), FUEL);
 
   it('leaves the leg columns blank on the first row', () => {
-    expect(rows[0]).toMatchObject({ name: 'START', tc: '—', nm: '—', leg: '—', elapsed: '0:00', msa: '—', alt: '236' });
+    expect(rows[0]).toMatchObject({ name: 'START', crs: '—', nm: '—', leg: '—', elapsed: '0:00', msa: '—', alt: '236' });
   });
 
   it('gives course, distance, time and MSA for each leg', () => {
-    expect(rows[1]).toMatchObject({ name: 'GATE', tc: '189', nm: '60.7', leg: '9:00', elapsed: '9:00', msa: '1,400', alt: 'FL250' });
-    expect(rows[2]).toMatchObject({ tc: '009', leg: '9:20', elapsed: '18:20', msa: '1,300' });
+    expect(rows[1]).toMatchObject({ name: 'GATE', crs: '189', nm: '60.7', leg: '9:00', elapsed: '9:00', msa: '1,400', alt: 'FL250' });
+    expect(rows[2]).toMatchObject({ crs: '009', leg: '9:20', elapsed: '18:20', msa: '1,300' });
+  });
+
+  it('stays true, and says TC, when the mission has no variation model', () => {
+    expect(routeCourseRef(wps, null)).toEqual({ label: 'TC', variationDeg: null });
+    expect(routeCourseRef(wps, undefined).label).toBe('TC');
+    expect(buildRouteRows(wps, legs, null, FUEL, null)[1].crs).toBe('189');
+  });
+
+  it('prints magnetic courses when the mission has a variation model', () => {
+    const ref = routeCourseRef(wps, DIPOLE);
+    expect(ref.label).toBe('MC');
+    expect(ref.variationDeg).toBeCloseTo(declination(DIPOLE, 37, 35.4), 6);
+    expect(Math.abs(ref.variationDeg!)).toBeGreaterThan(1);
+
+    const mag = buildRouteRows(wps, legs, null, FUEL, DIPOLE);
+    // Each leg takes the variation where it begins: leg 1 leaves WP0, leg 2 leaves WP1.
+    const expect1 = Math.round(toMagnetic(189.4, DIPOLE, 37, 35.4)) % 360;
+    const expect2 = Math.round(toMagnetic(9.4, DIPOLE, 36, 35.2)) % 360;
+    expect(mag[1].crs).toBe(String(expect1).padStart(3, '0'));
+    expect(mag[2].crs).toBe(String(expect2).padStart(3, '0'));
+    expect(mag[1].crs).not.toBe('189');
+    // East variation is subtracted: the magnetic course is the smaller number.
+    expect(Math.sign(189.4 - toMagnetic(189.4, DIPOLE, 37, 35.4))).toBe(Math.sign(ref.variationDeg!));
+    // Nothing else on the row moves.
+    expect(mag[1]).toMatchObject({ nm: '60.7', leg: '9:00', alt: 'FL250' });
+  });
+
+  it('falls back to true when the model does not evaluate', () => {
+    const broken = { year: 2015, nmax: 1, g: [NaN, NaN], h: [NaN, NaN] };
+    expect(routeCourseRef(wps, broken).label).toBe('TC');
+    expect(buildRouteRows(wps, legs, null, FUEL, broken)[1].crs).toBe('189');
   });
 
   it('flags fuel below joker and below bingo', () => {

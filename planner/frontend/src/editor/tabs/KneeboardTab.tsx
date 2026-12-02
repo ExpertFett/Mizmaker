@@ -61,6 +61,7 @@ import {
   type LeanDeckCtx, type LeanFetched,
 } from '../../kneeboard/lean/leanDeck';
 import { Icon } from '../../ui/Icon';
+import { PilotPagesPanel } from '../components/PilotPagesPanel';
 
 const PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: string }[] = [
   // v1.19.136 — Lineup/Route Card merged INTO the Flight Card (route table +
@@ -156,6 +157,7 @@ export function KneeboardTab() {
   const threats = useMissionStore((s) => s.threats);
   const airbases = useMissionStore((s) => s.airbases);
   const drawings = useMissionStore((s) => s.drawings);
+  const magModel = useMissionStore((s) => s.magModel);
   const theater = useMissionStore((s) => s.theater) || overview?.theater || '';
   const wx = overview?.weather as Weather | undefined;
 
@@ -252,7 +254,8 @@ export function KneeboardTab() {
     flightDataOverrides: kneeboardSettings.flightDataOverrides ?? {},
     radioLadderOrder: kneeboardSettings.radioLadderOrder ?? [],
     routeModes: kneeboardSettings.routeModes ?? {},
-  }), [groups, clientUnits, airbases, drawings, overview, kneeboardSettings, activeSop]);
+    magModel,
+  }), [groups, clientUnits, airbases, drawings, overview, kneeboardSettings, activeSop, magModel]);
   const routeModes = leanCtx.routeModes;
 
   const playerGroups = groups.filter(isPlayerGroup);
@@ -384,7 +387,7 @@ export function KneeboardTab() {
         const el = createElement(StripMapCard, { opts,
           group: g, overview: overview || undefined, notes: cardNotes.stripMap,
           page: sp, threats, airbases, clientUnits,
-          fuelOverride: fuelOverrides[g.groupName],
+          fuelOverride: fuelOverrides[g.groupName], magModel,
         });
         results.push({
           name: sheets > 1 ? `${g.groupName}_StripMap_${sp + 1}.png` : `${g.groupName}_StripMap.png`,
@@ -451,7 +454,7 @@ export function KneeboardTab() {
       const pageCount = threatCardPageCount({ threats, playerCoalition: coalition, opts, fidelity: threatFidelity });
       for (let p = 0; p < pageCount; p++) {
         const fname = pageCount === 1 ? 'Threat_Card.png' : `Threat_Card_${p + 1}.png`;
-        const el = createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean });
+        const el = createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean, magModel });
         results.push({ name: fname, blob: await renderPng(el, theme, themeVars) });
       }
     }
@@ -900,6 +903,10 @@ export function KneeboardTab() {
           </div>
         </div>
       </div>
+
+      {/* The final deck per aircraft type: the mission's own pages plus
+          what the download adds. (v1.19.177) */}
+      <PilotPagesPanel />
 
       {/* Per-card notes — fill the NOTES box on existing cards. Only
           shows inputs for cards that are currently enabled, so the
@@ -1786,6 +1793,7 @@ function CardCarousel({
           element: createElement(StripMapCard, { opts,
             group: selectedGroup, overview: overview || undefined, notes: cardNotes.stripMap,
             threats, airbases, clientUnits, fuelOverride: fuelOverrides[selectedGroup.groupName],
+            magModel: leanCtx.magModel,
           }),
         });
       }
@@ -1856,7 +1864,7 @@ function CardCarousel({
         const suffix = pageCount === 1 ? '' : ` (${p + 1}/${pageCount})`;
         list.push({
           key: `threatCard-${p}`, label: `${lean ? 'Threats' : 'Threat Card'}${suffix}`,
-          element: createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean }),
+          element: createElement(ThreatCard, { opts, threats, playerCoalition: coalition, overview: overview || undefined, page: p, fidelity: threatFidelity, mapVisible: threatMapVisible, notes: cardNotes.threatCard, coordFormat, lean, magModel: leanCtx.magModel }),
         });
       }
     }

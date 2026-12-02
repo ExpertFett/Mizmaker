@@ -44,6 +44,7 @@ interface EditRow {
 const FIELD_LABELS: Record<string, string> = {
   // Mission-level
   forcedOptions: 'Mission options',
+  forcedOptionsExact: 'Forced options',
   briefing: 'Briefing',
   coalitionReassign: 'Coalition reassign',
   weather: 'Weather',
@@ -179,7 +180,10 @@ export function EditsTab() {
         field,
         fieldLabel: FIELD_LABELS[field] ?? field,
         target: targetLabel(e, groupsById),
-        valueLabel: shortValue(isWaypointEdit(e) ? e.value ?? e.waypointData : (e as UnitEdit).value),
+        valueLabel: field === 'forcedOptionsExact'
+          // One edit holding the whole table (Mission → Options).
+          ? `the table set on Mission → Options: ${Object.keys(((e as UnitEdit).value ?? {}) as object).length} forced`
+          : shortValue(isWaypointEdit(e) ? e.value ?? e.waypointData : (e as UnitEdit).value),
       };
     });
   }, [edits, groupsById]);

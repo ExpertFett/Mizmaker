@@ -11,6 +11,10 @@ import { describe, it, expect } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { StripMapCard } from './StripMapCard';
 import type { MissionGroup, Waypoint } from '../types/mission';
+import { declination, toMagnetic, type MagModel } from '../utils/magvar';
+
+/** The dipole terms of IGRF for 2015: enough of a field to have a variation. */
+const DIPOLE: MagModel = { year: 2015, nmax: 1, g: [-29442, -1501], h: [0, 4797] };
 
 function wp(overrides: Partial<Waypoint> = {}): Waypoint {
   return {
@@ -77,6 +81,31 @@ describe('StripMapCard', () => {
     expect(html).toContain('DIST');
     expect(html).toContain('TIME');
     expect(html).toContain('ALT');
+  });
+
+  it('prints magnetic courses, and says so, when the mission has a variation model', () => {
+    const g = group({
+      waypoints: [
+        wp({ waypoint_number: 0, lat: 40.0, lon: -110.0, waypoint_name: 'DEP' }),
+        wp({ waypoint_number: 1, lat: 40.0, lon: -109.7, waypoint_name: 'IP', leg_bearing_deg: 90 }),
+      ],
+    });
+    const variation = declination(DIPOLE, 40.0, -110.0);
+    expect(Math.abs(variation)).toBeGreaterThan(1);
+    const magnetic = `${String(Math.round(toMagnetic(90, DIPOLE, 40.0, -110.0))).padStart(3, '0')}°`;
+    expect(magnetic).not.toBe('090°');
+
+    const html = renderToString(<StripMapCard group={g} magModel={DIPOLE} />);
+    expect(html).toContain('>MC</text>');
+    expect(html).toContain('magnetic course');
+    expect(html).toContain(`>${magnetic}</text>`);
+    expect(html).not.toContain('>TC</text>');
+    expect(html).not.toContain('true course');
+
+    // Same route, no model: the true number, labelled true.
+    const plain = renderToString(<StripMapCard group={g} />);
+    expect(plain).toContain('>090°</text>');
+    expect(plain).toContain('>TC</text>');
   });
 
   it('shows the fallback message when the route has fewer than 2 valid waypoints', () => {

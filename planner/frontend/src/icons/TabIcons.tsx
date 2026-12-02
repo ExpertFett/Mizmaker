@@ -260,6 +260,24 @@ export const DebugIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const CampaignIcon = (p: IconProps) => (
+  <Svg {...p}>
+    {/* A stack of mission files */}
+    <path d="M4.5 5 H13 V13.5 H4.5 Z" />
+    <path d="M3 11.5 V2.5 H11" />
+    <path d="M6.5 8 H11 M6.5 10.5 H11" />
+  </Svg>
+);
+
+export const CompareIcon = (p: IconProps) => (
+  <Svg {...p}>
+    {/* Two sheets side by side with a difference mark */}
+    <path d="M2 3 H6.5 V13 H2 Z" />
+    <path d="M9.5 3 H14 V13 H9.5 Z" />
+    <path d="M3.5 6 H5 M3.5 8.5 H5 M11 6 H12.5 M11 10.5 H12.5" />
+  </Svg>
+);
+
 export const ToolsIcon = (p: IconProps) => (
   <Svg {...p}>
     {/* Wrench */}

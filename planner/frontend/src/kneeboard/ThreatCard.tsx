@@ -3,12 +3,18 @@
  * Shows enemy air defense systems on a tile map with an inventory table.
  */
 
+import { useId } from 'react';
 import { cardRoot, headerStyle, titleStyle, subtitleStyle, sectionTitle, cell, th, BORDER, TEXT, DIM, ACCENT, ROW_ALT, footerStyle, notesBox, FONT, BG, W as CARD_W, MissionDateLine } from './cardStyles';
 import { formatCoord, type CoordFormat } from './coords';
 import type { ThreatRing, MissionOverviewData } from '../types/mission';
 import { TileMap, createProjection } from './TileMap';
 import { metersToNm } from '../utils/conversions';
 import { clusterThreatSites } from './threatSites';
+import {
+  CATEGORY_PRIORITY, blobPath, buildThreatZones, bullseyeGrid, gridLabels, ringStepNm,
+  scaleBarNm, zoneFrame, type BullseyeGrid, type ThreatZone,
+} from './threatZones';
+import { declination, variationText, type MagModel } from '../utils/magvar';
 import { lookupAirDefense } from '../data/airDefense';
 import { DEFAULT_OPTIONS, DENSITY_ROWS, NOTES_FRACTION, type KneeboardOptions } from './options';
 import { leanRoot, tile, tileLabel, tileValue, tileSub, INNER_W, BODY_H } from './lean/leanStyles';
@@ -59,6 +65,10 @@ interface ThreatCardProps {
   /** Lean-set layout: one-line header, a larger map, and in realistic
    *  fidelity a row of count tiles that doubles as the legend. */
   lean?: boolean;
+  /** Variation model for the mission date (the store's `magModel`). With it
+   *  the bullseye grid on the realistic map reads magnetic, which is what
+   *  the aircraft shows; without it the grid is true and says so. */
+  magModel?: MagModel | null;
 }
 
 /** First-page inventory has the map above it, so it fits fewer rows
@@ -131,6 +141,16 @@ function lookupSam(type: string): SamInfo | null {
   };
 }
 
+/** The player coalition's bullseye, when the mission has one with a position. */
+function bullseyeOf(
+  overview: MissionOverviewData | undefined,
+  coalition: string,
+): { lat: number; lon: number } | null {
+  const sides = overview?.bullseye as Record<string, { lat?: number; lon?: number } | undefined> | undefined;
+  const b = sides?.[coalition];
+  return b?.lat != null && b.lon != null ? { lat: b.lat, lon: b.lon } : null;
+}
+
 const CAT_COLORS: Record<string, string> = {
   strategic: '#f85149',
   medium:    '#d29922',
@@ -144,6 +164,7 @@ const CAT_COLORS: Record<string, string> = {
 export function ThreatCard({
   threats, playerCoalition, overview, page = 0, fidelity = 'full',
   mapVisible = true, notes, coordFormat = 'mgrs', opts = DEFAULT_OPTIONS, lean = false,
+  magModel,
 }: ThreatCardProps) {
   // One row per emplacement, not per vehicle. 44 raw units on Kola M4 were
   // 7 systems; paginating the raw list produced 2nd and 3rd cards that
@@ -173,8 +194,8 @@ export function ThreatCard({
   // the map portion entirely regardless of fidelity — used when even
   // the realistic blobs are too revealing.
 
-  // Map bounds — must encompass each threat's full engagement RING,
-  // not just the threat point. With the old 'threat points + 15% pad'
+  // Map bounds, full and operational fidelity — must encompass each threat's
+  // full engagement RING, not just the threat point. With the old 'threat points + 15% pad'
   // logic, a tightly-clustered IADS would zoom in so far that long-range
   // rings (SA-11 at 45 km, S-300 at 120 km) extended way off the visible
   // map. Pilots couldn't see the ground context the rings covered.
@@ -182,8 +203,27 @@ export function ThreatCard({
   // (≈111 km per degree latitude, scales by cos(lat) for longitude),
   // and use the union of those extents as the bounds.
   const hasMap = isFirstPage && enriched.length >= 1 && mapVisible;
+
+  // Realistic fidelity draws zones, not rings, so its map is framed on the
+  // zones (threatZones.zoneFrame). Framing it on the rings it does not draw
+  // let two SA-5s zoom the page out to Turkey-to-Egypt with the zones as
+  // specks in the middle.
+  const zones = hasMap && fidelity === 'realistic'
+    ? buildThreatZones(enriched.map((t) => ({
+      lat: t.lat, lon: t.lon, category: t.info?.category || 'unknown',
+    })))
+    : [];
+  const missionBullseye = bullseyeOf(overview, playerCoalition);
+  const frame = zoneFrame(zones, missionBullseye);
+  // A grid is drawn only from a bullseye that is on the map.
+  const bullseye = frame?.bullseyeInFrame ? missionBullseye : null;
+  const variation = bullseye && magModel ? declination(magModel, bullseye.lat, bullseye.lon) : NaN;
+  const variationDeg = Number.isFinite(variation) ? variation : null;
+
   let minLat = 0, maxLat = 0, minLon = 0, maxLon = 0;
-  if (hasMap) {
+  if (frame) {
+    ({ minLat, maxLat, minLon, maxLon } = frame);
+  } else if (hasMap) {
     const KM_PER_DEG_LAT = 111.0;
     const ringExtents = enriched
       .filter((t) => t.lat != null && t.lon != null)
@@ -263,6 +303,9 @@ export function ThreatCard({
       {hasMap && (
         <ThreatMap
           threats={enriched}
+          zones={zones}
+          bullseye={bullseye}
+          variationDeg={variationDeg}
           mapW={MAP_W}
           mapH={MAP_H}
           minLat={minLat}
@@ -437,16 +480,24 @@ export function ThreatCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Threat Map — tile-backed map with threat rings                      */
+/* Threat Map — tile-backed map with threat rings or threat zones      */
 /* ------------------------------------------------------------------ */
 
+type MapProjection = ReturnType<typeof createProjection>;
+
 function ThreatMap({
-  threats, mapW, mapH, minLat, maxLat, minLon, maxLon, fidelity, opts, flush = false,
+  threats, zones, bullseye, variationDeg, mapW, mapH, minLat, maxLat, minLon, maxLon, fidelity, opts, flush = false,
 }: {
   /** No side padding or rule — the lean page already has its own gutters. */
   flush?: boolean;
   opts: KneeboardOptions;
   threats: (ThreatRing & { info: SamInfo | null })[];
+  /** Realistic fidelity only: what is drawn instead of the systems. */
+  zones: ThreatZone[];
+  /** The bullseye, when it is inside the map. Null: no grid. */
+  bullseye: { lat: number; lon: number } | null;
+  /** Variation at the bullseye, east positive. Null: the grid reads true. */
+  variationDeg: number | null;
   mapW: number;
   mapH: number;
   minLat: number;
@@ -455,68 +506,28 @@ function ThreatMap({
   maxLon: number;
   fidelity: ThreatFidelity;
 }) {
-  const proj = createProjection(minLat, maxLat, minLon, maxLon, mapW, mapH);
-
-  // Cluster threats for the realistic view. Groups within ~25 km of
-  // each other become a single fuzzy zone — pilots see "danger in
-  // this region" instead of pinpoint positions. The cluster's color
-  // reflects the worst category present (strategic > medium > short
-  // > shorad > aaa).
-  const clusters = fidelity === 'realistic' ? clusterThreats(threats) : [];
+  // The zone picture fills the map and sits on a dark grey base, so colour
+  // means threat and nothing else. The ring views keep the colour imagery
+  // and the whole-zoom-level fit they have always had.
+  const realistic = fidelity === 'realistic';
+  const proj = createProjection(minLat, maxLat, minLon, maxLon, mapW, mapH, undefined, realistic);
 
   return (
     <div style={flush
       ? { marginTop: 8, border: `1px solid ${BORDER}`, flexShrink: 0 }
       : { padding: '4px 16px', borderBottom: `1px solid ${BORDER}` }}>
-      <TileMap width={mapW} height={mapH} minLat={minLat} maxLat={maxLat} minLon={minLon} maxLon={maxLon}>
+      <TileMap width={mapW} height={mapH} minLat={minLat} maxLat={maxLat} minLon={minLon} maxLon={maxLon}
+        exact={realistic} mono={realistic ? 'dim' : false}>
+        {realistic ? (
+          <ZoneOverlay zones={zones} bullseye={bullseye} variationDeg={variationDeg}
+            proj={proj} mapW={mapW} mapH={mapH} />
+        ) : (
         <svg width={mapW} height={mapH} style={{ display: 'block' }}>
-          {fidelity === 'realistic' ? (
-            /* Realistic fog-of-war: each cluster renders as a soft
-               radial gradient with a ragged jittered blob outline so
-               there's no exact extent to read off. No labels, no
-               crosshairs, no rings. The radius is derived purely from
-               the cluster's geographic spread + a fixed 15 km buffer
-               so SAM range data doesn't leak through the visual. */
-            clusters.map((c, i) => {
-              const [cx, cy] = proj.project(c.centerLat, c.centerLon);
-              const r = proj.metersToPixels(c.radiusM);
-              const color = CAT_COLORS[c.worstCategory] || '#d95050';
-              const gid = `threat-zone-${i}`;
-              // Stable jittered blob path — same cluster always
-              // produces the same shape so a re-render doesn't make
-              // threats appear to "drift". 12 anchors around the
-              // perimeter, each pulled in by 5-25% pseudo-random.
-              const blobPath = makeJitteredBlob(cx, cy, r, i);
-              return (
-                <g key={gid}>
-                  <defs>
-                    <radialGradient id={gid} cx="50%" cy="50%" r="50%">
-                      <stop offset="0%" stopColor={color} stopOpacity={0.5} />
-                      <stop offset="40%" stopColor={color} stopOpacity={0.28} />
-                      <stop offset="80%" stopColor={color} stopOpacity={0.08} />
-                      <stop offset="100%" stopColor={color} stopOpacity={0} />
-                    </radialGradient>
-                  </defs>
-                  {/* Fuzzy fill — covers the cluster with a soft glow */}
-                  <circle cx={cx} cy={cy} r={r} fill={`url(#${gid})`} />
-                  {/* Jittered blob outline — gives the zone a ragged
-                      shape so it doesn't read as a precise circle.
-                      Stays low-opacity so it suggests an area rather
-                      than a hard boundary. */}
-                  <path d={blobPath}
-                    fill="none"
-                    stroke={color}
-                    strokeWidth={1}
-                    strokeOpacity={0.35} />
-                </g>
-              );
-            })
-          ) : (
-            /* Full + operational both render per-system rings with
-               accurate sizes. Operational hides the system-name label
-               above the ring and the number-in-circle badge to avoid
-               revealing exact positions in the inventory cross-reference. */
-            threats.map((t, i) => {
+          {/* Full + operational both render per-system rings with
+              accurate sizes. Operational hides the system-name label
+              above the ring and the number-in-circle badge to avoid
+              revealing exact positions in the inventory cross-reference. */}
+          {threats.map((t, i) => {
               if (t.lat == null || t.lon == null) return null;
               const [tx, ty] = proj.project(t.lat, t.lon);
               const rMax = proj.metersToPixels(t.range);
@@ -566,149 +577,165 @@ function ThreatMap({
                   )}
                 </g>
               );
-            })
-          )}
+          })}
         </svg>
+        )}
       </TileMap>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Realistic-mode helpers — cluster threats into vague zones          */
+/* Realistic fidelity — vague zones on a bullseye grid                 */
 /* ------------------------------------------------------------------ */
 
-interface ThreatCluster {
-  centerLat: number;
-  centerLon: number;
-  /** Cluster radius in meters — encompasses the threats' positions
-   *  plus a fudge factor. Renders as the fuzzy zone's outer edge. */
-  radiusM: number;
-  count: number;
-  /** Worst category present in the cluster — drives the zone color. */
-  worstCategory: string;
-}
+/** Dark edge under map lettering, so it reads over a zone or bright ground. */
+const HALO = {
+  stroke: '#000', strokeOpacity: 0.85, strokeWidth: 3,
+  paintOrder: 'stroke' as const, strokeLinejoin: 'round' as const,
+};
 
-const CATEGORY_PRIORITY = ['strategic', 'medium', 'short', 'shorad', 'manpad', 'aaa', 'unknown'];
+/**
+ * The realistic picture: no systems, no rings, no labels on the threats.
+ *
+ * Zones (threatZones.ts) are drawn one class at a time as a flat tint with
+ * one outline round the lot, so six overlapping zones read as one area
+ * instead of a pile of circles. The outline is cut with a mask: everything
+ * within a few pixels of the class's shapes, minus the shapes themselves,
+ * minus any worse class lying on top.
+ *
+ * Under them, when the bullseye is on the map, range rings and bearing lines
+ * from it. The aircraft shows its own bullseye position; with the grid the
+ * pilot can find that position on the page.
+ */
+function ZoneOverlay({ zones, bullseye, variationDeg, proj, mapW, mapH }: {
+  zones: ThreatZone[];
+  bullseye: { lat: number; lon: number } | null;
+  variationDeg: number | null;
+  proj: MapProjection;
+  mapW: number;
+  mapH: number;
+}) {
+  // Mask ids must not collide with another Threats page in the same
+  // document (the preview and an export container can both be mounted).
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const pxPerNm = proj.metersToPixels(1852);
 
-function clusterThreats(
-  threats: (ThreatRing & { info: SamInfo | null })[],
-): ThreatCluster[] {
-  // Threats within ~25 km of an existing cluster's centre join that
-  // cluster; otherwise start a new one. Small dataset, O(n²) is fine.
-  const CLUSTER_DIST_KM = 25;
-  const KM_PER_DEG_LAT = 111;
-  const clusters: {
-    lats: number[]; lons: number[];
-    cats: string[];
-  }[] = [];
-
-  for (const t of threats) {
-    if (t.lat == null || t.lon == null) continue;
-    const cat = t.info?.category || 'unknown';
-    let merged = false;
-    for (const c of clusters) {
-      const cLat = c.lats.reduce((a, b) => a + b, 0) / c.lats.length;
-      const cLon = c.lons.reduce((a, b) => a + b, 0) / c.lons.length;
-      const dLat = (t.lat - cLat) * KM_PER_DEG_LAT;
-      const dLon = (t.lon - cLon) * KM_PER_DEG_LAT * Math.cos(cLat * Math.PI / 180);
-      const dKm = Math.sqrt(dLat * dLat + dLon * dLon);
-      if (dKm < CLUSTER_DIST_KM) {
-        c.lats.push(t.lat);
-        c.lons.push(t.lon);
-        c.cats.push(cat);
-        merged = true;
-        break;
-      }
-    }
-    if (!merged) {
-      clusters.push({
-        lats: [t.lat], lons: [t.lon],
-        cats: [cat],
-      });
-    }
+  const shapes = new Map<string, string[]>();
+  for (const z of zones) {
+    const [cx, cy] = proj.project(z.lat, z.lon);
+    const d = blobPath(cx, cy, z.radiusNm * pxPerNm, z.seed);
+    shapes.set(z.worstCategory, [...(shapes.get(z.worstCategory) ?? []), d]);
   }
+  // Least serious first: the worst class is drawn last, on top.
+  const classes = [...CATEGORY_PRIORITY].reverse().filter((c) => shapes.has(c));
 
-  return clusters.map((c) => {
-    const cLat = c.lats.reduce((a, b) => a + b, 0) / c.lats.length;
-    const cLon = c.lons.reduce((a, b) => a + b, 0) / c.lons.length;
-    // Cluster radius is purely geographic — the spread of its
-    // members plus a fixed 15 km buffer. Crucially this does NOT
-    // include the worst SAM's actual range; that would let pilots
-    // back-solve "this is a 120 km zone, must be S-300". Generic
-    // buffer keeps the visual neutral regardless of what's actually
-    // in the cluster.
-    const FOG_BUFFER_KM = 15;
-    const memberDistsKm = c.lats.map((lat, i) => {
-      const dLat = (lat - cLat) * KM_PER_DEG_LAT;
-      const dLon = (c.lons[i] - cLon) * KM_PER_DEG_LAT * Math.cos(cLat * Math.PI / 180);
-      return Math.sqrt(dLat * dLat + dLon * dLon);
-    });
-    const maxMemberKm = Math.max(0, ...memberDistsKm);
-    const radiusM = (maxMemberKm + FOG_BUFFER_KM) * 1000;
-    let worst = 'unknown';
-    for (const cat of CATEGORY_PRIORITY) {
-      if (c.cats.includes(cat)) { worst = cat; break; }
-    }
-    return {
-      centerLat: cLat, centerLon: cLon,
-      radiusM,
-      count: c.lats.length,
-      worstCategory: worst,
-    };
-  });
-}
-
-/* ------------------------------------------------------------------ */
-/* Jittered blob path — for realistic-mode fog-of-war zones           */
-/* ------------------------------------------------------------------ */
-
-/** Tiny PRNG for stable per-cluster jitter. Same seed -> same shape,
- *  so the blob doesn't drift between renders. Mulberry32-ish. */
-function seededRand(seed: number): () => number {
-  let s = seed | 0;
-  return () => {
-    s = (s + 0x6D2B79F5) | 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Build an SVG path for a closed irregular blob centered at (cx, cy)
- *  with mean radius r. 12 anchors around the perimeter, each randomly
- *  pulled in 0-25% so the outline reads as "rough threat area" rather
- *  than "exact engagement ring". `seed` keeps the same cluster's shape
- *  stable across re-renders. */
-function makeJitteredBlob(cx: number, cy: number, r: number, seed: number): string {
-  const POINTS = 12;
-  const rand = seededRand(seed * 7919 + 13);
-  const pts: [number, number][] = [];
-  for (let i = 0; i < POINTS; i++) {
-    const angle = (i / POINTS) * Math.PI * 2;
-    // 0.75–1.0 of the nominal radius — pull in only, never push out,
-    // so the visual cue underrepresents threat extent rather than
-    // overrepresenting it (safer for training).
-    const k = 0.75 + rand() * 0.25;
-    pts.push([cx + Math.cos(angle) * r * k, cy + Math.sin(angle) * r * k]);
+  const be = bullseye ? proj.project(bullseye.lat, bullseye.lon) : null;
+  let grid: BullseyeGrid | null = null;
+  let labels: ReturnType<typeof gridLabels> | null = null;
+  if (bullseye && be) {
+    // Far enough to cover the corner of the map furthest from the bullseye.
+    const farPx = Math.max(
+      Math.hypot(be[0], be[1]), Math.hypot(mapW - be[0], be[1]),
+      Math.hypot(be[0], mapH - be[1]), Math.hypot(mapW - be[0], mapH - be[1]),
+    );
+    grid = bullseyeGrid(bullseye, ringStepNm(pxPerNm), (farPx / pxPerNm) * 1.1, variationDeg ?? 0);
+    labels = gridLabels(grid, bullseye, variationDeg ?? 0, proj.project, mapW, mapH);
   }
-  // Close-loop quadratic-bezier smoothing so the blob doesn't look
-  // like a polygon — adjacent points are joined through their mid-
-  // points, giving rounded contours.
-  const cmds: string[] = [];
-  const last = pts[pts.length - 1];
-  const first = pts[0];
-  cmds.push(`M ${(last[0] + first[0]) / 2} ${(last[1] + first[1]) / 2}`);
-  for (let i = 0; i < POINTS; i++) {
-    const cur = pts[i];
-    const next = pts[(i + 1) % POINTS];
-    const mx = (cur[0] + next[0]) / 2;
-    const my = (cur[1] + next[1]) / 2;
-    cmds.push(`Q ${cur[0]} ${cur[1]} ${mx} ${my}`);
-  }
-  cmds.push('Z');
-  return cmds.join(' ');
+  const line = (pts: [number, number][]) => pts.map(([lat, lon], i) => {
+    const [x, y] = proj.project(lat, lon);
+    return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+  }).join(' ');
+
+  const barNm = scaleBarNm(pxPerNm);
+  const barPx = barNm * pxPerNm;
+  const barPath = `M12 ${mapH - 19} V${mapH - 14} H${(12 + barPx).toFixed(1)} V${mapH - 19}`;
+
+  return (
+    <>
+      <svg width={mapW} height={mapH} style={{ display: 'block' }}>
+        <defs>
+          {classes.map((cat) => {
+            const own = shapes.get(cat) ?? [];
+            const worse = CATEGORY_PRIORITY.slice(0, CATEGORY_PRIORITY.indexOf(cat))
+              .flatMap((c) => shapes.get(c) ?? []);
+            return (
+              <mask key={cat} id={`${uid}-${cat}`} maskUnits="userSpaceOnUse"
+                x={0} y={0} width={mapW} height={mapH}>
+                {own.map((d, i) => (
+                  <path key={`o${i}`} d={d} fill="#fff" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />
+                ))}
+                {own.map((d, i) => <path key={`i${i}`} d={d} fill="#000" />)}
+                {worse.map((d, i) => <path key={`w${i}`} d={d} fill="#000" stroke="#000" strokeWidth={5} />)}
+              </mask>
+            );
+          })}
+        </defs>
+
+        {grid && (
+          <g fill="none" stroke="#fff" strokeWidth={1}>
+            {grid.rings.map((r, i) => (
+              <path key={`r${r.nm}`} d={line(r.pts)} strokeOpacity={i % 2 === 1 ? 0.42 : 0.26} />
+            ))}
+            {grid.spokes.map((s) => (
+              <path key={`s${s.bearing}`} d={line(s.pts)} strokeOpacity={s.bearing % 90 === 0 ? 0.42 : 0.24} />
+            ))}
+          </g>
+        )}
+
+        {classes.map((cat) => (
+          <g key={`fill-${cat}`} opacity={0.36}>
+            {(shapes.get(cat) ?? []).map((d, i) => <path key={i} d={d} fill={CAT_COLORS[cat] || '#d95050'} />)}
+          </g>
+        ))}
+        {classes.map((cat) => (
+          <rect key={`edge-${cat}`} x={0} y={0} width={mapW} height={mapH}
+            fill={CAT_COLORS[cat] || '#d95050'} mask={`url(#${uid}-${cat})`} />
+        ))}
+
+        {be && (
+          <g>
+            <circle cx={be[0]} cy={be[1]} r={7} fill="none" stroke="#000" strokeOpacity={0.8} strokeWidth={4} />
+            <circle cx={be[0]} cy={be[1]} r={7} fill="none" stroke="#fff" strokeWidth={2} />
+            <circle cx={be[0]} cy={be[1]} r={2.2} fill="#fff" />
+          </g>
+        )}
+
+        {labels && (
+          <g fontFamily={FONT} fontWeight={700} textAnchor="middle">
+            {labels.bearings.map((l) => (
+              <text key={`b${l.text}`} x={l.x.toFixed(1)} y={(l.y + 5).toFixed(1)}
+                fontSize={14} fill="#fff" {...HALO}>{l.text}</text>
+            ))}
+            {labels.ranges.map((l, i) => (
+              <text key={`n${i}`} x={l.x.toFixed(1)} y={(l.y + 4).toFixed(1)}
+                fontSize={12} fill="#d5dbe3" {...HALO}>{l.text}</text>
+            ))}
+          </g>
+        )}
+
+        {/* No bullseye on the map: a scale bar, so the page still has a size. */}
+        {!grid && (
+          <g>
+            <path d={barPath} fill="none" stroke="#000" strokeOpacity={0.8} strokeWidth={4} />
+            <path d={barPath} fill="none" stroke="#fff" strokeWidth={1.5} />
+            <text x={(12 + barPx + 6).toFixed(1)} y={mapH - 13} fontSize={12} fontFamily={FONT}
+              fontWeight={700} fill="#fff" {...HALO}>{barNm} NM</text>
+          </g>
+        )}
+      </svg>
+      {grid && (
+        <div style={{
+          position: 'absolute', left: 0, bottom: 0, padding: '2px 7px',
+          fontSize: 12, fontWeight: 'bold', color: '#fff',
+          background: 'rgba(0,0,0,0.62)', whiteSpace: 'nowrap',
+        }}>
+          Bullseye grid · rings {grid.stepNm} NM · bearings{' '}
+          {variationDeg != null ? `magnetic (var ${variationText(variationDeg)})` : 'true'}
+        </div>
+      )}
+    </>
+  );
 }
 
 /* ------------------------------------------------------------------ */

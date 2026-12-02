@@ -6,74 +6,30 @@
  * Children (SVG route overlay) are positioned on top.
  *
  * The recon-print monochrome look is baked into the tile PIXELS (canvas
- * re-encode per tile) rather than applied as a CSS filter: html2canvas —
- * the kneeboard export renderer — ignores CSS `filter`, so a CSS-filtered
- * card previews mono but EXPORTS in full color. Baked pixels survive any
- * renderer. Both tile providers send ACAO:*, so the canvas stays untainted.
+ * re-encode per tile, see tileBake.ts) rather than applied as a CSS filter:
+ * html2canvas — the kneeboard export renderer — ignores CSS `filter`, so a
+ * CSS-filtered card previews mono but EXPORTS in full color. Baked pixels
+ * survive any renderer.
  */
 
 import { useEffect, useState } from 'react';
+import { toneTile, tonedTile, type TileTone } from './tileBake';
 
 const TILE_SIZE = 256;
 
-/** The recon-print treatment, expressed once. */
-const MONO_FILTER = 'grayscale(1) contrast(1.18) brightness(1.06)';
-
-const monoCache = new Map<string, string>();
-
-/** Desaturate a tile into a data URL. Falls back to the color source on any
- *  failure (tainted canvas, unsupported ctx.filter, network error). */
-function toMono(src: string): Promise<string> {
-  const hit = monoCache.get(src);
-  if (hit) return Promise.resolve(hit);
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth || TILE_SIZE;
-        c.height = img.naturalHeight || TILE_SIZE;
-        const ctx = c.getContext('2d')!;
-        if (typeof ctx.filter === 'string') {
-          ctx.filter = MONO_FILTER;
-          ctx.drawImage(img, 0, 0);
-        } else {
-          // No ctx.filter (old Safari) — manual luminance pass.
-          ctx.drawImage(img, 0, 0);
-          const d = ctx.getImageData(0, 0, c.width, c.height);
-          const p = d.data;
-          for (let i = 0; i < p.length; i += 4) {
-            const g = 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
-            const v = Math.min(255, Math.max(0, (g - 128) * 1.18 + 128) * 1.06);
-            p[i] = p[i + 1] = p[i + 2] = v;
-          }
-          ctx.putImageData(d, 0, 0);
-        }
-        const url = c.toDataURL('image/png');
-        monoCache.set(src, url);
-        resolve(url);
-      } catch {
-        resolve(src);
-      }
-    };
-    img.onerror = () => resolve(src);
-    img.src = src;
-  });
-}
-
-function MonoTile({ src, left, top, opacity }: {
-  src: string; left: number; top: number; opacity: number;
+function MonoTile({ src, tone, left, top, width, height, opacity }: {
+  src: string; tone: TileTone; left: number; top: number;
+  width: number; height: number; opacity: number;
 }) {
-  const [url, setUrl] = useState<string | null>(monoCache.get(src) ?? null);
+  const [url, setUrl] = useState<string | null>(tonedTile(src, tone) ?? null);
   useEffect(() => {
     let live = true;
-    if (!monoCache.has(src)) toMono(src).then((u) => { if (live) setUrl(u); });
+    if (tonedTile(src, tone) == null) toneTile(src, tone).then((u) => { if (live) setUrl(u); });
     return () => { live = false; };
-  }, [src]);
+  }, [src, tone]);
   if (!url) return null;
   return (
-    <img src={url} width={TILE_SIZE} height={TILE_SIZE}
+    <img src={url} width={width} height={height}
          style={{ position: 'absolute', left, top, display: 'block',
                   imageRendering: 'auto', opacity }} alt="" />
   );
@@ -144,6 +100,55 @@ function fitZoom(
   return 2;
 }
 
+/**
+ * How the bounds sit in the viewport: which tile zoom, how many pixels a
+ * tile is drawn at, and where the viewport's top-left is in tile-pixel space.
+ *
+ * Default: tiles at their own 256 px, at the highest whole zoom level where
+ * the bounds fit (within 20%). The scale moves in steps of two, so the
+ * bounds may fill the viewport or sit in the middle half of it.
+ *
+ * `exact`: the bounds fill the viewport on their tighter axis. The tiles are
+ * the next zoom level up, drawn smaller than 256 px to make up the
+ * difference.
+ */
+function viewFor(
+  minLat: number,
+  maxLat: number,
+  minLon: number,
+  maxLon: number,
+  width: number,
+  height: number,
+  maxZoom?: number,
+  exact = false,
+): { zoom: number; tilePx: number; originPxX: number; originPxY: number } {
+  let zoom: number;
+  let tilePx = TILE_SIZE;
+  if (exact) {
+    // Width of the whole world in pixels at the scale that fits the bounds.
+    const spanX = Math.max(lon2tile(maxLon, 0) - lon2tile(minLon, 0), 1e-9);
+    const spanY = Math.max(lat2tile(minLat, 0) - lat2tile(maxLat, 0), 1e-9);
+    const worldPx = Math.min(width / spanX, height / spanY);
+    zoom = Math.min(maxZoom ?? 16, Math.max(2, Math.ceil(Math.log2(worldPx / TILE_SIZE))));
+    tilePx = worldPx / Math.pow(2, zoom);
+  } else {
+    zoom = fitZoom(minLat, maxLat, minLon, maxLon, width, height, maxZoom);
+  }
+
+  // Center of the bbox in tile-space
+  const centerTileX = (lon2tile(minLon, zoom) + lon2tile(maxLon, zoom)) / 2;
+  const centerTileY = (lat2tile(maxLat, zoom) + lat2tile(minLat, zoom)) / 2;
+
+  // Pixel origin (top-left of the viewport in global tile-pixel space):
+  // the center of the viewport maps to the center of the bbox.
+  return {
+    zoom,
+    tilePx,
+    originPxX: centerTileX * tilePx - width / 2,
+    originPxY: centerTileY * tilePx - height / 2,
+  };
+}
+
 export interface TileMapProps {
   /** Map viewport in pixels */
   width: number;
@@ -161,11 +166,15 @@ export interface TileMapProps {
   /** Suppress the attribution strip (only when the caller draws its own). */
   hideCredit?: boolean;
   /** Recon-print monochrome, baked into the tile pixels so it survives the
-   *  html2canvas export (CSS filters do not). */
-  mono?: boolean;
+   *  html2canvas export (CSS filters do not). `'dim'` is the darker grey for
+   *  a page where the overlay carries the information. */
+  mono?: boolean | 'dim';
   /** Tile-zoom ceiling — must match the value given to createProjection or
    *  overlays land off the imagery. Detail cards pass 17. */
   maxZoom?: number;
+  /** Fill the viewport with the bounds instead of stopping at a whole zoom
+   *  level. Must match the value given to createProjection. */
+  exact?: boolean;
 }
 
 /**
@@ -180,32 +189,26 @@ export function createProjection(
   width: number,
   height: number,
   maxZoom?: number,
+  exact = false,
 ) {
-  const zoom = fitZoom(minLat, maxLat, minLon, maxLon, width, height, maxZoom);
-
-  // Center of the bbox in tile-space
-  const centerTileX = (lon2tile(minLon, zoom) + lon2tile(maxLon, zoom)) / 2;
-  const centerTileY = (lat2tile(maxLat, zoom) + lat2tile(minLat, zoom)) / 2;
-
-  // Pixel offset: center of viewport maps to center of bbox
-  const originPxX = centerTileX * TILE_SIZE - width / 2;
-  const originPxY = centerTileY * TILE_SIZE - height / 2;
+  const { zoom, tilePx, originPxX, originPxY } =
+    viewFor(minLat, maxLat, minLon, maxLon, width, height, maxZoom, exact);
 
   return {
     zoom,
     originPxX,
     originPxY,
     project(lat: number, lon: number): [number, number] {
-      const px = lon2tile(lon, zoom) * TILE_SIZE - originPxX;
-      const py = lat2tile(lat, zoom) * TILE_SIZE - originPxY;
+      const px = lon2tile(lon, zoom) * tilePx - originPxX;
+      const py = lat2tile(lat, zoom) * tilePx - originPxY;
       return [px, py];
     },
     /** Convert a distance in meters to pixels at the map center latitude */
     metersToPixels(meters: number): number {
       const midLat = (minLat + maxLat) / 2;
       const metersPerPixel =
-        (156543.03392 * Math.cos((midLat * Math.PI) / 180)) /
-        Math.pow(2, zoom);
+        ((156543.03392 * Math.cos((midLat * Math.PI) / 180)) /
+        Math.pow(2, zoom)) * (TILE_SIZE / tilePx);
       return meters / metersPerPixel;
     },
   };
@@ -223,38 +226,50 @@ export function TileMap({
   hideCredit = false,
   mono = false,
   maxZoom,
+  exact = false,
 }: TileMapProps) {
   const base = LAYERS[layer] ?? LAYERS.satellite;
-  const zoom = fitZoom(minLat, maxLat, minLon, maxLon, width, height, maxZoom);
-
-  // Center of the bbox in tile-space
-  const centerTileX = (lon2tile(minLon, zoom) + lon2tile(maxLon, zoom)) / 2;
-  const centerTileY = (lat2tile(maxLat, zoom) + lat2tile(minLat, zoom)) / 2;
-
-  // Pixel origin (top-left of the viewport in global tile-pixel space)
-  const originPxX = centerTileX * TILE_SIZE - width / 2;
-  const originPxY = centerTileY * TILE_SIZE - height / 2;
+  const { zoom, tilePx, originPxX, originPxY } =
+    viewFor(minLat, maxLat, minLon, maxLon, width, height, maxZoom, exact);
+  const tone: TileTone | null = mono === 'dim' ? 'dim' : mono ? 'mono' : null;
 
   // Which tiles are visible
-  const tileXMin = Math.floor(originPxX / TILE_SIZE);
-  const tileXMax = Math.floor((originPxX + width) / TILE_SIZE);
-  const tileYMin = Math.floor(originPxY / TILE_SIZE);
-  const tileYMax = Math.floor((originPxY + height) / TILE_SIZE);
+  const tileXMin = Math.floor(originPxX / tilePx);
+  const tileXMax = Math.floor((originPxX + width) / tilePx);
+  const tileYMin = Math.floor(originPxY / tilePx);
+  const tileYMax = Math.floor((originPxY + height) / tilePx);
 
   const maxTile = Math.pow(2, zoom) - 1;
 
-  const tiles: { x: number; y: number; left: number; top: number }[] = [];
+  const tiles: { x: number; y: number; left: number; top: number; w: number; h: number }[] = [];
   for (let tx = tileXMin; tx <= tileXMax; tx++) {
     for (let ty = tileYMin; ty <= tileYMax; ty++) {
       // Wrap x, clamp y
       const wrappedX = ((tx % (maxTile + 1)) + (maxTile + 1)) % (maxTile + 1);
       if (ty < 0 || ty > maxTile) continue;
-      tiles.push({
-        x: wrappedX,
-        y: ty,
-        left: tx * TILE_SIZE - originPxX,
-        top: ty * TILE_SIZE - originPxY,
-      });
+      if (exact) {
+        // Neighbours share whole-pixel edges. A scaled tile on a fractional
+        // edge leaves a hairline of background between tiles in the export.
+        const left = Math.round(tx * tilePx - originPxX);
+        const top = Math.round(ty * tilePx - originPxY);
+        tiles.push({
+          x: wrappedX,
+          y: ty,
+          left,
+          top,
+          w: Math.round((tx + 1) * tilePx - originPxX) - left,
+          h: Math.round((ty + 1) * tilePx - originPxY) - top,
+        });
+      } else {
+        tiles.push({
+          x: wrappedX,
+          y: ty,
+          left: tx * TILE_SIZE - originPxX,
+          top: ty * TILE_SIZE - originPxY,
+          w: TILE_SIZE,
+          h: TILE_SIZE,
+        });
+      }
     }
   }
 
@@ -271,19 +286,21 @@ export function TileMap({
     >
       {/* Map tiles */}
       {tiles.map((t) => (
-        mono ? (
+        tone ? (
           <MonoTile
             key={`m-${zoom}-${t.x}-${t.y}`}
             src={base.url(zoom, t.x, t.y)}
-            left={t.left} top={t.top} opacity={base.opacity}
+            tone={tone}
+            left={t.left} top={t.top} width={t.w} height={t.h}
+            opacity={base.opacity}
           />
         ) : (
           <img
             key={`${zoom}-${t.x}-${t.y}`}
             src={base.url(zoom, t.x, t.y)}
             crossOrigin="anonymous"
-            width={TILE_SIZE}
-            height={TILE_SIZE}
+            width={t.w}
+            height={t.h}
             style={{
               position: 'absolute',
               left: t.left,

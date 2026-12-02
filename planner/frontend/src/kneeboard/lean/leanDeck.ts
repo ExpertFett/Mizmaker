@@ -20,6 +20,7 @@ import type { CoordFormat } from '../coords';
 import { publishedElevationFt } from '../fields';
 import { sampleRoute, fetchRouteTerrain, type RouteSample } from '../../utils/routeProfile';
 import { fetchFieldElevations } from '../../utils/fieldElevation';
+import type { MagModel } from '../../utils/magvar';
 import { FlightCommsCard } from './FlightCommsCard';
 import { DivertsWeatherCard } from './DivertsWeatherCard';
 import { LeanRouteCard, SteerpointsCard } from './RouteCards';
@@ -56,6 +57,9 @@ export interface LeanDeckCtx {
   /** Per-flight "this is a route" / "this is a list" answers, by group name.
    *  Absent = decide from the route itself. */
   routeModes: Record<string, RouteMode>;
+  /** Variation model for the mission date (the store's `magModel`). With it
+   *  the Route page prints magnetic courses; without it, true. */
+  magModel?: MagModel | null;
 }
 
 /** What has to be fetched before a flight's lean pages can be drawn. */
@@ -189,6 +193,7 @@ export function buildLeanFlightDeck(
             group, clientUnits: ctx.clientUnits, overview, opts,
             fuelOverride: ctx.fuelOverrides[name], samples: fetched.samples,
             drawings: ctx.drawings, notes: ctx.cardNotes.leanRoute,
+            magModel: ctx.magModel,
             routePage: p, page, pages,
           }),
         });

@@ -23,6 +23,7 @@ import { MissionDateLine } from './cardStyles';
 import { TileMap, createProjection } from './TileMap';
 import { getAircraftPerf, computeFuelLegs } from './fuelModel';
 import { DEFAULT_OPTIONS, type KneeboardOptions } from './options';
+import { declination, toMagnetic, variationText, type MagModel } from '../utils/magvar';
 
 /** Waypoints carried per page. A long route squeezed onto one 600x850 card is
  *  unreadable, so it continues across cards with a match line — the same way a
@@ -65,6 +66,9 @@ interface StripMapCardProps {
   fuelOverride?: { start?: number; joker?: number; bingo?: number };
   /** Flight lead controls — sheet density and base layer. */
   opts?: KneeboardOptions;
+  /** Variation model for the mission date (the store's `magModel`). With it
+   *  the leg boxes carry magnetic courses (MC); without it, true (TC). */
+  magModel?: MagModel | null;
 }
 
 const W = 600;
@@ -106,11 +110,12 @@ function abbreviate(name: string): string {
 }
 
 /** Leg course. `leg_bearing_deg` is a TRUE great-circle bearing (backend
- *  waypoint_service._bearing); the app has no magnetic-variation table, so
- *  the card says TC. It was labelled MC until v1.19.174. */
+ *  waypoint_service._bearing). With the mission's variation model the card
+ *  converts it and says MC; without one it prints the true value and says
+ *  TC. (It was labelled MC over true numbers until v1.19.174.) */
 function fmtCourse(deg?: number): string {
-  if (deg == null) return '---';
-  return `${Math.round(deg).toString().padStart(3, '0')}°`;
+  if (deg == null || !Number.isFinite(deg)) return '---';
+  return `${(Math.round(deg) % 360).toString().padStart(3, '0')}°`;
 }
 
 function fmtDist(nm?: number): string {
@@ -148,7 +153,7 @@ function doghouseOffset(legIdx: number): { dx: number; dy: number; anchor: 'star
 export function StripMapCard({
   group, overview, notes, page = 0,
   threats = [], airbases = [], clientUnits = [], fuelOverride,
-  opts = DEFAULT_OPTIONS,
+  opts = DEFAULT_OPTIONS, magModel,
 }: StripMapCardProps) {
   const WPS_PER_PAGE = Math.max(2, opts.nav.waypointsPerStripPage);
   const wps = group.waypoints;
@@ -238,6 +243,15 @@ export function StripMapCard({
     const [x, y] = proj.project(wp.lat!, wp.lon!);
     return { x, y, wp };
   });
+
+  // Variation at the sheet's first waypoint, for the legend. Null means the
+  // courses on this card are true: no model for the mission, or one that
+  // does not evaluate.
+  let magVariation: number | null = null;
+  if (magModel && pageWps.length > 0) {
+    const v = declination(magModel, pageWps[0].lat!, pageWps[0].lon!);
+    if (Number.isFinite(v)) magVariation = v;
+  }
 
   // Threat rings that actually reach this frame — a ring 200 NM away is noise.
   // Enemy only. A friendly Hawk battery is not a threat ring — this card drew
@@ -433,6 +447,12 @@ export function StripMapCard({
             {projected.slice(1).map((to, legIdx) => {
               const from = projected[legIdx];
               const wp = to.wp;
+              // Variation where the leg begins: the course to set leaving
+              // the previous waypoint.
+              const course = wp.leg_bearing_deg == null ? undefined
+                : magVariation != null
+                  ? toMagnetic(wp.leg_bearing_deg, magModel, from.wp.lat!, from.wp.lon!)
+                  : wp.leg_bearing_deg;
               const mx = (from.x + to.x) / 2;
               const my = (from.y + to.y) / 2;
               const off = doghouseOffset(legIdx);
@@ -462,11 +482,11 @@ export function StripMapCard({
                   {/* Doghouse contents — four rows */}
                   <text transform={upright(boxX + 6, boxY + 14)} x={boxX + 6} y={boxY + 14}
                         fontFamily="'B612 Mono', 'Consolas', monospace"
-                        fontSize={11} fill={TEXT_MUTED}>TC</text>
+                        fontSize={11} fill={TEXT_MUTED}>{magVariation != null ? 'MC' : 'TC'}</text>
                   <text transform={upright(boxX + boxW - 6, boxY + 14)} x={boxX + boxW - 6} y={boxY + 14}
                         fontFamily="'B612 Mono', 'Consolas', monospace"
                         fontSize={13} fontWeight="bold" fill={TEXT_BRIGHT}
-                        textAnchor="end">{fmtCourse(wp.leg_bearing_deg)}</text>
+                        textAnchor="end">{fmtCourse(course)}</text>
 
                   <text transform={upright(boxX + 6, boxY + 28)} x={boxX + 6} y={boxY + 28}
                         fontFamily="'B612 Mono', 'Consolas', monospace"
@@ -574,7 +594,11 @@ export function StripMapCard({
           textAlign: 'center',
           marginBottom: 4,
         }}>
-          Leg boxes: <span style={{ color: TEXT_BRIGHT }}>TC</span> true course ·{' '}
+          Leg boxes:{' '}
+          {magVariation != null
+            ? <><span style={{ color: TEXT_BRIGHT }}>MC</span> magnetic course (var {variationText(magVariation)})</>
+            : <><span style={{ color: TEXT_BRIGHT }}>TC</span> true course</>}
+          {' '}·{' '}
           <span style={{ color: TEXT_BRIGHT }}>DIST</span> leg distance (nm) ·{' '}
           <span style={{ color: TEXT_BRIGHT }}>TIME</span> leg time at planned speed ·{' '}
           <span style={{ color: TEXT_BRIGHT }}>ALT</span> at next WP ·{' '}
