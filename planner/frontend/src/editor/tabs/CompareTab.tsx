@@ -19,6 +19,7 @@ import { TabHelp } from '../components/TabHelp';
 const MARK: Record<CompareKind, { sign: string; color: string; word: string }> = {
   added: { sign: '+', color: EDITOR.ok, word: 'added' },
   removed: { sign: '−', color: EDITOR.danger, word: 'removed' },
+  renamed: { sign: '»', color: EDITOR.accent, word: 'renamed' },
   changed: { sign: '~', color: EDITOR.warn, word: 'changed' },
 };
 
@@ -138,19 +139,28 @@ export function CompareReportView({ report }: { report: CompareReport }) {
 
 function countLine(items: CompareItem[]): string {
   const n = (k: CompareKind) => items.filter((i) => i.kind === k).length;
-  return (['added', 'removed', 'changed'] as CompareKind[])
+  return (['added', 'removed', 'renamed', 'changed'] as CompareKind[])
     .filter((k) => n(k) > 0).map((k) => `${n(k)} ${MARK[k].word}`).join(' · ');
 }
 
 function Row({ it }: { it: CompareItem }) {
   const m = MARK[it.kind];
+  // A renamed item is one thing under two names: old name, arrow, new name.
+  const renamed = it.kind === 'renamed' && it.before !== undefined && it.after !== undefined;
   return (
     <div className="list-row" style={{ display: 'block', padding: '7px 14px' }}>
       <div style={{ display: 'flex', gap: 10, alignItems: 'baseline', flexWrap: 'wrap' }}>
         <span aria-label={m.word} title={m.word}
               style={{ color: m.color, fontWeight: 700, width: 12, textAlign: 'center', fontFamily: 'var(--font-mono)' }}>{m.sign}</span>
-        <span style={{ fontSize: 13.5, wordBreak: 'break-word' }}>{it.label}</span>
-        {(it.before !== undefined || it.after !== undefined) && (
+        {renamed ? (
+          <span style={{ fontSize: 13.5, wordBreak: 'break-word' }}>
+            {it.before}<span style={{ color: EDITOR.textMuted }}> → </span>{it.after}
+            <span style={{ fontSize: 12.5, color: EDITOR.textDim }}> · renamed</span>
+          </span>
+        ) : (
+          <span style={{ fontSize: 13.5, wordBreak: 'break-word' }}>{it.label}</span>
+        )}
+        {!renamed && (it.before !== undefined || it.after !== undefined) && (
           <span style={{ fontSize: 12.5, color: EDITOR.textDim }}>
             {it.before !== undefined && <span style={{ color: it.kind === 'removed' ? EDITOR.textSoft : EDITOR.textDim }}>{it.before}</span>}
             {it.before !== undefined && it.after !== undefined && <span style={{ color: EDITOR.textMuted }}> → </span>}

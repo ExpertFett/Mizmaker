@@ -3,14 +3,18 @@
  * what differs between two versions of a mission. Read-only on both files.
  */
 
-export type CompareKind = 'added' | 'removed' | 'changed';
+export type CompareKind = 'added' | 'removed' | 'renamed' | 'changed';
 
 export interface CompareItem {
   kind: CompareKind;
+  /** For a renamed item: the new name. */
   label: string;
+  /** For a renamed item: the old name. */
   before?: string;
+  /** For a renamed item: the new name. */
   after?: string;
-  /** One line per change, for a changed group or file. */
+  /** One line per change, for a changed group or file. For a renamed item:
+   *  whatever else changed, if anything. */
   detail?: string[];
 }
 

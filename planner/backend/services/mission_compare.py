@@ -9,7 +9,10 @@ sounds...). Nothing is written anywhere; both files are only read.
 The mission tables are compared as parsed data, not as text, so a file that
 was merely re-saved (different key order, different indentation) reports no
 differences. Groups are matched by name and units by name, because ids and
-list positions move when a mission is edited.
+list positions move when a mission is edited. A group, unit or zone whose
+name changed is found again by its id (a group also by standing in the same
+place with the same units) and is reported once, as "renamed", not as one
+removed and one added.
 
 Shape of the report (all lists may be empty):
 
@@ -17,8 +20,10 @@ Shape of the report (all lists may be empty):
      "summary": [{label, count}],
      "sections": [{id, title, items: [{kind, label, before?, after?, detail?}]}]}
 
-`kind` is "added" | "removed" | "changed". A changed group is one item whose
-`detail` lists each change on its own line.
+`kind` is "added" | "removed" | "renamed" | "changed". A changed group is one
+item whose `detail` lists each change on its own line. A renamed item has the
+old name in `before`, the new name in `after`, and anything else that changed
+in `detail`.
 """
 
 from __future__ import annotations
@@ -160,6 +165,23 @@ def _item(kind: str, label: str, before: Any = None, after: Any = None, detail: 
     return it
 
 
+def _pair_by(gone: dict, new: dict, key, key_new=None) -> list:
+    """(old name, new name) for entries of `gone` and `new` that share a key
+    nothing else on either side has. A key of None never pairs. This is how a
+    renamed thing is told from one removed plus one added."""
+    ka: dict = collections.defaultdict(list)
+    kb: dict = collections.defaultdict(list)
+    for n, v in gone.items():
+        k = key(v)
+        if k is not None:
+            ka[k].append(n)
+    for n, v in new.items():
+        k = (key_new or key)(v)
+        if k is not None:
+            kb[k].append(n)
+    return [(names[0], kb[k][0]) for k, names in ka.items() if len(names) == 1 and len(kb.get(k, ())) == 1]
+
+
 # --------------------------------------------------------------------------
 # groups
 # --------------------------------------------------------------------------
@@ -276,6 +298,47 @@ def _pylons(payload: dict) -> dict:
     return out
 
 
+def _renamed_units(ua: dict, ub: dict) -> list:
+    """(old name, new name) for units of one group that only got a new name:
+    the same unit id and type, or failing that the same seat and type."""
+    gone = {n: u for n, u in ua.items() if n not in ub}
+    new = {n: u for n, u in ub.items() if n not in ua}
+    pairs = _pair_by(gone, new, lambda u: None if u.get("unitId") is None else (u.get("unitId"), u.get("type")))
+    for x, y in pairs:
+        del gone[x], new[y]
+    seat_a = {n: i for i, n in enumerate(ua)}
+    seat_b = {n: i for i, n in enumerate(ub)}
+    name = lambda u: str(u.get("name"))
+    return pairs + _pair_by(gone, new, lambda u: (seat_a.get(name(u)), u.get("type")),
+                            lambda u: (seat_b.get(name(u)), u.get("type")))
+
+
+def _renamed_groups(ga: dict, gb: dict) -> list:
+    """(old name, new name) for groups that are the same group under a new
+    name: the same group id and lead unit type, or failing that (ids are
+    renumbered when a mission is rebuilt) the same side, units and place."""
+    gone = {n: e for n, e in ga.items() if n not in gb}
+    new = {n: e for n, e in gb.items() if n not in ga}
+
+    def types(e: dict) -> tuple:
+        return tuple(str(u.get("type")) for u in _as_list(e["group"].get("units")) if isinstance(u, dict))
+
+    def by_id(e: dict):
+        gid = e["group"].get("groupId")
+        return None if gid is None else (e["category"], gid, types(e)[:1])
+
+    def by_place(e: dict):
+        try:
+            return (e["side"], e["category"], types(e), round(float(e["group"].get("x"))), round(float(e["group"].get("y"))))
+        except (TypeError, ValueError):
+            return None
+
+    pairs = _pair_by(gone, new, by_id)
+    for x, y in pairs:
+        del gone[x], new[y]
+    return pairs + _pair_by(gone, new, by_place)
+
+
 def _group_changes(ea: dict, eb: dict) -> list:
     a, b = ea["group"], eb["group"]
     out = []
@@ -292,12 +355,20 @@ def _group_changes(ea: dict, eb: dict) -> list:
     out += _route_changes(a, b)
     ua = {str(u.get("name")): u for u in _as_list(a.get("units")) if isinstance(u, dict)}
     ub = {str(u.get("name")): u for u in _as_list(b.get("units")) if isinstance(u, dict)}
+    renamed = _renamed_units(ua, ub)
+    old_names, new_names = {x for x, _y in renamed}, {y for _x, y in renamed}
     for n in ua:
-        if n not in ub:
+        if n not in ub and n not in old_names:
             out.append(f"Unit removed: {n} ({ua[n].get('type')})")
     for n in ub:
-        if n not in ua:
+        if n not in ua and n not in new_names:
             out.append(f"Unit added: {n} ({ub[n].get('type')})")
+    if len(renamed) > 2:
+        out.append(f"{len(renamed)} units renamed: {renamed[0][0]} -> {renamed[0][1]}, and so on")
+    else:
+        out += [f"Unit renamed: {x} -> {y}" for x, y in renamed]
+    for x, y in renamed:
+        out += _unit_changes(ua[x], ub[y])
     for n in ua:
         if n in ub and not _same(ua[n], ub[n]):
             out += _unit_changes(ua[n], ub[n])
@@ -311,13 +382,17 @@ def _group_changes(ea: dict, eb: dict) -> list:
 
 def _groups_section(ma: dict, mb: dict) -> tuple[dict, dict]:
     ga, gb = _groups(ma), _groups(mb)
+    renamed = _renamed_groups(ga, gb)
+    old_names, new_names = {x for x, _y in renamed}, {y for _x, y in renamed}
     items = []
     for n in sorted(gb):
-        if n not in ga:
+        if n not in ga and n not in new_names:
             items.append(_item("added", n, after=_group_brief(gb[n])))
     for n in sorted(ga):
-        if n not in gb:
+        if n not in gb and n not in old_names:
             items.append(_item("removed", n, before=_group_brief(ga[n])))
+    for x, y in sorted(renamed, key=lambda p: p[1]):
+        items.append(_item("renamed", y, before=x, after=y, detail=_group_changes(ga[x], gb[y])))
     changed = 0
     for n in sorted(ga):
         if n in gb and not _same(ga[n]["group"], gb[n]["group"]) or (n in gb and (ga[n]["side"], ga[n]["country"]) != (gb[n]["side"], gb[n]["country"])):
@@ -326,7 +401,7 @@ def _groups_section(ma: dict, mb: dict) -> tuple[dict, dict]:
                 changed += 1
                 items.append(_item("changed", n, detail=ch))
     counts = {"added": sum(1 for i in items if i["kind"] == "added"), "removed": sum(1 for i in items if i["kind"] == "removed"),
-              "changed": changed}
+              "renamed": len(renamed), "changed": changed}
     return {"id": "groups", "title": "Groups", "items": items}, counts
 
 
@@ -427,22 +502,32 @@ def _triggers_section(ma: dict, mb: dict) -> dict:
     def zones(m):
         return {str(z.get("name")): z for z in _as_list((m.get("triggers") or {}).get("zones")) if isinstance(z, dict)}
 
+    def zone_changes(a, b):
+        """What differs between two versions of a zone, its name aside."""
+        bits = []
+        d = _dist_nm(a, b)
+        if d >= 0.02:
+            bits.append(f"moved {d:.2f} nm")
+        if not _same(a.get("radius"), b.get("radius")):
+            bits.append(f"radius {_fmt(a.get('radius'))} m -> {_fmt(b.get('radius'))} m")
+        rest = lambda z: {k: v for k, v in z.items() if k != "name"}
+        return bits or ([] if _same(rest(a), rest(b)) else ["properties changed"])
+
     za, zb = zones(ma), zones(mb)
+    renamed = _pair_by({n: z for n, z in za.items() if n not in zb}, {n: z for n, z in zb.items() if n not in za},
+                       lambda z: None if z.get("zoneId") is None else (z.get("zoneId"), z.get("type")))
+    old_names, new_names = {x for x, _y in renamed}, {y for _x, y in renamed}
     for n in sorted(zb):
-        if n not in za:
+        if n not in za and n not in new_names:
             items.append(_item("added", "Zone: " + n))
     for n in sorted(za):
-        if n not in zb:
+        if n not in zb and n not in old_names:
             items.append(_item("removed", "Zone: " + n))
+    for x, y in sorted(renamed, key=lambda p: p[1]):
+        items.append(_item("renamed", "Zone: " + y, before="Zone: " + x, after=y, detail=zone_changes(za[x], zb[y])))
     for n in sorted(za):
         if n in zb and not _same(za[n], zb[n]):
-            bits = []
-            d = _dist_nm(za[n], zb[n])
-            if d >= 0.02:
-                bits.append(f"moved {d:.2f} nm")
-            if not _same(za[n].get("radius"), zb[n].get("radius")):
-                bits.append(f"radius {_fmt(za[n].get('radius'))} m -> {_fmt(zb[n].get('radius'))} m")
-            items.append(_item("changed", "Zone: " + n, detail=bits or ["properties changed"]))
+            items.append(_item("changed", "Zone: " + n, detail=zone_changes(za[n], zb[n])))
     return {"id": "triggers", "title": "Triggers and zones", "items": items}
 
 
@@ -530,7 +615,8 @@ def compare_miz(before: bytes, after: bytes, before_name: str = "before.miz", af
 
     summary = []
     for label, n in (("Mission settings changed", len(settings["items"])), ("Forced options changed", len(options["items"])),
-                     ("Groups added", gcount["added"]), ("Groups removed", gcount["removed"]), ("Groups changed", gcount["changed"]),
+                     ("Groups added", gcount["added"]), ("Groups removed", gcount["removed"]),
+                     ("Groups renamed", gcount["renamed"]), ("Groups changed", gcount["changed"]),
                      ("Triggers and zones changed", len(triggers["items"])), ("Files changed", len(files["items"])),
                      ("Kneeboard pages changed", len(pages["items"]))):
         if n:

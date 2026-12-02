@@ -226,7 +226,10 @@ commits.
    (`compare_miz(before, after)`, routes in `services/compare_routes.py`,
    `POST /api/compare`) and the Compare tab (`editor/tabs/CompareTab.tsx`).
    It compares PARSED tables, not text: a re-saved mission must report
-   nothing, groups and units are matched by name. Read-only on both
+   nothing, groups and units are matched by name. A group, unit or zone
+   whose name changed is paired again by its id (`_pair_by`: a group also
+   by same side, units and place) and reported as kind `renamed`, old
+   name in `before`, new in `after` (v1.19.178). Read-only on both
    files. Use it (or the function) before claiming what a build or a
    download changed in a mission.
 12. **Forced options, exact path (v1.19.177)**: the Options panel

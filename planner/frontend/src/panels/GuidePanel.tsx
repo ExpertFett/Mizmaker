@@ -226,8 +226,8 @@ const SECTIONS: Section[] = [
       <Table headers={['Section', 'What it reports']} rows={[
         ['Mission settings', 'Map, date, start time, weather, required modules, bullseye, drawings'],
         ['Forced options', 'Options added, removed or changed, shown as DCS stores them (so 0 → false is visible)'],
-        ['Groups', 'Groups added and removed; for a changed group, each waypoint that moved or changed altitude, speed or name, each unit that changed type, skill, livery, stores or radio presets'],
-        ['Triggers and zones', 'Rules and zones added, removed, changed, moved'],
+        ['Groups', 'Groups added and removed; a renamed group once, with its old and new name; for a changed group, each waypoint that moved or changed altitude, speed or name, each unit that changed type, skill, livery, stores or radio presets'],
+        ['Triggers and zones', 'Rules and zones added, removed, changed, moved; a renamed zone once, with both names'],
         ['Scripts and other files', 'Every file in the archive that was added, removed or changed, with lines added and removed for scripts'],
         ['Kneeboard pages', 'Pages added to or removed from the mission'],
       ]} />
