@@ -190,7 +190,7 @@ export function AarView() {
 
       {!sessionId ? (
         <div style={{ padding: '16px 18px', background: '#14181f', border: '1px solid #28303b', borderRadius: 8, fontSize: 13, color: '#ccd2da', lineHeight: 1.6 }}>
-          No mission session is loaded, so there's nothing to debrief yet. Upload a <b>.miz</b>, run it in <b>Live</b> mode (with a DCS Olympus or Picket connection so kills/losses record), then come back here.
+          No mission session is loaded, so there's nothing to debrief yet. Upload a <b>.miz</b>, run it in <b>Live</b> mode (with a DCS Olympus or Overlord connection so kills/losses record), then come back here.
         </div>
       ) : (
         <>

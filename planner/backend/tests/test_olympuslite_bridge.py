@@ -286,11 +286,11 @@ class TestTranslate:
             tr("setROE", {"ID": 999, "ROE": 1})
         with pytest.raises(ValueError, match="isn't supported"):
             tr("attackUnit", {"ID": 101, "targetID": 202})
-        with pytest.raises(ValueError, match="isn't supported on a Picket server"):
+        with pytest.raises(ValueError, match="isn't supported on an Overlord server"):
             tr("bombPoint", {"ID": 202, "location": {"lat": 42, "lng": 41}})
 
     def test_speed_altitude_roads_onoff(self):
-        # Picket 0.4.0 commands, in Olympus units (m/s, m)
+        # Overlord 0.4.0 commands, in Olympus units (m/s, m)
         assert tr("setSpeed", {"ID": 202, "speed": 154}) == [
             {"command": "speed", "group": "OLITE-Hornet", "speed": 154}]
         assert tr("setSpeedType", {"ID": 202, "speedType": "CAS"}) == [
@@ -332,7 +332,7 @@ class TestSendCommand:
     def test_server_error_surfaced(self, fake):
         fake.fail_command = "smoke"
         r = olb.send_command("127.0.0.1", fake.port, GM, "smoke", {"location": {"lat": 1, "lng": 2}})
-        assert r == {"ok": False, "error": "Picket: smoke refused"}
+        assert r == {"ok": False, "error": "Overlord: smoke refused"}
 
     def test_failed_explosion_after_delete_still_ok(self, fake):
         fake.fail_command = "explosion"
@@ -356,7 +356,7 @@ class TestSendCommand:
         fake.fail_command = "speed"
         fake.fail_text = "unknown command"
         r = olb.send_command("127.0.0.1", fake.port, GM, "setSpeed", {"ID": 202, "speed": 150})
-        assert not r["ok"] and "Picket 0.4.0" in r["error"]
+        assert not r["ok"] and "Overlord 0.4.0" in r["error"]
 
 
 # --------------------------------------------------------------------------
@@ -426,7 +426,7 @@ class TestProfileKind:
         gid = self._group(client, monkeypatch)
         pid = self._lite(client, gid, fake.port)
         monkeypatch.setattr("services.olympus_bridge.fetch_telemetry",
-                            lambda *a: pytest.fail("Olympus bridge used for a Picket profile"))
+                            lambda *a: pytest.fail("Olympus bridge used for an Overlord profile"))
         r = client.get(f"/api/groups/{gid}/profiles/{pid}/telemetry/units")
         assert r.status_code == 200
         assert [u["olympusID"] for u in r.get_json()["data"]] == [101, 202, 303]

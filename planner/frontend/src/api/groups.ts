@@ -36,11 +36,11 @@ export interface GroupSummary {
 }
 
 /** Relay backend for a server profile: DCS Olympus (:4512/:3000, binary feed)
- *  or Picket (our single-file JSON hook, :4513; called OlympusLite before
+ *  or Overlord (our single-file JSON hook, :4513; called Picket, and OlympusLite before
  *  v0.3.0, which is why its kind id is still 'olympuslite'). The backend
- *  translates the Olympus command vocabulary for Picket, so callers don't branch. */
+ *  translates the Olympus command vocabulary for Overlord, so callers don't branch. */
 export type ServerKind = 'olympus' | 'olympuslite';
-export const KIND_LABEL: Record<ServerKind, string> = { olympus: 'Olympus', olympuslite: 'Picket' };
+export const KIND_LABEL: Record<ServerKind, string> = { olympus: 'Olympus', olympuslite: 'Overlord' };
 export const DEFAULT_PORT: Record<ServerKind, number> = { olympus: 3000, olympuslite: 4513 };
 
 export interface ServerProfile {
@@ -325,7 +325,7 @@ export function getSrsStatus(gid: string) {
 export interface FireTriggerResp {
   ok: boolean;
   flagIndex: number;
-  /** 'flag' = set directly by the Picket (0.2.0+) hook (no signal unit, no
+  /** 'flag' = set directly by the Overlord (0.2.0+) hook (no signal unit, no
    *  bridge script); otherwise how the flag rides the signal unit: group name
    *  (older Picket/OlympusLite) or offset pair (Olympus). */
   channel?: 'flag' | 'name' | 'pair';
