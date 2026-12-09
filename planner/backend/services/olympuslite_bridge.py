@@ -246,7 +246,12 @@ _NAME_RE = re.compile(r"[^A-Za-z0-9\-_ ]")
 SUPPORTED = frozenset(set(_SPAWN_CAT) | {
     "setPath", "deleteUnit", "setROE", "setAlarmState", "setReactionToThreat",
     "setEmissionsCountermeasures", "smoke", "explosion",
+    # Picket 0.4.0+ (older hooks answer "unknown command"; see send_command)
+    "setSpeed", "setSpeedType", "setAltitude", "setAltitudeType", "setFollowRoads", "setOnOff",
 })
+# Live commands that only Picket 0.4.0+ understands, for a clear error on older hooks.
+NEEDS_040 = frozenset({"setSpeed", "setSpeedType", "setAltitude", "setAltitudeType",
+                       "setFollowRoads", "setOnOff"})
 
 
 def _num(v) -> Optional[float]:
@@ -331,7 +336,7 @@ def translate(command: str, params: dict, resolve) -> list:
         return [{"command": "explosion", "lat": ll[0], "lon": ll[1],
                  "power": max(1.0, min(10000.0, intensity * 2))}]
     if command not in SUPPORTED:
-        raise ValueError(f"'{command}' isn't supported on an Picket server yet.")
+        raise ValueError(f"'{command}' isn't supported on a Picket server yet.")
 
     uid = params.get("ID")
     u = resolve(uid) if uid is not None else None
@@ -377,7 +382,34 @@ def translate(command: str, params: dict, resolve) -> list:
             raise ValueError("emissionsCountermeasures must be 0..3")
         # 0 = Silent -> radar off; Attack/Defend/Free -> radar on.
         return [{"command": "options", "group": group, "emission": int(v) != 0}]
-    raise ValueError(f"'{command}' isn't supported on an Picket server yet.")
+    # Picket 0.4.0+: speed / altitude (m/s, m, as Olympus sends them), their
+    # types, roads and AI on/off. The hook applies speed/altitude now (controller
+    # or by re-sending its last move order) or keeps it for the next move.
+    if command == "setSpeed":
+        v = _num(params.get("speed"))
+        if v is None or v < 0:
+            raise ValueError("speed must be a number of m/s")
+        return [{"command": "speed", "group": group, "speed": v}]
+    if command == "setSpeedType":
+        t = str(params.get("speedType") or "").upper()
+        if t not in ("CAS", "GS"):
+            raise ValueError("speedType must be CAS or GS")
+        return [{"command": "speed", "group": group, "type": t.lower()}]
+    if command == "setAltitude":
+        v = _num(params.get("altitude"))
+        if v is None or v < 0:
+            raise ValueError("altitude must be a number of metres")
+        return [{"command": "altitude", "group": group, "alt": v}]
+    if command == "setAltitudeType":
+        t = str(params.get("altitudeType") or "").upper()
+        if t not in ("ASL", "AGL"):
+            raise ValueError("altitudeType must be ASL or AGL")
+        return [{"command": "altitude", "group": group, "type": t.lower()}]
+    if command == "setFollowRoads":
+        return [{"command": "roads", "group": group, "onRoad": bool(params.get("followRoads"))}]
+    if command == "setOnOff":
+        return [{"command": "ai", "group": group, "on": bool(params.get("onOff"))}]
+    raise ValueError(f"'{command}' isn't supported on a Picket server yet.")
 
 
 def send_command(host: str, port: int, password: str, command: str, params: dict) -> dict:
@@ -402,6 +434,9 @@ def send_command(host: str, port: int, password: str, command: str, params: dict
             # The cosmetic explosion after a delete is best-effort (gm-only server-side).
             if body["command"] == "explosion" and command == "deleteUnit":
                 continue
+            if command in NEEDS_040 and "unknown command" in str(err or ""):
+                return {"ok": False, "error": "This needs Picket 0.4.0 or newer on the server "
+                                              "(it has an older hook)."}
             return {"ok": False, "error": f"Picket: {err or 'command failed'}"}
         responses.append(resp)
     return {"ok": True, "status": 200, "response": responses[-1] if len(responses) == 1 else responses}

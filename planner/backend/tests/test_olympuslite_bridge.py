@@ -44,6 +44,7 @@ class FakeOlite:
         self.unit_gets = 0
         self.redirect = False
         self.fail_command: str | None = None
+        self.fail_text: str | None = None
         fake = self
 
         class H(BaseHTTPRequestHandler):
@@ -90,7 +91,7 @@ class FakeOlite:
                 body = json.loads(self.rfile.read(n) or b"{}")
                 fake.commands.append(body)
                 if fake.fail_command == body.get("command"):
-                    return self._send(400, {"ok": False, "error": f"{body['command']} refused"})
+                    return self._send(400, {"ok": False, "error": fake.fail_text or f"{body['command']} refused"})
                 return self._send(200, {"ok": True, "echo": body.get("command")})
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
@@ -285,8 +286,27 @@ class TestTranslate:
             tr("setROE", {"ID": 999, "ROE": 1})
         with pytest.raises(ValueError, match="isn't supported"):
             tr("attackUnit", {"ID": 101, "targetID": 202})
-        with pytest.raises(ValueError, match="isn't supported"):
-            tr("setAltitude", {"ID": 202, "altitude": 3000})
+        with pytest.raises(ValueError, match="isn't supported on a Picket server"):
+            tr("bombPoint", {"ID": 202, "location": {"lat": 42, "lng": 41}})
+
+    def test_speed_altitude_roads_onoff(self):
+        # Picket 0.4.0 commands, in Olympus units (m/s, m)
+        assert tr("setSpeed", {"ID": 202, "speed": 154}) == [
+            {"command": "speed", "group": "OLITE-Hornet", "speed": 154}]
+        assert tr("setSpeedType", {"ID": 202, "speedType": "CAS"}) == [
+            {"command": "speed", "group": "OLITE-Hornet", "type": "cas"}]
+        assert tr("setAltitude", {"ID": 202, "altitude": 3048}) == [
+            {"command": "altitude", "group": "OLITE-Hornet", "alt": 3048}]
+        assert tr("setAltitudeType", {"ID": 202, "altitudeType": "AGL"}) == [
+            {"command": "altitude", "group": "OLITE-Hornet", "type": "agl"}]
+        assert tr("setFollowRoads", {"ID": 101, "followRoads": True}) == [
+            {"command": "roads", "group": "SA6 Site", "onRoad": True}]
+        assert tr("setOnOff", {"ID": 101, "onOff": False}) == [
+            {"command": "ai", "group": "SA6 Site", "on": False}]
+        for cmd, p in (("setSpeed", {"ID": 202, "speed": "fast"}), ("setSpeedType", {"ID": 202, "speedType": "MACH"}),
+                       ("setAltitude", {"ID": 202, "altitude": -5}), ("setAltitudeType", {"ID": 202, "altitudeType": "QFE"})):
+            with pytest.raises(ValueError):
+                tr(cmd, p)
 
 
 # --------------------------------------------------------------------------
@@ -324,8 +344,19 @@ class TestSendCommand:
         assert not r["ok"] and "password" in r["error"]
 
     def test_unsupported_never_hits_server(self, fake):
-        r = olb.send_command("127.0.0.1", fake.port, GM, "setOnOff", {"ID": 101, "onOff": False})
+        r = olb.send_command("127.0.0.1", fake.port, GM, "attackUnit", {"ID": 101, "targetID": 202})
         assert not r["ok"] and fake.commands == []
+
+    def test_onoff_reaches_server(self, fake):
+        r = olb.send_command("127.0.0.1", fake.port, GM, "setOnOff", {"ID": 101, "onOff": False})
+        assert r["ok"] and fake.commands == [{"command": "ai", "group": "SA6 Site", "on": False}]
+
+    def test_old_hook_gets_a_clear_message(self, fake):
+        # a 0.3.x hook answers 400 "unknown command" to the 0.4.0 commands
+        fake.fail_command = "speed"
+        fake.fail_text = "unknown command"
+        r = olb.send_command("127.0.0.1", fake.port, GM, "setSpeed", {"ID": 202, "speed": 150})
+        assert not r["ok"] and "Picket 0.4.0" in r["error"]
 
 
 # --------------------------------------------------------------------------
