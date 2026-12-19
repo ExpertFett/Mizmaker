@@ -9,6 +9,7 @@ import { presetLabel } from './radioPresets';
 import { metersToFeet, msToKnots } from '../utils/conversions';
 import { DEFAULT_OPTIONS, type KneeboardOptions } from './options';
 import { shortTypeOf } from './supportTypes';
+import { supportGroups } from '../utils/groups';
 
 interface SupportAssetsCardProps {
   groups: MissionGroup[];
@@ -87,8 +88,8 @@ function formatSpeed(wp: { speed_ms: number }): string {
 
 export function SupportAssetsCard({ groups, coalition, overview, page = 0, notes, presets, opts = DEFAULT_OPTIONS }: SupportAssetsCardProps) {
   const coalitionGroups = groups.filter((g) => g.coalition === coalition);
-  const tankers = coalitionGroups.filter((g) => (g.task || '').toLowerCase() === 'refueling');
-  const awacsGroups = coalitionGroups.filter((g) => (g.task || '').toLowerCase() === 'awacs');
+  const tankers = supportGroups(coalitionGroups, 'refueling');
+  const awacsGroups = supportGroups(coalitionGroups, 'awacs');
 
   // Other support — non-player planes/helos that aren't tanker/AWACS
   const otherSupport = coalitionGroups.filter((g) => {

@@ -15,7 +15,7 @@
 import type {
   MissionGroup, MissionOverviewData, ClientUnit, Airbase,
 } from '../types/mission';
-import { getAircraftType } from '../utils/groups';
+import { getAircraftType, supportGroups } from '../utils/groups';
 import { assignFlightLaserCodes, DEFAULT_LASER_BASE } from '../sop/flightLaserCodes';
 import { presetLabel } from './radioPresets';
 
@@ -169,8 +169,7 @@ export function CamelotCard({
 
   // Tanker line: the coalition's tankers, TACANs joined the way the card
   // writes them ("118Y/119Y"), frequency shown as its preset when programmed.
-  const tankers = allGroups.filter(
-    (g) => g.coalition === group.coalition && (g.task || '').toLowerCase() === 'refueling');
+  const tankers = supportGroups(allGroups.filter((g) => g.coalition === group.coalition), 'refueling');
   // The paper card compresses shared callsigns: "Texaco 1/2", not
   // "Texaco-1 / Texaco-2". Do the same when the tankers share a base name.
   const tankerNames = (() => {

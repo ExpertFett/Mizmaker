@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useEditStore } from '../../store/editStore';
 import { useEffectiveGroups } from '../../store/effectiveGroups';
 import { useActiveSop } from '../../sop/sopStore';
-import { isPlayerGroup } from '../../utils/groups';
+import { isParked, isPlayerGroup } from '../../utils/groups';
 import { RadioPresetsSection } from './RadioPresetsSection';
 
 /* ------------------------------------------------------------------ */
@@ -103,6 +103,7 @@ export function CommCardTab() {
       if (g.category === 'vehicle' || g.category === 'static') continue;
       const player = isPlayerGroup(g);
       if (player) continue;  // skip — handled by RadioPresetsSection
+      if (isParked(g)) continue;  // ramp scenery: nobody ever talks to it
       rows.push({
         groupId: g.groupId,
         groupName: g.groupName,
@@ -124,6 +125,8 @@ export function CommCardTab() {
     });
     return rows;
   }, [groups]);
+
+  const parkedCount = useMemo(() => groups.filter(isParked).length, [groups]);
 
   // Apply overrides to get effective values
   const getEffective = useCallback((row: FreqRow) => {
@@ -362,6 +365,7 @@ export function CommCardTab() {
           </h2>
           <p style={{ margin: 0, fontSize: 13, color: '#9ba5b2' }}>
             Single-freq groups (tankers, AWACS, AI flights). For player flights, use the preset cards above.
+            {parkedCount > 0 && ` ${parkedCount} parked aircraft with no route ${parkedCount === 1 ? 'is' : 'are'} not listed.`}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>

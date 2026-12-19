@@ -39,6 +39,8 @@ import csv
 import io
 from typing import Any
 
+from services.brief_builder import _build_tanker_assignments, _flight_name, _is_parked
+
 
 # ── Column layout (1-indexed for openpyxl) ─────────────────────────────────
 # Names match the example sheet so users can fill in cells consistently.
@@ -179,24 +181,30 @@ def _flight_aux(group: dict) -> dict[str, str]:
 
 
 def _mission_support(mission_data: dict) -> dict[str, str]:
-    """Mission-wide support assets the whole package shares — the tanker
-    and the AWACS/GCI controller — derived from the mission's AI groups by
-    task. Used to pre-fill the TANKER + CONTROL NAME columns (same on every
-    flight)."""
+    """Mission-wide support the whole package shares — the AWACS/GCI
+    controller — derived from the mission's AI groups by task. Used to
+    pre-fill the CONTROL NAME column (same on every flight)."""
     groups = mission_data.get("groups") or []
 
     def _first(task_kw: str) -> dict | None:
         for g in groups:
-            if (g.get("task") or "").strip().lower() == task_kw:
+            # An aircraft parked on the ramp as scenery has the task too.
+            if (g.get("task") or "").strip().lower() == task_kw and not _is_parked(g):
                 return g
         return None
 
-    tk = _first("refueling")
     aw = _first("awacs")
     return {
-        "Tanker":      (tk.get("groupName") if tk else "") or "",
         "ControlName": (aw.get("groupName") if aw else "") or "",
     }
+
+
+def _tanker_by_flight(mission_data: dict) -> dict[str, str]:
+    """Flight name -> tanker, for the TANKER column: the same picks as the
+    brief's AAR plan. A flight that cannot refuel, or has no tanker it can
+    use, is left out and its cell stays blank."""
+    return {a["flight"]: a["tanker"]
+            for a in _build_tanker_assignments(mission_data.get("groups") or [])}
 
 
 def _metar(weather: dict) -> str:
@@ -262,6 +270,7 @@ def build_xlsx(mission_data: dict, *, mission_name: str = "", theater: str = "")
 
     meta = _mission_meta(mission_data, mission_name=mission_name, theater=theater)
     support = _mission_support(mission_data)
+    tankers = _tanker_by_flight(mission_data)
     metar = _metar((mission_data.get("overview") or {}).get("weather") or {})
 
     bold = Font(bold=True)
@@ -369,7 +378,7 @@ def build_xlsx(mission_data: dict, *, mission_name: str = "", theater: str = "")
                     elif header == "ALTITUDE":
                         cell.value = aux["Altitude"]
                     elif header == "TANKER":
-                        cell.value = support["Tanker"]
+                        cell.value = tankers.get(_flight_name(group), "")
                     elif header == "CONTROL NAME":
                         cell.value = support["ControlName"]
         return start_row + len(callsigns)
@@ -435,6 +444,7 @@ def build_csv(mission_data: dict, *, mission_name: str = "", theater: str = "") 
     buf.write("\n")
 
     support = _mission_support(mission_data)
+    tankers = _tanker_by_flight(mission_data)
     w = csv.writer(buf)
     w.writerow(HEADERS)
     for coalition_label, code in [("BLUEFOR", "blue"), ("OPFOR", "red")]:
@@ -459,7 +469,7 @@ def build_csv(mission_data: dict, *, mission_name: str = "", theater: str = "") 
                     row[idx["PFREQ"]] = aux["Freq"]
                     row[idx["CONTROL PFREQ"]] = aux["ControlFreq"]
                     row[idx["ALTITUDE"]] = aux["Altitude"]
-                    row[idx["TANKER"]] = support["Tanker"]
+                    row[idx["TANKER"]] = tankers.get(_flight_name(g), "")
                     row[idx["CONTROL NAME"]] = support["ControlName"]
                 w.writerow(row)
     return buf.getvalue().encode("utf-8")

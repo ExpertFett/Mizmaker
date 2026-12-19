@@ -169,6 +169,60 @@ def _tanker(name, ac_type, lat, lon, alt_m=5181.6):
                   wps=[{"lat": lat, "lon": lon, "altitude_m": alt_m}])
 
 
+class TestParkedSupport:
+    """Aircraft set out on a ramp as scenery carry the tanker or AWACS task and
+    a frequency. Four missions out of Incirlik sent every flight to a KC-135
+    that never leaves its parking spot: it was the nearest one."""
+
+    @staticmethod
+    def _wp(kind, lat=37.0, lon=35.4):
+        return {"lat": lat, "lon": lon, "altitude_m": 55.0, "waypoint_type": kind}
+
+    def _support(self, name, ac_type, task, *wps):
+        return _group(name, [_unit(hash(name) % 1000 + 100, name, ac_type, skill="High")],
+                      task=task, frequency=349.0, wps=list(wps))
+
+    def _mission(self):
+        hornet = _group("Bengal-1", [_unit(1, "Bengal-1-1", "FA-18C_hornet")],
+                        wps=[{"lat": 37.0, "lon": 35.4}])
+        return [hornet,
+                self._support("RAMP-KC135MPRS-1", "KC135MPRS", "Refueling", self._wp("TakeOffParking")),
+                self._support("RAMP-E-3A-1", "E-3A", "AWACS", self._wp("TakeOffParking")),
+                self._support("Texaco-1", "KC135MPRS", "Refueling",
+                              self._wp("TakeOffParkingHot"), self._wp("Turning Point", 36.0, 38.0)),
+                self._support("Magic-1", "E-3A", "AWACS", self._wp("Turning Point", 36.5, 36.0))]
+
+    def test_a_flight_is_sent_to_the_tanker_that_flies(self):
+        rows = bb._build_tanker_assignments(self._mission())
+        assert [(r["flight"], r["tanker"]) for r in rows] == [("Bengal-1", "Texaco-1")]
+
+    def test_parked_aircraft_are_on_no_list(self):
+        groups = self._mission()
+        assert [t["callsign"] for t in bb._collect_tankers(groups)] == ["Texaco-1"]
+        labels = [c["label"] for c in bb._build_comms(groups)]
+        assert "TANKER — Texaco-1" in labels and "AWACS — Magic-1" in labels
+        assert not any("RAMP" in label for label in labels)
+        for text in (bb._narrate_friendly(groups), bb._build_mission_flow([], groups)):
+            assert "RAMP" not in text
+
+    def test_only_parked_support_is_no_support(self):
+        groups = self._mission()[:3]
+        assert bb._build_tanker_assignments(groups) == []
+        assert "Support" not in bb._build_mission_flow([], groups)
+
+    def test_what_counts_as_parked(self):
+        parked = lambda *wps: bb._is_parked({"waypoints": list(wps)})
+        assert parked(self._wp("TakeOffParking")) and parked(self._wp("TakeOffGround"))
+        # A cold start with a route flies; so does a tanker that starts in the
+        # air on one orbit point, and a runway start a script spawns from.
+        assert not parked(self._wp("TakeOffParking"), self._wp("Turning Point"))
+        assert not parked(self._wp("Turning Point")) and not parked(self._wp("TakeOff"))
+        assert not parked()
+        # A tanker somebody flies, whose slot has no route drawn.
+        assert not bb._is_parked(_group("Hoover-1", [_unit(9, "Hoover-1-1", "S-3B Tanker")],
+                                        task="Refueling", wps=[self._wp("TakeOffParking")]))
+
+
 class TestTankerAssignments:
     BOOM_NEAR = _tanker("Shell-1", "KC-135", 36.0, 35.1)
     DROGUE_FAR = _tanker("Texaco-1", "KC135MPRS", 36.0, 38.0)

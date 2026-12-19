@@ -261,7 +261,54 @@ class TestAutoFillEnrichments:
         g = {"units": [{"type": "AH-64D"}], "waypoints": [{"altitude_m": 1524}]}  # 5,000 ft
         assert _flight_aux(g)["Altitude"] == "5,000 ft"
 
-    def test_mission_support_picks_tanker_and_awacs(self):
+    def test_mission_support_skips_aircraft_parked_on_the_ramp(self):
+        from services.signup_sheet import _mission_support
+        ramp = [{"waypoint_type": "TakeOffParking"}]
+        md = {"groups": [
+            {"groupName": "RAMP-KC-135", "task": "Refueling", "units": [], "waypoints": ramp},
+            {"groupName": "RAMP-E-3A", "task": "AWACS", "units": [], "waypoints": ramp},
+            {"groupName": "Texaco-1", "task": "Refueling", "units": [],
+             "waypoints": ramp + [{"waypoint_type": "Turning Point"}]},
+        ]}
+        assert _mission_support(md) == {"ControlName": ""}
+
+    def test_tanker_column_matches_the_brief_flight_by_flight(self):
+        """Every flight used to get the first tanker in the mission, whatever
+        the brief's AAR plan told it."""
+        from openpyxl import load_workbook
+        from services.brief_builder import _build_tanker_assignments
+        from services.signup_sheet import build_csv, build_xlsx
+
+        def at(lat, kind="Turning Point"):
+            return {"lat": lat, "lon": 35.0, "waypoint_type": kind}
+
+        def grp(name, task, actype, wps, coalition="blue", skill="Client", category="plane"):
+            return {"groupName": name, "task": task, "coalition": coalition, "category": category,
+                    "waypoints": wps, "units": [{"name": f"{name}-1", "type": actype, "skill": skill}]}
+
+        md = {"groups": [
+            grp("RAMP-KC-1", "Refueling", "KC135MPRS", [at(30.0, "TakeOffParking")], skill="High"),
+            grp("Texaco-1", "Refueling", "KC135MPRS", [at(37.0)], skill="High"),
+            grp("Arco-1", "Refueling", "S-3B Tanker", [at(33.0)], skill="High"),
+            grp("Bengal-1", "CAP", "FA-18C_hornet", [at(33.2), at(34.0)]),
+            grp("Winder-1", "CAP", "FA-18C_hornet", [at(36.8), at(36.0)]),
+            grp("Pedro-1", "Transport", "UH-1H", [at(33.2)], category="helicopter"),
+            grp("Bandit-1", "CAP", "FA-18C_hornet", [at(33.2)], coalition="red"),
+        ]}
+        want = {"Bengal-1": "Arco-1", "Winder-1": "Texaco-1", "Pedro-1": "", "Bandit-1": ""}
+        brief = {a["flight"]: a["tanker"] for a in _build_tanker_assignments(md["groups"])}
+        assert brief == {k: v for k, v in want.items() if v}
+
+        lines = list(csv.reader(io.StringIO(build_csv(md).decode("utf-8"))))
+        head = next(r for r in lines if "TANKER" in r)
+        seat, tanker = head.index("Callsign"), head.index("TANKER")
+        assert {r[seat][:-2]: r[tanker] for r in lines if len(r) > tanker and r[seat].endswith("-1-1")} == want
+
+        ws = load_workbook(io.BytesIO(build_xlsx(md))).worksheets[0]
+        rows = list(ws.iter_rows(min_row=17, values_only=True))
+        assert {r[seat][:-2]: r[tanker] or "" for r in rows if str(r[seat]).endswith("-1-1")} == want
+
+    def test_mission_support_picks_awacs(self):
         from services.signup_sheet import _mission_support
         md = {"groups": [
             {"groupName": "Shell", "task": "Refueling"},
@@ -269,7 +316,6 @@ class TestAutoFillEnrichments:
             {"groupName": "Uzi 1", "task": "CAP"},
         ]}
         s = _mission_support(md)
-        assert s["Tanker"] == "Shell"
         assert s["ControlName"] == "Overlord"
 
     def test_metar_composes_present_fields(self):

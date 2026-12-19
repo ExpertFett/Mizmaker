@@ -34,6 +34,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import type { MissionGroup, ClientUnit } from '../../types/mission';
+import { isParked } from '../../utils/groups';
 import { getSrsStatus, type SrsStatus } from '../../api/groups';
 import { LIVE } from '../../theme/colors';
 import { Icon } from '../../ui/Icon';
@@ -141,6 +142,7 @@ export function SrsDirectory({ groupId, onClose, onTune }: { groupId?: string; o
 
     const out: Row[] = [];
     for (const g of groups) {
+      if (isParked(g)) continue;  // ramp scenery: nobody ever talks to it
       // Coalition filter applied AFTER row building so the coalition badge
       // colours still draw correctly when 'all' is selected.
       const aircraft = (g.units?.[0]?.type) || '';

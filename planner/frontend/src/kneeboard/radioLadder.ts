@@ -17,6 +17,7 @@
 
 import type { Airbase, MissionGroup } from '../types/mission';
 import { toMhz } from '../utils/frequency';
+import { supportGroups } from '../utils/groups';
 
 /** Ordering is the point of this card — the numbers are the ladder. */
 export const PHASES = [
@@ -156,12 +157,12 @@ export function buildRadioLadder(input: BuildInput): LadderRow[] {
   const friendly = allGroups.filter((g) => g.coalition === coalition && g.frequency > 0);
 
   // --- AWACS -----------------------------------------------------------
-  for (const g of friendly.filter((g) => (g.task || '').toLowerCase() === 'awacs')) {
+  for (const g of supportGroups(friendly, 'awacs')) {
     push({ id: `awacs-${g.groupId}`, phase: 'AWACS', agency: g.groupName, freqMhz: g.frequency, modulation: g.modulation });
   }
 
   // --- tankers, nearest to the route first -----------------------------
-  const tankers = friendly.filter((g) => (g.task || '').toLowerCase() === 'refueling');
+  const tankers = supportGroups(friendly, 'refueling');
   for (const g of tankers) {
     push({
       id: `tkr-${g.groupId}`, phase: 'TANKER', agency: g.groupName,

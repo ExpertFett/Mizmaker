@@ -17,6 +17,24 @@ export function isCarrierGroup(group: MissionGroup): boolean {
     group.units.some((u) => /CVN|LHA|LHD|Stennis|Kuznetsov|Admiral|Vinson/i.test(u.type));
 }
 
+/**
+ * An AI aircraft set out on the ramp as scenery: its only waypoint is its
+ * parking spot, so it never leaves it. A tanker that really flies has a route
+ * even when it starts cold. A player slot often has no route either, and is
+ * never scenery. Mirrors services/brief_builder.py (_is_parked).
+ */
+export function isParked(group: MissionGroup): boolean {
+  return group.waypoints?.length === 1
+    && /^TakeOff(Parking|Ground)/.test(group.waypoints[0].waypoint_type || '')
+    && !isPlayerGroup(group);
+}
+
+/** The groups among these with a support task that fly. A KC-135 parked at
+ *  Incirlik has the task and a frequency, but nobody can tank from it. */
+export function supportGroups(groups: MissionGroup[], task: 'refueling' | 'awacs'): MissionGroup[] {
+  return groups.filter((g) => (g.task || '').toLowerCase() === task && !isParked(g));
+}
+
 /** Get the role label for AI air groups (Refuel, AWACS, etc) */
 export function getAirRoleLabel(group: MissionGroup): string | null {
   if (isPlayerGroup(group)) return null;

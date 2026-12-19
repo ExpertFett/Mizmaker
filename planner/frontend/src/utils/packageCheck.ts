@@ -12,7 +12,7 @@
  * applied) and laser units, so findings match what will be downloaded.
  */
 import type { MissionGroup } from '../types/mission';
-import { getAirRoleLabel, isCarrierGroup, isPlayerGroup } from './groups';
+import { getAirRoleLabel, isCarrierGroup, isParked, isPlayerGroup } from './groups';
 import { haversineDistance } from './navmath';
 import { buildTrack, positionAt, type Track } from './routePlayback';
 
@@ -300,11 +300,14 @@ function sameRoute(a: Track, b: Track): boolean {
 // ── all ────────────────────────────────────────────────────────────────
 
 export function runPackageCheck(groups: MissionGroup[], lasers: LaserUnit[]): Finding[] {
+  // Ramp scenery takes no part: it shares no net, passes no fuel, lases nothing.
+  const flying = groups.filter((g) => !isParked(g));
+  const parked = new Set(groups.filter(isParked).map((g) => g.groupName));
   return [
-    ...checkRadio(groups),
-    ...checkTacan(groups),
-    ...checkLaser(lasers),
-    ...checkTankers(groups),
-    ...checkMidair(groups),
+    ...checkRadio(flying),
+    ...checkTacan(flying),
+    ...checkLaser(lasers.filter((u) => !parked.has(u.groupName))),
+    ...checkTankers(flying),
+    ...checkMidair(flying),
   ];
 }

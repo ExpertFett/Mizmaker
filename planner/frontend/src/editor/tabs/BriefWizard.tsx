@@ -13,6 +13,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CommandersIntentEditor } from './commandersIntent';
 import { Icon, type IconName } from '../../ui/Icon';
+import { BriefLengthPicker } from './BriefLengthPicker';
+import type { BriefLength } from '../../utils/briefLength';
 
 export interface BriefWizardProps {
   hasSession: boolean;
@@ -33,6 +35,12 @@ export interface BriefWizardProps {
   slideSections: { id: string; label: string }[];
   slidesOff: Set<string>;
   setSlidesOff: (s: Set<string>) => void;
+  // Short / Full deck, and the mission-text headings a Short one leaves off
+  briefLength: BriefLength;
+  setBriefLength: (v: BriefLength) => void;
+  situationOff: string[];
+  setSituationOff: (off: string[]) => void;
+  briefMinutes: number;
   // content authoring (brief fields)
   scenario: string;
   onSetScenario: (v: string) => void;
@@ -405,6 +413,8 @@ export function BriefWizard(p: BriefWizardProps) {
         <Panel>
           <StepTitle title="What goes in the brief"
             hint={`Toggle sections off to leave them out. ${onCount} of ${p.slideSections.length} on. Edit the actual wording in the advanced editor.`} />
+          <BriefLengthPicker length={p.briefLength} setLength={p.setBriefLength} scenario={p.scenario}
+            off={p.situationOff} setOff={p.setSituationOff} minutes={p.briefMinutes} />
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {p.slideSections.map((s) => {
               const on = !p.slidesOff.has(s.id);
@@ -516,6 +526,7 @@ export function BriefWizard(p: BriefWizardProps) {
             borderRadius: 6, marginBottom: 16,
           }}>
             <span>Design: <b style={{ color: '#c1c8d1' }}>{p.themes.find((t) => t.id === p.theme)?.name || p.theme}</b></span>
+            <span>Length: <b style={{ color: '#c1c8d1' }}>{p.briefLength === 'short' ? 'Short' : 'Full'}</b></span>
             <span>Sections: <b style={{ color: '#c1c8d1' }}>{onCount}/{p.slideSections.length}</b></span>
             <span>Deliverables: <b style={{ color: '#c1c8d1' }}>{
               (['wing', 'package', 'pkt'] as Deliverable[]).filter((d) => picks.has(d)).map((d) => DELIVER_LABEL[d]).join(', ')

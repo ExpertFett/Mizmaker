@@ -1,0 +1,39 @@
+[
+  {
+    "name": "plain headings, text before the first one, and a heading used twice",
+    "text": "Opening words here.\n\nSITUATION\nViper 11 is down.\n\nROE\nWeapons tight.\n\nSITUATION\nMore on it.\n",
+    "ownRoe": true, "loose": 3,
+    "parts": [{ "key": "SITUATION", "words": 7 }, { "key": "ROE", "words": 2 }]
+  },
+  {
+    "name": "capitals up to a dash or a bracket, spaces squeezed",
+    "text": "STORY FLIGHTS - WAVE 1 (T+0, from INCIRLIK)\r\na b\r\n\r\nTHE BOATS  (590 NM west of Senaki)\r\nc\r\n\r\nPHASE 1: INGRESS\r\nd",
+    "loose": 0,
+    "parts": [
+      { "key": "STORY FLIGHTS - WAVE 1 (T+0, from INCIRLIK)", "words": 2 },
+      { "key": "THE BOATS (590 NM west of Senaki)", "words": 1 },
+      { "key": "PHASE 1: INGRESS", "words": 1 }
+    ]
+  },
+  {
+    "name": "what is not a heading: a labelled sentence, an indented or mixed-case line, no blank line above, two letters",
+    "text": "ROE: weapons tight.\n\n SUPPORT\n\nSA-3 covers the approaches\n\nline\nTASKS\n\nGO\n\nEnemy fighters: 6x MiG-29",
+    "loose": 15,
+    "parts": []
+  },
+  {
+    "name": "a heading with nothing under it, and a line too long to be one",
+    "text": "MISSION\n\nROUTES\nx y\n\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "loose": 0,
+    "parts": [{ "key": "MISSION", "words": 0 }, { "key": "ROUTES", "words": 3 }]
+  },
+  {
+    "name": "a ROE heading with more after it, and one with nothing under it",
+    "text": "ROE - MOSCOW NEVER FIRES FIRST\nTight.\n\nTASKS (SEE ROE)\nx",
+    "ownRoe": true, "loose": 0,
+    "parts": [{ "key": "ROE - MOSCOW NEVER FIRES FIRST", "words": 1 }, { "key": "TASKS (SEE ROE)", "words": 1 }]
+  },
+  { "name": "a ROE heading with nothing under it", "text": "ROE\n\nTASKS (SEE ROE)\nx", "loose": 0,
+    "parts": [{ "key": "ROE", "words": 0 }, { "key": "TASKS (SEE ROE)", "words": 1 }] },
+  { "name": "empty", "text": "", "loose": 0, "parts": [] }
+]

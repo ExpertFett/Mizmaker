@@ -20,7 +20,7 @@
  *   7. Laser codes             — informational SOP base reference
  */
 
-import { isPlayerGroup, isCarrierGroup } from '../utils/groups';
+import { isPlayerGroup, isCarrierGroup, isParked } from '../utils/groups';
 import { matchAssetNets } from './commPlanMatch';
 import { assignLaserLadder } from './laserLadder';
 import type { MissionGroup, LaserCapableUnit } from '../types/mission';
@@ -419,14 +419,16 @@ export function buildReport(
   sop: SOP,
   laserUnits: LaserCapableUnit[] = [],
 ): DiscrepancyRow[] {
+  // The SOP says nothing about ramp scenery: a parked KC-135 is no Texaco.
+  const flying = groups.filter((g) => !isParked(g));
   return [
-    ...checkPlayerFlightFreqs(groups, sop),
-    ...checkGuardFreq(groups, sop),
-    ...checkCommPlanAssets(groups, sop),
-    ...checkTankers(groups, sop),
-    ...checkSupport(groups, sop),
-    ...checkCarriers(groups, sop),
-    ...checkDatalinkOrder(groups, sop),
+    ...checkPlayerFlightFreqs(flying, sop),
+    ...checkGuardFreq(flying, sop),
+    ...checkCommPlanAssets(flying, sop),
+    ...checkTankers(flying, sop),
+    ...checkSupport(flying, sop),
+    ...checkCarriers(flying, sop),
+    ...checkDatalinkOrder(flying, sop),
     ...checkLaserCodes(laserUnits, sop),
   ];
 }

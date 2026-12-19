@@ -6,7 +6,7 @@
 import { cardRoot, headerStyle, titleStyle, subtitleStyle, sectionTitle, cell, th, BORDER, BORDER_MED, TEXT, DIM, ACCENT, ROW_ALT, footerStyle, notesBox, MissionDateLine } from './cardStyles';
 import type { MissionGroup, MissionOverviewData, Airbase } from '../types/mission';
 import { toMhz } from '../utils/frequency';
-import { getAircraftType } from '../utils/groups';
+import { getAircraftType, supportGroups } from '../utils/groups';
 
 /** Nautical miles between two lat/lon points. */
 function nmBetween(aLat: number, aLon: number, bLat: number, bLon: number): number {
@@ -63,8 +63,8 @@ export function CommsCard({ group, allGroups, overview, notes, airbases = [], so
   // Separate support assets — flights list intentionally not derived
   // anymore: per-flight freqs were removed from this card (overflow
   // fix). AWACS + tanker support is the only thing rendered.
-  const tankers = coalitionGroups.filter((g) => (g.task || '').toLowerCase() === 'refueling');
-  const awacs = coalitionGroups.filter((g) => (g.task || '').toLowerCase() === 'awacs');
+  const tankers = supportGroups(coalitionGroups, 'refueling');
+  const awacs = supportGroups(coalitionGroups, 'awacs');
 
   // COMMAND net — whatever the SOP calls the C2 / strike / check-in frequency.
   // Derived, never invented: if the SOP does not define one the section simply

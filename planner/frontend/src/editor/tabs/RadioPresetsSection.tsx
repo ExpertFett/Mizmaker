@@ -25,7 +25,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEditStore } from '../../store/editStore';
 import { useActiveSop } from '../../sop/sopStore';
-import { isPlayerGroup } from '../../utils/groups';
+import { isPlayerGroup, supportGroups } from '../../utils/groups';
 import type { MissionGroup, ClientUnit } from '../../types/mission';
 import type { SOP, CommPlan } from '../../sop/types';
 
@@ -168,7 +168,7 @@ function buildAutoPresets(
   }
 
   // Ch 2 — AWACS, if any
-  const awacs = allGroups.find((g) => (g.task || '').toLowerCase() === 'awacs');
+  const awacs = supportGroups(allGroups, 'awacs')[0];
   if (awacs && awacs.frequency > 0) {
     presets.push({
       ch: 2,
@@ -194,8 +194,8 @@ function buildAutoPresets(
       });
     }
   } else {
-    const tankers = allGroups
-      .filter((g) => (g.task || '').toLowerCase() === 'refueling' && g.frequency > 0)
+    const tankers = supportGroups(allGroups, 'refueling')
+      .filter((g) => g.frequency > 0)
       .slice(0, 2);
     for (const t of tankers) {
       const cs = t.units[0]?.name || t.groupName;

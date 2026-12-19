@@ -17,7 +17,7 @@
  * radio anyway. Pilots can edit individual channels in the tab.
  */
 
-import { isPlayerGroup } from '../../utils/groups';
+import { isPlayerGroup, supportGroups } from '../../utils/groups';
 import { channelsFromCommPlan } from '../commPlanMatch';
 import type { MissionGroup, UnitEdit } from '../../types/mission';
 import type { SOP } from '../types';
@@ -57,7 +57,7 @@ function buildChannelsForFlight(
   }
 
   // Ch 2 — AWACS
-  const awacs = allGroups.find((g) => (g.task || '').toLowerCase() === 'awacs');
+  const awacs = supportGroups(allGroups, 'awacs')[0];
   if (awacs && awacs.frequency > 0) {
     channels.push({
       ch: channels.length + 1,
@@ -81,8 +81,8 @@ function buildChannelsForFlight(
       });
     }
   } else {
-    const tankers = allGroups
-      .filter((g) => (g.task || '').toLowerCase() === 'refueling' && g.frequency > 0)
+    const tankers = supportGroups(allGroups, 'refueling')
+      .filter((g) => g.frequency > 0)
       .slice(0, 2);
     for (const t of tankers) {
       channels.push({

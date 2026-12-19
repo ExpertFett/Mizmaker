@@ -827,6 +827,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     from pptx.dml.color import RGBColor
     from pptx.enum.shapes import MSO_SHAPE
     from pptx.enum.text import PP_ALIGN
+    from pptx.oxml.ns import qn
     from pptx.util import Inches, Pt
     import base64 as _b64
 
@@ -885,6 +886,12 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # imagery treatment and motif. On a user template we leave their branding
     # alone. Unknown / missing id -> the default (vanguard, satellite imagery).
     from services.brief_themes import get_theme
+    from services import brief_flow, brief_trim
+    # Short deck (v1.19.182): everything below draws the trimmed brief.
+    brief = brief_trim.apply(brief)
+    _short = brief_trim.is_short(brief)
+    # For the covers: a Short deck's flight rows can stand for several flights.
+    _n_flights = brief.get("flight_count") or len(brief.get("flights") or [])
     _theme = get_theme(brief.get("theme"))
     _own_deck = (not use_template) and (not bg_img_bytes)
 
@@ -1024,11 +1031,9 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     if _top > 0:
         _tbl_h_in = max(2.6, 7.5 - (1.4 + _top) - 0.5)
         _flights_per_slide = max(4, int((_tbl_h_in - 0.4) / 0.46))
-        _threats_per_slide = max(3, int((_tbl_h_in - 0.7) / 0.65))
     else:
         _tbl_h_in = 5.5
         _flights_per_slide = 12
-        _threats_per_slide = 7
 
     # ---------- helpers ---------------------------------------------------
 
@@ -1242,6 +1247,11 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                         r.font.color.rgb = LIGHT
                         r.font.size = Pt(12)
                         r.font.name = BODY_F
+                    if not p.runs:
+                        # An empty cell is 18 pt unless told otherwise, and
+                        # PowerPoint grows the whole row to hold it: a blank
+                        # TACAN column pushed the last flight off the slide.
+                        p._p.get_or_add_endParaRPr().set("sz", "1200")
         return table
 
     # ---------- Slide 1: Cover -------------------------------------------
@@ -1332,7 +1342,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     def _meta_pairs():
         m = [("THEATER", brief["theater"]), ("DATE", _cover_date(brief["date"])),
              ("TAKEOFF", brief["time_zulu"])]
-        n = len(brief.get("flights") or [])
+        n = _n_flights
         if n:
             m.append(("PACKAGE", f"{n} flight{'' if n == 1 else 's'}"))
         return m
@@ -1393,7 +1403,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
              font=DISPLAY_F, shift=False)
         _txt(s, Inches(0.62), Inches(3.85), Inches(6), Inches(2.0),
              f"THEATER: {brief['theater']}\nDATE-TIME: {_cover_date(brief['date'])} · {brief['time_zulu']}\n"
-             f"PACKAGE: {len(brief.get('flights') or [])} flights\nPREPARED BY: S-2 / VMFA-224(AW)",
+             f"PACKAGE: {_n_flights} flights\nPREPARED BY: S-2 / VMFA-224(AW)",
              size=17, color=LIGHT, font=BODY_F, line_spacing=1.3, shift=False)
         # Taped recon photo (rotated)
         png = _ao_inset(0.9)
@@ -1416,7 +1426,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
              font=DISPLAY_F, shift=False)
         _txt(s, Inches(0.62), Inches(4.6), Inches(7), Inches(1.4),
              f"THEATER · {brief['theater']}\nDTG · {_cover_date(brief['date'])} · {brief['time_zulu']}\n"
-             f"PACKAGE · {len(brief.get('flights') or [])} FLIGHTS",
+             f"PACKAGE · {_n_flights} FLIGHTS",
              size=16, color=LIGHT, font=MONO_F, line_spacing=1.4, shift=False)
         png = _ao_inset(0.85)
         _place_inset(png, Inches(8.9), Inches(4.5), Inches(3.9), Inches(2.3),
@@ -1438,7 +1448,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
         _rect(Inches(0.62), Inches(6.1), Inches(6.6), Inches(0.02), fill=BORDER)
         _txt(s, Inches(0.62), Inches(6.2), Inches(7), Inches(0.4),
              f"{brief['theater'].upper()} · {_cover_date(brief['date'])} {brief['time_zulu']} · "
-             f"{len(brief.get('flights') or [])} FLIGHTS", size=13, bold=True, color=DIM,
+             f"{_n_flights} FLIGHTS", size=13, bold=True, color=DIM,
              font=LABEL_F, shift=False)
         png = _ao_inset(1.0)
         if png:
@@ -1479,7 +1489,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
         _txt(s, Inches(0.6), Inches(4.9), Inches(12), Inches(1.8),
              f"> THEATER ...... {brief['theater'].upper()}\n"
              f"> DTG .......... {_cover_date(brief['date'])} {brief['time_zulu']}\n"
-             f"> PACKAGE ...... {len(brief.get('flights') or [])} FLIGHTS // CVW-17\n"
+             f"> PACKAGE ...... {_n_flights} FLIGHTS // CVW-17\n"
              f"> STATUS ....... ARMED", size=22, color=ACCENT, font=MONO_F,
              line_spacing=1.2, shift=False)
 
@@ -1531,94 +1541,237 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # v1.19.145 — bespoke prose slide per theme archetype (Phase 2). Situation
     # and Commander's Intent share the same shape (eyebrow + title + prose +
     # imagery), so one dispatcher skins both. Same archetypes as the cover.
-    def _prose_slide(label, eyebrow, title, body, metar=None):
+    # ---------- long text: carried on over as many slides as it needs -----
+    # A text box does not grow a second slide; text longer than its box ran
+    # off the bottom edge unseen (M2: 173 lines of Situation text, 22 shown).
+    # brief_flow works out what fits; these draw it.
+    def _flow_box(slide, x, y, w, h, items, *, size, spacing, shift=True,
+                  color=None, face=None):
+        """A text box of flow lines (brief_flow.Item): headings in the accent
+        colour, lined-up sections in the mono face, half-height gaps.
+        color / face: a theme that sets its text its own way (the terminal's
+        green fixed-width) names them here."""
+        oy = _MY if shift else 0
+        tx = slide.shapes.add_textbox(Inches(x), Inches(y) + oy, Inches(w), Inches(max(h, 0.4)))
+        tf = tx.text_frame
+        tf.word_wrap = True
+        for i, (kind_, line, *hang) in enumerate(items or [("p", "")]):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            p.line_spacing = spacing
+            if hang:
+                # Wrapped lines of a list entry or table row start in from
+                # the margin; a tab in the row goes to the same place.
+                inset = str(int(Pt(hang[0] * (size - 1 if kind_ == "m" else size))))
+                ppr = p._p.get_or_add_pPr()
+                ppr.set("marL", inset); ppr.set("indent", "-" + inset)
+                if "\t" in line:
+                    tabs = ppr.makeelement(qn("a:tabLst"), {})
+                    tabs.append(tabs.makeelement(qn("a:tab"), {"pos": inset, "algn": "l"}))
+                    ppr.append(tabs)
+            r = p.add_run()
+            f = r.font
+            if kind_ == "blank":
+                r.text = " "
+                f.size = Pt(size * 0.5); f.name = BODY_F
+            elif kind_ == "h":
+                r.text = line
+                f.size = Pt(size); f.bold = True
+                f.color.rgb = ACCENT; f.name = face or LABEL_F
+            elif kind_ == "m":
+                r.text = line
+                f.size = Pt(size - 1)
+                f.color.rgb = color or LIGHT; f.name = face or MONO_F
+            else:
+                r.text = line
+                f.size = Pt(size)
+                f.color.rgb = color or LIGHT; f.name = face or BODY_F
+        return tf
+
+    # The text box of a full-width text slide under a standard header.
+    _flow_wide = (12.1, max(1.0, 5.65 - _top), 1.0)
+
+    def _text_slides(label, body, sizes):
+        """Running text under a standard header: one slide when it fits at
+        one of `sizes` (largest first), else "LABEL (1/3)" ... at the
+        smallest."""
         nonlocal s
-        s = prs.slides.add_slide(BLANK); _apply_bg(s)
+        size, pages = brief_flow.fit(brief_flow.reflow(brief_flow.text_sections(body)), sizes,
+                                     _flow_wide, _flow_wide, font=BODY_F)
+        n = len(pages)
+        for i, page in enumerate(pages, start=1):
+            s = prs.slides.add_slide(BLANK); _apply_bg(s)
+            _slide_header(s, label if n == 1 else f"{label} ({i}/{n})")
+            _flow_box(s, 0.6, 1.4, _flow_wide[0], _flow_wide[1], page,
+                      size=size, spacing=_flow_wide[2])
+        return s
+
+    # The text box of the first Situation / Commander's Intent slide, by
+    # theme archetype: x, y, width, height (inches), line spacing, and how
+    # many points over the base size the archetype sets its text.
+    _PROSE_BOX = {
+        "imagery":  (0.62, 1.9, 7.6, 5.0, 1.12, 0),
+        "panel":    (0.62, 1.9, 6.1, 4.6, 1.18, 0),
+        "dossier":  (0.62, 1.85, 6.7, 4.6, 1.35, 1),
+        "chart":    (0.62, 1.75, 6.7, 4.7, 1.3, 0),
+        "swiss":    (0.6, 3.2, 6.6, 3.4, 1.4, 1),
+        "terminal": (0.6, 1.75, 6.0, 4.6, 1.25, 2),
+    }
+    _PROSE_COL = (3.65, 4.4, 1.4)          # editorial: one of its two columns
+
+    def _prose_slide(label, eyebrow, title, body, metar=None):
+        """The Situation / Commander's Intent slide in the theme's own look
+        (v1.19.145), carried on over further slides when the text is longer
+        than its box. The first slide keeps the look and ends on a whole
+        section where it can; the rest are plain text slides, "LABEL (2/4)".
+        Every archetype does: at first only the imagery and standard ones
+        did, and the other eight themes still ran off the slide."""
+        nonlocal s
         kind = _theme["cover"] if _own_deck else "standard"
-        fs = 16 if len(body) < 460 else (14 if len(body) < 820 else 12)
+        secs = brief_flow.text_sections(body)
+        # The slide is titled with this label already: do not print it again
+        # as the first heading of the text.
+        for sec in secs[:2]:
+            if sec["head"] and sec["head"].strip().upper() == label.upper():
+                sec["head"] = None
+                break
+        secs = brief_flow.reflow(secs)
+        # The sizes a one-slide text has always had, by its length; a text
+        # that does not fit at its size steps down, then carries on.
+        base = 16 if len(body) < 460 else (14 if len(body) < 820 else 12)
+        face = MONO_F if kind == "terminal" else BODY_F
+        pages, cols = [[]], None
+        if kind == "editorial":
+            # Two even columns when it all fits them, as before; else the
+            # columns are filled in turn and the rest carries on.
+            size = 13
+            cols = brief_flow.two_columns(secs, size, _PROSE_COL, font=face)
+            more = []
+            if cols is None:
+                pages = brief_flow.paginate(secs, size, _PROSE_COL, _flow_wide,
+                                            font=face, second=_PROSE_COL) or [[]]
+                cols = (pages[0], pages[1] if len(pages) > 1 else [])
+                more = pages[2:]
+        elif kind in _PROSE_BOX:
+            bx, by, bw, bh, bsp, up = _PROSE_BOX[kind]
+            size, pages = brief_flow.fit(secs, [z + up for z in (16, 14, 12) if z <= base],
+                                         (bw, bh, bsp), _flow_wide, font=face,
+                                         squeeze=1 if _short else 0)
+            more = pages[1:]
+        else:                              # standard / classic, or a squadron template
+            kind = "standard"
+            bx, by, bw, bh, bsp = 0.6, 1.4, 12.1, max(1.0, 5.8 - _top), 1.0
+            size, pages = brief_flow.fit(secs, (16, 14, 12), (bw, bh, bsp), _flow_wide, font=face,
+                                         squeeze=1 if _short else 0)
+            more = pages[1:]
+        n = 1 + len(more)
+
+        def _count(tf, pt, font, *, bold=True, color=None):
+            """ "· 1 / n" after the first slide's section line, as a second
+            run: the first run stays the bare line that the layout and
+            speaker-note passes match on."""
+            if n > 1:
+                r = tf.paragraphs[0].add_run()
+                r.text = f"   \u00b7   1 / {n}"
+                r.font.size = Pt(pt); r.font.bold = bold
+                r.font.color.rgb = color or ACCENT; r.font.name = font
 
         def _et():
-            _txt(s, Inches(0.6), Inches(0.5), Inches(11.5), Inches(0.4),
-                 eyebrow.upper(), size=14, bold=True, color=ACCENT, font=LABEL_F, shift=False)
+            tf = _txt(s, Inches(0.6), Inches(0.5), Inches(11.5), Inches(0.4),
+                      eyebrow.upper(), size=14, bold=True, color=ACCENT, font=LABEL_F, shift=False)
+            _count(tf, 14, LABEL_F)
             _txt(s, Inches(0.57), Inches(0.85), Inches(11.5), Inches(0.85),
                  title, size=32, bold=True, color=BRIGHT, font=DISPLAY_F, shift=False)
 
+        def _body(**kw):
+            _flow_box(s, bx, by, bw, bh, pages[0], size=size, spacing=bsp, shift=False, **kw)
+
+        s = prs.slides.add_slide(BLANK); _apply_bg(s)
         if kind == "imagery":
-            _ao_bg(s, "left"); _et()
-            _txt(s, Inches(0.62), Inches(1.9), Inches(7.35), Inches(5.0), body,
-                 size=fs, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.12)
+            _ao_bg(s, "left")
+            _et()
+            _body()
             if metar:
                 _chip(s, Inches(8.35), Inches(6.35), Inches(4.35), metar, mono=True)
+            if n > 1:
+                _txt(s, Inches(0.62), Inches(6.93), Inches(7.3), Inches(0.3),
+                     "Continues on the next slide" if n == 2
+                     else f"Continues on the next {n - 1} slides",
+                     size=11, color=DIM, font=LABEL_F, shift=False, italic=True)
             _accent_bottom()
         elif kind == "panel":
             _place_inset(_ao_inset(1.0), Inches(7.0), Inches(1.55), Inches(5.83), Inches(4.7), border=BRIGHT)
             _et()
-            _txt(s, Inches(0.62), Inches(1.9), Inches(6.1), Inches(4.6), body,
-                 size=fs, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.18)
+            _body()
             if metar:
                 _chip(s, Inches(0.62), Inches(6.55), Inches(5.6), metar, mono=True)
             _accent_bottom()
         elif kind == "dossier":
-            _txt(s, Inches(0.6), Inches(0.5), Inches(8), Inches(0.4), "SECTION · " + label,
-                 size=14, color=ACCENT, font=DISPLAY_F, shift=False)
+            tf = _txt(s, Inches(0.6), Inches(0.5), Inches(8), Inches(0.4), "SECTION · " + label,
+                      size=14, color=ACCENT, font=DISPLAY_F, shift=False)
+            _count(tf, 14, DISPLAY_F, bold=False)
             _txt(s, Inches(0.57), Inches(0.82), Inches(11), Inches(0.8), title,
                  size=34, bold=True, color=BRIGHT, font=DISPLAY_F, shift=False)
             _rect(Inches(0.6), Inches(1.55), Inches(12.1), Inches(0.02), fill=LIGHT)
-            _txt(s, Inches(0.62), Inches(1.85), Inches(6.7), Inches(4.6), body,
-                 size=fs + 1, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.35)
+            _body()
             _place_inset(_ao_inset(0.9), Inches(8.3), Inches(1.9), Inches(4.3), Inches(3.0),
                          border=BRIGHT, lw=8, rot=-2)
             if metar:
                 _txt(s, Inches(0.62), Inches(6.6), Inches(11), Inches(0.4), "WX: " + metar,
                      size=15, color=LIGHT, font=BODY_F, shift=False)
         elif kind == "chart":
-            _txt(s, Inches(0.6), Inches(0.5), Inches(9), Inches(0.4), "SECTION · " + label,
-                 size=14, color=ACCENT, font=MONO_F, shift=False)
+            tf = _txt(s, Inches(0.6), Inches(0.5), Inches(9), Inches(0.4), "SECTION · " + label,
+                      size=14, color=ACCENT, font=MONO_F, shift=False)
+            _count(tf, 14, MONO_F, bold=False)
             _txt(s, Inches(0.57), Inches(0.82), Inches(11), Inches(0.8), title,
                  size=34, bold=True, color=BRIGHT, font=DISPLAY_F, shift=False)
-            _txt(s, Inches(0.62), Inches(1.75), Inches(6.7), Inches(4.7), body,
-                 size=fs, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.3)
+            _body()
             _place_inset(_ao_inset(0.85), Inches(8.4), Inches(1.7), Inches(4.4), Inches(3.4), border=BORDER)
             if metar:
                 _txt(s, Inches(0.62), Inches(6.55), Inches(11), Inches(0.4), "WX · " + metar,
                      size=13, color=ACCENT, font=MONO_F, shift=False)
         elif kind == "editorial":
             _rect(Inches(0.6), Inches(0.6), Inches(12.13), Inches(0.02), fill=LIGHT)
-            _txt(s, Inches(0.62), Inches(0.74), Inches(9), Inches(0.4), eyebrow.upper(),
-                 size=14, bold=True, color=ACCENT, font=LABEL_F, shift=False)
+            tf = _txt(s, Inches(0.62), Inches(0.74), Inches(9), Inches(0.4), eyebrow.upper(),
+                      size=14, bold=True, color=ACCENT, font=LABEL_F, shift=False)
+            _count(tf, 14, LABEL_F)
             _txt(s, Inches(0.57), Inches(1.1), Inches(9), Inches(0.8), title,
                  size=42, bold=True, color=BRIGHT, font=DISPLAY_F, shift=False)
             _rect(Inches(0.62), Inches(2.0), Inches(12.13), Inches(0.015), fill=BORDER)
-            parts = body.split("\n\n"); mid = (len(parts) + 1) // 2
-            _txt(s, Inches(0.62), Inches(2.2), Inches(3.65), Inches(4.4), "\n\n".join(parts[:mid]),
-                 size=13, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.4)
-            _txt(s, Inches(4.45), Inches(2.2), Inches(3.65), Inches(4.4), "\n\n".join(parts[mid:]),
-                 size=13, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.4)
+            for cx, col in zip((0.62, 4.45), cols):
+                if col:
+                    _flow_box(s, cx, 2.2, _PROSE_COL[0], _PROSE_COL[1], col, size=size,
+                              spacing=_PROSE_COL[2], shift=False)
             _place_inset(_ao_inset(1.0), Inches(8.4), Inches(2.2), Inches(4.3), Inches(3.9))
         elif kind == "swiss":
             _rect(Inches(0.62), Inches(0.6), Inches(0.4), Inches(0.4), fill=ACCENT)
-            _txt(s, Inches(1.2), Inches(0.66), Inches(8), Inches(0.4), "01 / " + label.title(),
-                 size=15, bold=True, color=BRIGHT, font=LABEL_F, shift=False)
+            # eyebrow, not label.title(): that made it "Commander'S Intent".
+            tf = _txt(s, Inches(1.2), Inches(0.66), Inches(8), Inches(0.4), "01 / " + eyebrow,
+                      size=15, bold=True, color=BRIGHT, font=LABEL_F, shift=False)
+            _count(tf, 15, LABEL_F, color=BRIGHT)
             _txt(s, Inches(0.57), Inches(1.2), Inches(7), Inches(1.6), title,
                  size=48, bold=True, color=BRIGHT, font=DISPLAY_F, shift=False, line_spacing=0.95)
             _rect(Inches(0.6), Inches(3.0), Inches(6.6), Inches(0.02), fill=BRIGHT)
-            _txt(s, Inches(0.6), Inches(3.2), Inches(6.6), Inches(3.4), body,
-                 size=fs + 1, color=LIGHT, font=BODY_F, shift=False, line_spacing=1.4)
+            _body()
             _place_inset(_ao_inset(1.0), Inches(7.4), Inches(0.6), Inches(5.3), Inches(4.6))
         elif kind == "terminal":
-            _txt(s, Inches(0.6), Inches(0.5), Inches(12), Inches(0.4), "> " + label.replace(" ", "_"),
-                 size=20, color=ACCENT, font=MONO_F, shift=False)
+            tf = _txt(s, Inches(0.6), Inches(0.5), Inches(12), Inches(0.4), "> " + label.replace(" ", "_"),
+                      size=20, color=ACCENT, font=MONO_F, shift=False)
+            _count(tf, 20, MONO_F, bold=False)
             _txt(s, Inches(0.56), Inches(0.95), Inches(12), Inches(0.6), title.upper(),
                  size=34, bold=True, color=BRIGHT, font=DISPLAY_F, shift=False)
             _place_inset(_ao_inset(1.0), Inches(7.0), Inches(1.7), Inches(5.6), Inches(3.8), border=ACCENT)
-            _txt(s, Inches(0.6), Inches(1.75), Inches(6.0), Inches(4.6), body,
-                 size=fs + 2, color=ACCENT, font=MONO_F, shift=False, line_spacing=1.25)
+            _body(color=ACCENT, face=MONO_F)
             if metar:
                 _txt(s, Inches(0.6), Inches(6.5), Inches(12), Inches(0.4), "> WX: " + metar,
                      size=16, color=ACCENT, font=MONO_F, shift=False)
-        else:  # standard / classic
-            _slide_header(s, label)
-            _txt(s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.8), body, size=16, color=LIGHT)
+        else:                              # standard / classic
+            _slide_header(s, label if n == 1 else f"{label} (1/{n})")
+            _flow_box(s, bx, by, bw, bh, pages[0], size=size, spacing=bsp)
+        for i, page in enumerate(more, start=2):
+            s = prs.slides.add_slide(BLANK); _apply_bg(s)
+            _slide_header(s, f"{label} ({i}/{n})")
+            _flow_box(s, 0.6, 1.4, _flow_wide[0], _flow_wide[1], page,
+                      size=size, spacing=_flow_wide[2])
         return s
 
     _theatre = (brief.get("theatre_overview") or "").strip()
@@ -1708,14 +1861,19 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                      brief["commanders_intent"])
 
     # ---------- Slide 4b: Route overview map (client-rendered) -----------
-    # All flight tracks + threat rings on one image (captureOverviewImage,
-    # 760x520). Fitted by that aspect so it never distorts. Optional.
+    # The lanes the player flights use and the SAMs that reach them
+    # (captureOverviewImage). Fitted by the picture's own shape. Optional.
     overview_img = _decode_image(brief.get("route_overview_base64") or "")
     if overview_img:
         s = prs.slides.add_slide(BLANK); _apply_bg(s)
         _slide_header(s, "ROUTE OVERVIEW")
-        iw, ih = 760, 520
-        avail_w, avail_h = Inches(12.1), Inches(5.7)
+        try:
+            from PIL import Image
+            iw, ih = Image.open(overview_img).size
+        except Exception:
+            iw, ih = 1210, 570
+        overview_img.seek(0)
+        avail_w, avail_h = Inches(12.1), Inches(5.7 - _top)
         scale = min(avail_w / iw, avail_h / ih)
         w = int(iw * scale); h = int(ih * scale)
         x = int((prs.slide_width - w) / 2); y = Inches(1.45)
@@ -1730,8 +1888,6 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # before drilling into individual systems. Slide overflows to a
     # second slide automatically when the cluster count exceeds what
     # fits readably (~10 rows at this font size).
-    threats_list = brief.get("threats") or []
-
     # Tier color hints on the slide — keep palette restrained
     TIER_COLOR = {
         "STRATEGIC": RGBColor(0xFF, 0x55, 0x55),  # red — long-range area defence
@@ -1743,78 +1899,71 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
         "OTHER":     RGBColor(0x88, 0x88, 0x88),  # dim — unrecognised
     }
 
-    def _render_threats_slide(rows_for_slide, page_idx, total_pages):
-        s = prs.slides.add_slide(BLANK); _apply_bg(s)
-        # v1.19.139 — the threat picture is inherently about terrain, so it
-        # earns the satellite AO. "full" evenly darkens it enough that the
-        # bright table text still reads on top.
-        _ao_bg(s, "full")
-        title = "SURFACE THREATS" if total_pages == 1 else f"SURFACE THREATS ({page_idx}/{total_pages})"
-        _slide_header(s, title)
+    def _render_threat_groups(groups):
+        """One entry per system, with every site it stands on.
+        An entry is as tall as its text, so the entries are paged by height."""
+        C_TIER, C_SYS, C_POS, C_WEZ = (0.6, 1.5), (2.15, 3.55), (5.75, 5.1), (10.95, 1.8)
+        entries = []
+        for g in groups:
+            n = len(g["sites"])
+            also = [a for a in g["also"] if a != "AAA"] + (
+                g["guns"] if g["system"] != "AAA" else [])
+            name = " / ".join(g["guns"]) if g["system"] == "AAA" and g["guns"] else g["system"]
+            sub = f"{n} site{'' if n == 1 else 's'}"
+            if also:
+                sub += (" · with " if n == 1 else " · some with ") + ", ".join(also)
+            spots = [p[3:] if p.startswith("BE ") else p for p in g["sites"]]
+            # The dot stays with the position before it when the line breaks.
+            where = ("BE " if any(p.startswith("BE ") for p in g["sites"]) else "") + (
+                "\u00a0· ".join(spots))
+            h = max(0.27 * brief_flow.wrap_lines(name, 14, C_SYS[1], font=BODY_F, bold=True)
+                    + 0.19 * brief_flow.wrap_lines(sub, 10.5, C_SYS[1], font=BODY_F),
+                    0.22 * brief_flow.wrap_lines(where, 12, C_POS[1], font=BODY_F)) + 0.16
+            entries.append((max(h, 0.6), g, name, sub, where))
 
-        if page_idx == 1:
-            # Lead-line on first page only
-            tier_count = sum(1 for r in threats_list)
-            _txt(s, Inches(0.6), Inches(1.15), Inches(12.1), Inches(0.4),
-                 f"{tier_count} threat area{'' if tier_count == 1 else 's'} — position is bearing/range (nm) "
-                 f"from bullseye; WEZ is max engagement range in cluster.",
-                 size=11, color=DIM, italic=True)
+        pages, used = [[]], 0.0
+        for e in entries:
+            room = 7.1 - _top - ((1.7 if len(pages) == 1 else 1.3) + 0.65)
+            if pages[-1] and used + e[0] > room:
+                pages.append([])
+                used = 0.0
+            pages[-1].append(e)
+            used += e[0]
 
-        # Layout — column ranges are non-overlapping and total 12.1" wide:
-        #   TIER         x 0.6  w 1.5  → ends 2.1
-        #   COMPOSITION  x 2.2  w 5.6  → ends 7.8
-        #   POSITION     x 7.9  w 2.0  → ends 9.9  (BE bearing/range)
-        #   WEZ          x 10.0 w 2.7  → ends 12.7
-        # Was overlapping because COMPOSITION (6.0" wide) often had long
-        # text like "1× SA-11 + 4× SA-15 Tor M1 + 6× ZU-23 Emplacement"
-        # that wrapped to a second line and bled into the next row's space
-        # since ROW_H stayed 0.55". Fixed by reducing rows-per-slide,
-        # shrinking the composition font, raising row height.
-        TOP = Inches(1.7) if page_idx == 1 else Inches(1.3)
-        ROW_H = Inches(0.65)  # bumped from 0.55 to allow 2-line wrap headroom
-        COL_TIER = (Inches(0.6),  Inches(1.5))
-        COL_COMP = (Inches(2.2),  Inches(5.6))
-        COL_POS  = (Inches(7.9),  Inches(2.0))
-        COL_WEZ  = (Inches(10.0), Inches(2.7))
-
-        # Header band
-        for label, (x, w) in (("TIER", COL_TIER), ("COMPOSITION", COL_COMP),
-                              ("POSITION", COL_POS), ("WEZ", COL_WEZ)):
-            _txt(s, x, TOP, w, ROW_H, label, size=12, bold=True, color=ACCENT)
-        # Underline below the column-header row. Must include the template
-        # top-margin (_MY) like the _txt/_table helpers — without it this
-        # rule floated up to the top of the slide and read as a stray grey
-        # line under a template's header band. Uses the palette BORDER so
-        # it adapts to light templates instead of a hardcoded dark grey.
-        underline = s.shapes.add_shape(
-            MSO_SHAPE.RECTANGLE, Inches(0.6), TOP + Inches(0.5) + _MY,
-            Inches(12.1), Inches(0.025),
-        )
-        underline.fill.solid(); underline.fill.fore_color.rgb = BORDER
-        underline.line.fill.background()
-
-        for i, t in enumerate(rows_for_slide):
-            y = TOP + Inches(0.7) + ROW_H * i
-            tier = t.get("tier") or "OTHER"
-            tier_color = TIER_COLOR.get(tier, LIGHT)
-            wez_km = t.get("range_km", 0)
-            wez_nm = t.get("range_nm", 0)
-
-            # Composition can be long; shrink font when content suggests
-            # it'd wrap. Threshold roughly matches 5.6" at 13pt Arial.
-            comp = t.get("composition") or t.get("name") or "?"
-            comp_size = 13 if len(comp) <= 60 else 11
-
-            _txt(s, COL_TIER[0], y, COL_TIER[1], ROW_H,
-                 tier, size=13, bold=True, color=tier_color)
-            _txt(s, COL_COMP[0], y, COL_COMP[1], ROW_H,
-                 comp, size=comp_size, color=LIGHT)
-            _txt(s, COL_POS[0], y, COL_POS[1], ROW_H,
-                 t.get("location", "—"),
-                 size=13, color=LIGHT, bold=True)
-            _txt(s, COL_WEZ[0], y, COL_WEZ[1], ROW_H,
-                 f"{wez_nm:.0f} nm  ({wez_km:.0f} km)" if wez_nm > 0 else "—",
-                 size=12, color=LIGHT)
+        n_sites = sum(len(g["sites"]) for g in groups)
+        for pg, page in enumerate(pages, start=1):
+            s = prs.slides.add_slide(BLANK); _apply_bg(s)
+            _ao_bg(s, "full")
+            _slide_header(s, "SURFACE THREATS" if len(pages) == 1
+                          else f"SURFACE THREATS ({pg}/{len(pages)})")
+            top = 1.7 if pg == 1 else 1.3
+            if pg == 1:
+                _txt(s, Inches(0.6), Inches(1.15), Inches(12.1), Inches(0.4),
+                     f"{n_sites} site{'' if n_sites == 1 else 's'}, by longest-reaching system — positions are "
+                     f"bearing/range (nm) from bullseye; WEZ is the longest reach in the group."
+                     + (f"  Bullseye {brief['bullseye_ll']}." if brief.get("bullseye_ll") else ""),
+                     size=11, color=LIGHT, italic=True)
+            for label, (x, w) in (("TIER", C_TIER), ("SYSTEM", C_SYS),
+                                  ("POSITIONS", C_POS), ("WEZ", C_WEZ)):
+                _txt(s, Inches(x), Inches(top), Inches(w), Inches(0.4), label,
+                     size=12, bold=True, color=ACCENT)
+            rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.6), Inches(top + 0.5) + _MY,
+                                      Inches(12.1), Inches(0.025))
+            rule.fill.solid(); rule.fill.fore_color.rgb = BORDER; rule.line.fill.background()
+            y = top + 0.65
+            for h, g, name, sub, where in page:
+                _txt(s, Inches(C_TIER[0]), Inches(y), Inches(C_TIER[1]), Inches(0.4), g["tier"],
+                     size=13, bold=True, color=TIER_COLOR.get(g["tier"], LIGHT))
+                _txt(s, Inches(C_SYS[0]), Inches(y - 0.02), Inches(C_SYS[1]), Inches(0.4), name,
+                     size=14, bold=True, color=BRIGHT)
+                _txt(s, Inches(C_SYS[0]), Inches(y + 0.23), Inches(C_SYS[1]), Inches(0.4), sub,
+                     size=10.5, color=LIGHT)
+                _txt(s, Inches(C_POS[0]), Inches(y), Inches(C_POS[1]), Inches(h), where,
+                     size=12, color=LIGHT)
+                _txt(s, Inches(C_WEZ[0]), Inches(y), Inches(C_WEZ[1]), Inches(0.4),
+                     f"{g['range_nm']:.0f} nm  ({g['range_km']:.0f} km)" if g["range_nm"] > 0 else "—",
+                     size=12, color=LIGHT)
+                y += h
 
     # ---------- Slide 4c: Threat brief (AI prose, optional) --------------
     # Short paragraph that frames the threat picture for the lead before the
@@ -1822,23 +1971,10 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # planner / AI fills it in. (v1.15.x)
     tn = (brief.get("threat_narrative") or "").strip()
     if tn:
-        s = prs.slides.add_slide(BLANK); _apply_bg(s)
-        _slide_header(s, "THREAT BRIEF")
-        _txt(s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.8),
-             tn, size=18, color=LIGHT)
+        _text_slides("THREAT BRIEF", tn, (18, 16, 14, 12))
 
-    if threats_list:
-        # 7 rows × 0.65" = 4.55" of rows + 0.7" header headroom = 5.25"
-        # plus the 1.7" header zone = 6.95" total — fits in 7.5" slide.
-        # Was 9 rows × 0.55" = 4.95" but with text wrapping that exceeded
-        # the row band and overlapped the next row's text.
-        ROWS_PER_SLIDE = _threats_per_slide
-        n = len(threats_list)
-        total_pages = (n + ROWS_PER_SLIDE - 1) // ROWS_PER_SLIDE
-        for page_idx in range(1, total_pages + 1):
-            start = (page_idx - 1) * ROWS_PER_SLIDE
-            _render_threats_slide(threats_list[start:start + ROWS_PER_SLIDE],
-                                  page_idx, total_pages)
+    if brief.get("threat_groups"):
+        _render_threat_groups(brief["threat_groups"])
     else:
         s = prs.slides.add_slide(BLANK); _apply_bg(s)
         _slide_header(s, "SURFACE THREATS")
@@ -1859,18 +1995,32 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     air_list = brief.get("air_threats") or []
     if air_list:
         CARDS_PER = 4 if _top > 0 else 5
-        n_air = len(air_list)
-        air_pages = (n_air + CARDS_PER - 1) // CARDS_PER
         CARD_H = Inches(1.02)
         GAP = Inches(0.13)
+        # More types than that: a lower card, so the air picture stays on one
+        # slide up to eight types. A Short deck names the rest in the line
+        # above the cards.
+        slim = len(air_list) > CARDS_PER
+        also_up = list(brief.get("air_also") or [])
+        if slim:
+            CARD_H = Inches(0.6)
+            GAP = Inches(0.07)
+            CARDS_PER = int((5.4 - _top) / 0.67)
+            if _short:
+                also_up = [str(a.get("composition")) for a in air_list[CARDS_PER:]] + also_up
+                air_list = air_list[:CARDS_PER]
+        n_air = len(air_list)
+        air_pages = (n_air + CARDS_PER - 1) // CARDS_PER
         for pidx in range(air_pages):
             s = prs.slides.add_slide(BLANK); _apply_bg(s)
             a_title = "AIR THREATS" if air_pages == 1 else f"AIR THREATS ({pidx + 1}/{air_pages})"
             _slide_header(s, a_title)
             if pidx == 0:
                 _txt(s, Inches(0.6), Inches(1.15), Inches(12.1), Inches(0.4),
-                     f"{n_air} enemy airframe type{'' if n_air == 1 else 's'} on the map — A2A weapons and "
-                     f"how to fight each.",
+                     "Enemy aircraft that fly: A2A weapons and how to fight each." + (
+                         f"  Also up: {', '.join(also_up)}." if also_up else "") + (
+                         f"  Unarmed: {', '.join(brief['air_unarmed'])}."
+                         if brief.get("air_unarmed") else ""),
                      size=11, color=DIM, italic=True)
             top = Inches(1.65) if pidx == 0 else Inches(1.35)
             for i, a in enumerate(air_list[pidx * CARDS_PER:(pidx + 1) * CARDS_PER]):
@@ -1886,23 +2036,23 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                 if sil:
                     try:
                         s.shapes.add_picture(io.BytesIO(sil), Inches(0.75),
-                                             cy + Inches(0.08) + _MY,
-                                             height=CARD_H - Inches(0.16))
+                                             cy + Inches(0.04 if slim else 0.08) + _MY,
+                                             height=CARD_H - Inches(0.08 if slim else 0.16))
                         text_x = Inches(1.95)
                     except Exception:
                         pass
                 # Type + class (stacked, left of the text block)
-                _txt(s, text_x, cy + Inches(0.09), Inches(3.05), Inches(0.42),
-                     a.get("composition") or "?", size=16, bold=True,
+                _txt(s, text_x, cy + Inches(0.02 if slim else 0.09), Inches(3.05), Inches(0.42),
+                     a.get("composition") or "?", size=14 if slim else 16, bold=True,
                      color=ACCENT, font=DISPLAY_F)
-                _txt(s, text_x, cy + Inches(0.55), Inches(3.05), Inches(0.4),
+                _txt(s, text_x, cy + Inches(0.3 if slim else 0.55), Inches(3.05), Inches(0.28),
                      a.get("airframe_class") or "—", size=10.5, color=DIM, font=BODY_F)
                 # Weapons + how-to-fight (stacked, right block)
                 wx = text_x + Inches(3.15)
                 ww = Inches(0.6) + Inches(12.1) - wx - Inches(0.2)
-                _txt(s, wx, cy + Inches(0.08), ww, Inches(0.4),
+                _txt(s, wx, cy + Inches(0.04 if slim else 0.08), ww, Inches(0.28),
                      a.get("weapons") or "—", size=11, bold=True, color=LIGHT, font=BODY_F)
-                _txt(s, wx, cy + Inches(0.44), ww, Inches(0.55),
+                _txt(s, wx, cy + Inches(0.3 if slim else 0.44), ww, Inches(0.28),
                      a.get("notes") or "—", size=9.5, color=DIM, font=BODY_F)
 
     # ---------- Target imagery (satellite close-up per DMPI) -------------
@@ -2006,7 +2156,41 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # python-pptx tables grow downward past their requested height when
     # row count exceeds what fits — causing rows to fall off the slide.
     flights_list = brief.get("flights") or []
-    if flights_list:
+    if flights_list and _short:
+        # Rows as tall as their text, not stretched to a set table height, so
+        # 15 rows go on one slide and a short last slide stays short.
+        _ff_w = (2.4, 2.4, 0.7, 1.6, 1.4, 1.0, 2.6)
+        _ff_room = max(1.5, 5.65 - _top)
+        _ff_base = max(0.335, min(0.46, _ff_room / (len(flights_list) + 1)))
+        _ff_rows = [[f.get("callsign", ""), f.get("aircraft", ""), str(f.get("count", "")),
+                     f.get("role", ""), f.get("frequency", ""), f.get("tacan", ""),
+                     f.get("home_plate", "")] for f in flights_list]
+
+        def _ff_h(row):
+            lines = max(brief_flow.wrap_lines(str(c or ""), 12, w, font=BODY_F)
+                        for c, w in zip(row, _ff_w))
+            return max(_ff_base, 0.13 + 0.2 * lines)
+
+        _ff_pages, _ff_used = [[]], _ff_base
+        for row in _ff_rows:
+            if _ff_pages[-1] and _ff_used + _ff_h(row) > _ff_room + 1e-6:
+                _ff_pages.append([])
+                _ff_used = _ff_base
+            _ff_pages[-1].append(row)
+            _ff_used += _ff_h(row)
+        for _pg, _rows in enumerate(_ff_pages, start=1):
+            s = prs.slides.add_slide(BLANK); _apply_bg(s)
+            _slide_header(s, "FRIENDLY FORCES" if len(_ff_pages) == 1
+                          else f"FRIENDLY FORCES ({_pg}/{len(_ff_pages)})")
+            _ff_hs = [_ff_base] + [_ff_h(row) for row in _rows]
+            _ff_tbl = _table(
+                s, Inches(0.6), Inches(1.4), Inches(sum(_ff_w)), Inches(sum(_ff_hs)),
+                ["Callsign", "Aircraft", "#", "Role", "Freq (MHz)", "TACAN", "Home Plate"],
+                _rows, col_widths=[Inches(w) for w in _ff_w],
+            )
+            for _ri, _rh in enumerate(_ff_hs):
+                _ff_tbl.rows[_ri].height = Inches(_rh)
+    elif flights_list:
         FLIGHTS_PER_SLIDE = _flights_per_slide
         n = len(flights_list)
         flight_pages = (n + FLIGHTS_PER_SLIDE - 1) // FLIGHTS_PER_SLIDE
@@ -2052,8 +2236,16 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
         t_min = min(r.get("push_min", 0) for r in ptl)
         t_max = max(r.get("land_min", 0) for r in ptl)
         span = max(1.0, t_max - t_min)
-        AX_X = Inches(2.9)                 # left edge of the bar area
-        AX_W = Inches(9.6)                 # bar-area width
+        # The push and land times have a column each, left and right of the
+        # bars. They used to sit under each bar at 8 pt, where the next row's
+        # bar (rows are 0.34" apart, a bar is 0.22" tall) covered their lower
+        # half.
+        # The columns stand clear of the first and last axis labels, which
+        # are centred on the ends of the bar area.
+        PUSH_X = Inches(2.45)              # push-time column
+        AX_X = Inches(3.4)                 # left edge of the bar area
+        AX_W = Inches(8.65)                # bar-area width
+        LAND_X = Inches(12.45)             # land-time column
         def _x_at(minute):
             frac = (minute - t_min) / span
             return int(AX_X + frac * AX_W)
@@ -2073,10 +2265,14 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                 hh = int(mnt) // 60; mm = int(mnt) % 60
                 _txt(s, gx - Inches(0.35), top - Inches(0.32), Inches(0.7), Inches(0.3),
                      f"+{hh:02d}:{mm:02d}", size=9, color=DIM, align_center=True)
+            _txt(s, PUSH_X, top - Inches(0.32), Inches(0.7), Inches(0.3),
+                 "PUSH", size=9, bold=True, color=DIM)
+            _txt(s, LAND_X, top - Inches(0.32), Inches(0.8), Inches(0.3),
+                 "LAND", size=9, bold=True, color=DIM)
             # One row per flight.
             for ri, r in enumerate(chunk):
                 ry = top + Inches(0.36) + Inches(0.34 * ri)
-                _txt(s, Inches(0.4), ry - Inches(0.06), Inches(2.4), Inches(0.34),
+                _txt(s, Inches(0.4), ry - Inches(0.06), Inches(2.05), Inches(0.34),
                      f"{r.get('callsign','')}  ", size=12, bold=True, color=BRIGHT)
                 _txt(s, Inches(0.4), ry + Inches(0.14), Inches(2.4), Inches(0.2),
                      r.get("role", ""), size=9, color=DIM)
@@ -2094,11 +2290,11 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                 tick = s.shapes.add_shape(MSO_SHAPE.DIAMOND, tx - Inches(0.07),
                                           ry - Inches(0.02), Inches(0.14), Inches(0.26))
                 tick.fill.solid(); tick.fill.fore_color.rgb = BRIGHT; tick.line.fill.background()
-                # Push / land labels at the ends.
-                _txt(s, x0 - Inches(0.02), ry + Inches(0.22), Inches(0.9), Inches(0.2),
-                     r.get("push_z", ""), size=8, color=DIM)
-                _txt(s, x1 - Inches(0.5), ry + Inches(0.22), Inches(0.9), Inches(0.2),
-                     r.get("land_z", ""), size=8, color=DIM)
+                # Push / land times, in their own columns beside the bars.
+                _txt(s, PUSH_X, ry - Inches(0.04), Inches(0.7), Inches(0.3),
+                     r.get("push_z", ""), size=10, color=LIGHT)
+                _txt(s, LAND_X, ry - Inches(0.04), Inches(0.8), Inches(0.3),
+                     r.get("land_z", ""), size=10, color=LIGHT)
             # Legend: TOT marker meaning.
             _txt(s, Inches(0.4), top + Inches(0.36) + Inches(0.34 * len(chunk)) + Inches(0.1),
                  Inches(12), Inches(0.3),
@@ -2106,60 +2302,138 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                  size=10, color=DIM)
 
     # ---------- Slide 7: Comms ------------------------------------------
-    s = prs.slides.add_slide(BLANK); _apply_bg(s)
-    _slide_header(s, "COMMS")
-    for i, c in enumerate(brief["comms"]):
-        y = Inches(1.4 + i * 0.5)
-        _txt(s, Inches(0.6), y, Inches(3.5), Inches(0.5), c.get("label", ""),
-             size=15, color=DIM)
-        _txt(s, Inches(4.5), y, Inches(8), Inches(0.5), c.get("value", ""),
-             size=17, color=LIGHT, bold=True)
+    # Rows sit 0.5" apart with nothing to stop them at the bottom edge: M2's
+    # 15 rows left BTW Tower, Approach and Guard off the slide. As many rows
+    # as fit under the header: one column, as before. More: two columns.
+    # More than two columns hold: a further slide.
+    _c_rows = max(3, int((5.6 - _top) / 0.5))
+    _c_pages = brief_flow.chunks(list(brief["comms"] or []), 2 * _c_rows) or ([] if _short else [[]])
+    for _pg, _chunk in enumerate(_c_pages, start=1):
+        s = prs.slides.add_slide(BLANK); _apply_bg(s)
+        _slide_header(s, "COMMS" if len(_c_pages) == 1 else f"COMMS ({_pg}/{len(_c_pages)})")
+        if len(_chunk) <= _c_rows:
+            _c_cols = [(_chunk, 0.6, 3.9, 8.0)]
+        else:
+            _left, _right = brief_flow.halves(_chunk)
+            _c_cols = [(_left, 0.6, 2.75, 3.1), (_right, 6.95, 2.75, 3.1)]
+            _rule = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(6.62), Inches(1.45) + _MY,
+                                       Inches(0.012), Inches(0.5 * len(_left) - 0.1))
+            _rule.fill.solid(); _rule.fill.fore_color.rgb = BORDER; _rule.line.fill.background()
+        for _c_part, _x0, _lw, _vw in _c_cols:
+            for i, c in enumerate(_c_part):
+                y = Inches(1.4 + i * 0.5)
+                _txt(s, Inches(_x0), y, Inches(_lw), Inches(0.5), c.get("label", ""),
+                     size=15, color=DIM)
+                _txt(s, Inches(_x0 + _lw), y, Inches(_vw), Inches(0.5), c.get("value", ""),
+                     size=17, color=LIGHT, bold=True)
 
     # ---------- Slide 7b: AAR plan (tanker per flight) ------------------
     # Auto-suggested nearest tanker per flight (editable). Its own slide so a
     # long comm card never collides with it. Omitted when no tankers. (v1.19.153)
     _aar = brief.get("tanker_assignments") or []
-    if _aar:
-        s = prs.slides.add_slide(BLANK); _apply_bg(s)
-        _slide_header(s, "AAR PLAN")
-        _table(
-            s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(0.4 + 0.42 * len(_aar)),
-            ["FLIGHT", "TANKER", "FREQ", "TACAN"],
-            [[a.get("flight", ""), a.get("tanker", ""), a.get("freq", ""), a.get("tacan", "")]
-             for a in _aar],
-            col_widths=[Inches(3.2), Inches(3.2), Inches(3.5), Inches(2.2)],
-        )
+    if brief.get("tanker_groups"):
+        _tg = [[g["tanker"], g["freq"], g["tacan"], g["altitude"], g["flights"]]
+               for g in brief["tanker_groups"]]
+        _tg_w = (1.9, 1.9, 1.2, 1.9, 5.2)
+        _tg_hs = [0.4] + [max(0.42, 0.14 + 0.22 * max(
+            brief_flow.wrap_lines(str(c or ""), 12, w, font=BODY_F) for c, w in zip(row, _tg_w)))
+            for row in _tg]
+        _tg_pages = [[]]
+        for row, h in zip(_tg, _tg_hs[1:]):
+            if _tg_pages[-1] and sum(x[1] for x in _tg_pages[-1]) + h > 5.5 - _top - 0.4:
+                _tg_pages.append([])
+            _tg_pages[-1].append((row, h))
+        for _pg, _part in enumerate(_tg_pages, start=1):
+            s = prs.slides.add_slide(BLANK); _apply_bg(s)
+            _slide_header(s, "AAR PLAN" if len(_tg_pages) == 1
+                          else f"AAR PLAN ({_pg}/{len(_tg_pages)})")
+            _tg_tbl = _table(s, Inches(0.6), Inches(1.4), Inches(12.1),
+                             Inches(0.4 + sum(h for _, h in _part)),
+                             ["TANKER", "FREQ", "TACAN", "TRACK ALT", "FLIGHTS"],
+                             [row for row, _ in _part], col_widths=[Inches(w) for w in _tg_w])
+            for _ri, _rh in enumerate([0.4] + [h for _, h in _part]):
+                _tg_tbl.rows[_ri].height = Inches(_rh)
+    elif _aar:
+        # One table holds 12 flights before it runs off the slide (M2 and M5
+        # have exactly 12). Up to that many: one table, as before. More: two
+        # tables side by side. More than those hold: a further slide.
+        _a_rows = max(3, int((5.5 - _top - 0.4) / 0.42))
+        _a_pages = brief_flow.chunks(_aar, 2 * _a_rows)
+        _a_hdr = ["FLIGHT", "TANKER", "FREQ", "TACAN"]
+
+        def _a_body(part):
+            return [[a.get("flight", ""), a.get("tanker", ""), a.get("freq", ""), a.get("tacan", "")]
+                    for a in part]
+
+        for _pg, _chunk in enumerate(_a_pages, start=1):
+            s = prs.slides.add_slide(BLANK); _apply_bg(s)
+            _slide_header(s, "AAR PLAN" if len(_a_pages) == 1
+                          else f"AAR PLAN ({_pg}/{len(_a_pages)})")
+            if len(_chunk) <= _a_rows:
+                _table(s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(0.4 + 0.42 * len(_chunk)),
+                       _a_hdr, _a_body(_chunk),
+                       col_widths=[Inches(3.2), Inches(3.2), Inches(3.5), Inches(2.2)])
+            else:
+                _left, _right = brief_flow.halves(_chunk)
+                for _a_part, _x0 in ((_left, 0.6), (_right, 6.8)):
+                    _table(s, Inches(_x0), Inches(1.4), Inches(5.9),
+                           Inches(0.4 + 0.42 * len(_a_part)), _a_hdr, _a_body(_a_part),
+                           col_widths=[Inches(1.6), Inches(1.45), Inches(1.75), Inches(1.1)])
 
     # ---------- Slide 8: Mission flow -----------------------------------
     # Omitted when empty: a brief should never carry a blank slide
     # or a "go author this" prompt.
     if (brief.get("mission_flow") or "").strip():
-        s = prs.slides.add_slide(BLANK); _apply_bg(s)
-        _slide_header(s, "MISSION FLOW")
-        _txt(s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.8),
-             brief["mission_flow"], size=15, color=LIGHT)
+        _text_slides("MISSION FLOW", brief["mission_flow"], (15, 13, 12))
 
     # ---------- Slide 9: Timeline ---------------------------------------
-    s = prs.slides.add_slide(BLANK); _apply_bg(s)
-    _slide_header(s, "TIMELINE")
-    if brief["timeline"]:
-        _table(
-            s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(max(2.5, 5.0 - _top)),
-            ["Phase", "Time (Z)", "Note"],
-            [[r.get("phase", ""), r.get("time_zulu", ""), r.get("note", "")]
-             for r in brief["timeline"]],
-            col_widths=[Inches(3.0), Inches(2.0), Inches(7.1)],
-        )
+    # One table had no limit: a long timeline, or notes long enough to wrap,
+    # ran off the slide. Rows are counted by the height they will take and
+    # carried on to a further slide when they would pass the bottom edge.
+    _tl_w = (3.0, 2.0, 7.1)
+
+    def _tl_row_h(row):
+        lines = max(brief_flow.wrap_lines(str(c or ""), 12, w, font=BODY_F)
+                    for c, w in zip(row, _tl_w))
+        return max(0.335, 0.13 + 0.2 * lines)
+
+    _tl_room = max(1.5, 5.65 - _top) - 0.335        # under the table's own header row
+    _tl_pages = [[]]
+    _tl_used = 0.0
+    for r in brief["timeline"] or []:
+        row = [r.get("phase", ""), r.get("time_zulu", ""), r.get("note", "")]
+        if _tl_pages[-1] and _tl_used + _tl_row_h(row) > _tl_room:
+            _tl_pages.append([])
+            _tl_used = 0.0
+        _tl_pages[-1].append(row)
+        _tl_used += _tl_row_h(row)
+    for _pg, _tl_rows in enumerate(_tl_pages, start=1):
+        s = prs.slides.add_slide(BLANK); _apply_bg(s)
+        _slide_header(s, "TIMELINE" if len(_tl_pages) == 1
+                      else f"TIMELINE ({_pg}/{len(_tl_pages)})")
+        if _tl_rows:
+            # One slide of one-line rows: the table it has always been (a set
+            # height, shared out evenly). Otherwise each row is given the
+            # height it was counted at, so the table ends where the count
+            # says it does and a short last slide is not stretched.
+            _tl_hs = [0.335] + [_tl_row_h(row) for row in _tl_rows]
+            _tl_plain = len(_tl_pages) == 1 and max(_tl_hs) <= 0.335
+            _tl_tbl = _table(
+                s, Inches(0.6), Inches(1.4), Inches(12.1),
+                Inches(max(2.5, 5.0 - _top) if _tl_plain else sum(_tl_hs)),
+                ["Phase", "Time (Z)", "Note"], _tl_rows,
+                col_widths=[Inches(w) for w in _tl_w],
+            )
+            if not _tl_plain:
+                for _ri, _rh in enumerate(_tl_hs):
+                    _tl_tbl.rows[_ri].height = Inches(_rh)
 
     # ---------- Slide 10: Notes -----------------------------------------
     # Omitted when unwritten. It used to print "Edit this section to add ROE,
     # special procedures..." in italics — an instruction to the author that
     # went out to aircrew on every unedited brief.
     if (brief.get("notes") or "").strip():
-        s = prs.slides.add_slide(BLANK); _apply_bg(s)
-        _slide_header(s, "SPECIAL INSTRUCTIONS / NOTES")
-        _txt(s, Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.8),
-             brief["notes"], size=15, color=LIGHT)
+        _text_slides("SPECIAL INSTRUCTIONS / NOTES", brief["notes"], (15, 13, 12))
 
     # ---------- Slide 10b: Rules of Engagement --------------------------
     # Weapons status + numbered hostile-declaration criteria + no-fire
@@ -2167,8 +2441,49 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # tailored by the mission maker. (v1.19.137)
     roe = brief.get("roe") or {}
     if roe and (roe.get("hostile_criteria") or roe.get("nofire") or roe.get("fire_authority")):
+        # The lists used to stop at 6 criteria and 8 no-fire lines without a
+        # word, and a fifth criterion already ran off the slide. Every line is
+        # kept now; what does not fit above the bottom edge goes on a further
+        # slide. The standard page (4 criteria, 6 lines) is laid out as before.
+        _roe_crit = list(roe.get("hostile_criteria") or [])
+        _roe_nofire = [str(x) for x in (roe.get("nofire") or [])]
+        _roe_abort = str(roe.get("abort") or "")
+        _roe_foot = 7.1 - _top             # inches; nothing is drawn below this
+
+        def _roe_crit_h(c):
+            return 0.26 + 0.22 * max(1, (len(str(c.get("text", ""))) // 62) + 1) + 0.12
+
+        def _roe_nf_h(nf):
+            return 0.22 * max(1, (len(nf) // 58) + 1) + 0.05
+
+        _roe_abort_h = 0.15 + 0.4 + 0.2 * max(1, (len(_roe_abort) // 70) + 1)
+
+        def _roe_layout():
+            """[(criteria, no-fire lines, abort on this slide?), ...]"""
+            out = []
+            ci = ni = 0
+            abort_left = bool(_roe_abort)
+            while not out or ci < len(_roe_crit) or ni < len(_roe_nofire) or abort_left:
+                top = (1.5 + 1.15 + (0.8 if roe.get("fire_authority") else 0.0)) if not out else 1.5
+                room = _roe_foot - (top + 0.4)
+                c0, used = ci, 0.0
+                while ci < len(_roe_crit) and (
+                        ci == c0 or used + _roe_crit_h(_roe_crit[ci]) - 0.12 <= room):
+                    used += _roe_crit_h(_roe_crit[ci]); ci += 1
+                n0, used = ni, 0.0
+                while ni < len(_roe_nofire) and (
+                        ni == n0 or used + _roe_nf_h(_roe_nofire[ni]) - 0.05 <= room):
+                    used += _roe_nf_h(_roe_nofire[ni]); ni += 1
+                with_abort = abort_left and ni == len(_roe_nofire) and (
+                    ni == n0 or used + _roe_abort_h <= room)
+                abort_left = abort_left and not with_abort
+                out.append((_roe_crit[c0:ci], _roe_nofire[n0:ni], with_abort))
+            return out
+
+        _roe_pages = _roe_layout()
         s = prs.slides.add_slide(BLANK); _apply_bg(s)
-        _slide_header(s, "RULES OF ENGAGEMENT")
+        _slide_header(s, "RULES OF ENGAGEMENT" if len(_roe_pages) == 1
+                      else f"RULES OF ENGAGEMENT (1/{len(_roe_pages)})")
         col_w = Inches(5.9)
         gap = Inches(0.4)
         left_x = Inches(0.6)
@@ -2184,7 +2499,9 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
         sw = Inches(3.9)
         for i, (lbl, val) in enumerate(stats):
             sx = left_x + i * (sw + Inches(0.15))
-            box = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, sx, y, sw, Inches(0.9))
+            # + _MY: on a squadron template the strip moves down with the
+            # header and the text; it used to stay put and cover the header.
+            box = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, sx, y + _MY, sw, Inches(0.9))
             box.fill.solid(); box.fill.fore_color.rgb = TABLE_HEADER_BG
             box.line.color.rgb = BORDER; box.line.width = Pt(0.75)
             tf = box.text_frame; tf.word_wrap = True
@@ -2203,33 +2520,39 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
                  str(roe["fire_authority"]), size=12, color=LIGHT)
             body_y = body_y + Inches(0.8)
 
-        # --- Left column: hostile declaration criteria ---
-        _txt(s, left_x, body_y, col_w, Inches(0.35),
-             "HOSTILE DECLARATION CRITERIA", size=13, bold=True, color=ACCENT)
-        cy = body_y + Inches(0.4)
-        for c in (roe.get("hostile_criteria") or [])[:6]:
-            code = f"{c.get('category','')}  {c.get('code','')}".strip()
-            _txt(s, left_x, cy, col_w, Inches(0.3), code, size=11, bold=True, color=BRIGHT)
-            tf = _txt(s, left_x, cy + Inches(0.26), col_w, Inches(0.6),
-                      str(c.get("text", "")), size=10, color=LIGHT)
-            # advance by an estimate of wrapped height
-            lines = max(1, (len(str(c.get("text", ""))) // 62) + 1)
-            cy = cy + Inches(0.26) + Inches(0.22 * lines) + Inches(0.12)
+        for _pg, (_crit, _nofire, _with_abort) in enumerate(_roe_pages, start=1):
+            if _pg > 1:
+                s = prs.slides.add_slide(BLANK); _apply_bg(s)
+                _slide_header(s, f"RULES OF ENGAGEMENT ({_pg}/{len(_roe_pages)})")
+                body_y = Inches(1.5)
 
-        # --- Right column: no-fire + abort ---
-        _txt(s, right_x, body_y, col_w, Inches(0.35),
-             "NO-FIRE / RESTRICTED", size=13, bold=True, color=ACCENT)
-        ny = body_y + Inches(0.4)
-        for nf in (roe.get("nofire") or [])[:8]:
-            _txt(s, right_x, ny, col_w, Inches(0.4), f"•  {nf}", size=10, color=LIGHT)
-            lines = max(1, (len(str(nf)) // 58) + 1)
-            ny = ny + Inches(0.22 * lines) + Inches(0.05)
-        if roe.get("abort"):
-            ny = ny + Inches(0.15)
-            _txt(s, right_x, ny, col_w, Inches(0.3), "ABORT CRITERIA",
-                 size=13, bold=True, color=ACCENT)
-            _txt(s, right_x, ny + Inches(0.4), col_w, Inches(0.9),
-                 str(roe["abort"]), size=10, color=LIGHT)
+            # --- Left column: hostile declaration criteria ---
+            if _crit:
+                _txt(s, left_x, body_y, col_w, Inches(0.35),
+                     "HOSTILE DECLARATION CRITERIA", size=13, bold=True, color=ACCENT)
+            cy = body_y + Inches(0.4)
+            for c in _crit:
+                code = f"{c.get('category','')}  {c.get('code','')}".strip()
+                _txt(s, left_x, cy, col_w, Inches(0.3), code, size=11, bold=True, color=BRIGHT)
+                _txt(s, left_x, cy + Inches(0.26), col_w, Inches(0.6),
+                     str(c.get("text", "")), size=10, color=LIGHT)
+                # advance by an estimate of wrapped height
+                cy = cy + Inches(_roe_crit_h(c))
+
+            # --- Right column: no-fire + abort ---
+            if _nofire:
+                _txt(s, right_x, body_y, col_w, Inches(0.35),
+                     "NO-FIRE / RESTRICTED", size=13, bold=True, color=ACCENT)
+            ny = body_y + Inches(0.4) if _nofire else body_y - Inches(0.15)
+            for nf in _nofire:
+                _txt(s, right_x, ny, col_w, Inches(0.4), f"•  {nf}", size=10, color=LIGHT)
+                ny = ny + Inches(_roe_nf_h(nf))
+            if _with_abort:
+                ny = ny + Inches(0.15)
+                _txt(s, right_x, ny, col_w, Inches(0.3), "ABORT CRITERIA",
+                     size=13, bold=True, color=ACCENT)
+                _txt(s, right_x, ny + Inches(0.4), col_w, Inches(0.9),
+                     _roe_abort, size=10, color=LIGHT)
 
     # ---------- Slide 11: Popup attack profiles (optional) ---------------
     # Pages through the kneeboard popup-attack profiles, one row per
@@ -2324,6 +2647,15 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     #      mission name + theatre/date/time.
     #   3. Drop any blank template slides after the cover (e.g. an empty
     #      second slide) so they don't show as blank pages.
+    # What the passes after this block need to know about the front of the
+    # deck: how many of the template's own slides are still there, and whether
+    # the slide after them is our own cover. They used to be given the count
+    # from before step 3 and to assume a cover. On a template that made the
+    # first content slide (Situation) the "cover": it got the cover's speaker
+    # note and lost its own; and where step 3 had dropped a blank template
+    # slide, one more content slide was skipped as if it were the template's.
+    n_lead = n_template_slides
+    built_cover = True
     if use_template:
         # 1) remove built-in cover
         try:
@@ -2331,6 +2663,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
             ids = list(sld_id_lst)
             if len(ids) > n_template_slides:
                 sld_id_lst.remove(ids[n_template_slides])
+                built_cover = False
         except Exception:
             pass
         # 2) fill the cover (first template slide)
@@ -2353,6 +2686,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
             for i in range(limit - 1, 0, -1):
                 if not _slide_has_content(prs.slides[i]):
                     prs.slides._sldIdLst.remove(ids[i])
+                    n_lead -= 1
         except Exception:
             pass
 
@@ -2364,16 +2698,16 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # match is case- and whitespace-tolerant so a future rename to e.g.
     # "Commander's Intent" vs "COMMANDERS INTENT" still resolves.
     if speaker_notes_map:
-        _apply_speaker_notes(prs, n_template_slides, speaker_notes_map)
+        _apply_speaker_notes(prs, n_lead, speaker_notes_map, built_cover=built_cover)
 
     # v1.19.86 — image template: drop the backdrop behind every built slide.
     if bg_img_bytes:
-        _apply_bg_image(prs, n_template_slides, bg_img_bytes)
+        _apply_bg_image(prs, n_lead, bg_img_bytes)
 
     # v1.19.84 — honour the user's slide layout (show/hide + reorder). Runs
     # AFTER speaker notes (which attach by slide object, order-independent).
     if sections:
-        _apply_section_layout(prs, n_template_slides, sections)
+        _apply_section_layout(prs, n_lead, sections, built_cover=built_cover)
 
     # v1.19.137 — "classified document" banners. Stamp the classification
     # marking top + bottom on every built slide, and a fiction disclaimer on
@@ -2381,7 +2715,7 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
     # the disclaimer says so. Runs LAST so it sits above all content.
     if brief.get("classified"):
         _apply_classification_banners(
-            prs, n_template_slides,
+            prs, n_lead,
             str(brief.get("classification") or "TOP SECRET // REL TO COALITION"),
             ACCENT, BG, dark)
 
@@ -2393,7 +2727,11 @@ def render_wing_brief(brief: Dict[str, Any], base_template_b64: Optional[str] = 
 # Map section-header text → speaker_notes dict key. Lowercased + stripped of
 # trailing punctuation for tolerant matching. Renamed slide-section headers
 # must keep this map in sync. (v1.19.x)
-_SLIDE_HEADER_TO_NOTE_KEY: Dict[str, str] = {
+_SLIDE_HEADER_TO_NOTE_KEY: Dict[str, Any] = {
+    # The Situation slide is the theatre overview and the scenario in one
+    # (since v1.19.139) and had no entry here, so neither note reached it.
+    # It carries both, theatre first.
+    "situation": ("theatre", "scenario"),
     "theatre overview": "theatre",
     "scenario": "scenario",
     "commander's intent": "intent",
@@ -2422,29 +2760,81 @@ _SLIDE_HEADER_TO_NOTE_KEY: Dict[str, str] = {
 # renderer writes via _slide_header(). Used to identify a built slide's
 # section for the show/hide + reorder layout. Paginated slides share a
 # header prefix (e.g. "FRIENDLY FORCES (1/2)") so we match by startswith.
+#
+# One entry per kind of slide the wing brief builds, in the order it builds
+# them; the Brief tab's slide list (SLIDE_SECTIONS in BriefGenTab.tsx) lists
+# the same ids in the same order. Situation, Weather, Control Measures,
+# Package Timeline, AAR Plan and Rules of Engagement were missing: a changed
+# layout sent every one of them to the end of the deck.
 _SECTION_LABEL_PREFIXES: Dict[str, List[str]] = {
-    "theatre": ["theatre overview"],
-    "scenario": ["scenario"],
-    "route_overview": ["route overview"],
+    "situation": ["situation"],
+    "theatre": ["theatre overview"],     # two slides before v1.19.139,
+    "scenario": ["scenario"],            # one "SITUATION" slide since
+    "weather": ["weather"],
+    "control_measures": ["control measures"],
     "intent": ["commander's intent", "commanders intent"],
+    "route_overview": ["route overview"],
     "threat_brief": ["threat brief"],
     "threats": ["surface threats"],
-    "flights": ["friendly forces", "force composition"],
     "air_threats": ["air threats"],
+    "flights": ["friendly forces", "force composition"],
+    "package_timeline": ["package timeline"],
     "comms": ["comms"],
+    "aar_plan": ["aar plan"],
     "mission_flow": ["mission flow"],
     "timeline": ["timeline"],
     "notes": ["special instructions", "notes"],
+    "roe": ["rules of engagement"],
     "popup": ["popup attack"],
     "weapons": ["weapon employment"],
 }
+
+
+def _layout_sections(sections: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The layout list as the layout pass reads it.
+
+    A list written before the Situation slide had its own id names its two
+    halves, "theatre" and "scenario". For such a list the slide takes the
+    place of the first of the two that is switched on, and is left out only
+    when both are off. A list that names "situation" is returned as it is."""
+    rows = [s for s in (sections or []) if isinstance(s, dict)]
+    if any(s.get("id") == "situation" for s in rows):
+        return rows
+    halves = [s for s in rows if s.get("id") in ("theatre", "scenario")]
+    if not halves:
+        return rows
+    on = [s for s in halves if s.get("enabled", True)]
+    anchor = (on or halves)[0]
+    out: List[Dict[str, Any]] = []
+    for s in rows:
+        if s is anchor:
+            out.append({"id": "situation", "enabled": bool(on)})
+        out.append(s)
+    return out
+
+
+_HEADER_LEAD_IN = re.compile(r"^(?:section\s*[\u00b7:-]\s*|>\s*|\d+\s*/\s*)")
+
+
+def _header_name(slide) -> str:
+    """A built slide's section name as the layout and speaker-note passes
+    match it: its first text, lower-cased, without a theme's lead-in (the
+    Situation slide opens "SECTION · SITUATION" in Dossier, "> SITUATION" in
+    Terminal, "01 / Situation" in Swiss), without a page count "(2/6)", and
+    with the terminal's underscores read as spaces. Those four themes'
+    Situation and Commander's Intent slides used not to be recognised at all:
+    they could not be switched off or moved, and got no speaker note."""
+    h = _slide_section_header(slide).lower().replace("_", " ").strip()
+    h = _HEADER_LEAD_IN.sub("", h)
+    h = re.sub(r"\s*\(\d+/\d+\)\s*$", "", h)
+    return h.strip(" :.")
 
 
 def _section_of_slide(slide) -> Optional[str]:
     """Identify a built slide's section id from its header text, or None
     (cover / unrecognised). Matches by startswith so paginated headers with
     "(1/2)" suffixes still resolve."""
-    h = _slide_section_header(slide).lower().strip(" :.")
+    h = _header_name(slide)
     if not h:
         return None
     for sid, prefixes in _SECTION_LABEL_PREFIXES.items():
@@ -2488,13 +2878,19 @@ def _apply_bg_image(prs, n_template_slides: int, img_bytes: bytes) -> None:
             pass
 
 
-def _apply_section_layout(prs, n_template_slides: int, sections: List[Dict[str, Any]]) -> None:
+def _apply_section_layout(prs, n_template_slides: int, sections: List[Dict[str, Any]],
+                          built_cover: bool = True) -> None:
     """Reorder + filter the renderer-added content slides per the user's
     layout. `sections` = [{"id": str, "enabled": bool}, ...] in the desired
     order. Template slides + the renderer's cover stay pinned at the front.
-    Content slides whose section isn't listed are kept (appended after the
-    ordered ones, original order) so an unlisted slide (e.g. route overview)
-    is never silently dropped. Disabled sections are removed.
+    Disabled sections are removed.
+
+    A content slide whose section isn't listed is never dropped: it stays
+    behind the slide it was built after, and moves with it. (It used to go
+    to the end of the deck, after everything listed. That is where the
+    Situation, Weather, Control Measures, AAR Plan and ROE slides ended up
+    as soon as one section was switched off.) If the slide it followed is
+    switched off, it follows the one before that; with none, it leads.
 
     Reorders by rewriting the <p:sldIdLst> element order (the established,
     relationship-safe python-pptx idiom). Removed slides' parts stay in the
@@ -2508,15 +2904,17 @@ def _apply_section_layout(prs, n_template_slides: int, sections: List[Dict[str, 
         if n != len(id_elems) or n == 0:
             return
 
-        # Pin template slides; also pin the renderer's cover (first added
-        # slide with no recognised section header — absent when a template
-        # supplies the cover).
+        # Pin the template's slides; also pin the renderer's own cover,
+        # whatever its first words are (a mission called "Weather Front" must
+        # not turn its cover into a Weather slide). built_cover is False on a
+        # squadron template: the template supplies the cover and ours is gone.
         pinned_count = min(n_template_slides, n)
-        if pinned_count < n and _section_of_slide(slides[pinned_count]) is None:
+        if built_cover and pinned_count < n:
             pinned_count += 1
 
-        listed = {s.get("id") for s in sections}
-        order = [s.get("id") for s in sections if s.get("enabled", True)]
+        sections = _layout_sections(sections)
+        listed = {s.get("id") for s in sections if s.get("id")}
+        order = [s.get("id") for s in sections if s.get("id") and s.get("enabled", True)]
 
         # Group consecutive content slides by section (keeps pagination intact).
         groups: List[tuple] = []  # (sid_or_None, [indices])
@@ -2527,20 +2925,26 @@ def _apply_section_layout(prs, n_template_slides: int, sections: List[Dict[str, 
             else:
                 groups.append((sid, [idx]))
 
-        by_sid: Dict[str, List[List[int]]] = {}
-        unknown: List[List[int]] = []
-        for sid, idxs in groups:
+        # Listed groups go where the list puts them. A group that is not
+        # listed follows the nearest kept, listed group built before it.
+        rank = {sid: i for i, sid in reversed(list(enumerate(order)))}
+        kept = sorted((gi for gi, (sid, _) in enumerate(groups) if sid in rank),
+                      key=lambda gi: (rank[groups[gi][0]], gi))
+        followers: Dict[int, List[int]] = {}   # leader group (-1: none) → groups
+        leader = -1
+        for gi, (sid, _) in enumerate(groups):
             if sid is not None and sid in listed:
-                by_sid.setdefault(sid, []).append(idxs)
+                if sid in rank:
+                    leader = gi
             else:
-                unknown.append(idxs)  # cover-less unrecognised / not user-controlled
+                followers.setdefault(leader, []).append(gi)
 
         new_content: List[int] = []
-        for sid in order:
-            for idxs in by_sid.get(sid, []):
-                new_content.extend(idxs)
-        for idxs in unknown:
-            new_content.extend(idxs)
+        for gi in [-1] + kept:
+            if gi >= 0:
+                new_content.extend(groups[gi][1])
+            for fi in followers.get(gi, []):
+                new_content.extend(groups[fi][1])
 
         desired = list(range(pinned_count)) + new_content
         # No-op guard: if nothing changed, don't churn the XML.
@@ -2610,13 +3014,15 @@ def _apply_classification_banners(prs, n_template_slides: int, marking: str,
         pass
 
 
-def _apply_speaker_notes(prs, n_template_slides: int, notes_map: Dict[str, str]) -> None:
+def _apply_speaker_notes(prs, n_template_slides: int, notes_map: Dict[str, str],
+                         built_cover: bool = True) -> None:
     """Walk renderer-added slides and inject speaker notes by header match.
 
-    The first slide we added is the cover — it usually has no section
-    header; we apply notes["cover"] to it unconditionally if present. Every
-    subsequent slide we identify via the section-header text frame (the one
-    `_slide_header` writes near the top of each slide).
+    notes["cover"] goes on the cover. That is the first slide we added, or,
+    on a squadron template (built_cover False: our cover was dropped), the
+    template's first slide, below any note the template already has there.
+    Every other added slide we identify via the section-header text frame
+    (the one `_slide_header` writes near the top of each slide).
 
     Safe: any missing key, any unidentifiable header, any python-pptx call
     that throws → skipped. The brief still renders if speaker notes fail.
@@ -2630,17 +3036,31 @@ def _apply_speaker_notes(prs, n_template_slides: int, notes_map: Dict[str, str])
         return
 
     cover_note = (notes_map.get("cover") or "").strip()
-    if cover_note:
+    if cover_note and built_cover:
         _write_slide_note(added[0], cover_note)
+    elif cover_note and n_template_slides > 0:
+        try:
+            own = ""
+            if slides[0].has_notes_slide:
+                own = (slides[0].notes_slide.notes_text_frame.text or "").strip()
+            _write_slide_note(slides[0], f"{own}\n\n{cover_note}" if own else cover_note)
+        except Exception:
+            pass
 
-    for slide in added[1:]:
-        header = _slide_section_header(slide)
-        if not header:
+    # A section that runs over several slides is titled "COMMS (2/3)": match
+    # it without the count, and put the note on its first slide only.
+    seen = set()
+    for slide in (added[1:] if built_cover else added):
+        name = _header_name(slide)
+        if not name:
             continue
-        key = _SLIDE_HEADER_TO_NOTE_KEY.get(header.lower().strip(" :."))
-        if not key:
+        key = _SLIDE_HEADER_TO_NOTE_KEY.get(name)
+        if not key or name in seen:
             continue
-        note = (notes_map.get(key) or "").strip()
+        seen.add(name)
+        keys = (key,) if isinstance(key, str) else key
+        note = "\n\n".join(
+            t for t in ((notes_map.get(k) or "").strip() for k in keys) if t)
         if note:
             _write_slide_note(slide, note)
 

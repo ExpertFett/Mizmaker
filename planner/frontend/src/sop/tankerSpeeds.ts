@@ -20,7 +20,7 @@
  * Pure functions: no DOM, no React, no stores.
  */
 
-import { isPlayerGroup } from '../utils/groups';
+import { isParked, isPlayerGroup } from '../utils/groups';
 import { metersToFeet, msToKnots } from '../utils/conversions';
 import { shortTypeOf, tankerKind } from '../kneeboard/supportTypes';
 import type { MissionGroup } from '../types/mission';
@@ -76,7 +76,7 @@ function tasksOf(task: unknown): { id: string; params: Lua }[] {
 const positive = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null);
 
 export function isTankerGroup(g: MissionGroup): boolean {
-  if (g.category !== 'plane' || isPlayerGroup(g)) return false;
+  if (g.category !== 'plane' || isPlayerGroup(g) || isParked(g)) return false;
   if ((g.task || '').toLowerCase() === 'refueling') return true;
   return g.waypoints.some((wp) => tasksOf(wp.task).some((t) => t.id === 'Tanker'));
 }

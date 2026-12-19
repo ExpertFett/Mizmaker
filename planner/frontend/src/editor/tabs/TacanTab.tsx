@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEditStore } from '../../store/editStore';
 import { useActiveSop } from '../../sop/sopStore';
-import { isCarrierGroup, getAirRoleLabel } from '../../utils/groups';
+import { isCarrierGroup, isParked, getAirRoleLabel } from '../../utils/groups';
 import { detectCarrierIcls, allocateIcls } from '../../utils/carrierDefaults';
 
 /** Extract a number from a group name/type for TACAN channel derivation.
@@ -114,7 +114,7 @@ export function TacanTab() {
 
     const rows: TacanRow[] = [];
     for (const g of groups) {
-      const airRole = getAirRoleLabel(g);
+      const airRole = isParked(g) ? null : getAirRoleLabel(g);
       const carrier = isCarrierGroup(g);
       if (airRole === 'REFUEL' || carrier) {
         const existing = g.tacan;

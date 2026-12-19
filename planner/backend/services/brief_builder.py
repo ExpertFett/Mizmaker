@@ -28,6 +28,8 @@ import re
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
+from services import brief_trim
+
 
 # ---------------------------------------------------------------------------
 # Dictionary resolver — DCS missions store localised strings in a separate
@@ -102,6 +104,9 @@ class TimelineRow:
     phase: str        # "Ground Ops", "Takeoff", "Push", "TOT", "Egress", "RTB"
     time_zulu: str    # e.g. "1400Z"
     note: str         # e.g. "All flights chocks out"
+    # True: the time is a stock offset from take-off (no waypoint in the
+    # mission is named for this phase), so a Short brief leaves the row off.
+    estimated: bool = False
 
 
 @dataclass
@@ -130,6 +135,11 @@ class ThreatRow:
     range_km: float   # max engagement range across the cluster
     range_nm: float   # same in nm
     location: str     # "BE 045/35" or "—"
+    # What a Short brief groups the sites by (brief_trim.group_threats).
+    system: str = ""       # the longest-reaching system on the site: "SA-2", "Hawk", "AAA"
+    system_tier: str = ""  # that system's own tier
+    also: List[str] = field(default_factory=list)   # the other systems on the site
+    guns: List[str] = field(default_factory=list)   # the AAA on the site: "ZSU-23-4"
 
 
 @dataclass
@@ -143,6 +153,9 @@ class AirThreatRow:
     notes: str           # terse tactical advice for blue pilots
     coalition: str       # "red"
     silhouette: str = "" # recognition-silhouette family (backend/assets/aircraft)
+    # True: a transport or the like, no threat in the air. A Short brief names
+    # it in one line instead of giving it a card.
+    unarmed: bool = False
 
 
 @dataclass
@@ -338,6 +351,14 @@ class WingBrief:
     # as the nearest track and overridable in the editor. Empty when no tankers.
     tankers: List[Dict[str, str]] = field(default_factory=list)
     tanker_assignments: List[Dict[str, str]] = field(default_factory=list)
+    # v1.19.182 — Short brief (services/brief_trim.py). `mission_flow_auto` is
+    # the generated Mission Flow text, kept so a Short deck can tell an
+    # untouched one (it repeats the Timeline, and is left off) from one the
+    # planner wrote. `situation_off` is the mission-text headings a Short deck
+    # leaves off: seeded here, edited as a tick list in the Brief tab. None ->
+    # the renderer works the default out itself.
+    mission_flow_auto: str = ""
+    situation_off: Optional[List[str]] = None
 
 
 # ---------------------------------------------------------------------------
@@ -645,8 +666,9 @@ def _format_brief_date(iso: Optional[str]) -> str:
 # consequence sentence, not the exact model.
 _SAM_FAMILIES: List[Tuple[str, str, str]] = [
     (r"S-300|SA-10",              "SA-10",   "long"),
-    (r"S-200|SA-5",               "SA-5",    "long"),
+    (r"S-200|SA-5|RPC_5N62|RLS_19J6", "SA-5", "long"),
     (r"Patriot|SAM Patriot",      "Patriot", "long"),
+    (r"SNR_75|S_75|S-75|RD_75|Volhov|SA-2(?!\d)", "SA-2", "medium"),
     (r"SA-11|Buk|9K37",           "SA-11",   "medium"),
     (r"Kub|1S91|SA-6",            "SA-6",    "medium"),
     (r"Hawk",                     "Hawk",    "medium"),
@@ -657,6 +679,8 @@ _SAM_FAMILIES: List[Tuple[str, str, str]] = [
     (r"Strela-10|SA-13",          "SA-13",   "short"),
     (r"Strela-1|SA-9",            "SA-9",    "short"),
     (r"Igla|Manpad|Stinger",      "MANPADS", "short"),
+    (r"Avenger|M1097",            "Avenger", "short"),
+    (r"Linebacker",               "Linebacker", "short"),
     (r"Roland",                   "Roland",  "short"),
     (r"Rapier",                   "Rapier",  "short"),
     (r"Gepard|Vulcan|ZSU|Shilka|ZU-23|AAA", "AAA", "aaa"),
@@ -712,7 +736,10 @@ def _narrate_enemy(threat_rows: List[Dict[str, Any]],
     if red:
         byfam: Dict[str, Dict[str, Any]] = {}
         for t in red:
-            short, tier = _sam_family(str(t.get("type") or t.get("name") or ""))
+            # `system` is the longest-reaching system on the site; `type` is
+            # only its first unit, and named an SA-3 as reaching 125 NM when
+            # it stood beside an SA-5.
+            short, tier = _sam_family(str(t.get("system") or t.get("type") or t.get("name") or ""))
             e = byfam.setdefault(short, {"tier": tier, "n": 0, "nm": 0.0, "loc": ""})
             e["n"] += 1
             try:
@@ -785,10 +812,8 @@ def _narrate_friendly(groups: List[dict]) -> str:
         lines.append("Flying from " + _join_prose(carriers) + ".")
 
     # Support that changes how the fight is run.
-    awacs = [g.get("groupName") for g in groups
-             if g.get("coalition") == "blue" and (g.get("task") or "").lower() == "awacs"]
-    tankers = [g.get("groupName") for g in groups
-               if g.get("coalition") == "blue" and (g.get("task") or "").lower() == "refueling"]
+    awacs = [g.get("groupName") for g in _friendly_support(groups, "awacs")]
+    tankers = [g.get("groupName") for g in _friendly_support(groups, "refueling")]
     sup = []
     if awacs:
         sup.append(f"{_short_callsign(awacs[0])} carries the picture")
@@ -909,6 +934,27 @@ _NO_AAR_RE = re.compile(
 
 def _lead_type(group: dict) -> str:
     return str(((group.get("units") or [{}])[0]).get("type") or "")
+
+
+def _is_parked(group: dict) -> bool:
+    """True for an AI aircraft set out on the ramp as scenery: its only
+    waypoint is its parking spot, so it never leaves it. A tanker that really
+    flies has a route even when it starts cold. A player slot often has no
+    route either, and is never scenery. Mirrors utils/groups.ts (isParked)."""
+    wps = group.get("waypoints") or []
+    return (len(wps) == 1
+            and bool(re.match(r"TakeOff(Parking|Ground)", str(wps[0].get("waypoint_type") or "")))
+            and not _is_player_group(group))
+
+
+def _friendly_support(groups: List[dict], task: str) -> List[dict]:
+    """The friendly groups with this support task ("refueling", "awacs") that
+    fly. Every tanker and AWACS list in the brief reads this one: a KC-135
+    parked at Incirlik has the task and a frequency, and was briefed as the
+    nearest tanker to everyone taking off there."""
+    return [g for g in groups
+            if (g.get("task") or "").strip().lower() == task
+            and g.get("coalition") == "blue" and not _is_parked(g)]
 
 
 def _cannot_refuel(group: dict) -> bool:
@@ -1121,6 +1167,12 @@ def _build_scenario(
     _narrate_friendly) so the slide carries consequence rather than an
     inventory of unit types.
 
+    The red side's task text (descriptionRedTask) is not used. The brief is
+    the blue side's, and DCS shows that text to red players only: it is the
+    other side's orders, and in a scripted mission it is where the maker
+    keeps the enemy's script (one real mission: 26 lines of what spawns when
+    and how it ends). It used to be appended under ENEMY FORCES.
+
     Returns "" when the mission carries nothing worth briefing so the renderer
     drops the slide instead of printing a prompt to go author one.
     """
@@ -1135,7 +1187,6 @@ def _build_scenario(
 
     desc = _resolve("description")
     blue_task = _resolve("descriptionBlueTask")
-    red_task = _resolve("descriptionRedTask")
 
     parts: List[str] = []
 
@@ -1167,8 +1218,6 @@ def _build_scenario(
             "location": "",
         } for t in threats]
     enemy = _narrate_enemy(rows, air_rows or [])
-    if red_task:
-        enemy = (enemy + "\n\n" + red_task).strip() if enemy else red_task
     if enemy:
         parts.append("ENEMY FORCES\n" + enemy)
 
@@ -1282,15 +1331,8 @@ def _build_mission_flow(timeline: List[Dict[str, str]], groups: List[dict]) -> s
     if action:
         lines.append(f"Action — {action}")
 
-    support = set()
-    for g in groups:
-        if g.get("coalition") != "blue":
-            continue
-        task = (g.get("task") or "").strip().lower()
-        if task == "refueling":
-            support.add("Tankers")
-        elif task == "awacs":
-            support.add("AWACS")
+    support = {label for task, label in (("refueling", "Tankers"), ("awacs", "AWACS"))
+               if _friendly_support(groups, task)}
     if support:
         lines.append("Support — " + " and ".join(sorted(support))
                      + " on station. Cycle to hold coverage.")
@@ -1301,20 +1343,38 @@ def _build_mission_flow(timeline: List[Dict[str, str]], groups: List[dict]) -> s
     return "\n".join(lines) if len(lines) >= 2 else ""
 
 
-def _waypoint_time(wp: dict, takeoff_eta: float, mission_start: float) -> Optional[float]:
-    """Convert a waypoint's ETA to absolute mission seconds.
+def _route_seconds(wp: dict) -> Optional[float]:
+    """Seconds along the route at this waypoint.
 
-    DCS stores eta_seconds as cumulative time from waypoint 0; we add the
-    delta from takeoff to mission_start to get the waypoint's absolute
-    Zulu seconds-from-midnight value the rest of the timeline uses.
+    `cumulative_eta` is the parser's figure (miz_parser._fill_route_legs): the
+    mission's own ETAs where they describe a schedule, else distance over
+    planned speed. The raw `eta_seconds` is the fallback only. A mission built
+    without ETAs carries 0 on every waypoint; read raw, that made every flight
+    land at take-off time, and the Timeline's RTB, Push, TOT and Egress rows
+    all printed the take-off time.
     """
-    eta = wp.get("eta_seconds")
+    for key in ("cumulative_eta", "eta_seconds"):
+        value = wp.get(key)
+        if value is None:
+            continue
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def _waypoint_time(wp: dict, takeoff_eta: float, mission_start: float) -> Optional[float]:
+    """Convert a waypoint's route time to absolute mission seconds.
+
+    Route time counts from waypoint 0; we add the delta from takeoff to
+    mission_start to get the waypoint's absolute seconds-from-midnight value
+    the rest of the timeline uses.
+    """
+    eta = _route_seconds(wp)
     if eta is None:
         return None
-    try:
-        return mission_start + (float(eta) - takeoff_eta)
-    except (TypeError, ValueError):
-        return None
+    return mission_start + (eta - takeoff_eta)
 
 
 def _find_waypoint_time(
@@ -1480,7 +1540,7 @@ def _build_timeline(
         if len(wps) < 2:
             continue
         # Reference: first waypoint = takeoff for this flight
-        takeoff_eta_local = float(wps[0].get("eta_seconds") or 0)
+        takeoff_eta_local = _route_seconds(wps[0]) or 0.0
 
         push_t = _find_waypoint_time(wps, ["push", "marshal", "ip"],
                                      takeoff_eta_local, start_seconds)
@@ -1556,12 +1616,15 @@ def _build_timeline(
             "recon": "On-Station (Recon)",
         }[mtype]
         action_timed = [
-            (tot_t, TimelineRow(f"{on_station_label} Start", _format_zulu(tot_t), tot_note)),
+            (tot_t, TimelineRow(f"{on_station_label} Start", _format_zulu(tot_t), tot_note,
+                                estimated=not tot_times)),
             (on_station_end, TimelineRow(f"{on_station_label} End", _format_zulu(on_station_end),
-                        f"Hand-off / off-station — RTB minus {end_offset_min} min")),
+                        f"Hand-off / off-station — RTB minus {end_offset_min} min",
+                        estimated=not tot_times)),
         ]
     else:
-        action_timed = [(tot_t, TimelineRow("TOT", _format_zulu(tot_t), tot_note))]
+        action_timed = [(tot_t, TimelineRow("TOT", _format_zulu(tot_t), tot_note,
+                                            estimated=not tot_times))]
 
     # Each row carries its absolute time (seconds-from-midnight) so the whole
     # timeline sorts chronologically. Build order is structural, NOT
@@ -1574,9 +1637,10 @@ def _build_timeline(
         (ground_t, TimelineRow("Ground Ops", _format_zulu(ground_t), "Pre-flight, brief, walk to jets")),
         (estart_t, TimelineRow("Engine Start", _format_zulu(estart_t), "Sequence per ground")),
         (start_seconds, TimelineRow("Takeoff", _format_zulu(start_seconds), "Rolling takeoff, flow takeoff per flight")),
-        (push_t, TimelineRow("Push", _format_zulu(push_t), push_note)),
+        (push_t, TimelineRow("Push", _format_zulu(push_t), push_note, estimated=not push_times)),
         *action_timed,
-        (egress_t, TimelineRow("Egress Complete", _format_zulu(egress_t), egress_note)),
+        (egress_t, TimelineRow("Egress Complete", _format_zulu(egress_t), egress_note,
+                               estimated=not egress_times)),
         (rtb_t, TimelineRow("RTB", _format_zulu(rtb_t), rtb_note)),
     ]
 
@@ -1625,6 +1689,7 @@ _TIER_PATTERNS: List[tuple[str, List[str]]] = [
         # Long-range area-defence: 100+ km tier
         "S-300", "Patriot", "MIM-104",
         "SA-10", "SA-12", "SA-20", "SA-21",
+        "S-200", "SA-5",
     ]),
     ("TACTICAL", [
         # Medium-range SAMs: 20-60km tier
@@ -1662,6 +1727,30 @@ def _classify_threat_tier(name: str) -> str:
             if p.lower() in n:
                 return tier
     return "OTHER"
+
+
+def _member_tier(member: dict) -> str:
+    """Tier of one threat unit: by its name, as before, and by its type when
+    the name says nothing. "SAM-SA2-TARTUS-1-1" and DCS's own "SNR_75V" name
+    no system a pattern knows, so SA-2, SA-3, SA-5 and SA-6 sites all printed
+    as OTHER."""
+    tier = _classify_threat_tier(member.get("name") or "")
+    if tier == "OTHER":
+        tier = _classify_threat_tier(_sam_family(str(member.get("type") or ""))[0])
+    return tier
+
+
+_GUN_RE = re.compile(r"ZSU[-_ ]23[-_ ]4|ZSU[-_ ]57[-_ ]2|ZU-23|S-60|KS-19|Gepard|Vulcan|"
+                     r"Flak ?\d+|Bofors|Oerlikon", re.IGNORECASE)
+
+
+def _gun_label(type_name: str) -> str:
+    """A gun as a brief names it: "ZSU-23-4 Shilka" -> "ZSU-23-4",
+    "Ural-375 ZU-23" -> "ZU-23"."""
+    m = _GUN_RE.search(type_name or "")
+    if m:
+        return m.group(0).replace("_", "-")
+    return (type_name or "").split()[0] if (type_name or "").split() else ""
 
 
 # Tier sort order — higher number = more dangerous, sorted desc on the slide
@@ -1790,7 +1879,7 @@ def _build_threats(threats: List[dict], bullseye: Optional[dict] = None) -> List
 
         # Tier — set of tiers across the cluster. If >1 distinct tier,
         # it's a layered defence; flag as MIXED but track the highest.
-        tiers = {_classify_threat_tier(m.get("name") or "") for m in members}
+        tiers = {_member_tier(m) for m in members}
         if not tiers:
             top_tier = "OTHER"
         else:
@@ -1822,6 +1911,25 @@ def _build_threats(threats: List[dict], bullseye: Optional[dict] = None) -> List
         primary_type = members[0].get("type", "")
         coalition = members[0].get("coalition", "red")
 
+        # The system that reaches furthest is the one the site is briefed as.
+        def _type_of(m: dict) -> str:
+            return str(m.get("type") or m.get("name") or "")
+        lead = max(members, key=lambda m: float(m.get("range") or 0))
+        system = _sam_family(_type_of(lead))[0]
+        system_tier = _classify_threat_tier(system)
+        if system_tier == "OTHER":
+            system_tier = _member_tier(lead)
+        also: List[str] = []
+        guns: List[str] = []
+        for m in members:
+            short, fam = _sam_family(_type_of(m))
+            if fam == "aaa":
+                gun = _gun_label(_type_of(m))
+                if gun and gun not in guns:
+                    guns.append(gun)
+            if short != system and short not in also:
+                also.append(short)
+
         rows.append(ThreatRow(
             tier=cluster_tier,
             composition=composition,
@@ -1831,6 +1939,10 @@ def _build_threats(threats: List[dict], bullseye: Optional[dict] = None) -> List
             range_km=round(range_km, 1),
             range_nm=round(range_nm, 1),
             location=location,
+            system=system,
+            system_tier=system_tier,
+            also=also,
+            guns=guns,
         ))
 
     # Sort: highest tier first, then biggest range first within tier
@@ -2074,12 +2186,18 @@ def _airframe_profile(dcs_type: str) -> dict:
     }
 
 
+# Profiles whose airframe is no threat in the air: nothing to shoot with, or a
+# door gun. A Short brief names these in one line instead of a card each.
+_UNARMED_WEAPONS = ("— (none)", "— (door guns)")
+
+
 def _build_air_threats(groups: List[dict], bullseye: Optional[dict] = None) -> List[Dict[str, Any]]:
     """Aggregate ENEMY aircraft by AIRFRAME TYPE across the whole mission and
     attach a capability rundown for friendly pilots — e.g. '8× Su-27' followed
     by its class, A2A weapons/WEZ, and how to fight it. The brief audience is
-    blue, so only non-blue air is counted. `bullseye` is unused (kept for
-    caller compatibility). Sorted by count, highest first.
+    blue, so only non-blue air is counted. Aircraft parked as scenery never
+    fly and are not counted: a stocked ramp printed "46× MiG-21". `bullseye`
+    is unused (kept for caller compatibility). Sorted by count, highest first.
     """
     from collections import Counter
     counts = Counter()
@@ -2088,12 +2206,19 @@ def _build_air_threats(groups: List[dict], bullseye: Optional[dict] = None) -> L
             continue
         if g.get("coalition") == "blue":
             continue  # only enemy air is a threat to the blue audience
+        if _is_parked(g):
+            continue
         for u in (g.get("units") or []):
             counts[u.get("type") or "Unknown"] += 1
 
-    rows: List[AirThreatRow] = []
+    # Variants with one profile (Su-24M and Su-24MR) share a row.
+    merged: Dict[str, List[Any]] = {}
     for dcs_type, count in counts.most_common():
         prof = _airframe_profile(dcs_type)
+        merged.setdefault(prof["name"], [dcs_type, prof, 0])[2] += count
+
+    rows: List[AirThreatRow] = []
+    for dcs_type, prof, count in sorted(merged.values(), key=lambda m: -m[2]):
         rows.append(AirThreatRow(
             composition=f"{count}× {prof['name']}",
             airframe_class=prof["class"],
@@ -2101,6 +2226,7 @@ def _build_air_threats(groups: List[dict], bullseye: Optional[dict] = None) -> L
             notes=prof["notes"],
             coalition="red",
             silhouette=_silhouette_for(dcs_type),
+            unarmed=str(prof["weapons"]).strip() in _UNARMED_WEAPONS,
         ))
     return [asdict(r) for r in rows]
 
@@ -2120,11 +2246,7 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
     # when the .miz has one; otherwise a dash (was rendering "0.000 MHz" for a
     # tanker with no/invalid freq). The planner can fill it in the editable
     # Comms section. Dedup by callsign so the same tanker isn't listed twice.
-    for g in groups:
-        if (g.get("task") or "").lower() != "refueling":
-            continue
-        if g.get("coalition") != "blue":
-            continue  # only friendly tankers on the brief
+    for g in _friendly_support(groups, "refueling"):
         label = f"TANKER — {_flight_name(g)}"
         if label in seen_labels:
             continue
@@ -2144,11 +2266,7 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
         seen_labels.add(label)
 
     # AWACS — same pattern
-    for g in groups:
-        if (g.get("task") or "").lower() != "awacs":
-            continue
-        if g.get("coalition") != "blue":
-            continue
+    for g in _friendly_support(groups, "awacs"):
         label = f"AWACS — {_flight_name(g)}"
         if label in seen_labels:
             continue
@@ -2195,7 +2313,7 @@ def _build_comms(groups: List[dict]) -> List[Dict[str, str]]:
 
 
 def _collect_tankers(groups: List[dict]) -> List[Dict[str, Any]]:
-    """Friendly tankers as {callsign, freq, tacan, lat, lon}.
+    """Friendly tankers that fly, as {callsign, freq, tacan, lat, lon}.
 
     lat/lon come from the orbit anchor (the Orbit/Tanker waypoint, else the
     first positioned point). Used for both the editor's tanker dropdown and
@@ -2203,11 +2321,7 @@ def _collect_tankers(groups: List[dict]) -> List[Dict[str, Any]]:
     """
     out: List[Dict[str, Any]] = []
     seen: set = set()
-    for g in groups:
-        if (g.get("task") or "").lower() != "refueling":
-            continue
-        if g.get("coalition") != "blue":
-            continue
+    for g in _friendly_support(groups, "refueling"):
         wps = g.get("waypoints") or []
         anchor = next((w for w in wps
                        if w.get("lat") is not None
@@ -2247,6 +2361,9 @@ def _build_tanker_assignments(groups: List[dict]) -> List[Dict[str, str]]:
     that cannot refuel in the air at all (a Huey, a C-130) gets no row. The
     planner can override the tanker in the editor. Empty when no tankers have
     a positioned orbit anchor. (v1.19.153)
+
+    The sign-up sheet fills its TANKER column from this too
+    (signup_sheet._tanker_by_flight), so the two never disagree.
     """
     tankers = [t for t in _collect_tankers(groups)
                if t.get("lat") is not None and t.get("lon") is not None]
@@ -2254,7 +2371,7 @@ def _build_tanker_assignments(groups: List[dict]) -> List[Dict[str, str]]:
         return []
     out: List[Dict[str, str]] = []
     for g in groups:
-        if not _is_player_group(g):
+        if not _is_player_group(g) or g.get("coalition") == "red":
             continue
         wps = [w for w in (g.get("waypoints") or []) if w.get("lat") is not None]
         if not wps:
@@ -2383,9 +2500,9 @@ def build_flight_briefs(
         # Build waypoint table — convert ETA seconds to absolute Zulu and
         # altitude meters → feet, speed m/s → knots
         wp_rows: List[Dict[str, Any]] = []
-        takeoff_eta = float(wps[0].get("eta_seconds", 0)) if wps else 0
+        takeoff_eta = (_route_seconds(wps[0]) or 0.0) if wps else 0.0
         for i, wp in enumerate(wps):
-            absolute_t = start_seconds + (float(wp.get("eta_seconds") or 0) - takeoff_eta)
+            absolute_t = start_seconds + ((_route_seconds(wp) or 0.0) - takeoff_eta)
             row = WaypointRow(
                 number=i + 1,
                 name=wp.get("waypoint_name") or f"WP{i}",
@@ -2731,9 +2848,7 @@ def _build_control_measures(
     # BLOCK ALTITUDE (not terrain under it — that's meaningless for a track,
     # and SRTM returns ocean garbage there anyway). Prefer the waypoint that
     # actually carries an Orbit/Tanker task; else the first positioned point.
-    for g in groups:
-        if (g.get("task") or "").lower() != "refueling":
-            continue
+    for g in _friendly_support(groups, "refueling"):
         wps = g.get("waypoints") or []
         anchor = next((w for w in wps
                        if w.get("lat") is not None
@@ -2818,8 +2933,11 @@ def _default_roe() -> Dict[str, Any]:
     """A standard, editable ROE template. ROE isn't carried in the .miz, so
     every brief seeds this starter page and the mission maker tailors it.
     Wording follows a common exercise ROE (declared-hostile weapons control,
-    numbered hostile-act / hostile-intent / SAM lines, no-fire conditions)."""
+    numbered hostile-act / hostile-intent / SAM lines, no-fire conditions).
+    `stock` marks it as nobody's own words: it is not printed beside a ROE
+    section in the mission text (brief_trim), and editing it clears the mark."""
     return {
+        "stock": True,
         "weapons_status": "WEAPONS TIGHT",
         "threat_posture": "YELLOW",
         "fire_authority": (
@@ -3003,6 +3121,9 @@ def build_wing_brief(
     _timeline = _build_timeline(start_seconds, groups, _detect_mission_type(groups))
     _threat_rows = _build_threats(threats, overview.get("bullseye"))
     _air_rows = _build_air_threats(groups, overview.get("bullseye"))
+    _scenario = _build_scenario(overview, dictionary, groups=groups, threats=threats,
+                                theater=theater, threat_rows=_threat_rows, air_rows=_air_rows)
+    _flow = _build_mission_flow(_timeline, groups)
 
     brief = WingBrief(
         mission_name=str(mission_name),
@@ -3012,10 +3133,9 @@ def build_wing_brief(
         coalition="blue",
 
         theatre_overview=_build_theatre_overview(theater),
-        scenario=_build_scenario(overview, dictionary, groups=groups, threats=threats,
-                                 theater=theater, threat_rows=_threat_rows, air_rows=_air_rows),
+        scenario=_scenario,
         commanders_intent=_build_commanders_intent(groups),
-        mission_flow=_build_mission_flow(_timeline, groups),
+        mission_flow=_flow,
         weather_brief=_narrate_weather(overview.get("weather"), start_seconds),
         notes="",
 
@@ -3037,5 +3157,7 @@ def build_wing_brief(
         tankers=[{"callsign": t["callsign"], "freq": t["freq"], "tacan": t["tacan"]}
                  for t in _collect_tankers(groups)],
         tanker_assignments=_build_tanker_assignments(groups),
+        mission_flow_auto=_flow,
+        situation_off=brief_trim.default_situation_off(_scenario),
     )
     return asdict(brief)

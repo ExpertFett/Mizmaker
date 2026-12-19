@@ -34,17 +34,20 @@ import { generateSpeakerNotes, speakerNotesToBriefMap } from '../../ai/speakerNo
 import { generateTemplateMapping } from '../../ai/templateMapper';
 import { AiSettingsPanel } from '../../panels/AiSettingsPanel';
 import { BriefWizard } from './BriefWizard';
+import { BriefLengthPicker } from './BriefLengthPicker';
+import { briefMinutes, hasOwnRoe, loadBriefLength, saveBriefLength, ownedRow, type BriefLength } from '../../utils/briefLength';
 import { Icon } from '../../ui/Icon';
 
 // ---------------------------------------------------------------------------
 // Types — mirror services/brief_builder.py WingBrief shape
 // ---------------------------------------------------------------------------
 
-interface TimelineRow { phase: string; time_zulu: string; note: string }
+interface TimelineRow { phase: string; time_zulu: string; note: string; estimated?: boolean }
 interface FlightRow { callsign: string; aircraft: string; count: number; role: string;
                       frequency: string; tacan: string; home_plate: string }
-interface ThreatRow { name: string; type: string; coalition: string; range_km: number; location: string }
-interface AirThreatRow { composition: string; airframe_class: string; weapons: string; notes: string; coalition?: string; silhouette?: string }
+interface ThreatRow { name: string; type: string; coalition: string; range_km: number; location: string;
+                      composition?: string; system?: string; system_tier?: string; also?: string[]; guns?: string[] }
+interface AirThreatRow { composition: string; airframe_class: string; weapons: string; notes: string; coalition?: string; silhouette?: string; unarmed?: boolean }
 interface CommsRow  { label: string; value: string }
 
 interface WingBrief {
@@ -64,6 +67,10 @@ interface WingBrief {
   commanders_intent: string;
   threat_narrative: string;
   mission_flow: string;
+  /** The flow as the builder wrote it: a Short deck leaves it off while unchanged. */
+  mission_flow_auto?: string;
+  /** Mission-text headings a Short deck leaves off. The builder suggests them. */
+  situation_off?: string[] | null;
   notes: string;
   timeline: TimelineRow[];
   threats: ThreatRow[];
@@ -113,6 +120,8 @@ interface WingBrief {
 
 interface RoeCriterion { code: string; category: string; text: string }
 interface Roe {
+  /** Still the standard page: nobody has edited it. */
+  stock?: boolean;
   weapons_status: string;
   threat_posture: string;
   fire_authority: string;
@@ -176,20 +185,30 @@ const NAV_SECTIONS: { title: string; short: string }[] = [
 /** Controllable wing-brief slide sections, in the renderer's DEFAULT emit
  *  order (must match brief_renderer.render_wing_brief so disabling one
  *  section never surprise-reorders the rest). The cover is always first
- *  and isn't listed. ids match the backend _SECTION_LABEL_PREFIXES keys. */
+ *  and isn't listed. ids match the backend _SECTION_LABEL_PREFIXES keys.
+ *
+ *  One row per kind of slide the deck can hold. The theatre overview and
+ *  the scenario have been one "Situation" slide since v1.19.139, so they
+ *  are one row; Weather, Control Measures, Package Timeline, AAR Plan and
+ *  Rules of Engagement were built but had no row, so they could not be
+ *  switched off or moved. */
 const SLIDE_SECTIONS: { id: string; label: string }[] = [
-  { id: 'theatre', label: 'Theatre Overview' },
-  { id: 'scenario', label: 'Scenario' },
+  { id: 'situation', label: 'Situation' },
+  { id: 'weather', label: 'Weather' },
+  { id: 'control_measures', label: 'Control Measures' },
   { id: 'intent', label: "Commander's Intent" },
   { id: 'route_overview', label: 'Route Overview (map)' },
   { id: 'threat_brief', label: 'Threat Brief (AI)' },
   { id: 'threats', label: 'Surface Threats' },
   { id: 'air_threats', label: 'Air Threats' },
   { id: 'flights', label: 'Friendly Forces' },
+  { id: 'package_timeline', label: 'Package Timeline' },
   { id: 'comms', label: 'Comms' },
+  { id: 'aar_plan', label: 'AAR Plan' },
   { id: 'mission_flow', label: 'Mission Flow' },
   { id: 'timeline', label: 'Timeline' },
   { id: 'notes', label: 'Special Instructions / Notes' },
+  { id: 'roe', label: 'Rules of Engagement' },
   { id: 'popup', label: 'Popup Attack' },
 ];
 const DEFAULT_SLIDE_ORDER = SLIDE_SECTIONS.map((s) => s.id);
@@ -204,6 +223,9 @@ export function BriefGenTab() {
     try { return (localStorage.getItem('brief_view_mode') as 'wizard' | 'advanced') || 'wizard'; }
     catch { return 'wizard'; }
   });
+  // Short or Full deck (v1.19.182). Sent with the brief when it is rendered.
+  const [briefLength, setBriefLengthState] = useState<BriefLength>(loadBriefLength);
+  const setBriefLength = (v: BriefLength) => { setBriefLengthState(v); saveBriefLength(v); };
   const setView = (m: 'wizard' | 'advanced') => {
     setViewMode(m);
     try { localStorage.setItem('brief_view_mode', m); } catch { /* ignore */ }
@@ -252,13 +274,17 @@ export function BriefGenTab() {
   const updateFlight = (i: number, patch: Record<string, any>) =>
     setFlightBriefs((prev) => (prev ? prev.map((f, idx) => (idx === i ? { ...f, ...patch } : f)) : prev));
 
-  // Wing/cover overview map: all flight tracks + threat rings on one image,
-  // rendered client-side and attached to the wing brief as route_overview_base64
+  // Wing overview map: the lanes the player flights use and the SAMs that reach
+  // them, rendered client-side and attached to the wing brief as route_overview_base64
   // (placed on a ROUTE OVERVIEW slide by the backend). Best-effort — never blocks.
   const buildOverviewMap = async (): Promise<string> => {
     try {
       const st = useMissionStore.getState();
-      const url = await captureOverviewImage(st.groups, st.threats);
+      const url = await captureOverviewImage(st.groups, st.threats, {
+        airbases: st.airbases,
+        bullseye: st.overview?.bullseye?.blue ?? null,
+        tankers: (brief?.tanker_assignments ?? []).map((a) => a.tanker),
+      });
       return url.split(',')[1] || '';
     } catch { return ''; }
   };
@@ -480,7 +506,7 @@ export function BriefGenTab() {
         // Merge the selected theme in like render-wing does — the backend reads
         // it off the brief, so preview must carry it or it always defaults to
         // vanguard (the satellite deck) regardless of the picker. (v1.19.151)
-        body: JSON.stringify({ brief: { ...brief, theme }, dpi: 100, template: tmplBody, bg_image: bgImageBody, top_margin: topMarginBody, sections: sectionsPayload }),
+        body: JSON.stringify({ brief: { ...brief, theme, length: briefLength }, dpi: 100, template: tmplBody, bg_image: bgImageBody, top_margin: topMarginBody, sections: sectionsPayload }),
       });
       if (reqId !== previewReq.current) return; // superseded by a newer render
       if (!res.ok) {
@@ -506,7 +532,7 @@ export function BriefGenTab() {
     } finally {
       if (reqId === previewReq.current) setPreviewLoading(false);
     }
-  }, [brief, theme, tmplBody, bgImageBody, topMarginBody, sectionsPayload]);
+  }, [brief, theme, briefLength, tmplBody, bgImageBody, topMarginBody, sectionsPayload]);
 
   const handlePreview = () => runPreview(false);
 
@@ -529,7 +555,7 @@ export function BriefGenTab() {
       const res = await fetch('/api/brief/render-wing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brief: { ...brief, theme, route_overview_base64 }, format, template: tmplBody, bg_image: bgImageBody, top_margin: topMarginBody, sections: sectionsPayload }),
+        body: JSON.stringify({ brief: { ...brief, theme, length: briefLength, route_overview_base64 }, format, template: tmplBody, bg_image: bgImageBody, top_margin: topMarginBody, sections: sectionsPayload }),
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: 'Render failed' }));
@@ -669,7 +695,7 @@ export function BriefGenTab() {
       const renderRes = await fetch('/api/brief/render-package', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ wing: { ...pkg.wing, theme, route_overview_base64 }, flights, format: pkgFormat, template: tmplBody, bg_image: bgImageBody, top_margin: topMarginBody, sections: sectionsPayload }),
+        body: JSON.stringify({ wing: { ...pkg.wing, theme, length: briefLength, route_overview_base64 }, flights, format: pkgFormat, template: tmplBody, bg_image: bgImageBody, top_margin: topMarginBody, sections: sectionsPayload }),
       });
       if (!renderRes.ok) {
         const err = await renderRes.json().catch(() => ({ error: 'Render failed' }));
@@ -856,7 +882,7 @@ export function BriefGenTab() {
     setBrief((b) => {
       if (!b) return null;
       const arr = [...b[field]] as WingBrief[F];
-      (arr as any)[idx] = row;
+      (arr as any)[idx] = ownedRow(field, arr[idx], row);
       return { ...b, [field]: arr };
     });
   }
@@ -869,14 +895,14 @@ export function BriefGenTab() {
     });
   }
   function setRoe(patch: Partial<Roe>) {
-    setBrief((b) => (b && b.roe ? { ...b, roe: { ...b.roe, ...patch } } : b));
+    setBrief((b) => (b && b.roe ? { ...b, roe: { ...b.roe, ...patch, stock: false } } : b));
   }
   function setRoeCrit(idx: number, patch: Partial<RoeCriterion>) {
     setBrief((b) => {
       if (!b || !b.roe) return b;
       const arr = [...b.roe.hostile_criteria];
       arr[idx] = { ...arr[idx], ...patch };
-      return { ...b, roe: { ...b.roe, hostile_criteria: arr } };
+      return { ...b, roe: { ...b.roe, hostile_criteria: arr, stock: false } };
     });
   }
   function addRow<F extends 'timeline' | 'threats' | 'air_threats' | 'flights' | 'comms'>(field: F, blank: WingBrief[F][number]) {
@@ -905,6 +931,11 @@ export function BriefGenTab() {
           slideSections={SLIDE_SECTIONS}
           slidesOff={slidesOff}
           setSlidesOff={setSlidesOff}
+          briefLength={briefLength}
+          setBriefLength={setBriefLength}
+          situationOff={brief?.situation_off ?? []}
+          setSituationOff={(off) => set('situation_off', off)}
+          briefMinutes={brief ? briefMinutes(brief, briefLength, slidesOff) : 0}
           scenario={brief?.scenario ?? ''}
           onSetScenario={(v) => set('scenario', v)}
           missionStory={missionStory}
@@ -1305,6 +1336,9 @@ export function BriefGenTab() {
               ? <button onClick={() => { setSlideOrder(DEFAULT_SLIDE_ORDER); setSlidesOff(new Set()); }} style={btnSmall}>Reset order</button>
               : <span style={{ fontSize: 10, color: '#56616f' }}>default order</span>
           }>
+            <BriefLengthPicker length={briefLength} setLength={setBriefLength} scenario={brief.scenario}
+              off={brief.situation_off ?? []} setOff={(off) => set('situation_off', off)}
+              minutes={briefMinutes(brief, briefLength, slidesOff)} />
             <div style={{ fontSize: 11, color: '#7d8795', marginBottom: 8 }}>
               Uncheck to drop a slide; ▲▼ to reorder. The cover is always first.
               Slides with no data (e.g. route map, popup) are skipped automatically.
@@ -2128,6 +2162,12 @@ export function BriefGenTab() {
 
           {brief.roe && (
             <Card title="Rules of Engagement">
+              {brief.roe.stock && hasOwnRoe(brief.scenario, briefLength === 'short' ? brief.situation_off ?? [] : []) && (
+                <div style={{ fontSize: 11, color: '#7d8795', marginBottom: 10, lineHeight: 1.5 }}>
+                  This is the standard page. The mission text has its own ROE section, so this page is left off the
+                  slides. Edit it here to print it.
+                </div>
+              )}
               <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
                 <div style={{ flex: 1, minWidth: 140 }}>
                   <label style={roeLbl}>WEAPONS STATUS</label>

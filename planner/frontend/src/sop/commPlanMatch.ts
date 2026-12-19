@@ -20,7 +20,7 @@
  *      names ("Shell"), but the ROLE (tanker vs AWACS) is reliable.
  */
 
-import { isPlayerGroup } from '../utils/groups';
+import { isParked, isPlayerGroup } from '../utils/groups';
 import type { MissionGroup } from '../types/mission';
 import type { CommNet, CommPlan } from './types';
 
@@ -100,9 +100,10 @@ export function classifyNetRole(name: string): AssetRole | null {
   return null;
 }
 
-/** Classify a mission group into an AI-asset role by task, then name. */
+/** Classify a mission group into an AI-asset role by task, then name.
+ *  A parked aircraft has none: it must not take a net from one that flies. */
 export function groupAssetRole(g: MissionGroup): AssetRole | null {
-  if (isPlayerGroup(g)) return null;
+  if (isPlayerGroup(g) || isParked(g)) return null;
   const task = (g.task || '').toLowerCase();
   if (task === 'refueling') return 'tanker';
   if (task === 'awacs') return 'awacs';

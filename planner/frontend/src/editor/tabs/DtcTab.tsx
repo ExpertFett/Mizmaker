@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, Fragment } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEffectiveGroups } from '../../store/effectiveGroups';
+import { isParked } from '../../utils/groups';
 import { useSopStore } from '../../sop/sopStore';
 import type { SOP } from '../../sop/types';
 import { dtcPreview, dtcGenerate, dtcBatch } from '../../api/client';
@@ -1228,11 +1229,11 @@ function FuelPlannerSubTab({ waypoints }: { waypoints: NavPoint[] }) {
 
   // Find tankers in mission (groups with task "Refueling" or "Tanker")
   const tankers = useMemo(() => {
-    return groups.filter((g) =>
+    return groups.filter((g) => !isParked(g) && (
       g.task === 'Refueling' || g.task === 'Tanker' ||
       g.groupName.toLowerCase().includes('tanker') || g.groupName.toLowerCase().includes('texaco') ||
       g.groupName.toLowerCase().includes('shell') || g.groupName.toLowerCase().includes('arco')
-    ).map((g) => ({
+    )).map((g) => ({
       name: g.groupName,
       freq: g.frequency ? (g.frequency >= 1e6 ? (g.frequency / 1e6).toFixed(3) : g.frequency.toFixed(3)) + (g.modulation === 1 ? ' FM' : ' AM') : null,
       tacan: g.tacan ? `${g.tacan.channel}${g.tacan.band}${g.tacan.callsign ? ' ' + g.tacan.callsign : ''}` : null,

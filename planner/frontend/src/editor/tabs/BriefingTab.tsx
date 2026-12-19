@@ -10,7 +10,7 @@ import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useMissionStore } from '../../store/missionStore';
 import { useEditStore } from '../../store/editStore';
 import { Button } from '../../components/Button';
-import { isCarrierGroup, getAirRoleLabel } from '../../utils/groups';
+import { isCarrierGroup, isParked, getAirRoleLabel } from '../../utils/groups';
 
 /* ------------------------------------------------------------------ */
 /* Auto-fill generator                                                 */
@@ -56,7 +56,7 @@ function generateBriefing(store: ReturnType<typeof useMissionStore.getState>): {
   }).join('\\n');
 
   // Tankers & carriers
-  const tankers = blueGroups.filter((g) => getAirRoleLabel(g) === 'REFUEL');
+  const tankers = blueGroups.filter((g) => getAirRoleLabel(g) === 'REFUEL' && !isParked(g));
   const carriers = blueGroups.filter((g) => isCarrierGroup(g));
 
   // Blue airbases
