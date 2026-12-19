@@ -26,7 +26,7 @@ const GEMINI_MODEL_STORAGE    = 'mizresearch.ai.gemini_model.v1';
 const LEGACY_MODEL_STORAGE  = 'mizresearch.ai.model.v1';
 
 const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5';
-const DEFAULT_GEMINI_MODEL    = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL    = 'gemini-3.5-flash-lite';
 
 // Refreshed v1.19.116. Previously pinned to the 4.5 generation, which still
 // works but is a generation behind — the AI Commander's tool-use loop in
@@ -38,11 +38,26 @@ const ANTHROPIC_PRESETS = [
   'claude-haiku-4-5',
 ] as const;
 
+// Both are on Google's free tier and read pictures. Checked 2026-12-19
+// against aistudio.google.com/docs/deprecations.
 const GEMINI_PRESETS = [
-  'gemini-2.5-flash',         // recommended free default — fast, good vision
-  'gemini-2.5-pro',           // higher quality, lower free quota
-  'gemini-2.0-flash',         // older free option, more stable
+  'gemini-3.5-flash-lite',    // default: fastest, Google's pick for extraction
+  'gemini-helium',            // better writing, slower
 ] as const;
+
+// Models Google has shut down. Unlike the Anthropic IDs above, these stop
+// working (404 for a key that never used them), so a saved one is swapped
+// for its replacement when the settings load.
+const RETIRED_GEMINI_MODELS: Record<string, string> = {
+  'gemini-2.5-flash': 'gemini-3.5-flash-lite',
+  'gemini-2.5-pro': 'gemini-helium',
+  'gemini-2.0-flash': 'gemini-3.5-flash-lite',
+};
+
+/** The Gemini model to use for a saved choice ('' = never chosen). */
+export function currentGeminiModel(saved: string): string {
+  return RETIRED_GEMINI_MODELS[saved] || saved || DEFAULT_GEMINI_MODEL;
+}
 
 interface AiState {
   /** Active provider — drives which key + model dispatch uses. */
@@ -87,7 +102,7 @@ function loadAnthropicModel(): string {
 }
 
 function loadGeminiModel(): string {
-  return loadString(GEMINI_MODEL_STORAGE) || DEFAULT_GEMINI_MODEL;
+  return currentGeminiModel(loadString(GEMINI_MODEL_STORAGE));
 }
 
 export const useAiStore = create<AiState>((set) => ({
@@ -144,9 +159,12 @@ export function looksLikeAnthropicKey(key: string): boolean {
   return /^sk-ant-/.test(key.trim()) && key.trim().length > 30;
 }
 
-/** Google AI Studio keys typically start with 'AIza' — quick sanity check. */
+/** Quick sanity check: one long code, and not a key from another provider.
+ *  No prefix check: since May 2026 AI Studio hands out a newer kind of key
+ *  ("auth keys") and the old 'AIza' start can't be relied on. */
 export function looksLikeGeminiKey(key: string): boolean {
-  return /^AIza[\w-]{20,}$/.test(key.trim());
+  const k = key.trim();
+  return /^[\w.-]{30,}$/.test(k) && !/^sk-/.test(k);
 }
 
 /** Convenience selector: returns whichever (key, model) pair matches

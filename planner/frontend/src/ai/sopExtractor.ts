@@ -179,7 +179,7 @@ export async function extractSopFromImages(
       : `Extract and merge the SOP data from these ${limited.length} images. They belong to the same squadron SOP — combine entries (don't duplicate the same callsign across multiple images).`,
   });
 
-  // Initial attempt at 16K output tokens. Both Gemini 2.5 Flash and
+  // Initial attempt at 16K output tokens. Both Gemini Flash-Lite and
   // Claude Sonnet support up to 64K output, so we have plenty of
   // headroom — but starting moderate keeps the typical-case fast.
   // If the model truncates, we auto-retry once at 2x.
@@ -217,7 +217,7 @@ export async function extractSopFromImages(
       `Output was truncated even at 32K tokens (model wrote ${result.usage.output_tokens} output tokens). ` +
       `The image set is too dense for one extraction. Try: ` +
       `(1) split the SOP into fewer images per call (3-4 max), ` +
-      `(2) switch to gemini-2.5-pro (better at concise output), or ` +
+      `(2) switch to gemini-helium (better at concise output), or ` +
       `(3) extract from one image at a time and let the merger combine them.`,
     );
   }

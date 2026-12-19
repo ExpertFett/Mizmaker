@@ -13,6 +13,7 @@ import {
   type AiProvider,
 } from '../ai/aiStore';
 import { pingAi } from '../ai/aiClient';
+import { apiKeyProblem, cleanApiKey } from '../ai/apiKey';
 import { Icon } from '../ui/Icon';
 
 interface Props {
@@ -52,10 +53,10 @@ const PROVIDER_INFO: Record<AiProvider, {
     label: 'Google Gemini (free tier)',
     short: 'Gemini',
     paid: false,
-    blurb: 'Free tier covers SOP extraction comfortably (1500 requests/day on Gemini 2.5 Flash). Get a free key in 30 seconds — no credit card required.',
+    blurb: 'Both models below are on Google\'s free tier, with a daily limit that Google sets. Flash-Lite is the fastest; Helium writes better but is slower. No credit card required.',
     signupUrl: 'https://aistudio.google.com/app/apikey',
     signupLabel: 'aistudio.google.com',
-    keyHint: 'AIza…',
+    keyHint: 'one long code, no spaces',
     validate: looksLikeGeminiKey,
     presets: GEMINI_PRESET_MODELS,
   },
@@ -97,11 +98,14 @@ export function AiSettingsPanel({ open, onClose }: Props) {
   const info = PROVIDER_INFO[draftProvider];
   const draftKey = draftProvider === 'anthropic' ? draftAnthropicKey : draftGeminiKey;
   const draftModel = draftProvider === 'anthropic' ? draftAnthropicModel : draftGeminiModel;
+  // A test result belongs to the key and model it was run with.
   const setDraftKey = (k: string) => {
+    setTest({ kind: 'idle' });
     if (draftProvider === 'anthropic') setDraftAnthropicKey(k);
     else setDraftGeminiKey(k);
   };
   const setDraftModel = (m: string) => {
+    setTest({ kind: 'idle' });
     if (draftProvider === 'anthropic') setDraftAnthropicModel(m);
     else setDraftGeminiModel(m);
   };
@@ -145,7 +149,8 @@ export function AiSettingsPanel({ open, onClose }: Props) {
 
   if (!open) return null;
 
-  const keyValid = !draftKey || info.validate(draftKey);
+  const keyProblem = apiKeyProblem(draftKey);
+  const keyValid = !draftKey || (!keyProblem && info.validate(draftKey));
 
   return (
     <div
@@ -258,7 +263,7 @@ export function AiSettingsPanel({ open, onClose }: Props) {
             <input
               type={showKey ? 'text' : 'password'}
               value={draftKey}
-              onChange={(e) => setDraftKey(e.target.value)}
+              onChange={(e) => setDraftKey(cleanApiKey(e.target.value))}
               placeholder={info.keyHint}
               autoComplete="off"
               style={{
@@ -266,7 +271,7 @@ export function AiSettingsPanel({ open, onClose }: Props) {
                 flex: 1,
                 fontFamily: "'B612 Mono', monospace",
                 fontSize: 12,
-                borderColor: !draftKey ? '#28303b' : keyValid ? '#3fb950' : '#d29922',
+                borderColor: !draftKey ? '#28303b' : keyValid ? '#3fb950' : keyProblem ? '#d95050' : '#d29922',
               }}
             />
             <button
@@ -276,7 +281,10 @@ export function AiSettingsPanel({ open, onClose }: Props) {
               title={showKey ? 'Hide key' : 'Show key'}
             ><Icon name={showKey ? 'eye-off' : 'eye'} /></button>
           </div>
-          {!keyValid && (
+          {keyProblem && (
+            <div style={{ fontSize: 11, color: '#d95050', marginTop: 4 }}>{keyProblem}</div>
+          )}
+          {!keyValid && !keyProblem && (
             <div style={{ fontSize: 11, color: '#d29922', marginTop: 4 }}>
               Doesn't look like a typical {info.short} key (expected{' '}
               <code>{info.keyHint}</code>). Saving anyway is fine — this is just a sanity check.
@@ -305,11 +313,11 @@ export function AiSettingsPanel({ open, onClose }: Props) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 16, marginBottom: 8 }}>
           <button
             onClick={handleTest}
-            disabled={!draftKey || test.kind === 'testing'}
+            disabled={!draftKey || !!keyProblem || test.kind === 'testing'}
             style={{
               ...btnPrimary,
-              opacity: !draftKey || test.kind === 'testing' ? 0.5 : 1,
-              cursor: !draftKey || test.kind === 'testing' ? 'not-allowed' : 'pointer',
+              opacity: !draftKey || keyProblem || test.kind === 'testing' ? 0.5 : 1,
+              cursor: !draftKey || keyProblem || test.kind === 'testing' ? 'not-allowed' : 'pointer',
             }}
           >
             {test.kind === 'testing' ? 'Testing…' : 'Test Connection'}

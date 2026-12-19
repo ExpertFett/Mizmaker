@@ -7,6 +7,8 @@
  * aiClient.ts can use either interchangeably.
  */
 
+import { apiKeyProblem, cleanApiKey } from './apiKey';
+
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 export interface GeminiTextBlock {
@@ -49,9 +51,31 @@ export class GeminiError extends Error {
   }
 }
 
+/**
+ * Thinking turned down as far as the model allows.
+ *
+ * Gemini thinks before it answers, and those tokens come out of
+ * maxOutputTokens without being shown. Our jobs (SOP extraction, short
+ * prose to a fixed shape) don't gain from it. The 2.5 models took a budget,
+ * where 0 is off. From Gemini 3 on it is a level and can't be switched off;
+ * not every model has 'minimal', and all of them have 'low'.
+ */
+export function thinkingConfigFor(model: string): { thinkingBudget: 0 } | { thinkingLevel: 'minimal' | 'low' } {
+  if (/^gemini-2\.5/i.test(model)) return { thinkingBudget: 0 };
+  return { thinkingLevel: /flash-lite|helium|3\.6-flash|3-flash/i.test(model) ? 'minimal' : 'low' };
+}
+
+/** Room for the thinking that 'minimal' and 'low' still do, so a short
+ *  answer isn't cut off. A ceiling, not a target: unused room costs nothing. */
+const THINKING_ROOM = 2048;
+const MAX_OUTPUT_TOKENS = 65536;
+
 export async function callGemini(opts: GeminiCallOpts): Promise<GeminiResult> {
-  const { apiKey, model, content, system, maxTokens = 4096, jsonMode } = opts;
+  const { model, content, system, maxTokens = 4096, jsonMode } = opts;
+  const apiKey = cleanApiKey(opts.apiKey);
   if (!apiKey) throw new GeminiError(0, 'No Gemini API key set');
+  const keyProblem = apiKeyProblem(apiKey);
+  if (keyProblem) throw new GeminiError(0, keyProblem);
   if (content.length === 0) throw new GeminiError(0, 'No content provided');
 
   // Translate our generic content blocks into Gemini's `parts` shape.
@@ -69,19 +93,12 @@ export async function callGemini(opts: GeminiCallOpts): Promise<GeminiResult> {
     }
   }
 
-  // Gemini 2.5 Flash/Pro use internal "thinking" tokens by default.
-  // These DO count against maxOutputTokens but are NOT returned as
-  // visible text, so a 600-token budget can produce ~20 tokens of
-  // actual output. For our use cases (structured SOP extraction +
-  // constrained-format prose generation) thinking adds latency and
-  // cost without helping output quality. Disable it explicitly.
-  // The field is ignored on pre-2.5 models, but we gate on the model
-  // string anyway in case Google ever 400's on unsupported configs.
-  const is25 = /^gemini-2\.5/i.test(model);
+  const thinkingConfig = thinkingConfigFor(model);
+  const room = 'thinkingLevel' in thinkingConfig ? THINKING_ROOM : 0;
   const generationConfig: Record<string, unknown> = {
-    maxOutputTokens: maxTokens,
+    maxOutputTokens: Math.min(maxTokens + room, MAX_OUTPUT_TOKENS),
     ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-    ...(is25 ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    thinkingConfig,
   };
   const body: Record<string, unknown> = {
     contents: [{ role: 'user', parts }],
@@ -117,6 +134,9 @@ export async function callGemini(opts: GeminiCallOpts): Promise<GeminiResult> {
     let errMsg: string;
     if ((res.status === 400 && /api key not valid/i.test(apiMsg || '')) || res.status === 401 || res.status === 403) {
       errMsg = 'Gemini rejected the API key (invalid or lacking access). Re-check it in AI Settings.';
+    } else if (res.status === 404) {
+      // What a retired model answers.
+      errMsg = `Google doesn't offer ${model} to this key. Pick another model in AI Settings.`;
     } else if (res.status === 429) {
       errMsg = 'Gemini rate limit / daily free-tier quota reached. Wait a bit, or switch model/provider in AI Settings.';
     } else if (res.status >= 500) {

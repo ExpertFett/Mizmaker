@@ -12,6 +12,8 @@
  * this primitive with their own prompts.
  */
 
+import { apiKeyProblem, cleanApiKey } from './apiKey';
+
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const ANTHROPIC_VERSION = '2023-06-01';
 
@@ -66,8 +68,11 @@ export class AnthropicError extends Error {
 }
 
 export async function callAnthropic(opts: AnthropicCallOpts): Promise<AnthropicResult> {
-  const { apiKey, model, content, system, maxTokens = 4096 } = opts;
+  const { model, content, system, maxTokens = 4096 } = opts;
+  const apiKey = cleanApiKey(opts.apiKey);
   if (!apiKey) throw new AnthropicError(0, 'No Anthropic API key set');
+  const keyProblem = apiKeyProblem(apiKey);
+  if (keyProblem) throw new AnthropicError(0, keyProblem);
   if (content.length === 0) throw new AnthropicError(0, 'No content provided');
 
   const body: Record<string, unknown> = {
@@ -210,8 +215,11 @@ export function isToolUseBlock(b: AnthropicAnyBlock): b is AnthropicToolUseBlock
 
 /** One turn of a tool-use conversation. Same auth/headers as callAnthropic. */
 export async function anthropicAgentTurn(opts: AgentTurnOpts): Promise<AgentTurnResult> {
-  const { apiKey, model, messages, system, tools, toolChoice, maxTokens = 8192, signal } = opts;
+  const { model, messages, system, tools, toolChoice, maxTokens = 8192, signal } = opts;
+  const apiKey = cleanApiKey(opts.apiKey);
   if (!apiKey) throw new AnthropicError(0, 'No Anthropic API key set');
+  const keyProblem = apiKeyProblem(apiKey);
+  if (keyProblem) throw new AnthropicError(0, keyProblem);
   if (!messages.length) throw new AnthropicError(0, 'No messages provided');
 
   const body: Record<string, unknown> = { model, max_tokens: maxTokens, messages };
