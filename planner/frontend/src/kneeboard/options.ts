@@ -135,6 +135,12 @@ export interface WeatherOptions {
 /* ----------------------------------------------------------- presentation */
 
 export interface LayoutOptions {
+  /** Lean deck look: 'lean' pages, or 'print' — the Flight page becomes a
+   *  Data card and a Comm card in the paper look (print/printStyles.ts). */
+  look: 'lean' | 'print';
+  /** Print look: the pack cards after Data and Comm. Each still prints only
+   *  when the mission has something for it. */
+  printCards: PrintPackCards;
   /** Table row density, applied across every card that paginates. */
   density: 'compact' | 'normal' | 'large';
   /** Notes box height as a fraction of the card. */
@@ -144,6 +150,15 @@ export interface LayoutOptions {
   /** Card order for the deck, as card keys. Anything not listed keeps its
    *  derived position after the ones that are. Empty = built-in order. */
   cardOrder: string[];
+}
+
+export interface PrintPackCards {
+  threat: boolean;
+  execution: boolean;
+  targets: boolean;
+  lineup: boolean;
+  carrier: boolean;
+  checklist: boolean;
 }
 
 export interface KneeboardOptions {
@@ -212,6 +227,8 @@ export const DEFAULT_OPTIONS: KneeboardOptions = {
     showContrails: true,
   },
   layout: {
+    look: 'lean',
+    printCards: { threat: true, execution: true, targets: true, lineup: true, carrier: true, checklist: true },
     density: 'normal',
     notesSize: 'quarter',
     storeNames: 'short',
@@ -253,7 +270,11 @@ export function resolveOptions(stored?: Partial<KneeboardOptions>): KneeboardOpt
       },
     },
     weather: { ...DEFAULT_OPTIONS.weather, ...stored.weather },
-    layout: { ...DEFAULT_OPTIONS.layout, ...stored.layout },
+    layout: {
+      ...DEFAULT_OPTIONS.layout,
+      ...stored.layout,
+      printCards: { ...DEFAULT_OPTIONS.layout.printCards, ...stored.layout?.printCards },
+    },
   };
 }
 

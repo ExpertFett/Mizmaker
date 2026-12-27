@@ -52,6 +52,10 @@ import { kbThemeStyle, type KneeboardTheme } from '../../kneeboard/cardStyles';
 import { KneeboardThemeCustomizer } from './KneeboardThemeCustomizer';
 import { useSopStore } from '../../sop/sopStore';
 import { useDmpiStore } from '../../store/dmpiStore';
+import { useVisibilityStore } from '../../store/visibilityStore';
+import { PrintPackPanel } from '../../kneeboard/print/PrintPackPanel';
+import { usePackPlanStore, planFor } from '../../kneeboard/print/packPlanStore';
+import { currentPackPlanKey } from '../../kneeboard/print/packSources';
 import type { Weather } from '../../utils/atmosphere';
 import { isPlayerGroup } from '../../utils/groups';
 import { resolveOptions, NOTES_FRACTION, type KneeboardOptions } from '../../kneeboard/options';
@@ -129,6 +133,13 @@ const LEAN_PER_FLIGHT_CARDS: { key: keyof KneeboardCards; label: string; desc: s
   ...PER_FLIGHT_CARDS.filter((c) => c.key === 'camelot' || c.key === 'radioPresets' || c.key === 'weaponsAuto'),
 ];
 
+/** Print look: the lean deck with its Flight page drawn as a
+ *  Data card and a Comm card in the paper look. Same card keys, so the
+ *  planner's ticks and notes carry across. */
+const PRINT_PER_FLIGHT_CARDS = LEAN_PER_FLIGHT_CARDS.map((c) => (c.key === 'leanFlight'
+  ? { ...c, label: 'Data + Comm cards', desc: 'Lineup, route, fuel, tankers, launch and recovery, weather and notes; then every preset named, guard, navaids and what to dial' }
+  : c));
+
 const LEAN_SHARED_KEEP: (keyof KneeboardCards)[] = [
   'sopComms', 'transponder', 'dmpiCard', 'targetImagery', 'notesCard', 'weaponsRef', 'popupAttack',
 ];
@@ -179,6 +190,11 @@ export function KneeboardTab() {
   // DMPIs feed the DMPI card. (v1.19.110 — the Mission Goals card was removed
   // along with the Goals tab; goals were an SP-oriented objective list.)
   const dmpis = useDmpiStore((s) => s.dmpis);
+  // Print pack: what the deck reads beyond the flight's own data.
+  const ewRadars = useMissionStore((s) => s.ewRadars);
+  const hiddenForParticipants = useVisibilityStore((s) => s.hiddenForParticipants);
+  const packPlans = usePackPlanStore((s) => s.plans);
+  const packPlan = planFor(packPlans, currentPackPlanKey());
 
   const coordFormat = kneeboardSettings.coordFormat;
   const speedRef = kneeboardSettings.speedRef as KneeboardSpeedRef;
@@ -235,9 +251,20 @@ export function KneeboardTab() {
 
   // Card set (v1.19.170). Lean is the default; classic stays available.
   const lean = (kneeboardSettings.deck ?? 'lean') === 'lean';
-  const perFlightList = lean ? LEAN_PER_FLIGHT_CARDS : PER_FLIGHT_CARDS;
+  // Print is a look of the lean deck, carried in the options so the .miz
+  // injection and every other caller of the deck builder see it too.
+  const printLook = lean && opts.layout.look === 'print';
+  const setLook = (look: 'lean' | 'print') => setKneeboardSettings({
+    deck: 'lean',
+    options: { ...opts, layout: { ...opts.layout, look } },
+    // The print type is small: it is drawn for the Sharp page.
+    ...(look === 'print' ? { exportScale: 2 as const } : {}),
+  });
+  const perFlightList = printLook ? PRINT_PER_FLIGHT_CARDS : lean ? LEAN_PER_FLIGHT_CARDS : PER_FLIGHT_CARDS;
   const sharedList = lean ? LEAN_SHARED_CARDS : SHARED_CARDS;
-  const noteList = lean ? LEAN_NOTE_CARDS : NOTE_CARDS;
+  const noteList = printLook
+    ? LEAN_NOTE_CARDS.map((c) => (c.key === 'leanFlight' ? { ...c, label: 'Data card' } : c))
+    : lean ? LEAN_NOTE_CARDS : NOTE_CARDS;
   // Everything the lean deck builder reads, in one stable object: the
   // preview, the .zip download and the route-mode hint all take the same
   // pages from it. Memoised on the stores it is derived from so the
@@ -255,7 +282,9 @@ export function KneeboardTab() {
     radioLadderOrder: kneeboardSettings.radioLadderOrder ?? [],
     routeModes: kneeboardSettings.routeModes ?? {},
     magModel,
-  }), [groups, clientUnits, airbases, drawings, overview, kneeboardSettings, activeSop, magModel]);
+    pack: { threats, ewRadars: ewRadars ?? [], dmpis, hidden: hiddenForParticipants, plan: packPlan },
+  }), [groups, clientUnits, airbases, drawings, overview, kneeboardSettings, activeSop, magModel,
+    threats, ewRadars, dmpis, hiddenForParticipants, packPlan]);
   const routeModes = leanCtx.routeModes;
 
   const playerGroups = groups.filter(isPlayerGroup);
@@ -807,7 +836,9 @@ export function KneeboardTab() {
           <span style={{ fontSize: 14, fontWeight: 600, color: '#e4e8ed' }}>Card Types</span>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <div className="seg" role="group" aria-label="Card set" style={{ marginRight: 6 }}>
-              <button type="button" aria-pressed={lean} onClick={() => setKneeboardSettings({ deck: 'lean' })}>Lean</button>
+              <button type="button" aria-pressed={lean && !printLook} onClick={() => setLook('lean')}>Lean</button>
+              <button type="button" aria-pressed={printLook} onClick={() => setLook('print')}
+                title="Data and Comm cards in the look of paper squadron cards">Print</button>
               <button type="button" aria-pressed={!lean} onClick={() => setKneeboardSettings({ deck: 'classic' })}>Classic</button>
             </div>
             <button
@@ -830,9 +861,11 @@ export function KneeboardTab() {
         </div>
 
         <div style={{ fontSize: 12, color: '#7d8795', margin: '-4px 0 10px' }}>
-          {lean
-            ? 'Lean packs each flight into three or four pages and leaves out any page with nothing on it.'
-            : 'Classic prints one topic per card.'}
+          {printLook
+            ? `Print draws each flight's pages in the look of a squadron's paper pack: Data and Comm cards, then the pack below. The type is small, so it is made for the Sharp page size${exportScale === 1 ? ' (the page size below is Standard)' : ''}.`
+            : lean
+              ? 'Lean packs each flight into three or four pages and leaves out any page with nothing on it.'
+              : 'Classic prints one topic per card.'}
         </div>
 
         <div style={{ fontSize: 11, color: '#5a8a6a', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 }}>
@@ -852,6 +885,18 @@ export function KneeboardTab() {
             </label>
           ))}
         </div>
+
+        {printLook && (
+          <PrintPackPanel
+            opts={opts}
+            setOptions={(next) => setKneeboardSettings({ options: next })}
+            groups={groups}
+            clientUnits={clientUnits}
+            overview={overview}
+            coalition={coalition}
+            hidden={hiddenForParticipants}
+          />
+        )}
 
         <div style={{ fontSize: 11, color: '#5a8a6a', marginBottom: 6, textTransform: 'uppercase', letterSpacing: 1 }}>
           Shared (Mission-wide)

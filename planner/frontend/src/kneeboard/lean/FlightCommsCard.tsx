@@ -33,6 +33,7 @@ import {
 } from './leanData';
 import { usesLaserCode } from '../supportTypes';
 import { TILE_H } from './leanLayout';
+import { radioTagsFor } from '../print/printData';
 
 export interface FlightCommsCardProps {
   group: MissionGroup;
@@ -126,7 +127,7 @@ export function FlightCommsCard({
     guardMhz: opts.comms.guardMhz, order: ladderOrder,
     // The flight's own presets, not the first jet in the mission: channels
     // are per airframe.
-    presets: rep?.radioPresets, radioLabels: opts.comms.radioLabels, steerpointList,
+    presets: rep?.radioPresets, radioLabels: radioTagsFor(unitType, opts.comms.radioLabels), steerpointList,
   });
 
   const header = (kind: string) => (

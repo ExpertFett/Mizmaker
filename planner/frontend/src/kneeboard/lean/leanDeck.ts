@@ -29,7 +29,23 @@ import {
   type RouteKind,
 } from './leanData';
 import { rankFields } from '../fields';
+import { DataCard } from '../print/DataCard';
+import { dataCardModel } from '../print/dataCardModel';
+import { CommCard } from '../print/CommCard';
+import { dataCardPlan } from '../print/printLayout';
 import { flightPagePlan, routePlan, steerPageCount, storeLines } from './leanLayout';
+import { targetCards, targetEntries, type PackSource } from '../print/packData';
+import { packFromStores, fetchPointElevations } from '../print/packSources';
+import { ThreatTargetCard } from '../print/ThreatTargetCard';
+import { ExecutionCard } from '../print/ExecutionCard';
+import { TargetCard } from '../print/TargetCard';
+import { LineupCard } from '../print/LineupCard';
+import { CarrierCard } from '../print/CarrierCard';
+import {
+  hasCarrierCard, hasExecutionCard, hasLineupCard, hasThreatTargetCard, planTargetPages,
+} from '../print/packLayout';
+import { ChecklistCard } from '../print/ChecklistCard';
+import { checklistFor } from '../print/checklists';
 
 export type RouteMode = 'route' | 'list';
 
@@ -60,12 +76,17 @@ export interface LeanDeckCtx {
   /** Variation model for the mission date (the store's `magModel`). With it
    *  the Route page prints magnetic courses; without it, true. */
   magModel?: MagModel | null;
+  /** The print pack's extra data (threats, DMPIs, hidden groups, the AI
+   *  plan). Absent = read from the stores. */
+  pack?: PackSource;
 }
 
 /** What has to be fetched before a flight's lean pages can be drawn. */
 export interface LeanFetched {
   samples?: RouteSample[];
   terrainElevFt?: Record<string, number | null>;
+  /** Print pack: terrain under the target points, feet, by ptKey. */
+  targetElevFt?: Record<string, number | null>;
 }
 
 export interface LeanEntry {
@@ -135,6 +156,14 @@ export async function fetchLeanData(
       out.terrainElevFt = Object.fromEntries(need.map((a, i) => [a.name, elevs[i] ?? null]));
     }
   }
+  if (ctx.opts.layout.look === 'print' && ctx.opts.layout.printCards.targets) {
+    const pack = ctx.pack ?? packFromStores();
+    const pts = targetEntries(ctx.groups, pack).flatMap((e) => [
+      ...e.sections.flatMap((s) => s.units),
+      ...(e.dmpis ?? []).filter((d) => !d.elevation),
+    ]).filter((u): u is typeof u & { lat: number; lon: number } => u.lat != null && u.lon != null);
+    if (pts.length) out.targetElevFt = await fetchPointElevations(pts);
+  }
   return out;
 }
 
@@ -157,7 +186,34 @@ export function buildLeanFlightDeck(
   // Build first, number after: a page's "n / N" needs the final count.
   const draft: { key: string; label: string; stem: string; make: (page: number, pages: number) => ReactElement }[] = [];
 
-  if (cards.leanFlight) {
+  if (cards.leanFlight && opts.layout.look === 'print') {
+    // Print look: the Flight page becomes a Data card (more than one when
+    // the route runs long) and a Comm card.
+    const routeKind = leanRouteKind(ctx, group);
+    const dataProps = {
+      group, clientUnits: ctx.clientUnits, allGroups: ctx.groups, airbases: ctx.airbases,
+      overview, opts, laserCodeBase: ctx.laserCodeBase, sopComms: ctx.sopComms,
+      ladderOrder: ctx.radioLadderOrder, fuelOverride: ctx.fuelOverrides[name],
+      notes: ctx.cardNotes.leanFlight, highlightUnitId, coordFormat: ctx.coordFormat,
+      magModel: ctx.magModel, routeKind,
+    };
+    const dataPages = dataCardPlan(dataCardModel(dataProps).planInput).pages;
+    for (let part = 0; part < dataPages; part++) {
+      draft.push({
+        key: part === 0 ? 'leanFlight' : `leanFlight-data-${part}`,
+        label: dataPages > 1 ? `Data card (${part + 1}/${dataPages})` : 'Data card',
+        stem: dataPages > 1 ? `Data_${part + 1}` : 'Data',
+        make: (page, pages) => createElement(DataCard, { ...dataProps, part, page, pages }),
+      });
+    }
+    draft.push({
+      key: 'leanFlight-comms', label: 'Comm card', stem: 'Comm',
+      make: (page, pages) => createElement(CommCard, {
+        group, clientUnits: ctx.clientUnits, allGroups: ctx.groups, airbases: ctx.airbases,
+        overview, opts, sopComms: ctx.sopComms, ladderOrder: ctx.radioLadderOrder, routeKind, page, pages,
+      }),
+    });
+  } else if (cards.leanFlight) {
     const split = flightLayout(ctx, group) === 'split';
     const common = {
       group, clientUnits: ctx.clientUnits, allGroups: ctx.groups, airbases: ctx.airbases,
@@ -175,6 +231,66 @@ export function buildLeanFlightDeck(
       draft.push({
         key: 'leanFlight-comms', label: 'Comms', stem: 'Comms',
         make: (page, pages) => createElement(FlightCommsCard, { ...common, part: 'comms', page, pages }),
+      });
+    }
+  }
+
+  if (opts.layout.look === 'print') {
+    // The pack after Data and Comm, in the paper pack's order. Each card
+    // is left out when the mission has nothing for it.
+    const pc = opts.layout.printCards;
+    const pack = ctx.pack ?? packFromStores();
+    const base = { group, allGroups: ctx.groups, airbases: ctx.airbases, overview };
+    if (pc.threat && hasThreatTargetCard({ ...base, pack })) {
+      draft.push({
+        key: 'printThreat', label: 'Threat / target', stem: 'Threat',
+        make: (page, pages) => createElement(ThreatTargetCard, { ...base, pack, page, pages }),
+      });
+    }
+    const plan = pack.plan;
+    if (pc.execution && hasExecutionCard(plan)) {
+      draft.push({
+        key: 'printExecution', label: 'Execution', stem: 'Execution',
+        make: (page, pages) => createElement(ExecutionCard, { ...base, plan, page, pages }),
+      });
+    }
+    if (pc.targets) {
+      targetCards(targetEntries(ctx.groups, pack), name).forEach((spec, i) => {
+        const parts = planTargetPages(spec, ctx.groups, plan).length;
+        for (let part = 0; part < parts; part++) {
+          const who = spec.flight ? ` (${spec.flight})` : '';
+          draft.push({
+            key: `printTarget-${i}${part ? `-${part}` : ''}`,
+            label: `${spec.title.replace(/ CARD$/, '').toLowerCase().replace(/^./, (c) => c.toUpperCase())}${who}${parts > 1 ? ` ${part + 1}/${parts}` : ''}`,
+            stem: `Target_${i + 1}${parts > 1 ? `_${part + 1}` : ''}`,
+            make: (page, pages) => createElement(TargetCard, {
+              ...base, spec, plan, elevFt: fetched.targetElevFt, part, page, pages,
+            }),
+          });
+        }
+      });
+    }
+    const lineupProps = { ...base, clientUnits: ctx.clientUnits, plan };
+    if (pc.lineup && hasLineupCard(lineupProps)) {
+      draft.push({
+        key: 'printLineup', label: 'Lineup and manning', stem: 'Lineup',
+        make: (page, pages) => createElement(LineupCard, { ...lineupProps, page, pages }),
+      });
+    }
+    const carrierProps = { ...base, magModel: ctx.magModel, sopComms: ctx.sopComms };
+    if (pc.carrier && hasCarrierCard(carrierProps)) {
+      draft.push({
+        key: 'printCarrier', label: 'Carrier', stem: 'Carrier',
+        make: (page, pages) => createElement(CarrierCard, { ...carrierProps, page, pages }),
+      });
+    }
+    const checklist = pc.checklist
+      ? checklistFor(group.units[0]?.type || '', homeCarrier(group, ctx.groups) ? 'carrier' : 'field')
+      : null;
+    if (checklist) {
+      draft.push({
+        key: 'printChecklist', label: 'Checklists', stem: 'Checklists',
+        make: (page, pages) => createElement(ChecklistCard, { ...base, checklist, page, pages }),
       });
     }
   }

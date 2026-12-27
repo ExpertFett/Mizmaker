@@ -35,7 +35,7 @@ function MonoTile({ src, tone, left, top, width, height, opacity }: {
   );
 }
 
-export type BaseLayer = 'dark' | 'satellite';
+export type BaseLayer = 'dark' | 'satellite' | 'light';
 
 /* Two basemaps. Both send `Access-Control-Allow-Origin: *`, so html2canvas can
    capture the card without tainting the canvas. Note the URL schemes differ:
@@ -59,6 +59,13 @@ const LAYERS: Record<BaseLayer, {
     // Held back slightly so route lines and threat rings stay readable on top.
     opacity: 0.9,
     credit: 'Imagery (c) Esri',
+  },
+  // Esri Light Gray Canvas: coastlines, borders and roads on near-white,
+  // the base for the print look's paper maps. Esri {z}/{y}/{x} order.
+  light: {
+    url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
+    opacity: 1,
+    credit: 'Basemap (c) Esri',
   },
 };
 
