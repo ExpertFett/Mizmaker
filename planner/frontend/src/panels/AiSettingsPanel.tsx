@@ -253,7 +253,7 @@ export function AiSettingsPanel({ open, onClose }: Props) {
             target="_blank" rel="noopener noreferrer"
             style={{ color: draftProvider === 'gemini' ? '#3fb950' : '#c8a8ff' }}
           >{info.signupLabel}</a>.
-          Stored in this browser only — never sent to Railway.
+          Stored in this browser only — never sent to the DCS:OPT server.
         </div>
 
         {/* API key */}

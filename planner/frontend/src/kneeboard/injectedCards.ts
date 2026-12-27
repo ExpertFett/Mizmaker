@@ -43,6 +43,7 @@ import { SopCommsCard, sopCommsPageCount } from './SopCommsCard';
 import { presetsForUnits } from './radioPresets';
 import { TransponderCard } from './TransponderCard';
 import { DmpiCard } from './DmpiCard';
+import { TargetImageryCard } from './TargetImageryCard';
 import { NotesCard } from './NotesCard';
 import type { Weather } from '../utils/atmosphere';
 import { resolveOptions } from './options';
@@ -243,6 +244,26 @@ export async function forEachInjectedCard(env: InjectedCardsEnv, addCard: AddInj
     if (cards.dmpiCard && (!lean || dmpis.length > 0))
       await addCard(sharedType, 'DMPI_List.png',
         createElement(DmpiCard, { dmpis, squadron: activeSop?.squadron, overview: overview || undefined, coordFormat: kneeboardSettings.coordFormat }));
+    // Target Imagery: one page per placed DMPI, and the detail page when its
+    // ZOOM box is ticked. Same gate as the preview and the zip. Without this
+    // block the pages showed in both and never reached the .miz. (v1.19.186)
+    if (cards.targetImagery) {
+      const targets = dmpis.filter((d) => d.name.trim() && (d.lat !== 0 || d.lon !== 0));
+      for (let i = 0; i < targets.length; i++) {
+        const d = targets[i];
+        // DCS orders pages by file name: 02 keeps its place once there is a 10.
+        const no = String(i + 1).padStart(targets.length > 9 ? 2 : 1, '0');
+        const base = `Target_${no}_${d.name.trim().replace(/[^\w.-]+/g, '_')}`;
+        const props = {
+          opts, dmpi: d, index: i + 1, total: targets.length, groups,
+          overview: overview || undefined, coordFormat: kneeboardSettings.coordFormat,
+          squadron: activeSop?.squadron,
+        };
+        await addCard(sharedType, `${base}.png`, createElement(TargetImageryCard, props));
+        if (d.detailZoom)
+          await addCard(sharedType, `${base}_Detail.png`, createElement(TargetImageryCard, { ...props, detail: true }));
+      }
+    }
     // Mission Notes — free-text planner card (v0.9.69). Emitted
     // when the toggle is on; the card shows an empty-state notice
     // if no text was typed, same as Goals/DMPI.

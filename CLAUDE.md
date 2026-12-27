@@ -10,17 +10,15 @@ agreements with the user (Fett, callsign VMFA-224(AW)).
 files without destroying user formatting. Flask backend, React/Vite
 frontend.
 
-**Live URL**: `https://dcsopt.up.railway.app/` (Railway-hosted)
-— this is the canonical deploy that tracks `origin/main`; every push
-**to main** redeploys here (work lands on `dev` first — see Push rule).
-Verify deploys / probe the API against THIS host
-(healthcheck path `/api/sam-ranges`). The old `mizmaker-production.up.railway.app`
-host is dead (404) since the DCS:OPT rename — do NOT use it. (Confirmed
-live host 2026-05-24.)
+**Live URL**: none — DCS:OPT is LOCAL ONLY (Fett, 2026-12-27: "we will only
+work with it locally"). Fett took the Railway services down on 2026-12-26
+(DCS:OPT at `dcsopt.up.railway.app`, plus the Ops Bot and Ready Room sites),
+and `railway.toml` was removed. Nothing deploys from `main` any more: run and
+check the app locally (Flask on 5001, Vite on 5173). The old Railway hosts
+answer 404 "Application not found"; do not probe them.
 Do NOT use `planner.v224.org` — that domain is intentionally frozen on
-an old (pre-brief-generator) build for a separate person's use; it is
-NOT attached to this Railway service and will not update. (Confirmed
-2026-05-21.)
+an old (pre-brief-generator) build for a separate person's use; it does
+not track this repo and will not update. (Confirmed 2026-05-21.)
 
 **Scale**: ~31k LOC frontend, ~8k LOC backend, ~2k LOC kneeboard cards.
 One-dev (Fett + Claude) codebase.
@@ -30,17 +28,17 @@ One-dev (Fett + Claude) codebase.
 in-memory on the backend (2hr TTL, 20 max). Mission edits are
 regex-based surgical text replacements on the original Lua.
 
-**Repository + branches** (changed 2026-05-26 — site went PUBLIC, real users live):
+**Repository + branches** (changed 2026-05-26; no live site since 2026-12-26):
 - Single remote: `origin` → `https://github.com/ExpertFett/Mizmaker.git`
-- **`main` = PRODUCTION.** Railway deploys from here; every push to `main`
-  triggers a redeploy (~2 min build + container swap). Real users are on the
-  live site now — **do NOT push to `main` casually.**
+- **`main` = release branch.** Railway deployed from it until 2026-12-26;
+  nothing deploys from it now. It still marks what was released, so only
+  move it on Fett's word.
 - **`dev` = integration/work branch.** Day-to-day commits land here. `dev`
   does NOT deploy anywhere (no staging service), so verify locally:
   `tsc -b` + `vite build`, Vite HMR, pytest.
-- **Promotion to prod is DELIBERATE.** Only when Fett says "ship it" / "deploy"
-  / "go live" / "push to prod": fast-forward `main` to `dev` and push `main`
-  (the one intentional redeploy), ideally at low traffic.
+- **Releasing is DELIBERATE.** Only when Fett says "ship it" / "deploy"
+  / "go live" / "push to prod": fast-forward `main` to `dev` and push `main`.
+  Tell him it no longer puts anything live.
 - Other long-lived branches (`olympus`, `planner-mode`, `supabase-sessions`,
   `live-terminal`) are historical/parked — leave them alone unless asked.
 - The old `personal` (ExpertFett/mizmaker856) and `origin`
@@ -53,13 +51,8 @@ regex-based surgical text replacements on the original Lua.
 - "commit it" / "push it" / "save it" → commit to **`dev`**, push `origin/dev`.
   This does NOT deploy to prod.
 - "ship it" / "deploy" / "go live" / "promote" / "push to prod" → fast-forward
-  **`main`** to `dev` and push `origin/main` (triggers the Railway redeploy).
-  Prefer low-traffic windows; check `/api/health` `sessions` count first.
+  **`main`** to `dev` and push `origin/main` (no deploy since 2026-12-26).
 - Never push to other branches/remotes unless Fett names one.
-- Why this is safe-but-cautious: prod deploys are already near-seamless
-  (healthcheck overlap = no hard outage; `SUPABASE_URL` is set so sessions
-  persist across restarts; single JS bundle = no forced refresh for open
-  tabs). But with users live, prod should still only redeploy on purpose.
 
 **Version bumping**: `planner/frontend/src/version.ts` exports a `VERSION`
 string displayed on the upload page header. **Bump the patch number on
@@ -287,6 +280,14 @@ commits.
    `speedEdited` is unset (`me_action_param_panels.lua`). `tankerFlight(g)`
    is the one place that knows this. Report only: no edit stages an orbit
    speed.
+18. **Units on the target print (v1.19.186)**: the DETAIL target card draws
+   units at their real size: `kneeboard/unitFootprints.ts` (metres per DCS
+   type), `unitShapes.ts` (top-down pieces in metres), `unitPhoto.tsx`
+   (greys, edge, shadow), `tickLabels.ts` (labels that cover nothing). A
+   type with no known size returns null and keeps its symbol: never draw
+   "to scale" at a guessed size. The standard chip is too far out for a
+   vehicle and keeps the fixed-size symbols (`unitGlyphs.tsx`). Blur is SVG
+   `feGaussianBlur`, which html2canvas keeps; CSS `filter` it drops.
 
 ## Test mission fixtures
 
@@ -321,10 +322,10 @@ button bounces back to `/?auth_error=unconfigured` and `/api/auth/me` returns
 `{user: null}` — guest mode still works. So the feature ships dark and lights
 up once Fett provisions the Discord app.
 
-Railway env vars (set in the service's Variables tab):
+Server env vars (they lived in Railway's Variables tab until 2026-12-26):
 - `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` — from discord.com/developers
-- `DISCORD_REDIRECT_URI` — `https://dcsopt.up.railway.app/api/auth/discord/callback`
-  (prod). Dev uses `http://localhost:5173/api/auth/discord/callback` via the
+- `DISCORD_REDIRECT_URI` — was `https://dcsopt.up.railway.app/api/auth/discord/callback`
+  on the old live site (gone). Dev uses `http://localhost:5173/api/auth/discord/callback` via the
   Vite proxy. Both must be registered under the Discord app's OAuth2 → Redirects.
 - `APP_SECRET_KEY` — long random string; signs the login cookie. **Rotating it
   logs everyone out** (existing cookies fail to verify).
@@ -381,7 +382,7 @@ without Fett's go-ahead.
   localStorage), AI calls go directly from the browser to the
   provider using `anthropic-dangerous-direct-browser-access: true`
   (Anthropic) or the Gemini REST API. Their key, their bill —
-  Railway never sees it.
+  the server never sees it.
   Any FUTURE AI feature must preserve the no-key fallback rule.
 
 - **Per-flight editor UI** (Phase 3b). Currently flight briefs are

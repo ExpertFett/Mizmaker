@@ -15,6 +15,13 @@
  *  - Imagery chip with crosshair + scale ring on the aim point
  *  - Data strip: coordinates, elevation, weapon
  *  - Footer
+ *
+ * Units: the standard chip is too far out for a vehicle to show (a tank is
+ * under two pixels), so it marks units with fixed-size symbols. The detail
+ * card is close enough to draw them at their real size, as shapes in the
+ * greys of the print with a shadow (unitPhoto.tsx), and adds a close-up of
+ * the aim point where a vehicle is about ten pixels long. The picture under
+ * them is still the real world: the caption says the units are added.
  */
 
 import {
@@ -23,7 +30,11 @@ import {
   MissionDateLine,
 } from './cardStyles';
 import { TileMap, createProjection } from './TileMap';
-import { UnitGlyph, classifyUnit } from './unitGlyphs';
+import { UnitGlyph } from './unitGlyphs';
+import { classifyUnit } from './unitKinds';
+import { UnitPhotoLayer, type PhotoUnit } from './unitPhoto';
+import { unitFootprint } from './unitFootprints';
+import { placeTicks, tickEnd, TICK_FONT, type TickPlace } from './tickLabels';
 import type { Dmpi } from '../store/dmpiStore';
 import type { MissionGroup, MissionOverviewData } from '../types/mission';
 import { metersToFeet } from '../utils/conversions';
@@ -53,10 +64,71 @@ interface TargetImageryCardProps {
   /** Mission groups — units inside the frame are marked on the print so the
    *  crew sees what's actually parked at the aim point. */
   groups?: MissionGroup[];
-  /** Mega-zoom variant (per-DMPI "Detail zoom" checkbox): a ~0.3 NM frame at
-   *  max tile zoom, full-card size, so building-level detail resolves. Ring
-   *  drops to 100 m and the corner inset is skipped — this IS the close-up. */
+  /** Mega-zoom variant (per-DMPI "Detail zoom" checkbox): a frame about
+   *  600 m top to bottom at max tile zoom, full-card size, so building-level
+   *  detail resolves. Ring drops to 100 m, units are drawn at their real
+   *  size, and the corner inset becomes a 120 m close-up of the aim point. */
   detail?: boolean;
+}
+
+/** A to-scale unit shorter than this on the page is a speck (a soldier, or a
+ *  jeep on a wide frame): it keeps its symbol so it can still be found. */
+const MIN_PHOTO_PX = 2.5;
+
+interface Mark {
+  lat: number; lon: number; type: string; coalition: string;
+  category: string; heading?: number; x: number; y: number;
+}
+
+/** A picture's units: those drawn at real size, and those that keep a symbol
+ *  (the picture is not to scale, the unit's size is not known, or it is too
+ *  small to see). */
+function splitByScale(units: Mark[], pxPerM: number, toScale: boolean) {
+  const photo: (PhotoUnit & { mark: Mark; reach: number })[] = [];
+  const plain: Mark[] = [];
+  for (const u of units) {
+    const fp = toScale ? unitFootprint(u.type, u.category) : null;
+    if (fp && fp.lengthM * pxPerM >= MIN_PHOTO_PX) {
+      photo.push({
+        x: u.x, y: u.y, headingDeg: u.heading, type: u.type, footprint: fp, mark: u,
+        // How far the shape reaches from its centre, for placing its tick.
+        reach: Math.min(14, Math.max(3, (Math.max(fp.lengthM, fp.widthM) * pxPerM) / 2)),
+      });
+    } else {
+      plain.push(u);
+    }
+  }
+  return { photo, plain };
+}
+
+const sideColor = (coalition: string) => UNIT_COLOR[coalition] || UNIT_COLOR.neutrals;
+const shortType = (type: string) => (type.length > 14 ? `${type.slice(0, 13)}…` : type);
+
+/** The tick that points at a to-scale unit, with its type when asked. The
+ *  shape itself is grey like the print; the tick carries the side's colour. */
+function UnitTick({ x, y, reach, coalition, label, place = { dx: 1, dy: -1, labelled: false } }: {
+  x: number; y: number; reach: number; coalition: string; label?: string; place?: TickPlace;
+}) {
+  const { dx, dy } = place;
+  const end = tickEnd(reach);
+  const color = sideColor(coalition);
+  const line = {
+    x1: x + dx * (end - 7.5), y1: y + dy * (end - 7.5),
+    x2: x + dx * (end - 2), y2: y + dy * (end - 2), strokeLinecap: 'round' as const,
+  };
+  return (
+    <g>
+      <line {...line} stroke="#fff" strokeWidth={2.6} />
+      <line {...line} stroke={color} strokeWidth={1.3} />
+      {label && place.labelled && (
+        <text x={x + dx * end} y={y + dy * (end - 1) + TICK_FONT * 0.36}
+              textAnchor={dx < 0 ? 'end' : 'start'} fontSize={TICK_FONT} fontWeight={700}
+              fill={color} stroke="#fff" strokeWidth={2} paintOrder="stroke">
+          {label}
+        </text>
+      )}
+    </g>
+  );
 }
 
 /** Cap the unit marks: past this the chip is a SAM garrison, not a target
@@ -106,7 +178,10 @@ export function TargetImageryCard({
 
   const minLat = lat - dLat, maxLat = lat + dLat;
   const minLon = lon - dLon, maxLon = lon + dLon;
-  const proj = createProjection(minLat, maxLat, minLon, maxLon, IMG_W, IMG_H, maxZoom);
+  // The detail frame is the bounds exactly, the same ground at every
+  // latitude. (Stepping by whole tile zooms, as the standard chip does, gave
+  // a frame from 500 m to 1.2 km across depending on how far north it was.)
+  const proj = createProjection(minLat, maxLat, minLon, maxLon, IMG_W, IMG_H, maxZoom, detail);
   const [cx, cy] = proj.project(lat, lon);
   // Scale ring: 500 m on the standard chip, 100 m on the detail frame.
   const ringM = detail ? 100 : 500;
@@ -114,25 +189,84 @@ export function TargetImageryCard({
 
   const elevFt = dmpi.elevation ? Math.round(metersToFeet(dmpi.elevation)) : null;
 
-  const marks = unitsInFrame(groups, minLat, maxLat, minLon, maxLon)
+  // Standard chip: the units inside the bounds, as always. Detail: the
+  // picture is wider than it is tall, so it shows ground east and west of
+  // the bounds, and units are gathered from all the ground it shows.
+  const pxPerM = proj.metersToPixels(1);
+  const seenLat = detail ? IMG_H / 2 / pxPerM / 111320 : dLat;
+  const seenLon = detail
+    ? IMG_W / 2 / pxPerM / (111320 * Math.max(0.15, Math.cos((lat * Math.PI) / 180)))
+    : dLon;
+  const marks: Mark[] = unitsInFrame(groups, lat - seenLat, lat + seenLat, lon - seenLon, lon + seenLon)
     .map((u) => { const [x, y] = proj.project(u.lat, u.lon); return { ...u, x, y }; });
   // Type labels only while they stay legible — a dozen marks with text reads
   // as annotation, fifty reads as noise.
   const labelUnits = marks.length <= 12;
 
   const satellite = opts.nav.mapLayer !== 'dark';
+  // Real size needs the photograph under it and a frame close enough to show
+  // a vehicle: the detail card on the satellite layer.
+  const toScale = detail && satellite;
+  const { photo, plain } = splitByScale(marks, pxPerM, toScale);
 
-  // Detail inset — the recon-print close-up box. A packed battery is a blob
-  // at chip zoom; a ±350 m frame on the aim point resolves the individual
-  // silhouettes. Drawn only when units sit near the aim point.
+  // Inset — the close-up box. On the standard chip a packed battery is a
+  // blob, and a ±350 m frame on the aim point resolves the individual
+  // symbols. On the detail card it is a ±60 m frame, close enough for a
+  // to-scale vehicle to have a shape. Drawn only when units sit near the
+  // aim point.
   const INSET = 190;
-  const iHalfLat = 350 / 111000;
+  const insetHalfM = detail ? 60 : 350;
+  const iHalfLat = insetHalfM / 111000;
   const iHalfLon = iHalfLat / Math.max(0.15, Math.cos((lat * Math.PI) / 180));
-  const insetUnits = marks.filter((u) =>
+  const showInset = satellite && marks.some((u) =>
     Math.abs(u.lat - lat) < iHalfLat && Math.abs(u.lon - lon) < iHalfLon);
-  const showInset = satellite && insetUnits.length > 0 && !detail;
   const iProj = createProjection(
-    lat - iHalfLat, lat + iHalfLat, lon - iHalfLon, lon + iHalfLon, INSET, INSET);
+    lat - iHalfLat, lat + iHalfLat, lon - iHalfLon, lon + iHalfLon, INSET, INSET, maxZoom, detail);
+  const insetUnits: Mark[] = marks
+    .map((u) => { const [x, y] = iProj.project(u.lat, u.lon); return { ...u, x, y }; })
+    .filter((u) => u.x >= 0 && u.x <= INSET && u.y >= 0 && u.y <= INSET);
+  const iPxPerM = iProj.metersToPixels(1);
+  const inset = splitByScale(insetUnits, iPxPerM, toScale);
+  // The standard chip's inset sits bottom right. The detail card's goes to
+  // the corner that hides the fewest units of the picture it lies on.
+  const corners = [
+    { left: IMG_W - 6 - INSET, top: IMG_H - 20 - INSET },
+    { left: 6, top: IMG_H - 20 - INSET },
+    { left: IMG_W - 6 - INSET, top: 6 },
+    { left: 6, top: 6 },
+  ];
+  const hidden = (c: { left: number; top: number }) => marks.filter((u) =>
+    u.x >= c.left && u.x <= c.left + INSET && u.y >= c.top && u.y <= c.top + INSET).length;
+  const insetAt = detail
+    ? corners.reduce((best, c) => (hidden(c) < hidden(best) ? c : best), corners[0])
+    : corners[0];
+
+  // Truncated: the crosshair sits at frame centre, so a long target name
+  // printed start-anchored beside it ran 75px off the chip. 24 characters is
+  // what half the frame holds at this size; the full name is in the header.
+  const fullName = (dmpi.name || 'DMPI').toUpperCase();
+  const chipName = fullName.length > 24 ? `${fullName.slice(0, 23)}…` : fullName;
+
+  // Labels on the detail card keep off each other, the units, the crosshair,
+  // the target's name and the close-up box.
+  const ticks = placeTicks(
+    photo.map((u) => ({ x: u.x, y: u.y, reach: u.reach, text: shortType(u.type) })),
+    [
+      { x0: cx - 27, y0: cy - 3, x1: cx + 27, y1: cy + 3 },
+      { x0: cx - 3, y0: cy - 27, x1: cx + 3, y1: cy + 27 },
+      { x0: cx + 28, y0: cy - 21, x1: cx + 32 + chipName.length * 9, y1: cy - 4 },
+      ...(showInset ? [{
+        x0: insetAt.left, y0: insetAt.top, x1: insetAt.left + INSET + 4, y1: insetAt.top + INSET + 4,
+      }] : []),
+      ...plain.map((u) => ({ x0: u.x - 9, y0: u.y - 9, x1: u.x + 9, y1: u.y + 9 })),
+    ],
+    { x0: 2, y0: 2, x1: IMG_W - 2, y1: IMG_H - 20 });
+
+  const unitCaption = marks.length === 0 ? ''
+    : photo.length === 0
+      ? ` | ${marks.length} unit${marks.length !== 1 ? 's' : ''} in frame (marks not to scale)`
+      : ` | ${marks.length} unit${marks.length !== 1 ? 's' : ''} added from the mission, ${
+        photo.length === marks.length ? '' : `${photo.length} `}at real size`;
 
   return (
     <div style={cardRoot}>
@@ -168,6 +302,7 @@ export function TargetImageryCard({
           layer={satellite ? 'satellite' : 'dark'}
           mono={satellite}
           maxZoom={maxZoom}
+          exact={detail}
         />
         <svg width={IMG_W} height={IMG_H} style={{ position: 'absolute', inset: 0 }}>
             {/* 500 m scale ring */}
@@ -176,19 +311,27 @@ export function TargetImageryCard({
             {/* Units in frame — oriented silhouettes by type and coalition,
                 rotated to each unit's actual mission heading, so the crew
                 sees what's parked at the aim point and which way it faces. */}
-            {marks.map((u, i) => (
+            {plain.map((u, i) => (
               <g key={i}>
                 <UnitGlyph x={u.x} y={u.y} headingDeg={u.heading}
                            kind={classifyUnit(u.type, u.category)}
-                           color={UNIT_COLOR[u.coalition] || UNIT_COLOR.neutrals} />
+                           color={sideColor(u.coalition)} />
                 {labelUnits && (
                   <text x={u.x + 11} y={u.y + 4} fontSize={10} fontWeight={700}
-                        fill={UNIT_COLOR[u.coalition] || UNIT_COLOR.neutrals}
+                        fill={sideColor(u.coalition)}
                         stroke="#fff" strokeWidth={2} paintOrder="stroke">
-                    {u.type.length > 14 ? `${u.type.slice(0, 13)}…` : u.type}
+                    {shortType(u.type)}
                   </text>
                 )}
               </g>
+            ))}
+            {/* Detail card: units at their real size, grey like the print,
+                each with a tick in its side's colour. */}
+            <UnitPhotoLayer units={photo} pxPerM={pxPerM} width={IMG_W} height={IMG_H}
+                            lat={lat} id="main" />
+            {photo.map((u, i) => (
+              <UnitTick key={i} x={u.x} y={u.y} reach={u.reach} coalition={u.mark.coalition}
+                        place={labelUnits ? ticks[i] : undefined} label={shortType(u.type)} />
             ))}
             {/* Aim point crosshair — gapped so the target itself stays visible */}
             <line x1={cx - 26} y1={cy} x2={cx - 8} y2={cy} stroke="#ff3b30" strokeWidth={2} />
@@ -196,48 +339,53 @@ export function TargetImageryCard({
             <line x1={cx} y1={cy - 26} x2={cx} y2={cy - 8} stroke="#ff3b30" strokeWidth={2} />
             <line x1={cx} y1={cy + 8} x2={cx} y2={cy + 26} stroke="#ff3b30" strokeWidth={2} />
             <circle cx={cx} cy={cy} r={3} fill="#ff3b30" />
-            {/* Truncated: the crosshair sits at frame centre, so a long
-                target name printed start-anchored beside it ran 75px off the
-                chip. 24 characters is what half the frame holds at this
-                size; the full name is in the card header directly above. */}
             <text x={cx + 30} y={cy - 8} fontSize={13} fill="#ff3b30"
                   stroke="#000" strokeWidth={2.5} paintOrder="stroke" fontWeight={700}>
-              {(() => {
-                const n = (dmpi.name || 'DMPI').toUpperCase();
-                return n.length > 24 ? `${n.slice(0, 23)}…` : n;
-              })()}
+              {chipName}
             </text>
             <text x={8} y={IMG_H - 8} fontSize={11} fill="rgba(255,255,255,0.85)"
                   stroke="#000" strokeWidth={2.5} paintOrder="stroke">
-              ring {ringM} m{marks.length ? ` | ${marks.length} unit${marks.length !== 1 ? 's' : ''} in frame (marks not to scale)` : ''}
+              ring {ringM} m{unitCaption}
             </text>
         </svg>
 
-        {/* Detail inset — ±350 m close-up on the aim point so the individual
-            silhouettes resolve instead of clustering into a blob. */}
+        {/* Inset — the close-up on the aim point: ±350 m on the standard
+            chip so the symbols resolve instead of clustering into a blob,
+            ±60 m on the detail card so a to-scale vehicle has a shape. */}
         {showInset && (
           <div style={{
-            position: 'absolute', right: 6, bottom: 20, width: INSET, height: INSET,
+            position: 'absolute', left: insetAt.left, top: insetAt.top, width: INSET, height: INSET,
             border: '2px solid rgba(255,255,255,0.9)', overflow: 'hidden',
-            boxShadow: '0 0 8px rgba(0,0,0,0.8)',
+            boxShadow: '0 0 8px rgba(0,0,0,0.8)', boxSizing: 'content-box',
           }}>
             <TileMap width={INSET} height={INSET}
                      minLat={lat - iHalfLat} maxLat={lat + iHalfLat}
                      minLon={lon - iHalfLon} maxLon={lon + iHalfLon}
-                     layer="satellite" hideCredit mono />
+                     layer="satellite" hideCredit mono maxZoom={maxZoom} exact={detail} />
             <svg width={INSET} height={INSET} style={{ position: 'absolute', inset: 0 }}>
-              {insetUnits.map((u, i) => {
-                const [ix, iy] = iProj.project(u.lat, u.lon);
-                return (
-                  <UnitGlyph key={i} x={ix} y={iy} headingDeg={u.heading}
-                             kind={classifyUnit(u.type, u.category)}
-                             color={UNIT_COLOR[u.coalition] || UNIT_COLOR.neutrals} />
-                );
-              })}
+              {inset.plain.map((u, i) => (
+                <UnitGlyph key={i} x={u.x} y={u.y} headingDeg={u.heading}
+                           kind={classifyUnit(u.type, u.category)}
+                           color={sideColor(u.coalition)} />
+              ))}
+              <UnitPhotoLayer units={inset.photo} pxPerM={iPxPerM} width={INSET} height={INSET}
+                              lat={lat} id="inset" />
+              {inset.photo.map((u, i) => (
+                <UnitTick key={i} x={u.x} y={u.y} reach={u.reach} coalition={u.mark.coalition} />
+              ))}
+              {detail && (
+                <g stroke="#ff3b30" strokeWidth={1.5}>
+                  {/* The aim point, gapped wide so it covers nothing. */}
+                  <line x1={INSET / 2 - 22} y1={INSET / 2} x2={INSET / 2 - 13} y2={INSET / 2} />
+                  <line x1={INSET / 2 + 13} y1={INSET / 2} x2={INSET / 2 + 22} y2={INSET / 2} />
+                  <line x1={INSET / 2} y1={INSET / 2 - 22} x2={INSET / 2} y2={INSET / 2 - 13} />
+                  <line x1={INSET / 2} y1={INSET / 2 + 13} x2={INSET / 2} y2={INSET / 2 + 22} />
+                </g>
+              )}
               <text x={5} y={INSET - 6} fontSize={10} fontWeight={700}
                     fill="rgba(255,255,255,0.9)" stroke="#000" strokeWidth={2}
                     paintOrder="stroke">
-                DETAIL — 700 m frame
+                {detail ? `CLOSE-UP — ${2 * insetHalfM} m frame` : 'DETAIL — 700 m frame'}
               </text>
             </svg>
           </div>

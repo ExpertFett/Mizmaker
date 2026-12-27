@@ -61,14 +61,14 @@ const SECTIONS: Section[] = [
     <>
       <p>First-run flow:</p>
       <Steps items={[
-        <><b>Land on the home page</b> (<Mono>dcsopt.up.railway.app</Mono>). You'll see two paths: <Chip>Log in with Discord</Chip> and <Chip>Continue as guest</Chip>.</>,
+        <><b>Land on the home page</b>. You'll see two paths: <Chip>Log in with Discord</Chip> and <Chip>Continue as guest</Chip>.</>,
         <><b>Choose login or guest.</b> Discord login is identity-only (no email, no guild check); it remembers you across visits. Guest mode works for everything except Live multi-tenant groups.</>,
         <><b>Upload Panel.</b> Drag-and-drop a <Mono>.miz</Mono> file or click to browse. The file is parsed server-side and a session is created (2 hr TTL).</>,
         <><b>Editor opens to the Map tab.</b> Sidebar on the left groups tabs into SETUP / ENTITIES / PLANNING / FLIGHTS / OUTPUT / UTIL.</>,
         <><b>When done, click <Chip>Download .miz</Chip></b> (top right). Your edits apply surgically to the original file — formatting preserved.</>,
       ]} />
       <Callout title="Privacy">
-        Your <code>.miz</code> sits in server RAM for 2 hours, never on disk. AI features use your own API key (BYOK) — calls go browser→Anthropic directly; Railway never sees the key.
+        Your <code>.miz</code> sits in server RAM for 2 hours, never on disk. AI features use your own API key (BYOK) — calls go browser→Anthropic directly; the server never sees the key.
       </Callout>
     </>
   ) },
@@ -188,7 +188,7 @@ const SECTIONS: Section[] = [
         <li><b>Build from mission</b> — auto-builds a 10–11-slide deck using the built-in dark template. Includes cover, theatre overview, scenario, commander's intent, threats (+ optional AI narrative), force composition, comms, mission flow, timeline, notes, and a Popup Attack appendix when profiles are defined.</li>
         <li><b>Upload your own .pptx</b> — squadron template. Scans for <Mono>{'{{token.path}}'}</Mono> placeholders, auto-resolves them from the mission, lets you override per-token. ~80 known tokens including SOP, DMPI, goals, threats, weather, comms, per-flight callsigns/freqs/TACAN/aircraft.</li>
       </ul>
-      <p>Outputs: <Chip>PPTX</Chip> · <Chip>PDF</Chip> · <Chip>PNG ZIP</Chip> · <Chip>JPG ZIP</Chip>. PDF + image exports require LibreOffice on the server (already on Railway).</p>
+      <p>Outputs: <Chip>PPTX</Chip> · <Chip>PDF</Chip> · <Chip>PNG ZIP</Chip> · <Chip>JPG ZIP</Chip>. PDF + image exports require LibreOffice on the server.</p>
 
       <SubHead><EditsIcon size={15} /> Edits</SubHead>
       <p>Read-only inventory of every edit queued for download. Group by tab / unit. Remove an edit by its index. The summary chip in the editor header shows how many edits are queued — turns amber when ≥10.</p>
@@ -302,7 +302,7 @@ const SECTIONS: Section[] = [
       <p>Generate an invite code for a specific role. Share the resulting <Mono>/join/...</Mono> URL — invitees skip the landing/login gate and drop straight into the group session.</p>
 
       <SubHead>4. (Optional) Light up the SRS poll</SubHead>
-      <p>Set the <Mono>SRS_SERVER_URL</Mono> env var on Railway (the server's Web Stats endpoint). The SRS Directory will then show a <Chip>● N live</Chip> chip in its header + <Chip>● N on</Chip> pills next to any freq with tuned clients. Without the env var, the directory still works as a static reference.</p>
+      <p>Set the <Mono>SRS_SERVER_URL</Mono> env var on the DCS:OPT server (the server's Web Stats endpoint). The SRS Directory will then show a <Chip>● N live</Chip> chip in its header + <Chip>● N on</Chip> pills next to any freq with tuned clients. Without the env var, the directory still works as a static reference.</p>
     </>
   ) },
   { id: 'live-scope-tour', title: 'Scope Tool Rail', group: 'LIVE MODE', body: () => (
@@ -364,7 +364,7 @@ const SECTIONS: Section[] = [
   ) },
   { id: 'live-persistence', title: 'What persists in Live mode', group: 'LIVE MODE', body: () => (
     <>
-      <p>Everything important survives a page reload. State lives in the browser's localStorage (not on Railway), keyed under <Mono>dcsopt.live.*</Mono>:</p>
+      <p>Everything important survives a page reload. State lives in the browser's localStorage (not on the server), keyed under <Mono>dcsopt.live.*</Mono>:</p>
       <Table headers={['Key', 'Persisted']} rows={[
         ['dcsopt.live.gciRings', 'GCI ring list + their radii'],
         ['dcsopt.live.gciDefaultNm', 'Last default ring radius'],
@@ -436,6 +436,7 @@ const SECTIONS: Section[] = [
         ['SOP Comms', "The active SOP's comm card pasted verbatim.", 'When your SOP has a hard-set freq plan.'],
         ['Goals', "Mission goals (objectives) with point values.", 'Comp / training missions.'],
         ['DMPI', 'Targets list with coords + weapon delivery + description.', 'CAS / Strike.'],
+        ['Target Imagery', 'A satellite picture of each DMPI with the aim point marked and the mission units in frame. Tick ZOOM on a DMPI for a second, much closer card: there the units are drawn at their real size, facing the way they face in the mission, with a 120 m close-up of the aim point. The picture is the real world, so a building in it may not stand in DCS.', 'CAS / Strike.'],
         ['Notes', 'Free text the planner authored in the Kneeboard tab.', 'Anything that doesn\'t fit a slot.'],
         ['Weapons Reference', 'Per-store cards (AGM-65 / AGM-88 / GBU-12 / etc.) — auto-injected based on the flight\'s loadout.', "Newer pilots; training missions."],
         ['Popup Attack', 'One card per profile defined in the Kneeboard tab. Side profile + plan view + parameters.', 'CAS / Strike training.'],
@@ -516,7 +517,7 @@ const SECTIONS: Section[] = [
       ]} />
       <p>Every AI feature has a graceful non-AI fallback — users without a key still get a working brief.</p>
       <Callout title="BYOK privacy">
-        The key sits in your browser's localStorage only. AI calls go browser → Anthropic directly (Anthropic-Dangerous-Direct-Browser-Access header). Railway never sees the key. Your bill, your usage.
+        The key sits in your browser's localStorage only. AI calls go browser → Anthropic directly (Anthropic-Dangerous-Direct-Browser-Access header). The server never sees the key. Your bill, your usage.
       </Callout>
     </>
   ) },
@@ -563,10 +564,10 @@ const SECTIONS: Section[] = [
     <>
       <Table headers={['Problem', 'Likely cause', 'Fix']} rows={[
         ['"Session not found or expired"', '2 hr TTL hit, or backend restarted', 'Re-upload the .miz. Live URL keeps working.'],
-        ['Live: no telemetry / not connecting', 'Olympus host unreachable from Railway', "Confirm the host is publicly reachable; check port; verify the password (icon turns green when set)."],
+        ['Live: no telemetry / not connecting', 'Olympus host unreachable from the DCS:OPT server', "Confirm the host is publicly reachable; check port; verify the password (icon turns green when set)."],
         ['Live: connected but no units moving', "Olympus is up but mission isn't running, or feed is empty", 'Start the mission in DCS. The bottom status pill turns green when units arrive.'],
         ['"command" route returns 403', "Your group role doesn't include `command` cap", 'Admin can promote via Members tab → Edit role.'],
-        ['SRS Directory shows freqs but no "● N on" pills', "SRS_SERVER_URL env var not set", "Set it on Railway (point at SRS-Server's Web Stats page)."],
+        ['SRS Directory shows freqs but no "● N on" pills', "SRS_SERVER_URL env var not set", "Set it on the DCS:OPT server (point at SRS-Server's Web Stats page)."],
         ['Edits not applying to the .miz on download', 'Surgical search window too small for a complex mission', 'Re-upload and try again; report the mission so the search window can be widened.'],
         ['Bullseye not auto-loading', "Mission has no `coalition.blue.bullseye`", <>Drop one manually via <Icon name="target" />; it will persist.</>],
         ['Popup-attack profiles disappeared', 'Browser cleared localStorage', 'Profiles need to be re-added; no server backup.'],
@@ -578,7 +579,7 @@ const SECTIONS: Section[] = [
   ) },
   { id: 'env-vars', title: 'Environment Variables', group: 'TROUBLESHOOTING', body: () => (
     <>
-      <p>Set in Railway → Variables tab. Most are optional — the tool degrades gracefully when they're missing.</p>
+      <p>Set in the server's environment. Most are optional — the tool degrades gracefully when they're missing.</p>
       <Table headers={['Var', 'Purpose', 'What happens when unset']} rows={[
         ['DISCORD_CLIENT_ID / SECRET', "OAuth identify-scope login", 'Discord button bounces back to landing with an error; guest mode still works.'],
         ['DISCORD_REDIRECT_URI', 'OAuth redirect target', 'Same — Discord login fails.'],
@@ -654,7 +655,7 @@ function buildMarkdown(): string {
   const lines: string[] = [];
   lines.push(`# DCS:OPT — User Guide`);
   lines.push('');
-  lines.push(`*Version ${VERSION} · live at https://dcsopt.up.railway.app*`);
+  lines.push(`*Version ${VERSION}*`);
   lines.push('');
   lines.push('---');
   lines.push('');
@@ -671,7 +672,7 @@ function buildMarkdown(): string {
     }
     lines.push(`### ${s.title}`);
     lines.push('');
-    lines.push(`See the in-app guide for full content (interactive tables, tool chips, walkthroughs). Open https://dcsopt.up.railway.app/?guide=1#${s.id} for the rendered version.`);
+    lines.push(`See the in-app guide for full content (interactive tables, tool chips, walkthroughs). Open the app with ?guide=1#${s.id} for the rendered version.`);
     lines.push('');
   }
   return lines.join('\n');

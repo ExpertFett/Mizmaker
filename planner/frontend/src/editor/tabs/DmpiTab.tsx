@@ -197,7 +197,7 @@ export function DmpiTab({ onPickOnMap }: Props = {}) {
                 <td style={{ ...tdStyle, textAlign: 'center' }}>
                   <input type="checkbox" checked={!!d.detailZoom}
                     onChange={(e) => update(d.id, { detailZoom: e.target.checked })}
-                    title="Add a second, much closer target print (detail zoom card)"
+                    title="Add a second, much closer target print (detail zoom card), with the mission's units drawn at their real size"
                     style={{ accentColor: '#d29922', cursor: 'pointer' }} />
                 </td>
                 <td style={tdStyle}>

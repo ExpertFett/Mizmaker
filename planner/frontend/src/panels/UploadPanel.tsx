@@ -32,11 +32,6 @@ const FEATURES: { icon: IconName; title: string; desc: string }[] = [
   { icon: 'mountain', title: 'Elevation', desc: 'SRTM terrain data with MGRS grid' },
 ];
 
-const SUITE = [
-  { name: 'Ops Bot', desc: 'Discord moderation, scheduling, social alerts, server stats.', href: 'https://dcsoptbot-production-0c4b.up.railway.app' },
-  { name: 'Ready Room', desc: 'Squadron roster, qualifications, mission ops, attendance.', href: 'https://dcsoptreadyroom.up.railway.app' },
-];
-
 /**
  * Home / upload screen. Rendered full-page before a mission is loaded
  * (App.tsx) and embedded as the editor's Upload tab (`embedded`), where the
@@ -301,7 +296,7 @@ export function UploadPanel({ onLoaded, embedded, onOpenGuide }: {
             <div className="ai-tile">
               <b>Privacy</b>
               Your key lives in <strong style={{ color: 'var(--text)' }}>this browser only</strong>.
-              Calls go directly browser → provider. Railway never sees the key or your images.
+              Calls go directly browser → provider. The DCS:OPT server never sees the key or your images.
             </div>
           </div>
           <button className={aiKey ? 'btn' : 'btn btn-primary'} onClick={() => setAiOpen(true)}>
@@ -327,22 +322,6 @@ export function UploadPanel({ onLoaded, embedded, onOpenGuide }: {
                       <span>{f.desc}</span>
                     </div>
                   </div>
-                ))}
-              </div>
-            </section>
-
-            {/* DCS:OPT Suite — sibling product tiles */}
-            <section style={{ marginTop: 12 }}>
-              <div className="home-section-title">Part of the DCS:OPT suite</div>
-              <div className="home-grid">
-                {SUITE.map((p) => (
-                  <a key={p.name} className="link-card" href={p.href} target="_blank" rel="noreferrer">
-                    <span>
-                      <b>DCS:OPT {p.name}</b>
-                      <small>{p.desc}</small>
-                    </span>
-                    <Icon name="external" size={15} />
-                  </a>
                 ))}
               </div>
             </section>

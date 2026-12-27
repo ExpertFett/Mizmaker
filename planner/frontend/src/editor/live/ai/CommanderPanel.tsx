@@ -4,7 +4,7 @@
  * The GM speaks or types an order ("bring in a 2-ship of Flankers over Banak at
  * angels 20"); a Claude tool-use agent reads the live picture and drives the
  * Olympus commands this app already ships. BYOK, browser → Anthropic direct,
- * exactly like every other AI feature here — Railway never sees the key.
+ * exactly like every other AI feature here — the server never sees the key.
  *
  * Two safety rails matter more than anything else in this file:
  *   - mutating tool calls render as approval cards before they fire, so a
